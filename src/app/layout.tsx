@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ACADYRA | Beyond the Classroom",
+  title: "ACADYRA | Academic Intelligence for KTU Students",
   description:
-    "Academic Intelligence Platform exclusively designed for KTU students.",
+    "An independent academic intelligence platform by BitGL, being designed for KTU students and starting with clearer attendance information.",
 };
 
 export default function RootLayout({
