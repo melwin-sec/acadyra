@@ -37,6 +37,19 @@
   --radius-button: 8px;
 }
 
+:root[data-theme="dark"] {
+  --brand-navy: #e2e8f0;
+  --brand-indigo: #a5b4fc;
+  --brand-blue: #93c5fd;
+  --background: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #334155;
+  --foreground: #f8fafc;
+  --foreground-muted: #cbd5e1;
+  --border: #475569;
+  --focus-ring: #a5b4fc;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
