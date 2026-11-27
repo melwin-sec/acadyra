@@ -4,14 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { AcadyraLogo } from "@/components/brand/acadyra-logo";
+import { signOut } from "@/app/actions/auth";
 import {
   appNavigation,
   primaryNavigation,
   secondaryNavigation,
 } from "@/components/app/app-navigation";
-import { useAppPreferences } from "@/components/app/app-preferences";
 
 interface AppShellProps {
+  accountEmail: string;
+  accountName: string | null;
   children: ReactNode;
 }
 
@@ -52,21 +54,40 @@ function NavigationLink({
   );
 }
 
-function StudentProfilePlaceholder() {
-  const { preferences } = useAppPreferences();
+function StudentProfilePlaceholder({
+  accountEmail,
+  accountName,
+}: {
+  accountEmail: string;
+  accountName: string | null;
+}) {
   return (
     <div className="rounded-[var(--radius-card)] border border-border bg-surface-muted p-3">
       <p className="text-sm font-medium text-brand-navy">Student profile</p>
-      <p className="mt-1 text-xs leading-5 text-muted">
-        {preferences.displayName
-          ? `${preferences.displayName} · local demonstration`
-          : "Profile setup planned for Phase 3"}
+      <p className="mt-1 truncate text-xs leading-5 text-muted">
+        {accountName || accountEmail}
       </p>
+      <form action={signOut} className="mt-2">
+        <button
+          type="submit"
+          className="min-h-9 rounded px-2 text-xs font-medium text-brand-indigo underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+        >
+          Sign out
+        </button>
+      </form>
     </div>
   );
 }
 
-function DesktopSidebar({ pathname }: { pathname: string }) {
+function DesktopSidebar({
+  pathname,
+  accountEmail,
+  accountName,
+}: {
+  pathname: string;
+  accountEmail: string;
+  accountName: string | null;
+}) {
   return (
     <aside
       aria-label="Application sidebar"
@@ -95,7 +116,10 @@ function DesktopSidebar({ pathname }: { pathname: string }) {
           ))}
         </ul>
       </nav>
-      <StudentProfilePlaceholder />
+      <StudentProfilePlaceholder
+        accountEmail={accountEmail}
+        accountName={accountName}
+      />
     </aside>
   );
 }
@@ -207,10 +231,14 @@ function MobileNavigationDrawer({
   pathname,
   open,
   onClose,
+  accountEmail,
+  accountName,
 }: {
   pathname: string;
   open: boolean;
   onClose: () => void;
+  accountEmail: string;
+  accountName: string | null;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -280,19 +308,30 @@ function MobileNavigationDrawer({
             ))}
           </ul>
         </nav>
-        <StudentProfilePlaceholder />
+        <StudentProfilePlaceholder
+          accountEmail={accountEmail}
+          accountName={accountName}
+        />
       </div>
     </dialog>
   );
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({
+  children,
+  accountEmail,
+  accountName,
+}: AppShellProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
     <div className="min-h-dvh bg-background">
-      <DesktopSidebar pathname={pathname} />
+      <DesktopSidebar
+        pathname={pathname}
+        accountEmail={accountEmail}
+        accountName={accountName}
+      />
       <div className="min-h-dvh lg:pl-64">
         <AppHeader
           pathname={pathname}
@@ -312,6 +351,8 @@ export function AppShell({ children }: AppShellProps) {
         pathname={pathname}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+        accountEmail={accountEmail}
+        accountName={accountName}
       />
     </div>
   );

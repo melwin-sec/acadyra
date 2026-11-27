@@ -1,4 +1,5 @@
 import { AcadyraLogo } from "@/components/brand/acadyra-logo";
+import Link from "next/link";
 
 const navigationLinks = [
   { href: "#why-acadyra", label: "Why ACADYRA" },
@@ -36,6 +37,16 @@ export function LandingHeader() {
                 </a>
               </li>
             ))}
+            <li>
+              <Link href="/login" className={navigationLinkClassName}>
+                Sign in
+              </Link>
+            </li>
+            <li>
+              <Link href="/signup" className={navigationLinkClassName}>
+                Create account
+              </Link>
+            </li>
             <li>
               <a
                 href="#attendance"
