@@ -1,42 +1,23 @@
-import type {
-  AcademicCatalogue,
-  AcademicSubject,
-} from "@/lib/academic/model";
+import type { CatalogueSubject } from "@/lib/academic/catalogue-contract";
 
-export interface AcademicSubjectFilters {
+export interface CatalogueSubjectFilters {
   query: string;
-  semesterId: string;
-  category: string;
+  semester: number | null;
 }
 
 export function filterAcademicSubjects(
-  subjects: readonly AcademicSubject[],
-  filters: AcademicSubjectFilters,
-): AcademicSubject[] {
+  subjects: readonly CatalogueSubject[],
+  filters: CatalogueSubjectFilters,
+): CatalogueSubject[] {
   const searchTerm = filters.query.trim().toLowerCase();
 
   return subjects.filter((subject) => {
-    const matchesSearch =
-      searchTerm.length === 0 ||
-      [subject.title.value, subject.code.value].some((value) =>
-        value?.toLowerCase().includes(searchTerm),
-      );
+    const matchesSearch = [subject.name, subject.code].some((value) =>
+      value.toLowerCase().includes(searchTerm),
+    );
     const matchesSemester =
-      filters.semesterId === "all" ||
-      subject.semesterId === filters.semesterId;
-    const matchesCategory =
-      filters.category === "all" ||
-      subject.category.value === filters.category;
+      filters.semester === null || subject.semester === filters.semester;
 
-    return matchesSearch && matchesSemester && matchesCategory;
+    return matchesSearch && matchesSemester;
   });
 }
-
-export const academicCatalogue = {
-  availability: "unavailable",
-  sources: [],
-  schemes: [],
-  programmes: [],
-  semesters: [],
-  subjects: [],
-} satisfies AcademicCatalogue;

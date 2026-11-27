@@ -105,6 +105,7 @@ model Programme {
 
   university  University          @relation(fields: [universityId], references: [id], onDelete: Restrict)
   enrollments StudentEnrollment[]
+  curricula   ProgrammeCurriculum[]
 
   @@unique([universityId, code])
   @@map("programmes")
@@ -167,12 +168,26 @@ model Curriculum {
   regulation  Regulation          @relation(fields: [regulationId], references: [id], onDelete: Restrict)
   branch      Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
   subjects    CurriculumSubject[]
+  programmes  ProgrammeCurriculum[]
   enrollments StudentEnrollment[]
   timetables  Timetable[]
 
   @@unique([regulationId, branchId, version])
   @@index([status, publishedAt])
   @@map("curricula")
+}
+
+model ProgrammeCurriculum {
+  programmeId  String   @map("programme_id") @db.Uuid
+  curriculumId String   @map("curriculum_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  programme  Programme  @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  curriculum Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+
+  @@id([programmeId, curriculumId])
+  @@index([curriculumId])
+  @@map("programme_curricula")
 }
 
 model CurriculumSubject {

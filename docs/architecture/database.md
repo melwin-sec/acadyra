@@ -4,9 +4,11 @@
 
 The database foundation is implemented with Prisma 7.10.1 and PostgreSQL. The Prisma client is server-only and initialized in `src/lib/prisma.ts`.
 
-The initial migration is:
+Apply the migrations in timestamp order:
 
 - `prisma/migrations/20261121190000_initial_database/migration.sql`
+- `prisma/migrations/20261125230500_fix_curriculum_immutability_and_null_section_uniqueness/migration.sql`
+- `prisma/migrations/20261127100000_add_programme_curriculum_catalogue/migration.sql`
 
 No database connection is required to validate or generate the schema.
 
@@ -22,7 +24,7 @@ No database connection is required to validate or generate the schema.
 
 ## Identity boundary
 
-`User.authId` is reserved for the Supabase Auth UUID or identity identifier. No Supabase credentials or Supabase Auth implementation are included in this stage.
+`User.authId` stores the Supabase Auth UUID or identity identifier. Supabase Auth credentials are not stored in the application database.
 
 ## Referential design
 
@@ -31,6 +33,7 @@ Historical academic records use `RESTRICT` on parent deletion. Timetable child e
 ## Constraints
 
 - Curriculum versions are unique across regulation, branch, and integer version.
+- Programme-to-curriculum assignments are explicit and version-aware; published curriculum assignments are immutable.
 - Subject codes and most institution codes are unique.
 - Course offerings are unique across term, subject, and section. A supplemental partial unique index treats `NULL` sections as equal, allowing at most one default-section offering per term and subject.
 - Class sessions are unique across course offering, date, start time, and end time.
@@ -58,9 +61,49 @@ NULL-equal uniqueness in the schema.
 
 Curricula may be edited while not published and may transition into `PUBLISHED`. Direct insertion
 as `PUBLISHED`, updates or deletes of an already-published curriculum, and insert/update/delete
-operations that affect subjects in a published curriculum are rejected. This includes moving a
-subject out of a published curriculum. The follow-up migration uses row locks while checking
-curriculum status so concurrent publication cannot bypass the subject guard.
+operations that affect subjects or programme assignments in a published curriculum are rejected.
+This includes moving a subject or programme assignment into or out of a published curriculum.
+The migrations use row locks while checking curriculum status so concurrent publication cannot
+bypass these guards.
+
+The versioned read-only catalogue API is under `/api/v1`:
+
+- `GET /regulations`
+- `GET /programmes?regulationId=<uuid>`
+- `GET /branches?regulationId=<uuid>&programmeId=<uuid>`
+- `GET /semesters?regulationId=<uuid>&programmeId=<uuid>&branchId=<uuid>&curriculumId=<uuid>`
+- `GET /subjects` with those hierarchy filters and `semester=<positive integer>`
+
+The API reads only `PUBLISHED` curricula. Verification status and linked data-source names/URLs
+come from `VerificationRecord` and `DataSource`; catalogue records without a verified record are
+returned as unverified. Programme-curriculum assignments must be supplied from approved
+catalogue data; the migration does not guess existing associations. The current schema has no
+subject-category field, so the API reports category as unavailable rather than inferring it. No
+KTU subject dataset is seeded by these migrations.
+
+## Attendance persistence
+
+Authenticated student attendance is served under `/api/v1/attendance`:
+
+- `GET /attendance/subjects` lists the authenticated student's active subject enrollments.
+- `GET /attendance` returns owned records, with optional enrollment filtering and cursor pagination.
+- `POST /attendance` records `present` or `absent` for an enrollment, date, and start/end time.
+- `PATCH /attendance/<record-id>` corrects the status of an owned manual record.
+- `GET /attendance/summary` returns persisted per-enrollment and overall counts.
+
+The API derives the application user and student profile from the verified Supabase session.
+Reads and mutations are scoped to both the reporting user and the student's enrollment chain.
+Subject selection requires a registered term and subject enrollment; when a curriculum is
+assigned, it must be published, belong to the enrollment's branch and programme, and include the
+selected subject. Session dates must fall within both the academic term and student enrollment.
+
+The existing database constraints prevent duplicate class periods and duplicate attendance for
+the same subject enrollment and class session. Different periods on the same date remain valid,
+including practical or workshop periods. Status corrections create an `AttendanceCorrection`
+history row. Deletion is not exposed so historical records and correction history are retained.
+Summary percentages use persisted records only; unrecorded classes are not counted as absences.
+No new attendance schema migration is needed. The disposable-local
+`prisma/tests/database-invariants.sql` verifies these uniqueness and composite-context constraints.
 
 ## Supabase and pooling
 
