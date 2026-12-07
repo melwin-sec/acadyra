@@ -1,0 +1,224 @@
+ACADYRA — KTU B.Tech 2024 Scheme
+COMPUTER SCIENCE AND ENGINEERING (CSE / Branch Code CS)
+Course and Subject Catalogue — Semesters S1 to S8
+Group A
+
+SOURCE
+APJ Abdul Kalam Technological University (KTU)
+B.Tech Curriculum-2024, Semester I to VIII
+Computer Science and Engineering, Branch Code CS, Group A
+Source document: GroupA Computer Science and Engg.pdf
+Prepared from the KTU curriculum PDF available in the user's supplied project materials.
+
+IMPORTANT
+- This file lists the curriculum's course codes and course titles as printed in the source.
+- S1/S2 common-slot choices and electives may vary by semester, institution, student option, or approved offering.
+- Where the curriculum uses a slot code (such as PECST41N) rather than one fixed subject, the slot and its listed choices are included.
+- A few curriculum rows contain alternative/combined codes; they are preserved as shown.
+- This is a curriculum catalogue, not a claim that every listed elective is offered in every college or semester.
+
+============================================================
+SEMESTER 1 (S1)
+============================================================
+GAMAT101 — Mathematics for Information Science-1
+GAPHT121 — Physics for Information Science [S1/S2 common-slot option]
+GXCYT122 — Chemistry for Information Science [S1/S2 common-slot option]
+GMEST103 — Engineering Graphics and Computer Aided Drawing
+GXEST104 — Introduction to Electrical & Electronics Engineering
+UCEST105 — Algorithmic Thinking with Python
+GXESL106 — Basic Electrical and Electronics Engineering Workshop
+UCHWT127 — Health and Wellness [S1/S2 common-slot option]
+UCHUT128 — Life Skills and Professional Communication [S1/S2 common-slot option]
+UCSEM129 — Digital 101 (NASSCOM) [MOOC; S1/S2 registration option]
+
+============================================================
+SEMESTER 2 (S2)
+============================================================
+GAMAT201 — Mathematics for Information Science-2
+GAPHT121 — Physics for Information Science [S1/S2 common-slot option]
+GXCYT122 — Chemistry for Information Science [S1/S2 common-slot option]
+GXEST203 — Foundations of Computing: From Hardware Essentials to Web Design
+GXEST204 — Programming in C
+PCCST205 — Discrete Mathematics
+UCEST206 — Engineering Entrepreneurship & IPR
+UCHWT127 — Health and Wellness [S1/S2 common-slot option]
+UCHUT128 — Life Skills and Professional Communication [S1/S2 common-slot option]
+GXESL208 — IT Workshop
+UCSEM129 — Digital 101 (NASSCOM) [MOOC; S1/S2 registration option]
+
+============================================================
+SEMESTER 3 (S3)
+============================================================
+GAMAT301 — Mathematics for Information Science-3
+PCCST302 — Theory of Computation
+PCCST303 — Data Structures and Algorithms
+PBCST304 — Object Oriented Programming
+GAEST305 — Digital Electronics & Logic Design
+UCHUT346 — Economics for Engineers [S3/S4 HMC slot]
+UCHUT347 — Engineering Ethics and Sustainable Development [S3/S4 HMC slot]
+PCCSL307 — Data Structures Lab
+PCCSL308 — Digital Lab
+VAC — Remedial/Minor Course [variable course; no fixed subject code in curriculum row]
+
+============================================================
+SEMESTER 4 (S4)
+============================================================
+GAMAT401 — Mathematics for Information Science-4
+PCCST402 — Database Management Systems
+PCCST403 — Operating Systems
+PBCST404 — Computer Organization and Architecture
+PECST41N — Programme Elective 1 (PE-1 slot)
+UCHUT346 — Economics for Engineers [S3/S4 HMC slot]
+UCHUT347 — Engineering Ethics and Sustainable Development [S3/S4 HMC slot]
+PCCSL407 — Operating Systems Lab
+PCCSL408 — DBMS Lab
+VAC — Remedial/Minor/Honours Course [variable course; no fixed subject code in curriculum row]
+
+PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)
+PECST411 — Software Engineering
+PECST412 — Pattern Recognition
+PECST413 — Functional Programming
+PECST414 — Coding Theory
+PECST416 — Signals And Systems
+PECST417 — Soft Computing
+PECST418 — Computational Geometry
+PECST419 — Cyber Ethics, Privacy, And Legal Issues
+PECST415 — VLSI Design
+PECST495 — Advanced Data Structures
+
+============================================================
+SEMESTER 5 (S5)
+============================================================
+PCCST501 — Computer Networks
+PCCST502 — Design and Analysis of Algorithms
+PCCST503 — Machine Learning
+PBCST504 — Microcontrollers
+PECST52N — Programme Elective 2 (PE-2 slot)
+UCHUM506 — Constitution Of India (MOOC)
+PCCSL507 — Networks Lab
+PCCSL508 — Machine Learning Lab
+VAC — Remedial/Minor/Honours Course [variable course; no fixed subject code in curriculum row]
+S5/S6 — Industrial Visit / Industrial Training [curriculum activity; no course code]
+
+PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)
+PECST521 — Software Project Management
+PECST522 — Artificial Intelligence
+PECST523 — Data Analytics
+PECST524 — Data Compression
+PECST526 — Digital Signal Processing
+PECST527 — Computer Graphics & Multimedia
+PECST528 — Advanced Computer Architectures
+PECST525 — Data Mining
+PECST595 — Advanced Graph Algorithms
+
+============================================================
+SEMESTER 6 (S6)
+============================================================
+PCCST601 — Compiler Design
+PCCST602 — Advanced Computing Systems
+PECST63N — Programme Elective 3 (PE-3 slot)
+PBCST604 — Fundamentals of Cyber Security
+GAEST605 — Design Thinking and Product Development (Group Specific Syllabus)
+OECST61N / IECST61N — Open Elective / ILE-1 slot
+PCCSL607 — Systems Lab
+PCCSP608 — Mini Project: Socially Relevant Project
+VAC — Remedial/Minor/Honours Course [variable course; no fixed subject code in curriculum row]
+S5/S6 — Industrial Visit / Industrial Training [curriculum activity; no course code]
+
+PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)
+PECST631 — Software Testing
+PECST632 — Deep Learning
+PECST633 — Wireless & Mobile Computing
+PECST634 — Advanced Database Systems
+PECST636 — Digital Image Processing
+PECST637 — Fundamentals of Cryptography
+PECST638 — Quantum Computing
+PECST639 — Randomized Algorithms
+PECST635 — Cloud Computing
+PECST695 — Mobile Application Development
+
+OPEN ELECTIVE 1 — OECST61N (slot O; choose an approved listed course)
+OECST611 — Data Structures
+OECST612 — Data Communication
+OECST613 — Foundations of Cryptography
+OECST614 — Machine Learning for Engineers
+OECST615 — Object Oriented Programming
+
+============================================================
+SEMESTER 7 (S7)
+============================================================
+PECST74N / PECSM74N — Programme Elective 4 (PE-4 slot)
+PECST75N / PECSM75N — Programme Elective 5 (PE-5 slot)
+OECST72N / IECST72N / OECSM72N — Open Elective / ILE-2 slot
+UEHUT704 / UEHUM70N — HMC Elective slot
+PCCSS705 — Seminar
+PCCSP706 / PCCSI706 — Major Project / Internship (curriculum alternatives)
+VAC — Remedial/Honours Course [variable course; no fixed subject code in curriculum row]
+
+PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)
+PECST741 — Formal Methods in Software Engineering
+PECST742 — Web Programming
+PECST743 — Bioinformatics
+PECST744 — Information Security
+PECST746 — Embedded Systems
+PECST747 — Blockchain and Cryptocurrencies
+PECST748 — Realtime Systems
+PECST749 — Approximation Algorithms
+PECST745 — Computer Vision
+PECST795 — Topics in Theoretical Computer Science
+
+PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)
+PECST751 — Advanced Computer Networks
+PECST752 — Responsible Artificial Intelligence
+PECST753 — Fuzzy Systems
+PECST754 — Digital Forensics
+PECST756 — Game Theory and Mechanism Design
+PECST757 — High Performance Computing
+PECST758 — Programming Languages
+PECST759 — Parallel Algorithms
+PECST755 — Internet of Things
+PECST785 — Algorithms For Data Science
+
+OPEN ELECTIVE 2 — OECST72N (slot O; choose an approved listed course)
+OECST721 — Cyber Security
+OECST722 — Cloud Computing
+OECST723 — Software Engineering
+OECST724 — Computer Networks
+OECST725 — Mobile Application Development
+
+HMC ELECTIVE OPTIONS (slot I; curriculum lists course areas, not individual codes)
+Project Management: Planning, Execution, Evaluation and Control
+Proficiency course in French (MOOC, B1 level)
+Proficiency Course in German (MOOC, B1 level)
+Proficiency Course in Spanish (MOOC, B1 level)
+Introduction to Japanese Language and Culture (MOOC, N5 level)
+
+============================================================
+SEMESTER 8 (S8)
+============================================================
+PECST86N / PECSM86N — Programme Elective 6 (PE-6 slot)
+OECST83N / IECST83N / OECSM83N — Open Elective / ILE-3 slot
+UEHUT803 / UEHUM803 — Organizational Behavior and Business Communication
+PCCSP806 / PCCSI806 / PCCSJ806 — Major Project / Internship / Major Project Phase-II (curriculum alternatives)
+
+PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)
+PECST861 — Software Architectures
+PECST862 — Natural Language Processing
+PECST863 — Topics in Security
+PECST864 — Computational Complexity
+PECST866 — Speech and Audio Processing
+PECST867 — Storage Systems
+PECST868 — Prompt Engineering
+PECST869 — Computational Number Theory
+PECST865 — Next Generation Interaction Design
+
+OPEN ELECTIVE 3 — OECST83N (slot O; choose an approved listed course)
+OECST831 — Introduction to Algorithms
+OECST832 — Web Programming
+OECST833 — Software Testing
+OECST834 — Internet of Things
+OECST835 — Computer Graphics
+
+============================================================
+END OF CSE COURSE CATALOGUE
+============================================================

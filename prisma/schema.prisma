@@ -1,0 +1,645 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===== Identity and access =====
+
+enum RoleName {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  authId    String   @unique @map("auth_id") @db.VarChar(36)
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile  StudentProfile?
+  roles           UserRole[]
+  reportedRecords AttendanceRecord[]     @relation("AttendanceReporter")
+  corrections     AttendanceCorrection[] @relation("CorrectionActor")
+  createdSessions ClassSession[]         @relation("SessionCreator")
+  auditLogs       AuditLog[]
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  branchId        String?  @map("branch_id") @db.Uuid
+  currentSemester Int?     @map("current_semester")
+  studentGroup    String?  @map("student_group") @db.VarChar(8)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branch      Branch?             @relation("StudentProfileBranch", fields: [branchId], references: [id], onDelete: Restrict)
+  enrollments StudentEnrollment[]
+  timetables  Timetable[]
+
+  @@index([branchId, studentGroup])
+  @@map("student_profiles")
+}
+
+model Role {
+  id   String   @id @default(uuid()) @db.Uuid
+  name RoleName @unique
+
+  users UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId     String   @map("user_id") @db.Uuid
+  roleId     String   @map("role_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+// ===== Institution structure =====
+
+model University {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  colleges    College[]
+  programmes  Programme[]
+  enrollments StudentEnrollment[]
+
+  @@map("universities")
+}
+
+model College {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  name         String
+  code         String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  university  University          @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  enrollments StudentEnrollment[]
+
+  @@unique([universityId, code])
+  @@index([name])
+  @@map("colleges")
+}
+
+model Programme {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @map("university_id") @db.Uuid
+  name         String
+  code         String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  university  University            @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  enrollments StudentEnrollment[]
+  curricula   ProgrammeCurriculum[]
+
+  @@unique([universityId, code])
+  @@map("programmes")
+}
+
+model Branch {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  curricula   Curriculum[]
+  enrollments StudentEnrollment[]
+  profiles    StudentProfile[]    @relation("StudentProfileBranch")
+  subjects    Subject[]
+
+  @@map("branches")
+}
+
+// ===== Versioned academic catalogue =====
+
+model Regulation {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  code          String   @unique
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  curricula Curriculum[]
+
+  @@map("regulations")
+}
+
+model Subject {
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String?  @map("branch_id") @db.Uuid
+  semester    Int?
+  code        String
+  name        String
+  provisional Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  curriculumSubjects CurriculumSubject[]
+  choiceOptions      CurriculumChoiceOption[]
+  offerings          CourseOffering[]
+  branch             Branch?                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([branchId, semester, code])
+  @@index([branchId, semester])
+  @@map("subjects")
+}
+
+enum CurriculumStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Curriculum {
+  id           String           @id @default(uuid()) @db.Uuid
+  regulationId String           @map("regulation_id") @db.Uuid
+  branchId     String           @map("branch_id") @db.Uuid
+  version      Int
+  status       CurriculumStatus @default(DRAFT)
+  publishedAt  DateTime?        @map("published_at") @db.Timestamptz(6)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  regulation   Regulation              @relation(fields: [regulationId], references: [id], onDelete: Restrict)
+  branch       Branch                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  subjects     CurriculumSubject[]
+  choiceGroups CurriculumChoiceGroup[]
+  programmes   ProgrammeCurriculum[]
+  enrollments  StudentEnrollment[]
+  timetables   Timetable[]
+
+  @@unique([regulationId, branchId, version])
+  @@index([status, publishedAt])
+  @@map("curricula")
+}
+
+model ProgrammeCurriculum {
+  programmeId  String   @map("programme_id") @db.Uuid
+  curriculumId String   @map("curriculum_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  programme  Programme  @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  curriculum Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+
+  @@id([programmeId, curriculumId])
+  @@index([curriculumId])
+  @@map("programme_curricula")
+}
+
+model CurriculumSubject {
+  id                String                  @id @default(uuid()) @db.Uuid
+  curriculumId      String                  @map("curriculum_id") @db.Uuid
+  subjectId         String                  @map("subject_id") @db.Uuid
+  semester          Int
+  credits           Decimal                 @db.Decimal(4, 1)
+  isMandatory       Boolean                 @default(true) @map("is_mandatory")
+  slot              String?                 @map("slot")
+  courseType        String?                 @map("course_type")
+  courseCategory    String?                 @map("course_category")
+  lectureHours      Int?                    @map("lecture_hours")
+  tutorialHours     Int?                    @map("tutorial_hours")
+  practicalHours    Int?                    @map("practical_hours")
+  projectHours      Int?                    @map("project_hours")
+  publicationStatus CurriculumContentStatus @default(DRAFT) @map("publication_status")
+
+  curriculum Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+  subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([curriculumId, subjectId])
+  @@index([curriculumId, semester])
+  @@map("curriculum_subjects")
+}
+
+enum CurriculumContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum CurriculumChoiceKind {
+  COMMON_SLOT
+  ELECTIVE
+  PATHWAY
+  OPTIONAL
+}
+
+enum CreditValueKind {
+  FIXED
+  CONDITIONAL
+  VARIABLE
+  UNAVAILABLE
+}
+
+model CurriculumChoiceGroup {
+  id                String                  @id @default(uuid()) @db.Uuid
+  curriculumId      String                  @map("curriculum_id") @db.Uuid
+  semester          Int
+  slot              String?
+  code              String?                 @map("code")
+  name              String
+  kind              CurriculumChoiceKind
+  minimumSelections Int                     @default(1) @map("minimum_selections")
+  maximumSelections Int                     @default(1) @map("maximum_selections")
+  creditValueKind   CreditValueKind         @default(UNAVAILABLE) @map("credit_value_kind")
+  credits           Decimal?                @db.Decimal(4, 1)
+  minimumCredits    Decimal?                @map("minimum_credits") @db.Decimal(4, 1)
+  maximumCredits    Decimal?                @map("maximum_credits") @db.Decimal(4, 1)
+  courseType        String?                 @map("course_type")
+  courseCategory    String?                 @map("course_category")
+  lectureHours      Int?                    @map("lecture_hours")
+  tutorialHours     Int?                    @map("tutorial_hours")
+  practicalHours    Int?                    @map("practical_hours")
+  projectHours      Int?                    @map("project_hours")
+  publicationStatus CurriculumContentStatus @default(DRAFT) @map("publication_status")
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  curriculum Curriculum               @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+  options    CurriculumChoiceOption[]
+
+  @@unique([curriculumId, semester, code])
+  @@index([curriculumId, semester, publicationStatus])
+  @@map("curriculum_choice_groups")
+}
+
+model CurriculumChoiceOption {
+  id                String                  @id @default(uuid()) @db.Uuid
+  choiceGroupId     String                  @map("choice_group_id") @db.Uuid
+  subjectId         String?                 @map("subject_id") @db.Uuid
+  sourceCode        String?                 @map("source_code")
+  label             String?
+  creditValueKind   CreditValueKind         @default(UNAVAILABLE) @map("credit_value_kind")
+  credits           Decimal?                @db.Decimal(4, 1)
+  minimumCredits    Decimal?                @map("minimum_credits") @db.Decimal(4, 1)
+  maximumCredits    Decimal?                @map("maximum_credits") @db.Decimal(4, 1)
+  publicationStatus CurriculumContentStatus @default(DRAFT) @map("publication_status")
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  choiceGroup CurriculumChoiceGroup @relation(fields: [choiceGroupId], references: [id], onDelete: Restrict)
+  subject     Subject?              @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([choiceGroupId, subjectId])
+  @@index([subjectId])
+  @@map("curriculum_choice_options")
+}
+
+// ===== Student enrollment =====
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+  SUSPENDED
+}
+
+model AcademicTerm {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  code      String   @unique
+  startsOn  DateTime @map("starts_on") @db.Date
+  endsOn    DateTime @map("ends_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  registrations StudentTermRegistration[]
+  offerings     CourseOffering[]
+  timetables    Timetable[]
+
+  @@index([startsOn, endsOn])
+  @@map("academic_terms")
+}
+
+model StudentEnrollment {
+  id               String           @id @default(uuid()) @db.Uuid
+  studentProfileId String           @map("student_profile_id") @db.Uuid
+  universityId     String?          @map("university_id") @db.Uuid
+  collegeId        String?          @map("college_id") @db.Uuid
+  programmeId      String?          @map("programme_id") @db.Uuid
+  branchId         String           @map("branch_id") @db.Uuid
+  curriculumId     String?          @map("curriculum_id") @db.Uuid
+  admissionNo      String           @map("admission_no")
+  startDate        DateTime         @map("start_date") @db.Date
+  endDate          DateTime?        @map("end_date") @db.Date
+  status           EnrollmentStatus @default(ACTIVE)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile StudentProfile            @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
+  university     University?               @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  college        College?                  @relation(fields: [collegeId], references: [id], onDelete: Restrict)
+  programme      Programme?                @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  branch         Branch                    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  curriculum     Curriculum?               @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+  registrations  StudentTermRegistration[]
+  timetables     Timetable[]
+
+  @@unique([studentProfileId, admissionNo])
+  @@index([studentProfileId, status])
+  @@index([collegeId, branchId])
+  @@map("student_enrollments")
+}
+
+enum TermRegistrationStatus {
+  REGISTERED
+  COMPLETED
+  WITHDRAWN
+}
+
+model StudentTermRegistration {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  studentEnrollmentId String                 @map("student_enrollment_id") @db.Uuid
+  academicTermId      String                 @map("academic_term_id") @db.Uuid
+  status              TermRegistrationStatus @default(REGISTERED)
+  registeredAt        DateTime               @default(now()) @map("registered_at") @db.Timestamptz(6)
+
+  studentEnrollment  StudentEnrollment   @relation(fields: [studentEnrollmentId], references: [id], onDelete: Restrict)
+  academicTerm       AcademicTerm        @relation(fields: [academicTermId], references: [id], onDelete: Restrict)
+  subjectEnrollments SubjectEnrollment[]
+
+  @@unique([studentEnrollmentId, academicTermId])
+  @@unique([id, academicTermId])
+  @@index([academicTermId, status])
+  @@map("student_term_registrations")
+}
+
+model CourseOffering {
+  id             String   @id @default(uuid()) @db.Uuid
+  academicTermId String   @map("academic_term_id") @db.Uuid
+  subjectId      String   @map("subject_id") @db.Uuid
+  section        String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  academicTerm       AcademicTerm        @relation(fields: [academicTermId], references: [id], onDelete: Restrict)
+  subject            Subject             @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  subjectEnrollments SubjectEnrollment[]
+  sessions           ClassSession[]
+  timetableEntries   TimetableEntry[]
+
+  @@unique([academicTermId, subjectId, section])
+  @@unique([id, academicTermId])
+  @@index([subjectId, academicTermId])
+  @@map("course_offerings")
+}
+
+enum SubjectEnrollmentStatus {
+  REGISTERED
+  COMPLETED
+  WITHDRAWN
+  AUDIT
+}
+
+model SubjectEnrollment {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  courseOfferingId   String                  @map("course_offering_id") @db.Uuid
+  termRegistrationId String                  @map("term_registration_id") @db.Uuid
+  academicTermId     String                  @map("academic_term_id") @db.Uuid
+  status             SubjectEnrollmentStatus @default(REGISTERED)
+  createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  courseOffering    CourseOffering          @relation(fields: [courseOfferingId, academicTermId], references: [id, academicTermId], onDelete: Restrict)
+  termRegistration  StudentTermRegistration @relation(fields: [termRegistrationId, academicTermId], references: [id, academicTermId], onDelete: Restrict)
+  attendanceRecords AttendanceRecord[]
+
+  @@unique([termRegistrationId, courseOfferingId])
+  @@unique([id, courseOfferingId])
+  @@index([courseOfferingId, status])
+  @@map("subject_enrollments")
+}
+
+// ===== Attendance =====
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum SessionStatus {
+  PROPOSED
+  CONFIRMED
+  CANCELLED
+}
+
+enum AttendanceVerificationStatus {
+  UNVERIFIED
+  VERIFIED
+  DISPUTED
+  REJECTED
+}
+
+enum AttendanceEntrySource {
+  MANUAL
+  IMPORT
+  DEVICE
+  SYSTEM
+}
+
+model ClassSession {
+  id               String        @id @default(uuid()) @db.Uuid
+  courseOfferingId String        @map("course_offering_id") @db.Uuid
+  createdByUserId  String        @map("created_by_user_id") @db.Uuid
+  sessionDate      DateTime      @map("session_date") @db.Date
+  startTime        DateTime      @map("start_time") @db.Time(6)
+  endTime          DateTime      @map("end_time") @db.Time(6)
+  status           SessionStatus @default(PROPOSED)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  courseOffering    CourseOffering     @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+  createdBy         User               @relation("SessionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  attendanceRecords AttendanceRecord[]
+
+  @@unique([courseOfferingId, sessionDate, startTime, endTime])
+  @@unique([id, courseOfferingId])
+  @@index([courseOfferingId, sessionDate])
+  @@map("class_sessions")
+}
+
+model AttendanceRecord {
+  id                  String                       @id @default(uuid()) @db.Uuid
+  courseOfferingId    String                       @map("course_offering_id") @db.Uuid
+  subjectEnrollmentId String                       @map("subject_enrollment_id") @db.Uuid
+  classSessionId      String                       @map("class_session_id") @db.Uuid
+  reportingUserId     String                       @map("reporting_user_id") @db.Uuid
+  status              AttendanceStatus
+  entrySource         AttendanceEntrySource        @default(MANUAL) @map("entry_source")
+  verificationStatus  AttendanceVerificationStatus @default(UNVERIFIED) @map("verification_status")
+  createdAt           DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subjectEnrollment SubjectEnrollment      @relation(fields: [subjectEnrollmentId, courseOfferingId], references: [id, courseOfferingId], onDelete: Restrict)
+  classSession      ClassSession           @relation(fields: [classSessionId, courseOfferingId], references: [id, courseOfferingId], onDelete: Restrict)
+  reportingUser     User                   @relation("AttendanceReporter", fields: [reportingUserId], references: [id], onDelete: Restrict)
+  corrections       AttendanceCorrection[]
+
+  @@unique([subjectEnrollmentId, classSessionId])
+  @@index([courseOfferingId, classSessionId])
+  @@index([reportingUserId, createdAt])
+  @@map("attendance_records")
+}
+
+model AttendanceCorrection {
+  id                   String                       @id @default(uuid()) @db.Uuid
+  attendanceRecordId   String                       @map("attendance_record_id") @db.Uuid
+  actorUserId          String                       @map("actor_user_id") @db.Uuid
+  previousStatus       AttendanceStatus             @map("previous_status")
+  newStatus            AttendanceStatus             @map("new_status")
+  previousVerification AttendanceVerificationStatus @map("previous_verification")
+  newVerification      AttendanceVerificationStatus @map("new_verification")
+  reason               String
+  correctedAt          DateTime                     @default(now()) @map("corrected_at") @db.Timestamptz(6)
+
+  attendanceRecord AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Restrict)
+  actor            User             @relation("CorrectionActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([attendanceRecordId, correctedAt])
+  @@map("attendance_corrections")
+}
+
+// ===== Timetable =====
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model Timetable {
+  id                  String   @id @default(uuid()) @db.Uuid
+  studentProfileId    String   @map("student_profile_id") @db.Uuid
+  studentEnrollmentId String   @map("student_enrollment_id") @db.Uuid
+  academicTermId      String   @map("academic_term_id") @db.Uuid
+  curriculumId        String?  @map("curriculum_id") @db.Uuid
+  name                String
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  studentProfile    StudentProfile       @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
+  studentEnrollment StudentEnrollment    @relation(fields: [studentEnrollmentId], references: [id], onDelete: Restrict)
+  academicTerm      AcademicTerm         @relation(fields: [academicTermId], references: [id], onDelete: Restrict)
+  curriculum        Curriculum?          @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+  entries           TimetableEntry[]
+  exceptions        TimetableException[]
+
+  @@index([studentProfileId, academicTermId])
+  @@map("timetables")
+}
+
+model TimetableEntry {
+  id               String   @id @default(uuid()) @db.Uuid
+  timetableId      String   @map("timetable_id") @db.Uuid
+  courseOfferingId String   @map("course_offering_id") @db.Uuid
+  weekday          Weekday
+  startTime        DateTime @map("start_time") @db.Time(6)
+  endTime          DateTime @map("end_time") @db.Time(6)
+  location         String?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  timetable      Timetable      @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  courseOffering CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Restrict)
+
+  @@unique([timetableId, weekday, startTime, endTime, courseOfferingId])
+  @@index([courseOfferingId, weekday])
+  @@map("timetable_entries")
+}
+
+enum TimetableExceptionType {
+  CANCELLED
+  RESCHEDULED
+  ROOM_CHANGED
+}
+
+model TimetableException {
+  id            String                 @id @default(uuid()) @db.Uuid
+  timetableId   String                 @map("timetable_id") @db.Uuid
+  exceptionDate DateTime               @map("exception_date") @db.Date
+  type          TimetableExceptionType
+  reason        String?
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  timetable Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+
+  @@unique([timetableId, exceptionDate, type])
+  @@index([exceptionDate])
+  @@map("timetable_exceptions")
+}
+
+// ===== Governance and provenance =====
+
+model DataSource {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  externalUrl String?  @map("external_url")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  verificationRecords VerificationRecord[]
+
+  @@unique([name])
+  @@map("data_sources")
+}
+
+enum VerificationRecordStatus {
+  PENDING
+  VERIFIED
+  DISPUTED
+  REJECTED
+}
+
+model VerificationRecord {
+  id           String                   @id @default(uuid()) @db.Uuid
+  dataSourceId String                   @map("data_source_id") @db.Uuid
+  entityType   String                   @map("entity_type")
+  entityId     String                   @map("entity_id") @db.Uuid
+  status       VerificationRecordStatus @default(PENDING)
+  evidenceUrl  String?                  @map("evidence_url")
+  notes        String?
+  verifiedAt   DateTime?                @map("verified_at") @db.Timestamptz(6)
+  createdAt    DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dataSource DataSource @relation(fields: [dataSourceId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([dataSourceId, status])
+  @@map("verification_records")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id") @db.Uuid
+  action      String
+  metadata    Json?    @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([actorUserId, createdAt])
+  @@map("audit_logs")
+}
