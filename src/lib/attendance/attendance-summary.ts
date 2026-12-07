@@ -11,6 +11,14 @@ export type AttendanceStatusCount = {
   count: number;
 };
 
+/**
+ * Percentage semantics:
+ * - PRESENT counts as attended.
+ * - LATE counts as attended.
+ * - ABSENT counts as not attended.
+ * - EXCUSED is excluded from the denominator (a recorded class the student was
+ *   formally excused from must not lower the percentage).
+ */
 function emptyCounts(): AttendanceCounts {
   return {
     totalRecordedClasses: 0,
@@ -26,14 +34,18 @@ function addCount(
   status: AttendanceStatusCount["status"],
   count: number,
 ): void {
-  counts.totalRecordedClasses += count;
-  if (status === "PRESENT") {
+  if (status === "PRESENT" || status === "LATE") {
+    counts.totalRecordedClasses += count;
     counts.attendedClasses += count;
-  } else if (status === "ABSENT") {
-    counts.absentClasses += count;
-  } else {
-    counts.otherStatuses += count;
+    return;
   }
+  if (status === "ABSENT") {
+    counts.totalRecordedClasses += count;
+    counts.absentClasses += count;
+    return;
+  }
+  // EXCUSED: retained for display but excluded from the percentage.
+  counts.otherStatuses += count;
 }
 
 function finalizeCounts(counts: AttendanceCounts): AttendanceCounts {

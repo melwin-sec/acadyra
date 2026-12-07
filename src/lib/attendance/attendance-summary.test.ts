@@ -13,6 +13,7 @@ const context: AttendanceSubjectOption = {
   termStartsOn: "2026-01-01",
   termEndsOn: "2026-06-30",
   semester: 1,
+  active: true,
 };
 
 describe("persisted attendance summaries", () => {
@@ -35,24 +36,56 @@ describe("persisted attendance summaries", () => {
     expect(summary.subjects[0].counts).toEqual(summary.overall);
   });
 
-  it("keeps other recorded statuses in the denominator and empty percentages null", () => {
+  it("counts LATE as attended and excludes EXCUSED from the denominator", () => {
     const summary = calculatePersistedAttendanceSummary(
       [context, { ...context, subjectEnrollmentId: "enrollment-2" }],
       [
-        { subjectEnrollmentId: "enrollment-1", status: "PRESENT", count: 1 },
-        { subjectEnrollmentId: "enrollment-1", status: "LATE", count: 1 },
-        { subjectEnrollmentId: "enrollment-1", status: "EXCUSED", count: 1 },
+        { subjectEnrollmentId: "enrollment-1", status: "PRESENT", count: 2 },
+        { subjectEnrollmentId: "enrollment-1", status: "LATE", count: 2 },
+        { subjectEnrollmentId: "enrollment-1", status: "ABSENT", count: 1 },
+        { subjectEnrollmentId: "enrollment-1", status: "EXCUSED", count: 3 },
       ],
     );
 
     expect(summary.subjects[0].counts).toEqual({
-      totalRecordedClasses: 3,
-      attendedClasses: 1,
-      absentClasses: 0,
-      otherStatuses: 2,
-      attendancePercentage: 33.3,
+      totalRecordedClasses: 5,
+      attendedClasses: 4,
+      absentClasses: 1,
+      otherStatuses: 3,
+      attendancePercentage: 80,
     });
     expect(summary.subjects[1].counts.attendancePercentage).toBeNull();
-    expect(summary.overall.totalRecordedClasses).toBe(3);
+    expect(summary.overall.totalRecordedClasses).toBe(5);
+    expect(summary.overall.attendancePercentage).toBe(80);
+  });
+
+  it("leaves a subject with only excused records out of the denominator", () => {
+    const summary = calculatePersistedAttendanceSummary(
+      [context],
+      [{ subjectEnrollmentId: "enrollment-1", status: "EXCUSED", count: 2 }],
+    );
+
+    expect(summary.overall).toEqual({
+      totalRecordedClasses: 0,
+      attendedClasses: 0,
+      absentClasses: 0,
+      otherStatuses: 2,
+      attendancePercentage: null,
+    });
+    expect(summary.subjects[0].counts.attendancePercentage).toBeNull();
+  });
+
+  it("reports a zero-record subject without inventing absences", () => {
+    const summary = calculatePersistedAttendanceSummary([context], []);
+
+    expect(summary.overall.attendancePercentage).toBeNull();
+    expect(summary.overall.totalRecordedClasses).toBe(0);
+    expect(summary.subjects[0].counts).toEqual({
+      totalRecordedClasses: 0,
+      attendedClasses: 0,
+      absentClasses: 0,
+      otherStatuses: 0,
+      attendancePercentage: null,
+    });
   });
 });

@@ -1,0 +1,49 @@
+{
+  "catalogue": "KTU B.Tech Curriculum 2024",
+  "scope": ["CSE", "ECE"],
+  "foundation": {
+    "university": {
+      "name": "APJ Abdul Kalam Technological University",
+      "code": "KTU"
+    },
+    "programme": {
+      "name": "B.Tech",
+      "code": null
+    },
+    "regulation": {
+      "name": "KTU B.Tech Curriculum 2024",
+      "code": null,
+      "effectiveFrom": null
+    }
+  },
+  "sources": [
+    {
+      "branch": "CSE",
+      "branchCode": "CS",
+      "sourcePath": "data/academic-sources/ACADYRA_KTU_2024_CSE_S1-S8_Course_Catalogue.txt",
+      "sourceDocument": "GroupA Computer Science and Engg.pdf",
+      "sourceUrl": "https://ktunotes.in/curriculum/2024/cse/",
+      "tableReference": null
+    },
+    {
+      "branch": "ECE",
+      "branchCode": "EC",
+      "sourcePath": "data/academic-sources/ACADYRA_KTU_2024_ECE_S1-S8_Course_Catalogue.txt",
+      "sourceDocument": "Electronics and Communication Engineering.pdf",
+      "sourceUrl": "https://www.nssce.ac.in/pdf/ece/Electronics%20and%20Communication%20Engineering.pdf",
+      "tableReference": null
+    }
+  ],
+  "curricula": [
+    { "branch": "CSE", "version": 1 },
+    { "branch": "ECE", "version": 1 }
+  ],
+  "courseFacts": {},
+  "choiceGroupFacts": {},
+  "interpretation": {
+    "courseMappingsRequireFixedCredits": true,
+    "publicationStatus": "DRAFT",
+    "verificationStatus": "PENDING",
+    "notes": "The supplied transcriptions do not provide complete fixed-credit, L-T-P-R, or page/table provenance. The importer must reject database writes until those source facts are supplied and verified."
+  }
+}

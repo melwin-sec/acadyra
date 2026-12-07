@@ -11,21 +11,23 @@ import type {
   AttendanceApiStatus,
   AttendanceRecordView,
   AttendanceSubjectOption,
-  AttendanceSummary,
 } from "./api-contract";
 import {
-  AttendanceDateOutsideEnrollmentError,
   AttendanceRecordNotFoundError,
+  AttendanceSelectionPendingError,
   AttendanceSessionCancelledError,
   AttendanceSubjectNotFoundError,
+  DuplicateAttendanceError,
 } from "./api-errors";
 import {
   calculatePersistedAttendanceSummary,
   type AttendanceStatusCount,
 } from "./attendance-summary";
+import { attendanceDateValue } from "./attendance-date";
 import type {
   AttendanceActor,
   AttendanceReader,
+  AttendanceSubjectCatalog,
   CreateAttendanceInput,
 } from "./api-handlers";
 
@@ -40,7 +42,9 @@ const subjectContextInclude = {
       id: true,
       subjectId: true,
       section: true,
-      subject: { select: { id: true, code: true, name: true } },
+      subject: {
+        select: { id: true, code: true, name: true, semester: true },
+      },
     },
   },
   termRegistration: {
@@ -52,22 +56,6 @@ const subjectContextInclude = {
           name: true,
           startsOn: true,
           endsOn: true,
-        },
-      },
-      studentEnrollment: {
-        select: {
-          programmeId: true,
-          branchId: true,
-          startDate: true,
-          endDate: true,
-          curriculum: {
-            select: {
-              branchId: true,
-              status: true,
-              programmes: { select: { programmeId: true } },
-              subjects: { select: { subjectId: true, semester: true } },
-            },
-          },
         },
       },
     },
@@ -88,7 +76,7 @@ const recordSelect = {
       courseOffering: {
         select: {
           subjectId: true,
-          subject: { select: { code: true, name: true } },
+          subject: { select: { code: true, name: true, semester: true } },
         },
       },
       termRegistration: {
@@ -135,40 +123,11 @@ function timeString(time: Date): string {
   ).padStart(2, "0")}`;
 }
 
-function dateValue(value: string): Date {
-  return new Date(`${value}T00:00:00.000Z`);
-}
-
 function timeValue(value: string): Date {
   return new Date(`1970-01-01T${value}:00.000Z`);
 }
 
-function mapSubjectContext(
-  context: SubjectContext,
-  requireCurriculumMatch: boolean,
-): AttendanceSubjectOption | null {
-  const enrollment = context.termRegistration.studentEnrollment;
-  const curriculum = enrollment.curriculum;
-  let semester: number | null = null;
-
-  if (curriculum) {
-    if (curriculum.branchId !== enrollment.branchId) return null;
-    if (
-      requireCurriculumMatch &&
-      (curriculum.status !== "PUBLISHED" ||
-        !curriculum.programmes.some(
-          ({ programmeId }) => programmeId === enrollment.programmeId,
-        ))
-    ) {
-      return null;
-    }
-    const curriculumSubject = curriculum.subjects.find(
-      ({ subjectId }) => subjectId === context.courseOffering.subjectId,
-    );
-    if (!curriculumSubject && requireCurriculumMatch) return null;
-    semester = curriculumSubject?.semester ?? null;
-  }
-
+function mapSubjectContext(context: SubjectContext): AttendanceSubjectOption {
   return {
     subjectEnrollmentId: context.id,
     subjectId: context.courseOffering.subjectId,
@@ -179,7 +138,8 @@ function mapSubjectContext(
     academicTermName: context.termRegistration.academicTerm.name,
     termStartsOn: dateString(context.termRegistration.academicTerm.startsOn),
     termEndsOn: dateString(context.termRegistration.academicTerm.endsOn),
-    semester,
+    semester: context.courseOffering.subject.semester,
+    active: context.status !== "WITHDRAWN",
   };
 }
 
@@ -210,6 +170,50 @@ const enrollmentOwnershipWhere = (actor: AttendanceActor) => ({
   },
 });
 
+/**
+ * Every subject enrollment the student still holds. Semester switching adds
+ * enrollments and never withdraws them, so historical semesters stay readable.
+ */
+const activeEnrollmentWhere = (
+  actor: AttendanceActor,
+): Prisma.SubjectEnrollmentWhereInput => ({
+  status: { in: ["REGISTERED", "AUDIT"] },
+  termRegistration: {
+    status: "REGISTERED",
+    studentEnrollment: {
+      studentProfileId: actor.studentProfileId,
+      status: "ACTIVE",
+    },
+  },
+});
+
+/**
+ * Subjects the student can see for a semester: the ones they are taking, plus a
+ * dropped subject that already has attendance history so that history stays
+ * readable and filterable.
+ */
+const visibleEnrollmentWhere = (
+  actor: AttendanceActor,
+): Prisma.SubjectEnrollmentWhereInput => ({
+  termRegistration: {
+    status: "REGISTERED" as const,
+    studentEnrollment: {
+      studentProfileId: actor.studentProfileId,
+      status: "ACTIVE" as const,
+    },
+  },
+  OR: [
+    { status: { in: ["REGISTERED", "AUDIT"] } },
+    { status: "WITHDRAWN", attendanceRecords: { some: {} } },
+  ],
+});
+
+/** Attendance is grouped by the semester recorded on the subject itself. */
+const semesterWhere = (semester?: number) =>
+  semester === undefined
+    ? {}
+    : { courseOffering: { subject: { semester } } };
+
 async function findEligibleSubject(
   database: Pick<AttendanceTransaction, "subjectEnrollment">,
   actor: AttendanceActor,
@@ -218,44 +222,29 @@ async function findEligibleSubject(
   const context = await database.subjectEnrollment.findFirst({
     where: {
       id: subjectEnrollmentId,
-      status: { in: ["REGISTERED", "AUDIT"] },
-      termRegistration: {
-        status: "REGISTERED",
-        studentEnrollment: {
-          studentProfileId: actor.studentProfileId,
-          status: "ACTIVE",
-        },
-      },
+      ...activeEnrollmentWhere(actor),
     },
     include: subjectContextInclude,
   });
-  if (!context || !mapSubjectContext(context, true)) {
-    throw new AttendanceSubjectNotFoundError();
-  }
+  if (!context) throw new AttendanceSubjectNotFoundError();
   return context;
 }
 
-function assertSessionDateInContext(
-  context: SubjectContext,
-  sessionDate: string,
-): void {
-  const { academicTerm, studentEnrollment } =
-    context.termRegistration;
-  const date = dateValue(sessionDate);
-  if (
-    date < academicTerm.startsOn ||
-    date > academicTerm.endsOn ||
-    date < studentEnrollment.startDate ||
-    (studentEnrollment.endDate && date > studentEnrollment.endDate)
-  ) {
-    throw new AttendanceDateOutsideEnrollmentError();
-  }
-}
-
-function recordOwnershipWhere(actor: AttendanceActor) {
+/**
+ * Attendance records have no direct course-offering relation, so a semester
+ * filter must travel through the record's own subject enrollment. The
+ * ownership scope stays on the same nested enrollment: replacing it with the
+ * semester filter would leak another student's history.
+ */
+function recordOwnershipWhere(actor: AttendanceActor, semester?: number) {
   return {
     reportingUserId: actor.userId,
-    subjectEnrollment: enrollmentOwnershipWhere(actor),
+    subjectEnrollment: {
+      ...enrollmentOwnershipWhere(actor),
+      ...(semester === undefined
+        ? {}
+        : { courseOffering: { subject: { semester } } }),
+    },
   };
 }
 
@@ -265,39 +254,56 @@ function toDatabaseStatus(
   return status === "present" ? "PRESENT" : "ABSENT";
 }
 
+export interface AttendanceRepositoryOptions {
+  /**
+   * Returns true while the student still has an unfilled required subject
+   * choice. Marking attendance must wait until that selection is saved; reading
+   * past attendance stays available.
+   */
+  isSelectionPending?: (actor: AttendanceActor) => Promise<boolean>;
+}
+
 export function createAttendanceRepository(
   database: AttendanceDatabase,
+  options: AttendanceRepositoryOptions = {},
 ): AttendanceReader {
   return {
-    async listSubjects(actor) {
+    async listSubjects(actor, semester): Promise<AttendanceSubjectCatalog> {
       const contexts = await database.subjectEnrollment.findMany({
-        where: {
-          status: { in: ["REGISTERED", "AUDIT"] },
-          termRegistration: {
-            status: "REGISTERED",
-            studentEnrollment: {
-              studentProfileId: actor.studentProfileId,
-              status: "ACTIVE",
-            },
-          },
-        },
+        where: visibleEnrollmentWhere(actor),
         include: subjectContextInclude,
         orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       });
+      const options = contexts.map(mapSubjectContext);
+      const semesters = Array.from(
+        new Set(
+          options
+            .map((option) => option.semester)
+            .filter((value): value is number => value !== null),
+        ),
+      ).sort((left, right) => left - right);
 
-      return contexts.flatMap((context) => {
-        const option = mapSubjectContext(context, true);
-        return option ? [option] : [];
-      });
+      return {
+        subjects:
+          semester === undefined
+            ? options
+            : options.filter((option) => option.semester === semester),
+        semesters,
+      };
     },
 
     async listRecords(actor, filters) {
+      const sessionDate = {
+        ...(filters.from ? { gte: attendanceDateValue(filters.from) } : {}),
+        ...(filters.to ? { lte: attendanceDateValue(filters.to) } : {}),
+      };
       const rows = await database.attendanceRecord.findMany({
         where: {
-          ...recordOwnershipWhere(actor),
+          ...recordOwnershipWhere(actor, filters.semester),
           ...(filters.subjectEnrollmentId
             ? { subjectEnrollmentId: filters.subjectEnrollmentId }
             : {}),
+          ...(filters.from || filters.to ? { classSession: { sessionDate } } : {}),
         },
         select: recordSelect,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -315,50 +321,33 @@ export function createAttendanceRepository(
       };
     },
 
-    async getSummary(actor, subjectEnrollmentId): Promise<AttendanceSummary> {
+    async getSummary(actor, subjectEnrollmentId, range, semester) {
+      const sessionDate = {
+        ...(range?.from ? { gte: attendanceDateValue(range.from) } : {}),
+        ...(range?.to ? { lte: attendanceDateValue(range.to) } : {}),
+      };
       const where = {
-        ...recordOwnershipWhere(actor),
+        ...recordOwnershipWhere(actor, semester),
         ...(subjectEnrollmentId ? { subjectEnrollmentId } : {}),
+        ...(range?.from || range?.to ? { classSession: { sessionDate } } : {}),
       };
       const grouped = await database.attendanceRecord.groupBy({
         by: ["subjectEnrollmentId", "status"],
         where,
         _count: { _all: true },
       });
-      const recordedIds = grouped.map(({ subjectEnrollmentId: id }) => id);
+      // The subject list and the summary use the same semester context, so a
+      // selected historical semester shows its own subjects and percentages.
       const contexts = await database.subjectEnrollment.findMany({
         where: {
-          ...(subjectEnrollmentId
-            ? {
-                id: subjectEnrollmentId,
-                ...enrollmentOwnershipWhere(actor),
-              }
-            : {
-                OR: [
-                  {
-                    id: { in: recordedIds },
-                    ...enrollmentOwnershipWhere(actor),
-                  },
-                  {
-                    status: { in: ["REGISTERED", "AUDIT"] },
-                    termRegistration: {
-                      status: "REGISTERED",
-                      studentEnrollment: {
-                        studentProfileId: actor.studentProfileId,
-                        status: "ACTIVE",
-                      },
-                    },
-                  },
-                ],
-              }),
+          ...visibleEnrollmentWhere(actor),
+          ...(subjectEnrollmentId ? { id: subjectEnrollmentId } : {}),
+          ...semesterWhere(semester),
         },
         include: subjectContextInclude,
         orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       });
-      const options = contexts.flatMap((context) => {
-        const option = mapSubjectContext(context, false);
-        return option ? [option] : [];
-      });
+      const options = contexts.map(mapSubjectContext);
       const recordCounts: AttendanceStatusCount[] = grouped.map((record) => ({
         subjectEnrollmentId: record.subjectEnrollmentId,
         status: record.status,
@@ -369,15 +358,18 @@ export function createAttendanceRepository(
     },
 
     async createRecord(actor, input: CreateAttendanceInput) {
+      if (options.isSelectionPending && (await options.isSelectionPending(actor))) {
+        throw new AttendanceSelectionPendingError();
+      }
+
       return database.$transaction(async (transaction) => {
         const context = await findEligibleSubject(
           transaction,
           actor,
           input.subjectEnrollmentId,
         );
-        assertSessionDateInContext(context, input.sessionDate);
         const courseOfferingId = context.courseOfferingId;
-        const sessionDate = dateValue(input.sessionDate);
+        const sessionDate = attendanceDateValue(input.sessionDate);
         const startTime = timeValue(input.startTime);
         const endTime = timeValue(input.endTime);
         const session = await transaction.classSession.upsert({
@@ -401,6 +393,15 @@ export function createAttendanceRepository(
         if (session.status === "CANCELLED") {
           throw new AttendanceSessionCancelledError();
         }
+
+        const duplicate = await transaction.attendanceRecord.findFirst({
+          where: {
+            subjectEnrollmentId: input.subjectEnrollmentId,
+            classSessionId: session.id,
+          },
+          select: { id: true },
+        });
+        if (duplicate) throw new DuplicateAttendanceError();
 
         const record = await transaction.attendanceRecord.create({
           data: {

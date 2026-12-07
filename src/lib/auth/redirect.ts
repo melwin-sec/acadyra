@@ -3,7 +3,7 @@ const allowedExactPaths = new Set(["/app", "/onboarding/student"]);
 
 export function safeLocalRedirect(
   value: unknown,
-  fallback = "/app",
+  fallback = "/app/attendance",
 ): string {
   if (
     typeof value !== "string" ||

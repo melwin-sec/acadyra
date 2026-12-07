@@ -1,22 +1,65 @@
 import "server-only";
 
-import type { RoleName } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { prisma } from "../prisma";
 import { createSupabaseServerClient } from "../supabase/server";
-import { hasAnyRole } from "./authorization";
 
 const accountInclude = {
-  studentProfile: true,
-  roles: { include: { role: true } },
-} as const;
+  studentProfile: {
+    include: {
+      enrollments: {
+        where: { status: "ACTIVE" },
+        take: 1,
+        include: {
+          registrations: {
+            where: { status: "REGISTERED" },
+            take: 1,
+            include: {
+              subjectEnrollments: {
+                where: { status: { in: ["REGISTERED", "AUDIT"] } },
+                take: 1,
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.UserInclude;
 
 export async function getAuthenticatedAccount() {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.getClaims();
+  let result: Awaited<ReturnType<typeof supabase.auth.getClaims>>;
+
+  try {
+    result = await supabase.auth.getClaims();
+  } catch (error) {
+    console.warn("Supabase session verification failed for an account lookup.", {
+      name: error instanceof Error ? error.name : typeof error,
+      code:
+        typeof error === "object" && error !== null && "code" in error
+          ? String(error.code)
+          : undefined,
+    });
+    return null;
+  }
+
+  const { data, error } = result;
+
+  if (error) {
+    console.warn("Supabase session verification returned an account lookup error.", {
+      name: error instanceof Error ? error.name : typeof error,
+      code:
+        typeof error === "object" && error !== null && "code" in error
+          ? String(error.code)
+          : undefined,
+    });
+    return null;
+  }
   const authId = data?.claims?.sub;
 
-  if (error || typeof authId !== "string") {
+  if (typeof authId !== "string") {
     return null;
   }
 
@@ -34,17 +77,12 @@ export async function requireAuthenticatedAccount() {
 
 export async function requireStudentAccount() {
   const account = await requireAuthenticatedAccount();
-  if (!account.studentProfile) redirect("/onboarding/student");
-  return account;
-}
-
-export async function requireRole(...allowedRoles: RoleName[]) {
-  const account = await requireAuthenticatedAccount();
-  const assignedRoles = account.roles.map(({ role }) => role.name);
-
-  if (!hasAnyRole(assignedRoles, allowedRoles)) {
-    redirect("/app");
-  }
-
+  const hasSubjectEnrollment =
+    account.studentProfile?.enrollments.some((enrollment) =>
+      enrollment.registrations.some(
+        (registration) => registration.subjectEnrollments.length > 0,
+      ),
+    ) ?? false;
+  if (!hasSubjectEnrollment) redirect("/onboarding/student");
   return account;
 }

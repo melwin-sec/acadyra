@@ -33,15 +33,20 @@ model User {
 }
 
 model StudentProfile {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @unique @map("user_id") @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  branchId        String?  @map("branch_id") @db.Uuid
+  currentSemester Int?     @map("current_semester")
+  studentGroup    String?  @map("student_group") @db.VarChar(8)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user        User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branch      Branch?             @relation("StudentProfileBranch", fields: [branchId], references: [id], onDelete: Restrict)
   enrollments StudentEnrollment[]
   timetables  Timetable[]
 
+  @@index([branchId, studentGroup])
   @@map("student_profiles")
 }
 
@@ -103,7 +108,7 @@ model Programme {
   code         String
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  university  University          @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  university  University            @relation(fields: [universityId], references: [id], onDelete: Restrict)
   enrollments StudentEnrollment[]
   curricula   ProgrammeCurriculum[]
 
@@ -119,6 +124,8 @@ model Branch {
 
   curricula   Curriculum[]
   enrollments StudentEnrollment[]
+  profiles    StudentProfile[]    @relation("StudentProfileBranch")
+  subjects    Subject[]
 
   @@map("branches")
 }
@@ -138,14 +145,21 @@ model Regulation {
 }
 
 model Subject {
-  id        String   @id @default(uuid()) @db.Uuid
-  code      String   @unique
-  name      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id          String   @id @default(uuid()) @db.Uuid
+  branchId    String?  @map("branch_id") @db.Uuid
+  semester    Int?
+  code        String
+  name        String
+  provisional Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   curriculumSubjects CurriculumSubject[]
+  choiceOptions      CurriculumChoiceOption[]
   offerings          CourseOffering[]
+  branch             Branch?                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
+  @@unique([branchId, semester, code])
+  @@index([branchId, semester])
   @@map("subjects")
 }
 
@@ -165,12 +179,13 @@ model Curriculum {
   createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  regulation  Regulation          @relation(fields: [regulationId], references: [id], onDelete: Restrict)
-  branch      Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  subjects    CurriculumSubject[]
-  programmes  ProgrammeCurriculum[]
-  enrollments StudentEnrollment[]
-  timetables  Timetable[]
+  regulation   Regulation              @relation(fields: [regulationId], references: [id], onDelete: Restrict)
+  branch       Branch                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  subjects     CurriculumSubject[]
+  choiceGroups CurriculumChoiceGroup[]
+  programmes   ProgrammeCurriculum[]
+  enrollments  StudentEnrollment[]
+  timetables   Timetable[]
 
   @@unique([regulationId, branchId, version])
   @@index([status, publishedAt])
@@ -191,12 +206,20 @@ model ProgrammeCurriculum {
 }
 
 model CurriculumSubject {
-  id           String  @id @default(uuid()) @db.Uuid
-  curriculumId String  @map("curriculum_id") @db.Uuid
-  subjectId    String  @map("subject_id") @db.Uuid
-  semester     Int
-  credits      Decimal @db.Decimal(4, 1)
-  isMandatory  Boolean @default(true) @map("is_mandatory")
+  id                String                  @id @default(uuid()) @db.Uuid
+  curriculumId      String                  @map("curriculum_id") @db.Uuid
+  subjectId         String                  @map("subject_id") @db.Uuid
+  semester          Int
+  credits           Decimal                 @db.Decimal(4, 1)
+  isMandatory       Boolean                 @default(true) @map("is_mandatory")
+  slot              String?                 @map("slot")
+  courseType        String?                 @map("course_type")
+  courseCategory    String?                 @map("course_category")
+  lectureHours      Int?                    @map("lecture_hours")
+  tutorialHours     Int?                    @map("tutorial_hours")
+  practicalHours    Int?                    @map("practical_hours")
+  projectHours      Int?                    @map("project_hours")
+  publicationStatus CurriculumContentStatus @default(DRAFT) @map("publication_status")
 
   curriculum Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
   subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
@@ -204,6 +227,79 @@ model CurriculumSubject {
   @@unique([curriculumId, subjectId])
   @@index([curriculumId, semester])
   @@map("curriculum_subjects")
+}
+
+enum CurriculumContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum CurriculumChoiceKind {
+  COMMON_SLOT
+  ELECTIVE
+  PATHWAY
+  OPTIONAL
+}
+
+enum CreditValueKind {
+  FIXED
+  CONDITIONAL
+  VARIABLE
+  UNAVAILABLE
+}
+
+model CurriculumChoiceGroup {
+  id                String                  @id @default(uuid()) @db.Uuid
+  curriculumId      String                  @map("curriculum_id") @db.Uuid
+  semester          Int
+  slot              String?
+  code              String?                 @map("code")
+  name              String
+  kind              CurriculumChoiceKind
+  minimumSelections Int                     @default(1) @map("minimum_selections")
+  maximumSelections Int                     @default(1) @map("maximum_selections")
+  creditValueKind   CreditValueKind         @default(UNAVAILABLE) @map("credit_value_kind")
+  credits           Decimal?                @db.Decimal(4, 1)
+  minimumCredits    Decimal?                @map("minimum_credits") @db.Decimal(4, 1)
+  maximumCredits    Decimal?                @map("maximum_credits") @db.Decimal(4, 1)
+  courseType        String?                 @map("course_type")
+  courseCategory    String?                 @map("course_category")
+  lectureHours      Int?                    @map("lecture_hours")
+  tutorialHours     Int?                    @map("tutorial_hours")
+  practicalHours    Int?                    @map("practical_hours")
+  projectHours      Int?                    @map("project_hours")
+  publicationStatus CurriculumContentStatus @default(DRAFT) @map("publication_status")
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  curriculum Curriculum               @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
+  options    CurriculumChoiceOption[]
+
+  @@unique([curriculumId, semester, code])
+  @@index([curriculumId, semester, publicationStatus])
+  @@map("curriculum_choice_groups")
+}
+
+model CurriculumChoiceOption {
+  id                String                  @id @default(uuid()) @db.Uuid
+  choiceGroupId     String                  @map("choice_group_id") @db.Uuid
+  subjectId         String?                 @map("subject_id") @db.Uuid
+  sourceCode        String?                 @map("source_code")
+  label             String?
+  creditValueKind   CreditValueKind         @default(UNAVAILABLE) @map("credit_value_kind")
+  credits           Decimal?                @db.Decimal(4, 1)
+  minimumCredits    Decimal?                @map("minimum_credits") @db.Decimal(4, 1)
+  maximumCredits    Decimal?                @map("maximum_credits") @db.Decimal(4, 1)
+  publicationStatus CurriculumContentStatus @default(DRAFT) @map("publication_status")
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  choiceGroup CurriculumChoiceGroup @relation(fields: [choiceGroupId], references: [id], onDelete: Restrict)
+  subject     Subject?              @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([choiceGroupId, subjectId])
+  @@index([subjectId])
+  @@map("curriculum_choice_options")
 }
 
 // ===== Student enrollment =====
@@ -234,9 +330,9 @@ model AcademicTerm {
 model StudentEnrollment {
   id               String           @id @default(uuid()) @db.Uuid
   studentProfileId String           @map("student_profile_id") @db.Uuid
-  universityId     String           @map("university_id") @db.Uuid
-  collegeId        String           @map("college_id") @db.Uuid
-  programmeId      String           @map("programme_id") @db.Uuid
+  universityId     String?          @map("university_id") @db.Uuid
+  collegeId        String?          @map("college_id") @db.Uuid
+  programmeId      String?          @map("programme_id") @db.Uuid
   branchId         String           @map("branch_id") @db.Uuid
   curriculumId     String?          @map("curriculum_id") @db.Uuid
   admissionNo      String           @map("admission_no")
@@ -247,9 +343,9 @@ model StudentEnrollment {
   updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   studentProfile StudentProfile            @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
-  university     University                @relation(fields: [universityId], references: [id], onDelete: Restrict)
-  college        College                   @relation(fields: [collegeId], references: [id], onDelete: Restrict)
-  programme      Programme                 @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  university     University?               @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  college        College?                  @relation(fields: [collegeId], references: [id], onDelete: Restrict)
+  programme      Programme?                @relation(fields: [programmeId], references: [id], onDelete: Restrict)
   branch         Branch                    @relation(fields: [branchId], references: [id], onDelete: Restrict)
   curriculum     Curriculum?               @relation(fields: [curriculumId], references: [id], onDelete: Restrict)
   registrations  StudentTermRegistration[]

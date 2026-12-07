@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -12,15 +13,50 @@ import type {
   AttendanceErrorResponse,
   AttendanceListResponse,
   AttendanceRecordView,
+  AttendanceSubjectCatalogResponse,
   AttendanceSubjectOption,
   AttendanceSummary,
 } from "@/lib/attendance/api-contract";
+import {
+  formatAttendanceDate,
+  localToday,
+} from "@/lib/attendance/attendance-date";
 
 interface ApiData {
   subjects: AttendanceSubjectOption[];
+  semesters: number[];
   records: AttendanceRecordView[];
   summary: AttendanceSummary;
   nextCursor: string | null;
+}
+
+export interface AttendanceFilters {
+  semester: string;
+  subjectEnrollmentId: string;
+  from: string;
+  to: string;
+}
+
+const emptyFilters: AttendanceFilters = {
+  semester: "",
+  subjectEnrollmentId: "",
+  from: "",
+  to: "",
+};
+
+function filtersQuery(
+  filters: AttendanceFilters,
+  includeLimit = true,
+): string {
+  const params = new URLSearchParams();
+  if (filters.semester) params.set("semester", filters.semester);
+  if (filters.subjectEnrollmentId) {
+    params.set("subjectEnrollmentId", filters.subjectEnrollmentId);
+  }
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
+  if (includeLimit) params.set("limit", "100");
+  return params.toString();
 }
 
 interface EntryErrors {
@@ -50,15 +86,6 @@ function statusLabel(status: AttendanceApiStatus): string {
   return status[0].toUpperCase() + status.slice(1);
 }
 
-function formatDate(value: string): string {
-  return new Date(`${value}T00:00:00.000Z`).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 async function readError(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as AttendanceErrorResponse;
@@ -68,12 +95,26 @@ async function readError(response: Response): Promise<string> {
   }
 }
 
-async function loadAttendance(signal?: AbortSignal): Promise<ApiData> {
+async function loadAttendance(
+  filters: AttendanceFilters,
+  signal?: AbortSignal,
+): Promise<ApiData> {
+  const subjectParams = new URLSearchParams();
+  if (filters.semester) subjectParams.set("semester", filters.semester);
   const [subjectsResponse, recordsResponse, summaryResponse] =
     await Promise.all([
-      fetch("/api/v1/attendance/subjects", { cache: "no-store", signal }),
-      fetch("/api/v1/attendance?limit=100", { cache: "no-store", signal }),
-      fetch("/api/v1/attendance/summary", { cache: "no-store", signal }),
+      fetch(`/api/v1/attendance/subjects?${subjectParams.toString()}`, {
+        cache: "no-store",
+        signal,
+      }),
+      fetch(`/api/v1/attendance?${filtersQuery(filters)}`, {
+        cache: "no-store",
+        signal,
+      }),
+      fetch(`/api/v1/attendance/summary?${filtersQuery(filters, false)}`, {
+        cache: "no-store",
+        signal,
+      }),
     ]);
 
   for (const response of [
@@ -85,7 +126,7 @@ async function loadAttendance(signal?: AbortSignal): Promise<ApiData> {
   }
 
   const subjects =
-    (await subjectsResponse.json()) as AttendanceListResponse<AttendanceSubjectOption>;
+    (await subjectsResponse.json()) as AttendanceSubjectCatalogResponse;
   const records =
     (await recordsResponse.json()) as AttendanceListResponse<AttendanceRecordView>;
   const summary =
@@ -93,6 +134,7 @@ async function loadAttendance(signal?: AbortSignal): Promise<ApiData> {
 
   return {
     subjects: subjects.data,
+    semesters: subjects.meta.semesters,
     records: records.data,
     summary: summary.data,
     nextCursor: records.meta.nextCursor ?? null,
@@ -119,6 +161,127 @@ function Counts({ counts }: { counts: AttendanceCounts }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+function AttendanceFilterBar({
+  subjects,
+  semesters,
+  filters,
+  onChange,
+}: {
+  subjects: readonly AttendanceSubjectOption[];
+  semesters: readonly number[];
+  filters: AttendanceFilters;
+  onChange: (filters: AttendanceFilters) => void;
+}) {
+  const active =
+    filters.semester !== "" ||
+    filters.subjectEnrollmentId !== "" ||
+    filters.from !== "" ||
+    filters.to !== "";
+
+  return (
+    <Card>
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label
+              htmlFor="attendance-filter-semester"
+              className="mb-1.5 block text-sm font-medium text-brand-navy"
+            >
+              Semester
+            </label>
+            <select
+              id="attendance-filter-semester"
+              value={filters.semester}
+              onChange={(event) =>
+                onChange({
+                  ...filters,
+                  semester: event.target.value,
+                  subjectEnrollmentId: "",
+                })
+              }
+              className="min-h-11 w-full rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm text-foreground"
+            >
+              <option value="">Current semester</option>
+              {semesters.map((semester) => (
+                <option key={semester} value={String(semester)}>
+                  Semester {semester}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-48 flex-1">
+            <label
+              htmlFor="attendance-filter-subject"
+              className="mb-1.5 block text-sm font-medium text-brand-navy"
+            >
+              Subject
+            </label>
+            <select
+              id="attendance-filter-subject"
+              value={filters.subjectEnrollmentId}
+              onChange={(event) =>
+                onChange({ ...filters, subjectEnrollmentId: event.target.value })
+              }
+              className="min-h-11 w-full rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm text-foreground"
+            >
+              <option value="">All subjects</option>
+              {subjects.map((subject) => (
+                <option
+                  key={subject.subjectEnrollmentId}
+                  value={subject.subjectEnrollmentId}
+                >
+                  {subject.subjectCode} · {subject.subjectName}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="attendance-filter-from"
+              className="mb-1.5 block text-sm font-medium text-brand-navy"
+            >
+              From
+            </label>
+            <input
+              id="attendance-filter-from"
+              type="date"
+              value={filters.from}
+              onChange={(event) =>
+                onChange({ ...filters, from: event.target.value })
+              }
+              className="min-h-11 rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm text-foreground"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="attendance-filter-to"
+              className="mb-1.5 block text-sm font-medium text-brand-navy"
+            >
+              To
+            </label>
+            <input
+              id="attendance-filter-to"
+              type="date"
+              value={filters.to}
+              onChange={(event) => onChange({ ...filters, to: event.target.value })}
+              className="min-h-11 rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm text-foreground"
+            />
+          </div>
+          {active ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onChange(emptyFilters)}
+            >
+              Clear filters
+            </Button>
+          ) : null}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -296,6 +459,7 @@ function AttendanceEntryForm({
                   id="attendance-session-date"
                   type="date"
                   required
+                  max={localToday()}
                   value={sessionDate}
                   onChange={(event) => setSessionDate(event.target.value)}
                   aria-invalid={Boolean(errors.sessionDate)}
@@ -445,6 +609,7 @@ function SubjectAttendanceList({
                     </div>
                     <Badge variant="neutral">
                       {subject.counts.totalRecordedClasses} recorded
+                      {subject.active ? "" : " · dropped"}
                     </Badge>
                   </div>
                   <p className="text-3xl font-semibold tabular-nums text-brand-navy">
@@ -521,7 +686,7 @@ function AttendanceHistory({
                       {record.subjectCode} · {record.subjectName}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {record.academicTermName} · {formatDate(record.sessionDate)} ·{" "}
+                      {record.academicTermName} · {formatAttendanceDate(record.sessionDate)} ·{" "}
                       {record.startTime}–{record.endTime}
                     </p>
                     <p className="mt-1 text-xs text-muted">
@@ -597,9 +762,15 @@ function AttendanceHistory({
   );
 }
 
-export function AttendanceDashboard() {
+export function AttendanceDashboard({
+  pendingSelection = false,
+}: {
+  /** The current semester still has an unfilled required subject choice. */
+  pendingSelection?: boolean;
+} = {}) {
   const [data, setData] = useState<ApiData>({
     subjects: [],
+    semesters: [],
     records: [],
     summary: emptySummary,
     nextCursor: null,
@@ -610,16 +781,23 @@ export function AttendanceDashboard() {
   const [busyRecordId, setBusyRecordId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [activeView, setActiveView] = useState<"mark" | "view">(
+    pendingSelection ? "view" : "mark",
+  );
+  const [filters, setFilters] = useState<AttendanceFilters>(emptyFilters);
 
-  const refresh = useCallback(async (signal?: AbortSignal) => {
-    const next = await loadAttendance(signal);
-    setData(next);
-  }, []);
+  const refresh = useCallback(
+    async (signal?: AbortSignal) => {
+      const next = await loadAttendance(filters, signal);
+      setData(next);
+    },
+    [filters],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    void loadAttendance(controller.signal)
+    void loadAttendance(filters, controller.signal)
       .then((next) => {
         if (!active) return;
         setData(next);
@@ -642,7 +820,7 @@ export function AttendanceDashboard() {
       active = false;
       controller.abort();
     };
-  }, []);
+  }, [filters]);
 
   async function submit(
     path: string,
@@ -728,10 +906,12 @@ export function AttendanceDashboard() {
     setLoadingMore(true);
     setError("");
     try {
-      const response = await fetch(
-        `/api/v1/attendance?limit=100&cursor=${encodeURIComponent(data.nextCursor)}`,
-        { cache: "no-store" },
-      );
+      const params = new URLSearchParams(filtersQuery(filters, false));
+      params.set("limit", "100");
+      params.set("cursor", data.nextCursor);
+      const response = await fetch(`/api/v1/attendance?${params.toString()}`, {
+        cache: "no-store",
+      });
       if (!response.ok) throw new Error(await readError(response));
       const page =
         (await response.json()) as AttendanceListResponse<AttendanceRecordView>;
@@ -755,8 +935,54 @@ export function AttendanceDashboard() {
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
         title="Attendance"
-        description="Record and review attendance for your enrolled subjects."
+        description="Mark a class or review the attendance you have saved."
+        actions={
+          pendingSelection ? undefined : (
+            <div
+              role="group"
+              aria-label="Attendance task"
+              className="flex rounded-[var(--radius-button)] border border-border bg-surface p-1"
+            >
+              <Button
+                type="button"
+                variant={activeView === "mark" ? "primary" : "outline"}
+                aria-pressed={activeView === "mark"}
+                onClick={() => setActiveView("mark")}
+              >
+                Mark attendance
+              </Button>
+              <Button
+                type="button"
+                variant={activeView === "view" ? "primary" : "outline"}
+                aria-pressed={activeView === "view"}
+                onClick={() => setActiveView("view")}
+              >
+                View attendance
+              </Button>
+            </div>
+          )
+        }
       />
+      {pendingSelection ? (
+        <div
+          role="status"
+          className="rounded-[var(--radius-card)] border border-brand-indigo/30 bg-brand-indigo/5 p-4 text-sm leading-6 text-brand-navy"
+        >
+          <p className="font-medium">
+            Finish your current semester subject choices to mark attendance.
+          </p>
+          <p className="mt-1 text-muted">
+            Your saved attendance and earlier semesters are still available
+            below.{" "}
+            <Link
+              href="/app/subjects"
+              className="font-medium text-brand-indigo underline underline-offset-2"
+            >
+              Complete subject selection
+            </Link>
+          </p>
+        </div>
+      ) : null}
       {error ? (
         <div
           role="alert"
@@ -792,21 +1018,32 @@ export function AttendanceDashboard() {
         </p>
       ) : (
         <>
-          <AttendanceSummaryCard summary={data.summary} />
-          <SubjectAttendanceList summary={data.summary} />
-          <AttendanceEntryForm
-            subjects={data.subjects}
-            busy={saving}
-            onCreate={createRecord}
-          />
-          <AttendanceHistory
-            records={data.records}
-            nextCursor={data.nextCursor}
-            loadingMore={loadingMore}
-            onLoadMore={() => void loadMoreRecords()}
-            busyRecordId={busyRecordId}
-            onUpdate={updateRecord}
-          />
+          {activeView === "mark" && !pendingSelection ? (
+            <AttendanceEntryForm
+              subjects={data.subjects.filter((subject) => subject.active)}
+              busy={saving}
+              onCreate={createRecord}
+            />
+          ) : (
+            <>
+              <AttendanceFilterBar
+                subjects={data.subjects}
+                semesters={data.semesters}
+                filters={filters}
+                onChange={setFilters}
+              />
+              <AttendanceSummaryCard summary={data.summary} />
+              <SubjectAttendanceList summary={data.summary} />
+              <AttendanceHistory
+                records={data.records}
+                nextCursor={data.nextCursor}
+                loadingMore={loadingMore}
+                onLoadMore={() => void loadMoreRecords()}
+                busyRecordId={busyRecordId}
+                onUpdate={updateRecord}
+              />
+            </>
+          )}
         </>
       )}
     </div>

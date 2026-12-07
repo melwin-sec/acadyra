@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/patch-opennext-windows-symlinks.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -10,8 +11,12 @@
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:migrate": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy"
+    "db:migrate": "node scripts/assert-local-migration-database.mjs && prisma migrate dev",
+    "db:migrate:deploy": "node scripts/assert-local-migration-database.mjs && prisma migrate deploy",
+    "db:migrate:status": "node scripts/assert-local-migration-database.mjs && prisma migrate status",
+    "db:seed:cse": "node scripts/seed-cse-catalogue.mjs",
+    "db:seed:cse:apply": "node scripts/seed-cse-catalogue.mjs --apply",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -25,6 +30,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.12",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -34,7 +40,8 @@
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "4.148.0"
   },
   "overrides": {
     "@prisma/config": {

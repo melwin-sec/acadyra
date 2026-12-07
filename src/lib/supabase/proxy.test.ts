@@ -105,7 +105,7 @@ describe("updateSupabaseSession", () => {
     ).toBe(0);
   });
 
-  it("does not suppress unexpected auth verification failures", async () => {
+  it("fails closed without clearing a session on provider verification failures", async () => {
     const client = createAuthClient();
     const authError = Object.assign(new Error("internal auth detail"), {
       name: "AuthApiError",
@@ -114,22 +114,21 @@ describe("updateSupabaseSession", () => {
     client.auth.getClaims.mockResolvedValue({ data: null, error: authError });
     createServerClientMock.mockReturnValue(client as never);
 
-    await expect(updateSupabaseSession(createRequest())).rejects.toThrow(
-      "Unable to verify the Supabase session",
-    );
+    const result = await updateSupabaseSession(createRequest());
+    expect(result.claims).toBeNull();
     expect(client.auth.signOut).not.toHaveBeenCalled();
   });
 
-  it("sanitizes unexpected thrown verification errors", async () => {
+  it("handles thrown verification errors without an unhandled proxy exception", async () => {
     const client = createAuthClient();
     client.auth.getClaims.mockRejectedValue(
       new Error("internal verification detail"),
     );
     createServerClientMock.mockReturnValue(client as never);
 
-    await expect(updateSupabaseSession(createRequest())).rejects.toThrow(
-      "Unable to verify the Supabase session",
-    );
+    const result = await updateSupabaseSession(createRequest());
+    expect(result.claims).toBeNull();
+    expect(client.auth.signOut).not.toHaveBeenCalled();
   });
 
   it("persists refreshed cookies and cache headers on the proxy response", async () => {

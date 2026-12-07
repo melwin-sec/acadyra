@@ -11,6 +11,8 @@ export interface AttendanceSubjectOption {
   termStartsOn: string;
   termEndsOn: string;
   semester: number | null;
+  /** False when the student dropped the subject but its history is kept. */
+  active: boolean;
 }
 
 export interface AttendanceRecordView {
@@ -51,6 +53,18 @@ export interface AttendanceListResponse<T> {
   meta: {
     count: number;
     nextCursor?: string | null;
+  };
+}
+
+/**
+ * Subjects come back with every semester the student has attendance data for,
+ * so the viewer can offer a semester filter without a second request.
+ */
+export interface AttendanceSubjectCatalogResponse {
+  data: AttendanceSubjectOption[];
+  meta: {
+    count: number;
+    semesters: number[];
   };
 }
 

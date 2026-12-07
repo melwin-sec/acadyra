@@ -39,6 +39,16 @@ function isRetryableAuthError(error: unknown): boolean {
   return error instanceof Error && error.name === "AuthRetryableFetchError";
 }
 
+function logVerificationFailure(error: unknown): void {
+  console.warn("Supabase session verification is temporarily unavailable.", {
+    name: error instanceof Error ? error.name : typeof error,
+    code:
+      typeof error === "object" && error !== null && "code" in error
+        ? String(error.code)
+        : undefined,
+  });
+}
+
 async function clearInvalidSession(
   supabase: ReturnType<typeof createServerClient>,
 ): Promise<void> {
@@ -87,15 +97,21 @@ export async function updateSupabaseSession(request: NextRequest) {
 
   try {
     result = await supabase.auth.getClaims();
-  } catch {
-    throw new Error("Unable to verify the Supabase session");
+  } catch (error) {
+    if (isInvalidSessionError(error)) {
+      await clearInvalidSession(supabase);
+    } else {
+      logVerificationFailure(error);
+    }
+    return { response, claims: null };
   }
 
   const { data, error } = result;
 
   if (error) {
     if (!isInvalidSessionError(error)) {
-      throw new Error("Unable to verify the Supabase session");
+      logVerificationFailure(error);
+      return { response, claims: null };
     }
 
     await clearInvalidSession(supabase);

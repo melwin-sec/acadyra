@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app/app-shell";
-import { AppPreferencesProvider } from "@/components/app/app-preferences";
 import { requireStudentAccount } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
@@ -22,11 +21,9 @@ async function AuthenticatedStudentWorkspace({
   const account = await requireStudentAccount();
 
   return (
-    <AppPreferencesProvider>
-      <AppShell accountEmail={account.email} accountName={account.name}>
-        {children}
-      </AppShell>
-    </AppPreferencesProvider>
+    <AppShell accountEmail={account.email} accountName={account.name}>
+      {children}
+    </AppShell>
   );
 }
 

@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     (pathname === "/login" || pathname === "/signup")
   ) {
     return copySessionResponse(
-      NextResponse.redirect(new URL("/app", request.url)),
+      NextResponse.redirect(new URL("/app/attendance", request.url)),
       response,
     );
   }

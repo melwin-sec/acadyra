@@ -12,10 +12,26 @@ export class AttendanceSessionCancelledError extends Error {
   }
 }
 
-export class AttendanceDateOutsideEnrollmentError extends Error {
+export class AttendanceFutureDateError extends Error {
   constructor() {
-    super("The session date is outside the academic term or enrollment.");
-    this.name = "AttendanceDateOutsideEnrollmentError";
+    super("Attendance cannot be recorded for a future date.");
+    this.name = "AttendanceFutureDateError";
+  }
+}
+
+export class DuplicateAttendanceError extends Error {
+  constructor() {
+    super("Attendance is already recorded for this subject, date and period.");
+    this.name = "DuplicateAttendanceError";
+  }
+}
+
+export class AttendanceSelectionPendingError extends Error {
+  constructor() {
+    super(
+      "Finish your current semester subject choices before marking attendance.",
+    );
+    this.name = "AttendanceSelectionPendingError";
   }
 }
 

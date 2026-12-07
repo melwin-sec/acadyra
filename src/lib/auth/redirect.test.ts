@@ -24,10 +24,12 @@ describe("safeLocalRedirect", () => {
     "/login",
     null,
   ])("rejects unsafe redirect %s", (value) => {
-    expect(safeLocalRedirect(value)).toBe("/app");
+    expect(safeLocalRedirect(value)).toBe("/app/attendance");
   });
 
-  it("uses /app as the default for invalid destinations", () => {
-    expect(safeLocalRedirect("https://attacker.example", "/app")).toBe("/app");
+  it("uses attendance as the default for invalid destinations", () => {
+    expect(safeLocalRedirect("https://attacker.example")).toBe(
+      "/app/attendance",
+    );
   });
 });

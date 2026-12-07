@@ -5,6 +5,7 @@ import { getAuthenticatedAccount } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { createAttendanceHandlers } from "./api-handlers";
 import { createAttendanceRepository } from "./api-repository";
+import { hasPendingAttendanceSelection } from "./selection-guard";
 
 const handlers = createAttendanceHandlers(async () => {
   const account = await getAuthenticatedAccount();
@@ -16,9 +17,12 @@ const handlers = createAttendanceHandlers(async () => {
     actor: {
       userId: account.id,
       studentProfileId: account.studentProfile.id,
+      currentSemester: account.studentProfile.currentSemester,
     },
   };
-}, createAttendanceRepository(prisma));
+}, createAttendanceRepository(prisma, {
+  isSelectionPending: hasPendingAttendanceSelection,
+}));
 
 async function requestTime<T>(
   handler: () => Promise<T>,

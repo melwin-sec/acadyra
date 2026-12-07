@@ -1,5 +1,5 @@
-import { StudentDashboard } from "@/components/app/dashboard/student-dashboard";
+import { redirect } from "next/navigation";
 
 export default function StudentOverviewPage() {
-  return <StudentDashboard />;
+  redirect("/app/attendance");
 }
