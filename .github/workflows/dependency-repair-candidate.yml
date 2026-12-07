@@ -1,0 +1,40 @@
+name: Dependency repair candidate
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/ci-dependency-remediation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Regenerate lockfile with targeted security upgrades
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact @opennextjs/cloudflare@1.20.20 wrangler@4.171.1
+          npm audit fix --package-lock-only --ignore-scripts
+      - name: Preserve candidate manifest and lockfile for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dependency-repair-candidate
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Verify reproducible clean install
+        run: npm ci
+      - name: Verify security threshold
+        run: npm audit --audit-level=high
