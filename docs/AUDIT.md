@@ -13,3 +13,12 @@ This is a targeted evidence-based backlog, not a comprehensive security assessme
 | AUD-007 | Informational / open | `.env.example` describes a Supabase migration URL; guarded migration scripts reject Supabase hosts. | Template and local safety instructions differ in intended environment. Clarify without exposing secrets or weakening the guard. | Review setup instructions and test guard with local and rejected host fixtures. |
 
 No critical defect was confirmed by this limited inspection. Further review may identify additional issues.
+
+| ID | Severity / status | Evidence | Impact and remediation | Verification |
+| --- | --- | --- | --- | --- |
+| AUD-008 | High / confirmed gap, open | `prisma/schema.prisma` and `src/lib/attendance/attendance-summary.ts` have no baseline/cutoff model. | Ongoing-semester totals cannot be represented; design auditable reconciliation. | Baseline, cutoff overlap, correction and ownership tests. |
+| AUD-009 | Medium / confirmed mismatch, open | `AttendanceStatus` has PRESENT/ABSENT/LATE/EXCUSED; `ClassSession.status` has CANCELLED; API mutations accept present/absent. | Student cancellation is unavailable; preserve legacy status semantics. | Cancellation, legacy, concurrent correction and bulk tests. |
+| AUD-010 | Medium / confirmed gap, open | `save-student-profile.ts` changes semester and preserves enrollment; no explicit semester archive instance. | Repeated semesters and baseline/timetable isolation are not established. | Explicit transition, history, idempotency and S8 tests. |
+| AUD-011 | Medium / unverified control, open | Ownership predicates in `api-repository.ts`; unit tests exist. | Integration/IDOR resistance needs independent verification. | Cross-student GET/POST/PATCH and concurrent requests. |
+| AUD-012 | Medium / unverified control, open | No application rate limiter found in auth/attendance handlers. | Abuse resilience depends on provider/infrastructure configuration. | Inspect deployed controls and test authorized bounded traffic. |
+| AUD-013 | Medium / confirmed coverage gap, open | Timetable models exist in schema; current tree has no timetable routes or UI. | Schedule and leave planning are unavailable despite tables. | Owner-scoped CRUD, exception, date and integration tests. |

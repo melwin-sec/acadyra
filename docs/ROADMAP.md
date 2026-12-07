@@ -1,16 +1,21 @@
 # Roadmap
 
-Each phase depends on acceptance of the prior relevant phase and product-owner prioritization.
+Each task needs ownership and data-preservation review. Human approval is required for merge, major architecture, destructive actions, production changes and sensitive permissions. Reuse current components and relations where safe; see [gap analysis](GAP-ANALYSIS.md) for evidence and [attendance contract](ATTENDANCE-LOGIC.md) for fixtures.
 
-1. **Engineering and CI foundation:** PR #4 reviewed and merged; three required jobs pass on the merge candidate and branch protection is verified.
-2. **Core audit remediation:** triage `AUDIT.md`; resolve or explicitly accept each high-severity item with tests and owner.
-3. **CSE attendance validation:** validate source, group/semester selections, registration, ownership, save/correction and history with local end-to-end tests and documented results.
-4. **Department expansion:** for ECE, EEE, Civil and Mechanical separately, obtain sources, resolve alternatives, validate every supported semester and enable only tested combinations.
-5. **Attendance intelligence:** approve calculation rules and privacy boundaries; test calculations and explain results against fixtures.
-6. **Account management and privacy:** approve retention, export and deletion rules; verify authorization and operational handling end to end.
-7. **UI/UX refinement:** test core workflows at mobile and desktop widths, keyboard navigation, errors and accessibility.
-8. **Security and performance hardening:** threat model and remediate confirmed findings; measure query and load behavior under agreed targets.
-9. **Production infrastructure:** approve hosting, secrets, backups, observability and recovery; test a release and migration plan in staging.
-10. **End-to-end release validation:** execute approved regression, browser, security and recovery checks against a production-like environment.
-11. **Production launch:** product owner approves release and migration; record deployment and rollback readiness.
-12. **Continuous maintenance:** monitor incidents, dependency advisories, backups and source changes; assign ownership and review cadence.
+| Task | Objective / scope | Dependencies and reuse | Tests and acceptance / approval |
+| --- | --- | --- | --- |
+| DEV-001 | CI and security foundation; previously validated, integration unverified. | PR #4, existing CI. | Three jobs on merge candidate; verify protection; human merge approval. |
+| DEV-002 | AI operating system; committed, integration pending. | DEV-001, documentation branch. | Review and merge; no deployment. |
+| DEV-003 | Align v1 product and gap analysis. | DEV-002 and current source. | Traceability and diff review; human review. |
+| DEV-004 | Triage and remediate core audit/security issues. | DEV-001–003; DAL and guards. | Ownership, race and configuration tests; no weakened controls; approve architecture. |
+| DEV-005 | Validate CSE auth, profile and S1–S8 allocation. | DEV-004; auth and choice rules. | Source/college offerings, profile, selection, ownership and E2E cases; protect PII. |
+| DEV-006 | Baseline and period/day attendance including cancellation. | DEV-005 and counting-unit decision; existing attendance/corrections. | Cutoff, atomic bulk, legacy status, races and ownership; approve migration design. |
+| DEV-007 | Student timetable and exceptions. | DEV-005; existing timetable schema. | Period/lab/holiday/extra class and ownership/date tests; approve schema. |
+| DEV-008 | Deterministic attendance intelligence. | DEV-006; existing summary. | All calculation fixtures, exact thresholds and unknowns; no actual-record mutation. |
+| DEV-009 | Date-wise leave planner. | DEV-007–008; schedule and calculation layer. | Multiple dates, intermediate shortages, exceptions and incomplete data; prediction is non-mutating. |
+| DEV-010 | Semester progression, settings and account lifecycle. | DEV-006–009; history/settings. | Archive, idempotency, S8 and privacy cases; approve retention and migration. |
+| DEV-011 | Mobile UI/UX and accessibility. | DEV-005–010; existing UI. | Keyboard, contrast, 320–1440px, states and risk labels; owner accepts design. |
+| DEV-012 | Browser E2E, security and performance validation. | DEV-004–011; existing CI. | Isolated accounts, multi-student denial, concurrency and agreed performance targets. |
+| DEV-013 | Staging, production infrastructure, backups and monitoring. | DEV-012; CI safeguards. | Restore/rollback drills and secrets review; infrastructure approval. |
+| DEV-014 | CSE v1.0 release. | DEV-013 and accepted academic/counting rules. | Full checklist and explicit production deployment/migration approval. |
+| DEV-015 onward | ECE, EEE, Civil, Mechanical expansion separately. | DEV-014 and source/offerings approval. | Branch/semester data and ownership E2E before enabling each. |
