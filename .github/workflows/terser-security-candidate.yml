@@ -17,9 +17,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Resolve scoped patched dependency
+      - name: Resolve patched Terser across all dependency paths
         run: |
-          npm pkg set 'overrides.@node-minify/terser.terser=5.51.3'
+          npm pkg set 'overrides.terser=5.51.3'
           npm install --package-lock-only --ignore-scripts
           npm ci
       - name: Verify source map disclosure regression
@@ -28,6 +28,15 @@ jobs:
           const assert = require('node:assert/strict');
           const { createRequire } = require('node:module');
           const fromMinifier = createRequire(require.resolve('@node-minify/terser'));
+          const lock = require('./package-lock.json');
+          const copies = Object.entries(lock.packages).filter(([path]) => /(?:^|\/)node_modules\/terser$/.test(path));
+          assert.ok(copies.length > 0);
+          for (const [path, entry] of copies) {
+            assert.equal(entry.version, '5.51.3', path);
+            assert.equal(require('./' + path + '/package.json').version, '5.51.3', path);
+          }
+          const fromVite = createRequire(require.resolve('vite/package.json'));
+          assert.equal(fromVite('terser/package.json').version, '5.51.3');
           const terser = fromMinifier('terser');
           assert.equal(fromMinifier('terser/package.json').version, '5.51.3');
           (async () => {
