@@ -23,7 +23,9 @@ jobs:
       - name: Regenerate lockfile with targeted security upgrades
         run: |
           npm install --package-lock-only --ignore-scripts --save-dev --save-exact @opennextjs/cloudflare@1.20.20 wrangler@4.171.1
-          npm audit fix --package-lock-only --ignore-scripts
+      - name: Apply non-breaking audit fixes
+        run: npm audit fix --package-lock-only --ignore-scripts --audit-level=high
+        continue-on-error: true
       - name: Preserve candidate manifest and lockfile for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -38,3 +40,24 @@ jobs:
         run: npm ci
       - name: Verify security threshold
         run: npm audit --audit-level=high
+      - name: Export validated dependency changes for review
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const emit = (label, value) => console.log(label + ' ' + JSON.stringify(value));
+          const base = JSON.parse(execFileSync('git', ['show', 'HEAD:package-lock.json'], { encoding: 'utf8' }));
+          const candidate = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const { packages, ...metadata } = candidate;
+          const keys = Object.keys(packages);
+          emit('ACADYRA_MANIFEST', manifest);
+          emit('ACADYRA_LOCK_META', metadata);
+          for (let i = 0; i < keys.length; i += 50) emit('ACADYRA_LOCK_KEYS', keys.slice(i, i + 50));
+          for (const key of keys) {
+            if (JSON.stringify(packages[key]) !== JSON.stringify(base.packages[key])) {
+              emit('ACADYRA_LOCK_DELTA', [key, packages[key]]);
+            }
+          }
+          emit('ACADYRA_FILE_HASHES', Object.fromEntries(['package.json', 'package-lock.json'].map(path => [path, execFileSync('git', ['hash-object', path], {encoding: 'utf8'}).trim()])));
+          NODE
