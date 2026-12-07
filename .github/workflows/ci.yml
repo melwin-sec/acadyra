@@ -1,0 +1,119 @@
+name: ACADYRA CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+  # Disposable, non-secret CI values. Never use production credentials here.
+  DATABASE_URL: postgresql://ci:ci@127.0.0.1:55432/acadyra_test
+  MIGRATION_DATABASE_URL: postgresql://ci:ci@127.0.0.1:55432/acadyra_test
+  NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+
+jobs:
+  quality:
+    name: Quality and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:validate
+      - run: npm run lint
+      - run: npx --no-install next typegen
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  database:
+    name: PostgreSQL invariants and catalogue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Start disposable loopback PostgreSQL
+        run: |
+          docker run -d --name acadyra-ci-db --network host \
+            -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci \
+            -e POSTGRES_DB=acadyra_test postgres:16 \
+            -c listen_addresses=127.0.0.1 -p 55432
+          for attempt in $(seq 1 60); do
+            if docker exec acadyra-ci-db pg_isready -h 127.0.0.1 -p 55432 -U ci -d acadyra_test; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+      - name: Apply migrations (guarded local command)
+        run: npm run db:migrate:deploy
+      - run: npm run db:migrate:status
+      - name: Execute SQL database invariants
+        run: |
+          docker exec -i -e PGPASSWORD=ci acadyra-ci-db psql \
+            -h 127.0.0.1 -p 55432 -U ci -d acadyra_test \
+            -v ON_ERROR_STOP=1 < prisma/tests/database-invariants.sql
+      - name: Verify catalogue dry run, publication and repeatability
+        run: |
+          npm run --silent db:seed:cse > "$RUNNER_TEMP/catalogue-before.json"
+          node -e 'const r = require(process.argv[1]); if (r.database?.available !== true) throw new Error("Catalogue dry run could not read database")' "$RUNNER_TEMP/catalogue-before.json"
+          npm run --silent db:seed:cse:apply > "$RUNNER_TEMP/catalogue-apply.json"
+          node -e 'const r = require(process.argv[1]); if (r.publication?.published !== true) throw new Error("Initial publication did not occur")' "$RUNNER_TEMP/catalogue-apply.json"
+          npm run --silent db:seed:cse:apply > "$RUNNER_TEMP/catalogue-repeat.json"
+          node -e 'const r = require(process.argv[1]); if (r.publication?.action !== "unchanged" || r.publication?.published !== false) throw new Error("Repeat seed was not idempotent")' "$RUNNER_TEMP/catalogue-repeat.json"
+          npm run --silent db:seed:cse > "$RUNNER_TEMP/catalogue-after.json"
+          node -e 'const r = require(process.argv[1]); if (r.database?.available !== true || r.database?.decision?.action !== "unchanged") throw new Error("Published catalogue does not match source")' "$RUNNER_TEMP/catalogue-after.json"
+      - name: Remove disposable database
+        if: always()
+        run: docker rm -f acadyra-ci-db || true
+
+  security:
+    name: Dependency and secret checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Audit locked dependencies
+        run: npm audit --audit-level=high
+      - name: Scan Git history for secrets (redacted)
+        if: always()
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.24.3 \
+            git --redact=100 --no-banner --log-opts='--all' /repo
