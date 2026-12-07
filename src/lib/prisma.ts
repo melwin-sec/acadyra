@@ -14,7 +14,9 @@ function createPrismaClient() {
     throw new Error("DATABASE_URL is required");
   }
 
-  const adapter = new PrismaPg({ connectionString });
+  // Each serverless instance owns its own pg pool. Bound its size explicitly:
+  // Prisma 7's pg adapter does not use the older connection_limit URL option.
+  const adapter = new PrismaPg({ connectionString, max: 1 });
   return new PrismaClient({ adapter });
 }
 
