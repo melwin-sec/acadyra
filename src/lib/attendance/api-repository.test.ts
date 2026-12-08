@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import {
+  AttendanceBaselineOverlapError,
   AttendanceRecordNotFoundError,
   AttendanceSelectionPendingError,
   AttendanceSubjectNotFoundError,
@@ -23,6 +24,8 @@ const recordId = "123e4567-e89b-42d3-a456-426614174003";
 
 function fakeDatabase(transaction: Record<string, unknown> = {}) {
   const tx = {
+    $queryRaw: vi.fn(async () => []),
+    attendanceBaseline: { findUnique: vi.fn(async () => null) },
     subjectEnrollment: {
       findFirst: vi.fn(async (): Promise<unknown> => null),
     },
@@ -68,6 +71,50 @@ function fakeDatabase(transaction: Record<string, unknown> = {}) {
 }
 
 describe("attendance repository authorization", () => {
+  it("combines baseline and subsequent records without counting cancelled periods", async () => {
+    const { db, outer } = fakeDatabase();
+    outer.subjectEnrollment.findMany.mockResolvedValue([{
+      id: subjectEnrollmentId, status: "REGISTERED",
+      baseline: { attended: 40, conducted: 50, cutoffDate: new Date("2020-01-31T00:00:00Z") },
+      courseOffering: { id: "offering-1", subjectId: "subject-1", section: null, subject: { id: "subject-1", code: "CS1", name: "Subject", semester: 4 } },
+      termRegistration: { academicTermId: "term-1", academicTerm: { id: "term-1", name: "Term", startsOn: new Date("2020-01-01T00:00:00Z"), endsOn: new Date("2020-12-31T00:00:00Z") } },
+    }] as never);
+    outer.attendanceRecord.groupBy.mockResolvedValue([
+      { subjectEnrollmentId, status: "PRESENT", _count: { _all: 8 } },
+      { subjectEnrollmentId, status: "ABSENT", _count: { _all: 2 } },
+      { subjectEnrollmentId, status: "CANCELLED", _count: { _all: 1 } },
+    ] as never);
+    const result = await createAttendanceRepository(db).getSummary(actor);
+    expect(result.subjects[0].counts).toMatchObject({ attendedClasses: 48, totalRecordedClasses: 60, attendancePercentage: 80 });
+  });
+  it("rejects a period included in an owned baseline", async () => {
+    const { db, tx } = fakeDatabase();
+    tx.subjectEnrollment.findFirst.mockResolvedValue({ id: subjectEnrollmentId, courseOfferingId: "offering-1" });
+    tx.attendanceBaseline.findUnique.mockResolvedValue({ cutoffDate: new Date("2020-01-31T00:00:00Z") } as never);
+    const repository = createAttendanceRepository(db);
+    await expect(repository.createRecord(actor, { subjectEnrollmentId, sessionDate: "2020-01-31", startTime: "09:00", endTime: "10:00", status: "present" })).rejects.toBeInstanceOf(AttendanceBaselineOverlapError);
+    expect(tx.attendanceRecord.create).not.toHaveBeenCalled();
+  });
+
+  it("preserves an existing cancelled period during bulk marking", async () => {
+    const { db, tx } = fakeDatabase();
+    tx.subjectEnrollment.findFirst.mockResolvedValue({ id: subjectEnrollmentId, courseOfferingId: "offering-1" });
+    tx.classSession.upsert.mockResolvedValue({ id: "session-1", status: "PROPOSED" });
+    tx.attendanceRecord.findFirst.mockResolvedValue({ id: "record-1", status: "CANCELLED" });
+    const repository = createAttendanceRepository(db);
+    const result = await repository.createBulk!(actor, [{ subjectEnrollmentId, sessionDate: "2020-02-01", startTime: "09:00", endTime: "10:00", status: "present" }]);
+    expect(result).toEqual([]);
+    expect(tx.attendanceRecord.create).not.toHaveBeenCalled();
+    expect(tx.attendanceRecord.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a bulk period whose enrollment is not owned by the actor", async () => {
+    const { db, tx } = fakeDatabase();
+    const repository = createAttendanceRepository(db);
+    await expect(repository.createBulk!(actor, [{ subjectEnrollmentId, sessionDate: "2020-02-01", startTime: "09:00", endTime: "10:00", status: "present" }])).rejects.toBeInstanceOf(AttendanceSubjectNotFoundError);
+    expect(tx.subjectEnrollment.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ termRegistration: { status: "REGISTERED", studentEnrollment: { studentProfileId: actor.studentProfileId, status: "ACTIVE" } } }) }));
+    expect(tx.attendanceRecord.create).not.toHaveBeenCalled();
+  });
   it("scopes record reads to both the reporting account and its student profile", async () => {
     const { db, outer } = fakeDatabase();
     const repository = createAttendanceRepository(db);
