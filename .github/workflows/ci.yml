@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --strict-peer-deps
       - run: npm run db:generate
       - run: npm run db:validate
       - run: npm run lint
@@ -58,7 +58,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --strict-peer-deps
       - run: npm run db:generate
       - name: Start disposable loopback PostgreSQL
         run: |
