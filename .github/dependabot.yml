@@ -6,17 +6,24 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Major compiler and lint upgrades require a compatible Next.js toolchain.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
     groups:
+      react-types:
+        patterns:
+          - '@types/react'
+          - '@types/react-dom'
       next-react-framework:
         patterns:
           - 'next'
           - '@next/*'
           - 'eslint-config-next'
-          - 'eslint'
           - 'react'
           - 'react-dom'
-          - '@types/react'
-          - '@types/react-dom'
   - package-ecosystem: github-actions
     directory: '/'
     target-branch: develop

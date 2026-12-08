@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { logAuthFailure } from "@/lib/auth/diagnostics";
 import { getSupabasePublicConfig } from "./config";
 
 const forwardedCacheHeaders = ["cache-control", "expires", "pragma"] as const;
@@ -40,13 +41,7 @@ function isRetryableAuthError(error: unknown): boolean {
 }
 
 function logVerificationFailure(error: unknown): void {
-  console.warn("Supabase session verification is temporarily unavailable.", {
-    name: error instanceof Error ? error.name : typeof error,
-    code:
-      typeof error === "object" && error !== null && "code" in error
-        ? String(error.code)
-        : undefined,
-  });
+  logAuthFailure("session verification", error);
 }
 
 async function clearInvalidSession(
@@ -66,32 +61,38 @@ async function clearInvalidSession(
 }
 
 export async function updateSupabaseSession(request: NextRequest) {
-  const { url, publishableKey } = getSupabasePublicConfig();
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(url, publishableKey, {
-    auth: { flowType: "pkce" },
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
+  let supabase: ReturnType<typeof createServerClient>;
+  try {
+    const { url, publishableKey } = getSupabasePublicConfig();
+    supabase = createServerClient(url, publishableKey, {
+      auth: { flowType: "pkce" },
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          for (const { name, value } of cookiesToSet) {
+            request.cookies.set(name, value);
+          }
+
+          response = NextResponse.next({ request });
+
+          for (const { name, value, options } of cookiesToSet) {
+            response.cookies.set(name, value, options);
+          }
+
+          for (const [name, value] of Object.entries(headers)) {
+            response.headers.set(name, value);
+          }
+        },
       },
-      setAll(cookiesToSet, headers) {
-        for (const { name, value } of cookiesToSet) {
-          request.cookies.set(name, value);
-        }
-
-        response = NextResponse.next({ request });
-
-        for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options);
-        }
-
-        for (const [name, value] of Object.entries(headers)) {
-          response.headers.set(name, value);
-        }
-      },
-    },
-  });
+    });
+  } catch (error) {
+    logAuthFailure("proxy initialization", error);
+    return { response, claims: null };
+  }
 
   let result: Awaited<ReturnType<typeof supabase.auth.getClaims>>;
 
