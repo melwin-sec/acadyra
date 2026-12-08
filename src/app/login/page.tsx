@@ -19,7 +19,9 @@ async function LoginContent({ searchParams }: LoginPageProps) {
     error === "account-link"
       ? "This identity could not be linked automatically. Contact support."
       : error === "callback"
-        ? "The confirmation link is invalid or expired. Request a new one."
+        ? "The confirmation link is invalid, expired, or was opened in another browser. Try signing in, or start signup again in this browser."
+        : error === "unavailable"
+          ? "Confirmation is temporarily unavailable. Please sign in or try again later."
         : null;
 
   return (
