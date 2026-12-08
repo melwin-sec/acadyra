@@ -25,7 +25,10 @@ export function getSiteOrigin() {
   if (
     (url.protocol !== "https:" && !(url.protocol === "http:" && isLocalhost)) ||
     url.username ||
-    url.password
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
   ) {
     throw new Error("NEXT_PUBLIC_SITE_URL must be a trusted HTTP(S) origin");
   }

@@ -8,9 +8,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "border border-transparent bg-brand-navy text-white hover:bg-brand-indigo active:bg-brand-blue",
+    "border border-transparent bg-brand-navy text-on-brand hover:bg-brand-indigo active:bg-brand-blue",
   secondary:
-    "border border-transparent bg-surface-muted text-brand-navy hover:bg-border active:bg-brand-navy active:text-white",
+    "border border-transparent bg-surface-muted text-brand-navy hover:bg-border active:bg-brand-navy active:text-on-brand",
   outline:
     "border border-border bg-surface text-brand-navy hover:bg-surface-muted active:bg-border",
 };

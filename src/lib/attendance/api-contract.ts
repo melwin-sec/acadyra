@@ -8,8 +8,8 @@ export interface AttendanceSubjectOption {
   section: string | null;
   academicTermId: string;
   academicTermName: string;
-  termStartsOn: string;
-  termEndsOn: string;
+  termStartsOn: string | null;
+  termEndsOn: string | null;
   semester: number | null;
   /** False when the student dropped the subject but its history is kept. */
   active: boolean;

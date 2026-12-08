@@ -16,7 +16,7 @@ export default function Home() {
             </Link>
             <Link
               href="/signup"
-              className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-button)] bg-brand-navy px-4 text-sm font-medium text-white transition-colors hover:bg-brand-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-button)] bg-brand-navy px-4 text-sm font-medium text-on-brand transition-colors hover:bg-brand-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               Sign up
             </Link>
@@ -39,7 +39,7 @@ export default function Home() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/signup"
-              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-button)] bg-brand-navy px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-button)] bg-brand-navy px-5 py-3 text-sm font-medium text-on-brand transition-colors hover:bg-brand-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
               Create an account
             </Link>

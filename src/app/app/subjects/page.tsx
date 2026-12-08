@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { updateSubjectSelections } from "@/app/actions/subjects";
 import { SubjectSelectionForm } from "@/components/app/subjects/subject-selection-form";
+import { PageLoading } from "@/components/app/page-loading";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -28,7 +30,15 @@ const statusLabels: Record<string, string> = {
   WITHDRAWN: "Dropped",
 };
 
-export default async function SubjectsPage({
+export default function SubjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ semester?: string | string[] }>;
+}) {
+  return <Suspense fallback={<PageLoading page="subjects" />}><SubjectsContent searchParams={searchParams} /></Suspense>;
+}
+
+async function SubjectsContent({
   searchParams,
 }: {
   searchParams: Promise<{ semester?: string | string[] }>;

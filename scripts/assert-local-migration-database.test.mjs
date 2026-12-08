@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   assertLocalMigrationDatabaseUrl,
   assertLocalTestDatabaseUrl,
 } from "./assert-local-migration-database.mjs";
 
 describe("assertLocalMigrationDatabaseUrl", () => {
+  it("enforces the guard when invoked as a command", () => {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL("./assert-local-migration-database.mjs", import.meta.url))], {
+      encoding: "utf8",
+      env: { ...process.env, DOTENV_CONFIG_PATH: fileURLToPath(new URL("./nonexistent-test-env", import.meta.url)), MIGRATION_DATABASE_URL: "postgresql://ci@db.example.invalid/acadyra_test" },
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/local PostgreSQL host/);
+  });
   it("accepts a local PostgreSQL host", () => {
     expect(
       assertLocalMigrationDatabaseUrl(

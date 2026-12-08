@@ -52,4 +52,14 @@ describe("Prisma account mapping adapter", () => {
 
     await expect(syncAcadyraAccount(authUser)).rejects.toBe(databaseError);
   });
+
+  it("synchronizes the same confirmed identity through the same unique auth key", async () => {
+    const account = { id: "account-id", authId: authUser.id, email: authUser.email, name: "Student", createdAt: new Date(0), updatedAt: new Date(0) };
+    upsert.mockResolvedValue(account);
+    expect(await syncAcadyraAccount(authUser)).toEqual(account);
+    expect(await syncAcadyraAccount(authUser)).toEqual(account);
+    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(upsert).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { authId: authUser.id } }));
+    expect(upsert).toHaveBeenNthCalledWith(2, expect.objectContaining({ where: { authId: authUser.id } }));
+  });
 });

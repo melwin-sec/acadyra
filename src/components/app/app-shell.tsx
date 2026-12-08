@@ -25,7 +25,7 @@ function NavigationLink({ href, label, pathname, compact = false }: {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 items-center rounded-[var(--radius-button)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none ${compact ? "justify-center px-3" : "px-3"} ${active ? "bg-brand-indigo/10 text-brand-navy" : "text-muted hover:bg-surface-muted hover:text-brand-navy"}`}
+      className={`flex min-h-11 items-center rounded-[var(--radius-button)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none ${compact ? "justify-center px-1 text-xs sm:px-3 sm:text-sm" : "px-3"} ${active ? "bg-brand-indigo/10 text-brand-navy" : "text-muted hover:bg-surface-muted hover:text-brand-navy"}`}
     >
       {label}
     </Link>
@@ -97,7 +97,7 @@ export function AppShell({ children, accountEmail, accountName }: AppShellProps)
       </div>
 
       <nav aria-label="Application navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-[max(0.5rem,env(safe-area-inset-left))] pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] lg:hidden">
-        <ul className="mx-auto grid max-w-sm grid-cols-3 gap-2">
+        <ul className="mx-auto grid max-w-sm grid-cols-4 gap-1">
           {appNavigation.map(({ href, label }) => (
             <li key={href}><NavigationLink href={href} label={label} pathname={pathname} compact /></li>
           ))}
