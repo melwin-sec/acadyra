@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   signOut,
@@ -19,6 +19,24 @@ const storageKey = "acadyra-theme";
 const initialProfileState: StudentOnboardingState = {};
 const controlClass =
   "mt-1.5 min-h-11 w-full rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]";
+
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+function getSavedTheme(): Theme {
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+  } catch {
+    return "system";
+  }
+}
+
+function getServerTheme(): Theme {
+  return "system";
+}
 
 export interface SettingsProfile {
   email: string;
@@ -51,8 +69,7 @@ function ProfileForm({ profile }: { profile: SettingsProfile }) {
 
   useEffect(() => {
     if (state.next) router.push(state.next);
-    else if (state.success) router.refresh();
-  }, [router, state.next, state.success]);
+  }, [router, state.next]);
 
   return (
     <form action={action} className="space-y-4" aria-busy={pending}>
@@ -129,23 +146,32 @@ function ProfileForm({ profile }: { profile: SettingsProfile }) {
 
 export function SettingsPage({ profile }: { profile: SettingsProfile }) {
   const [targetState, targetAction, targetPending] = useActionState(saveAttendanceTarget, {});
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "system";
-    const stored = window.localStorage.getItem(storageKey);
-    return stored === "light" || stored === "dark" || stored === "system"
-      ? stored
-      : "system";
-  });
+  const savedTheme = useSyncExternalStore(subscribeToTheme, getSavedTheme, getServerTheme);
+  const [selection, setSelection] = useState<Theme | null>(null);
+  const theme = selection ?? savedTheme;
   const [saved, setSaved] = useState(false);
+  const [themeError, setThemeError] = useState("");
 
   useEffect(() => {
     applyTheme(theme);
+    if (theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => applyTheme("system");
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
   }, [theme]);
 
   function saveTheme() {
-    window.localStorage.setItem(storageKey, theme);
-    applyTheme(theme);
-    setSaved(true);
+    try {
+      window.localStorage.setItem(storageKey, theme);
+      applyTheme(theme);
+      setSelection(null);
+      setThemeError("");
+      setSaved(true);
+    } catch {
+      setSaved(false);
+      setThemeError("Your browser could not save this preference.");
+    }
   }
 
   return (
@@ -227,8 +253,9 @@ export function SettingsPage({ profile }: { profile: SettingsProfile }) {
                     value={option}
                     checked={theme === option}
                     onChange={() => {
-                      setTheme(option);
+                      setSelection(option);
                       setSaved(false);
+                      setThemeError("");
                     }}
                     className="mr-2 size-4 accent-brand-indigo"
                   />
@@ -246,6 +273,7 @@ export function SettingsPage({ profile }: { profile: SettingsProfile }) {
                 Preference saved.
               </p>
             ) : null}
+            {themeError ? <p role="alert" className="text-sm text-danger">{themeError}</p> : null}
           </div>
         </CardContent>
       </Card>

@@ -11,6 +11,7 @@
   --brand-navy: #14213d;
   --brand-indigo: #4f46e5;
   --brand-blue: #2563eb;
+  --on-brand: #ffffff;
 
   /* Backgrounds */
   --background: #f8fafc;
@@ -42,6 +43,7 @@
   --brand-navy: #e2e8f0;
   --brand-indigo: #a5b4fc;
   --brand-blue: #93c5fd;
+  --on-brand: #0f172a;
   --background: #0f172a;
   --surface: #1e293b;
   --surface-muted: #334155;
@@ -49,6 +51,10 @@
   --foreground-muted: #cbd5e1;
   --border: #475569;
   --focus-ring: #a5b4fc;
+  --success: #86efac;
+  --warning: #fcd34d;
+  --danger: #fca5a5;
+  --info: #93c5fd;
 }
 
 @theme inline {
@@ -58,6 +64,7 @@
   --color-brand-navy: var(--brand-navy);
   --color-brand-indigo: var(--brand-indigo);
   --color-brand-blue: var(--brand-blue);
+  --color-on-brand: var(--on-brand);
 
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);

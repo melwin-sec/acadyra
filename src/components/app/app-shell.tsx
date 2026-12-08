@@ -25,7 +25,7 @@ function NavigationLink({ href, label, pathname, compact = false }: {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 items-center rounded-[var(--radius-button)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none ${compact ? "justify-center px-3" : "px-3"} ${active ? "bg-brand-indigo/10 text-brand-navy" : "text-muted hover:bg-surface-muted hover:text-brand-navy"}`}
+      className={`flex min-h-11 items-center rounded-[var(--radius-button)] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] motion-reduce:transition-none ${compact ? "justify-center px-1 text-xs sm:px-3 sm:text-sm" : "px-3"} ${active ? "bg-brand-indigo/10 text-brand-navy" : "text-muted hover:bg-surface-muted hover:text-brand-navy"}`}
     >
       {label}
     </Link>

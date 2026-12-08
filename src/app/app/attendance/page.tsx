@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { AttendanceDashboard } from "@/components/app/attendance/attendance-dashboard";
+import { PageLoading } from "@/components/app/page-loading";
 import {
   CatalogueIncompleteError,
   getSemesterSubjectPlan,
@@ -12,7 +14,11 @@ export const metadata: Metadata = {
   title: "Attendance",
 };
 
-export default async function AttendancePage() {
+export default function AttendancePage() {
+  return <Suspense fallback={<PageLoading page="attendance" />}><AttendanceContent /></Suspense>;
+}
+
+async function AttendanceContent() {
   await connection();
   const account = await requireStudentAccount();
   const profile = account.studentProfile;

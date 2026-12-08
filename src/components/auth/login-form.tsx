@@ -45,7 +45,7 @@ export function LoginForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 w-full rounded-[var(--radius-button)] bg-brand-navy px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="min-h-11 w-full rounded-[var(--radius-button)] bg-brand-navy px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

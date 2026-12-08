@@ -85,7 +85,7 @@ export function StudentOnboardingForm({ initialName = "" }: { initialName?: stri
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-[var(--radius-button)] bg-brand-navy px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+        className="min-h-11 rounded-[var(--radius-button)] bg-brand-navy px-5 py-3 text-sm font-medium text-on-brand disabled:opacity-50"
       >
         {pending ? "Saving profile…" : "Continue to attendance"}
       </button>
