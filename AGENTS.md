@@ -7,3 +7,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Development workspace
+
+Use `C:\Development\acadyra` as the primary workspace. Switch branches in that
+workspace instead of creating additional worktrees unless the user explicitly
+approves one. Preserve meaningful unfinished work with reviewed checkpoint
+commits and appropriate remote branches.
