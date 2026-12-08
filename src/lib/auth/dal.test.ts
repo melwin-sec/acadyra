@@ -26,4 +26,11 @@ describe("student route protection", () => {
     await expect(requireStudentAccount()).rejects.toThrow("NEXT_REDIRECT:/login");
     expect(mocks.lookup).not.toHaveBeenCalled();
   });
+  it.each([
+    { branchId: null, currentSemester: 1 },
+    { branchId: "branch-id", currentSemester: null },
+  ])("sends incomplete profiles to onboarding", async (studentProfile) => {
+    mocks.lookup.mockResolvedValue({ id: "incomplete-account", studentProfile });
+    await expect(requireStudentAccount()).rejects.toThrow("NEXT_REDIRECT:/onboarding/student");
+  });
 });

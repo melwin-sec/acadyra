@@ -9,7 +9,7 @@ const knownCodes = new Set([
 const knownNames = new Set([
   "AuthApiError", "AuthRetryableFetchError", "AuthUnknownError",
   "AuthSessionMissingError", "AuthPKCEGrantCodeExchangeError", "AuthPKCECodeVerifierMissingError",
-  "PrismaClientKnownRequestError", "PrismaClientInitializationError",
+  "PrismaClientKnownRequestError", "PrismaClientInitializationError", "TypeError",
 ]);
 
 export function authErrorCode(error: unknown): string | undefined {

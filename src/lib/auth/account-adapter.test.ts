@@ -61,5 +61,6 @@ describe("Prisma account mapping adapter", () => {
     expect(upsert).toHaveBeenCalledTimes(2);
     expect(upsert).toHaveBeenNthCalledWith(1, expect.objectContaining({ where: { authId: authUser.id } }));
     expect(upsert).toHaveBeenNthCalledWith(2, expect.objectContaining({ where: { authId: authUser.id } }));
+    expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ update: { email: authUser.email } }));
   });
 });
