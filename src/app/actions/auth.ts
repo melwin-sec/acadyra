@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { syncAcadyraAccount } from "@/lib/auth/account";
@@ -17,6 +17,7 @@ import {
   saveStudentProfile,
 } from "@/lib/auth/save-student-profile";
 import { CatalogueIncompleteError } from "@/lib/academic/catalogue-classification";
+import { authErrorCode, logAuthFailure } from "@/lib/auth/diagnostics";
 
 export type AuthActionState = {
   error?: string;
@@ -41,22 +42,7 @@ type ConfirmedAuthUserResult =
   | { kind: "not-confirmed" }
   | { kind: "unavailable" };
 
-function describeAuthError(error: unknown): string {
-  const name = error instanceof Error ? error.name : typeof error;
-  const message = error instanceof Error ? error.message : "";
-  const code =
-    typeof error === "object" && error !== null && "code" in error
-      ? String(error.code)
-      : undefined;
-
-  // Logged as one string because the Next.js dev file logger renders plain
-  // objects as `{}`, which hides the provider error name and code.
-  return [name, code, message].filter(Boolean).join(" | ");
-}
-
-function logAuthActionFailure(operation: string, error: unknown): void {
-  console.warn(`Authentication ${operation} failed. ${describeAuthError(error)}`);
-}
+const logAuthActionFailure = logAuthFailure;
 
 function isInvalidCredentialsError(error: unknown): boolean {
   return (
@@ -208,25 +194,56 @@ export async function signUp(
   const parsed = validateSignUp(formData);
   if (!parsed.success) return { error: parsed.message };
 
-  const supabase = await createSupabaseServerClient("mutable");
-  const callbackUrl = new URL("/auth/callback", getSiteOrigin());
-  callbackUrl.searchParams.set("next", "/onboarding/student");
+  const confirmationMessage = "If sign-up can be completed, check your email for next steps. Open the confirmation link in this browser.";
+  const unavailableMessage = "Sign-up is temporarily unavailable. Please try again later.";
+  let supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
+  let callbackUrl: URL;
+  try {
+    callbackUrl = new URL("/auth/callback", getSiteOrigin());
+  } catch (error) {
+    unstable_rethrow(error);
+    logAuthFailure("signup site configuration", error);
+    return { error: unavailableMessage };
+  }
+  try {
+    supabase = await createSupabaseServerClient("mutable");
+  } catch (error) {
+    unstable_rethrow(error);
+    logAuthFailure("signup client initialization", error);
+    return { error: unavailableMessage };
+  }
 
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.value.email,
-    password: parsed.value.password,
-    options: {
-      emailRedirectTo: callbackUrl.toString(),
-      data: parsed.value.displayName
-        ? { full_name: parsed.value.displayName }
-        : {},
-    },
-  });
+  let result: Awaited<ReturnType<typeof supabase.auth.signUp>>;
+  try {
+    result = await supabase.auth.signUp({
+      email: parsed.value.email,
+      password: parsed.value.password,
+      options: {
+        emailRedirectTo: callbackUrl.toString(),
+        data: parsed.value.displayName ? { full_name: parsed.value.displayName } : {},
+      },
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    logAuthFailure("signup request", error);
+    return { error: unavailableMessage };
+  }
+
+  const { data, error } = result;
 
   if (error) {
-    return {
-      error: "Unable to create the account. Check the details and try again.",
-    };
+    const code = authErrorCode(error);
+    if (code === "email_exists" || code === "user_already_exists") return { message: confirmationMessage };
+    logAuthFailure("signup request", error);
+    if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || error.status === 429) {
+      return { error: "Too many sign-up attempts. Please wait and try again." };
+    }
+    if (code === "signup_disabled" || code === "email_provider_disabled" || code === "provider_disabled") {
+      return { error: "Sign-up is currently unavailable. Please contact support." };
+    }
+    if (code === "weak_password") return { error: "Choose a stronger password and try again." };
+    if (code === "email_address_not_authorized") return { error: "Confirmation email delivery is unavailable. Please try again later." };
+    return { error: unavailableMessage };
   }
 
   if (data.session) {
@@ -256,9 +273,7 @@ export async function signUp(
     redirect("/onboarding/student");
   }
 
-  return {
-    message: "Check your email to confirm your account, then sign in.",
-  };
+  return { message: confirmationMessage };
 }
 
 export async function signOut(): Promise<void> {
@@ -300,6 +315,7 @@ async function saveProfileFromForm(
         : {}),
     };
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof SemesterSubjectsUnavailableError) {
       return {
         error:
