@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { ACADYRA_INSTITUTION } from "@/lib/institution";
+import { saveAttendanceTarget } from "@/app/actions/attendance-target";
 
 type Theme = "light" | "dark" | "system";
 
@@ -24,6 +25,7 @@ export interface SettingsProfile {
   fullName: string | null;
   group: string | null;
   semester: number | null;
+  attendanceTarget: number;
   collegeName: string;
   departmentName: string;
   departmentCode: string;
@@ -121,6 +123,7 @@ function ProfileForm({ profile }: { profile: SettingsProfile }) {
 }
 
 export function SettingsPage({ profile }: { profile: SettingsProfile }) {
+  const [targetState, targetAction, targetPending] = useActionState(saveAttendanceTarget, {});
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === "undefined") return "system";
     const stored = window.localStorage.getItem(storageKey);
@@ -157,6 +160,23 @@ export function SettingsPage({ profile }: { profile: SettingsProfile }) {
         </CardHeader>
         <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0">
           <ProfileForm profile={profile} />
+        </CardContent>
+      </Card>
+
+      <Card className="max-w-2xl">
+        <CardHeader className="p-4 sm:p-5">
+          <h2 className="text-lg font-semibold text-brand-navy">Attendance target</h2>
+        </CardHeader>
+        <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0">
+          <form action={targetAction} className="space-y-3" aria-busy={targetPending}>
+            <label className="block text-sm font-medium text-brand-navy">
+              Target percentage
+              <input name="target" type="number" min={75} max={100} step={1} required defaultValue={profile.attendanceTarget} className={controlClass} />
+            </label>
+            {targetState.error ? <p role="alert" className="text-sm text-danger">{targetState.error}</p> : null}
+            {targetState.success ? <p role="status" className="text-sm">Target saved.</p> : null}
+            <Button type="submit" disabled={targetPending}>{targetPending ? "Saving…" : "Save target"}</Button>
+          </form>
         </CardContent>
       </Card>
 

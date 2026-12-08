@@ -35,5 +35,5 @@ export default async function AttendancePage() {
     }
   }
 
-  return <AttendanceDashboard pendingSelection={pendingSelection} />;
+  return <AttendanceDashboard pendingSelection={pendingSelection} attendanceTarget={profile?.attendanceTarget ?? 75} />;
 }

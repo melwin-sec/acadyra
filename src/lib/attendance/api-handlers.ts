@@ -5,6 +5,7 @@ import type {
   AttendanceSummary,
 } from "./api-contract";
 import {
+  AttendanceBaselineOverlapError,
   AttendanceFutureDateError,
   AttendanceRecordNotFoundError,
   AttendanceSelectionPendingError,
@@ -62,7 +63,7 @@ export interface CreateAttendanceInput {
   sessionDate: string;
   startTime: string;
   endTime: string;
-  status: "present" | "absent";
+  status: "present" | "absent" | "cancelled";
 }
 
 export interface AttendanceReader {
@@ -84,10 +85,11 @@ export interface AttendanceReader {
     actor: AttendanceActor,
     input: CreateAttendanceInput,
   ): Promise<AttendanceRecordView>;
+  createBulk?(actor: AttendanceActor, inputs: CreateAttendanceInput[]): Promise<AttendanceRecordView[]>;
   updateRecord(
     actor: AttendanceActor,
     recordId: string,
-    status: "present" | "absent",
+    status: "present" | "absent" | "cancelled",
   ): Promise<AttendanceRecordView>;
 }
 
@@ -270,7 +272,7 @@ function parseCreateInput(value: unknown): CreateAttendanceInput {
     typeof endTime !== "string" ||
     !isValidTime(endTime) ||
     endTime <= startTime ||
-    (status !== "present" && status !== "absent")
+    (status !== "present" && status !== "absent" && status !== "cancelled")
   ) {
     throw new AttendanceRequestError(
       400,
@@ -292,7 +294,7 @@ function parseCreateInput(value: unknown): CreateAttendanceInput {
   };
 }
 
-function parseUpdateStatus(value: unknown): "present" | "absent" {
+function parseUpdateStatus(value: unknown): "present" | "absent" | "cancelled" {
   if (
     !value ||
     typeof value !== "object" ||
@@ -307,11 +309,11 @@ function parseUpdateStatus(value: unknown): "present" | "absent" {
   }
 
   const status = (value as Record<string, unknown>).status;
-  if (status !== "present" && status !== "absent") {
+  if (status !== "present" && status !== "absent" && status !== "cancelled") {
     throw new AttendanceRequestError(
       400,
       "INVALID_STATUS",
-      "Attendance status must be present or absent.",
+      "Attendance status must be present, absent or cancelled.",
     );
   }
   return status;
@@ -367,6 +369,7 @@ function safeHandler(
       }
       return await handler(request, authentication.actor);
     } catch (error) {
+      if (error instanceof AttendanceBaselineOverlapError) return errorResponse(409, "BASELINE_OVERLAP", error.message);
       if (error instanceof AttendanceRequestError) {
         return errorResponse(error.status, error.code, error.message);
       }
@@ -474,6 +477,19 @@ export function createAttendanceHandlers(
         return response({ data }, 201);
       }),
     },
+
+    bulk: safeHandler(authenticate, async (request, actor) => {
+      rejectQueryParameters(request);
+      const body = await parseJson(request);
+      if (!Array.isArray(body) || body.length < 1 || body.length > 50 || !reader.createBulk) {
+        throw new AttendanceRequestError(400, "INVALID_BODY", "Select between 1 and 50 periods.");
+      }
+      const inputs = body.map(parseCreateInput);
+      if (new Set(inputs.map((item) => item.sessionDate)).size !== 1) {
+        throw new AttendanceRequestError(400, "INVALID_BODY", "All periods must be on the same date.");
+      }
+      return response({ data: await reader.createBulk(actor, inputs) }, 201);
+    }),
 
     summary: safeHandler(authenticate, async (request, actor) => {
       const filters = parseSummaryFilters(request);

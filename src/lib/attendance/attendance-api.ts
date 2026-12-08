@@ -32,6 +32,7 @@ async function requestTime<T>(
 }
 
 export const attendanceApi = {
+  bulk: (request: Request) => requestTime(() => handlers.bulk(request)),
   subjects: (request: Request) =>
     requestTime(() => handlers.subjects(request)),
   records: {

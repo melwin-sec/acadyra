@@ -13,6 +13,7 @@ import type {
   AttendanceSubjectOption,
 } from "./api-contract";
 import {
+  AttendanceBaselineOverlapError,
   AttendanceRecordNotFoundError,
   AttendanceSelectionPendingError,
   AttendanceSessionCancelledError,
@@ -37,6 +38,7 @@ export type AttendanceDatabase = Pick<
 >;
 
 const subjectContextInclude = {
+  baseline: { select: { attended: true, conducted: true, cutoffDate: true } },
   courseOffering: {
     select: {
       id: true,
@@ -99,6 +101,7 @@ type AttendanceTransaction = Prisma.TransactionClient;
 const statusNames: Record<AttendanceStatus, AttendanceApiStatus> = {
   PRESENT: "present",
   ABSENT: "absent",
+  CANCELLED: "cancelled",
   LATE: "late",
   EXCUSED: "excused",
 };
@@ -140,6 +143,7 @@ function mapSubjectContext(context: SubjectContext): AttendanceSubjectOption {
     termEndsOn: dateString(context.termRegistration.academicTerm.endsOn),
     semester: context.courseOffering.subject.semester,
     active: context.status !== "WITHDRAWN",
+    baseline: context.baseline ? { attended: context.baseline.attended, conducted: context.baseline.conducted, cutoffDate: dateString(context.baseline.cutoffDate) } : null,
   };
 }
 
@@ -249,9 +253,9 @@ function recordOwnershipWhere(actor: AttendanceActor, semester?: number) {
 }
 
 function toDatabaseStatus(
-  status: "present" | "absent",
+  status: "present" | "absent" | "cancelled",
 ): AttendanceStatus {
-  return status === "present" ? "PRESENT" : "ABSENT";
+  return status === "present" ? "PRESENT" : status === "absent" ? "ABSENT" : "CANCELLED";
 }
 
 export interface AttendanceRepositoryOptions {
@@ -354,6 +358,16 @@ export function createAttendanceRepository(
         count: record._count._all,
       }));
 
+      // Baselines cover all history through the cutoff; a date-filtered view
+      // cannot safely attribute those totals to an arbitrary subrange.
+      if (!range?.from && !range?.to) {
+        for (const context of contexts) {
+          if (!context.baseline) continue;
+          recordCounts.push({ subjectEnrollmentId: context.id, status: "PRESENT", count: context.baseline.attended });
+          recordCounts.push({ subjectEnrollmentId: context.id, status: "ABSENT", count: context.baseline.conducted - context.baseline.attended });
+        }
+      }
+
       return calculatePersistedAttendanceSummary(options, recordCounts);
     },
 
@@ -363,6 +377,7 @@ export function createAttendanceRepository(
       }
 
       return database.$transaction(async (transaction) => {
+        await transaction.$queryRaw`SELECT id FROM subject_enrollments WHERE id = ${input.subjectEnrollmentId}::uuid FOR UPDATE`;
         const context = await findEligibleSubject(
           transaction,
           actor,
@@ -370,6 +385,11 @@ export function createAttendanceRepository(
         );
         const courseOfferingId = context.courseOfferingId;
         const sessionDate = attendanceDateValue(input.sessionDate);
+        const baseline = await transaction.attendanceBaseline.findUnique({
+          where: { subjectEnrollmentId: input.subjectEnrollmentId },
+          select: { cutoffDate: true },
+        });
+        if (baseline && sessionDate <= baseline.cutoffDate) throw new AttendanceBaselineOverlapError();
         const startTime = timeValue(input.startTime);
         const endTime = timeValue(input.endTime);
         const session = await transaction.classSession.upsert({
@@ -419,8 +439,42 @@ export function createAttendanceRepository(
       });
     },
 
+    async createBulk(actor, inputs) {
+      if (options.isSelectionPending && await options.isSelectionPending(actor)) throw new AttendanceSelectionPendingError();
+      return database.$transaction(async (tx) => {
+        // Lock in a stable order to serialize baseline and period mutations.
+        for (const id of [...new Set(inputs.map((input) => input.subjectEnrollmentId))].sort()) {
+          await tx.$queryRaw`SELECT id FROM subject_enrollments WHERE id = ${id}::uuid FOR UPDATE`;
+        }
+        const result: AttendanceRecordView[] = [];
+        for (const input of inputs) {
+          const context = await findEligibleSubject(tx, actor, input.subjectEnrollmentId);
+          const sessionDate = attendanceDateValue(input.sessionDate);
+          const baseline = await tx.attendanceBaseline.findUnique({ where: { subjectEnrollmentId: input.subjectEnrollmentId }, select: { cutoffDate: true } });
+          if (baseline && sessionDate <= baseline.cutoffDate) throw new AttendanceBaselineOverlapError();
+          const startTime = timeValue(input.startTime), endTime = timeValue(input.endTime);
+          const session = await tx.classSession.upsert({
+            where: { courseOfferingId_sessionDate_startTime_endTime: { courseOfferingId: context.courseOfferingId, sessionDate, startTime, endTime } },
+            create: { courseOfferingId: context.courseOfferingId, createdByUserId: actor.userId, sessionDate, startTime, endTime },
+            update: {},
+          });
+          if (session.status === "CANCELLED") continue;
+          const existing = await tx.attendanceRecord.findFirst({ where: { subjectEnrollmentId: input.subjectEnrollmentId, classSessionId: session.id }, select: { id: true, status: true } });
+          if (existing?.status === "CANCELLED") continue;
+          if (existing) throw new DuplicateAttendanceError();
+          const record = await tx.attendanceRecord.create({
+            data: { courseOfferingId: context.courseOfferingId, subjectEnrollmentId: input.subjectEnrollmentId, classSessionId: session.id, reportingUserId: actor.userId, status: toDatabaseStatus(input.status), entrySource: AttendanceEntrySource.MANUAL, verificationStatus: AttendanceVerificationStatus.UNVERIFIED },
+            select: recordSelect,
+          });
+          result.push(mapRecord(record));
+        }
+        return result;
+      });
+    },
+
     async updateRecord(actor, recordId, status) {
       return database.$transaction(async (transaction) => {
+        await transaction.$queryRaw`SELECT id FROM attendance_records WHERE id = ${recordId}::uuid FOR UPDATE`;
         const existing = await transaction.attendanceRecord.findFirst({
           where: {
             id: recordId,

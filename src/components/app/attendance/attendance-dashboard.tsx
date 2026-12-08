@@ -21,6 +21,7 @@ import {
   formatAttendanceDate,
   localToday,
 } from "@/lib/attendance/attendance-date";
+import { attendanceIntelligence, simulateAttendance } from "@/lib/attendance/intelligence";
 
 interface ApiData {
   subjects: AttendanceSubjectOption[];
@@ -331,14 +332,14 @@ function AttendanceEntryForm({
     sessionDate: string;
     startTime: string;
     endTime: string;
-    status: "present" | "absent";
+    status: "present" | "absent" | "cancelled";
   }) => Promise<boolean>;
 }) {
   const [subjectEnrollmentId, setSubjectEnrollmentId] = useState("");
   const [sessionDate, setSessionDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
-  const [status, setStatus] = useState<"present" | "absent" | "">("");
+  const [status, setStatus] = useState<"present" | "absent" | "cancelled" | "">("");
   const [errors, setErrors] = useState<EntryErrors>({});
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -353,7 +354,7 @@ function AttendanceEntryForm({
     if (startTime && endTime && endTime <= startTime) {
       nextErrors.endTime = "End time must be after the start time.";
     }
-    if (!status) nextErrors.status = "Choose present or absent.";
+    if (!status) nextErrors.status = "Choose present, absent or cancelled.";
 
     setErrors(nextErrors);
     if (
@@ -520,7 +521,7 @@ function AttendanceEntryForm({
                   Attendance status
                 </legend>
                 <div className="mt-2 flex flex-wrap gap-3">
-                  {(["present", "absent"] as const).map((option) => (
+                  {(["present", "absent", "cancelled"] as const).map((option) => (
                     <label
                       key={option}
                       className="inline-flex min-h-11 min-w-28 cursor-pointer items-center gap-2 rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm capitalize text-brand-navy focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]"
@@ -565,8 +566,14 @@ function AttendanceEntryForm({
 
 function SubjectAttendanceList({
   summary,
+  target,
+  filtered,
+  onRefresh,
 }: {
   summary: AttendanceSummary;
+  target: number;
+  filtered: boolean;
+  onRefresh: () => Promise<void>;
 }) {
   return (
     <section aria-labelledby="subject-attendance-title">
@@ -578,7 +585,7 @@ function SubjectAttendanceList({
           Subject-wise attendance
         </h2>
         <p className="mt-1 text-sm leading-6 text-muted">
-          Percentages use only recorded class sessions.
+          Totals include your baseline when no date filter is applied. Each recorded period counts as one unit; confirm lab units against Ezygo.
         </p>
       </div>
       {summary.subjects.length === 0 ? (
@@ -624,6 +631,7 @@ function SubjectAttendanceList({
                     {subject.counts.attendancePercentage ?? 0}%
                   </progress>
                   <Counts counts={subject.counts} />
+                  {!filtered ? <SubjectTools subject={subject} target={target} onRefresh={onRefresh} /> : <p className="text-sm text-muted">Clear date filters to see your baseline and attendance forecast.</p>}
                 </CardContent>
               </Card>
             </li>
@@ -632,6 +640,83 @@ function SubjectAttendanceList({
       )}
     </section>
   );
+}
+
+function SubjectTools({ subject, target, onRefresh }: { subject: AttendanceSummary["subjects"][number]; target: number; onRefresh: () => Promise<void> }) {
+  const [attended, setAttended] = useState(String(subject.baseline?.attended ?? ""));
+  const [conducted, setConducted] = useState(String(subject.baseline?.conducted ?? ""));
+  const [cutoff, setCutoff] = useState(subject.baseline?.cutoffDate ?? "");
+  const [futurePresent, setFuturePresent] = useState("0");
+  const [futureAbsent, setFutureAbsent] = useState("0");
+  const [message, setMessage] = useState("");
+  const totals = { attended: subject.counts.attendedClasses, conducted: subject.counts.totalRecordedClasses };
+  const knownTotals = subject.baseline ? totals : null;
+  const result = attendanceIntelligence(knownTotals, target);
+  const p = Number(futurePresent), m = Number(futureAbsent);
+  const simulation = Number.isSafeInteger(p) && p >= 0 && Number.isSafeInteger(m) && m >= 0 ? simulateAttendance(knownTotals, p, m, target) : null;
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    try {
+      const response = await fetch("/api/v1/attendance/baseline", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subjectEnrollmentId: subject.subjectEnrollmentId, attended: Number(attended), conducted: Number(conducted), cutoffDate: cutoff }) });
+      if (!response.ok) throw new Error(await readError(response));
+      await onRefresh();
+      setMessage("Baseline saved.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save baseline."); }
+  }
+  return <div className="space-y-3 text-sm">
+    <p>Target: {target}% · Safe consecutive absences: {result.safeAbsences ?? "insufficient data"}</p>
+    <p>Recovery: {result.recoveryImpossible ? "100% cannot be restored through future attendance alone" : result.recoveryClasses === null ? "insufficient data" : `${result.recoveryClasses} attended units`}</p>
+    {result.meetsTarget === false ? <p role="status" className="text-danger">Below your target.</p> : null}
+    {!subject.baseline ? <p className="text-muted">Earlier attendance is unknown until you enter a baseline or confirm there was none.</p> : null}
+    <details><summary className="cursor-pointer font-medium">Initial Ezygo totals</summary>
+      <form onSubmit={save} className="mt-3 space-y-2">
+        <label className="block">Attended units <input className="w-full border p-2" type="number" min="0" max="1000000" required value={attended} onChange={(e) => setAttended(e.target.value)} /></label>
+        <label className="block">Conducted units <input className="w-full border p-2" type="number" min="0" max="1000000" required value={conducted} onChange={(e) => setConducted(e.target.value)} /></label>
+        <label className="block">Totals include dates through <input className="w-full border p-2" type="date" max={localToday()} required value={cutoff} onChange={(e) => setCutoff(e.target.value)} /></label>
+        <Button type="submit">Save baseline</Button>
+        {message ? <p role="status">{message}</p> : null}
+      </form>
+    </details>
+    <details><summary className="cursor-pointer font-medium">Simulate future attendance</summary>
+      <label className="block">Future attended <input className="w-full border p-2" type="number" min="0" value={futurePresent} onChange={(e) => setFuturePresent(e.target.value)} /></label>
+      <label className="block">Future missed <input className="w-full border p-2" type="number" min="0" value={futureAbsent} onChange={(e) => setFutureAbsent(e.target.value)} /></label>
+      <p>Hypothetical result: {simulation?.percentage == null ? "insufficient data" : `${simulation.percentage.toFixed(1)}%`}</p>
+    </details>
+  </div>;
+}
+
+function BulkAttendanceForm({ subjects, onRefresh }: { subjects: AttendanceSubjectOption[]; onRefresh: () => Promise<void> }) {
+  const [date, setDate] = useState("");
+  const [status, setStatus] = useState<"present" | "absent">("present");
+  const [periods, setPeriods] = useState([{ subjectEnrollmentId: "", startTime: "", endTime: "" }]);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setMessage(""); setBusy(true);
+    try {
+      const response = await fetch("/api/v1/attendance/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(periods.map((period) => ({ ...period, sessionDate: date, status }))) });
+      if (!response.ok) throw new Error(await readError(response));
+      await onRefresh(); setMessage("Selected periods saved. Previously cancelled periods were preserved.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save periods."); }
+    finally { setBusy(false); }
+  }
+  return <Card><CardContent className="space-y-3 p-4">
+    <h2 className="font-semibold">Mark selected periods for a day</h2>
+    <p className="text-sm text-muted">Enter each period explicitly; no timetable is assumed. One period is one attendance unit.</p>
+    <form onSubmit={save} className="space-y-3">
+      <label className="block text-sm">Date <input className="w-full border p-2" required type="date" max={localToday()} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+      <label className="block text-sm">Mark as <select className="w-full border p-2" value={status} onChange={(e) => setStatus(e.target.value === "absent" ? "absent" : "present")}><option value="present">Present</option><option value="absent">Absent</option></select></label>
+      {periods.map((period, index) => <fieldset key={index} className="grid gap-2 rounded border p-3 sm:grid-cols-3"><legend>Period {index + 1}</legend>
+        <label className="text-sm">Subject <select className="w-full border p-2" required value={period.subjectEnrollmentId} onChange={(e) => setPeriods((current) => current.map((item, i) => i === index ? { ...item, subjectEnrollmentId: e.target.value } : item))}><option value="">Select subject</option>{subjects.filter((subject) => subject.active).map((subject) => <option key={subject.subjectEnrollmentId} value={subject.subjectEnrollmentId}>{subject.subjectCode} · {subject.subjectName}</option>)}</select></label>
+        <label className="text-sm">Start <input className="w-full border p-2" required type="time" value={period.startTime} onChange={(e) => setPeriods((current) => current.map((item, i) => i === index ? { ...item, startTime: e.target.value } : item))} /></label>
+        <label className="text-sm">End <input className="w-full border p-2" required type="time" value={period.endTime} onChange={(e) => setPeriods((current) => current.map((item, i) => i === index ? { ...item, endTime: e.target.value } : item))} /></label>
+        {periods.length > 1 ? <button type="button" className="text-left underline" onClick={() => setPeriods((current) => current.filter((_, i) => i !== index))}>Remove period</button> : null}
+      </fieldset>)}
+      <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={periods.length >= 50} onClick={() => setPeriods((current) => [...current, { subjectEnrollmentId: "", startTime: "", endTime: "" }])}>Add period</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save selected periods"}</Button></div>
+      {message ? <p role="status" className="text-sm">{message}</p> : null}
+    </form>
+  </CardContent></Card>;
 }
 
 function AttendanceHistory({
@@ -647,10 +732,10 @@ function AttendanceHistory({
   loadingMore: boolean;
   onLoadMore: () => void;
   busyRecordId: string | null;
-  onUpdate: (recordId: string, status: "present" | "absent") => Promise<void>;
+  onUpdate: (recordId: string, status: "present" | "absent" | "cancelled") => Promise<void>;
 }) {
   const [draftStatuses, setDraftStatuses] = useState<
-    Record<string, "present" | "absent">
+    Record<string, "present" | "absent" | "cancelled">
   >({});
 
   return (
@@ -672,7 +757,7 @@ function AttendanceHistory({
           <ol className="divide-y divide-border px-4 sm:px-5">
             {records.map((record) => {
               const editable =
-                record.status === "present" || record.status === "absent";
+                record.status === "present" || record.status === "absent" || record.status === "cancelled";
               const draft =
                 draftStatuses[record.id] ??
                 (editable ? record.status : "present");
@@ -709,7 +794,7 @@ function AttendanceHistory({
                           onChange={(event) =>
                             setDraftStatuses((current) => {
                               const value = event.target.value;
-                              if (value !== "present" && value !== "absent") {
+                              if (value !== "present" && value !== "absent" && value !== "cancelled") {
                                 return current;
                               }
                               return { ...current, [record.id]: value };
@@ -719,6 +804,7 @@ function AttendanceHistory({
                         >
                           <option value="present">Present</option>
                           <option value="absent">Absent</option>
+                          <option value="cancelled">Cancelled</option>
                         </select>
                         <Button
                           type="button"
@@ -764,9 +850,11 @@ function AttendanceHistory({
 
 export function AttendanceDashboard({
   pendingSelection = false,
+  attendanceTarget = 75,
 }: {
   /** The current semester still has an unfilled required subject choice. */
   pendingSelection?: boolean;
+  attendanceTarget?: number;
 } = {}) {
   const [data, setData] = useState<ApiData>({
     subjects: [],
@@ -843,7 +931,7 @@ export function AttendanceDashboard({
     sessionDate: string;
     startTime: string;
     endTime: string;
-    status: "present" | "absent";
+    status: "present" | "absent" | "cancelled";
   }): Promise<boolean> {
     setSaving(true);
     setError("");
@@ -872,7 +960,7 @@ export function AttendanceDashboard({
 
   async function updateRecord(
     recordId: string,
-    status: "present" | "absent",
+    status: "present" | "absent" | "cancelled",
   ) {
     setBusyRecordId(recordId);
     setError("");
@@ -1019,11 +1107,10 @@ export function AttendanceDashboard({
       ) : (
         <>
           {activeView === "mark" && !pendingSelection ? (
-            <AttendanceEntryForm
-              subjects={data.subjects.filter((subject) => subject.active)}
-              busy={saving}
-              onCreate={createRecord}
-            />
+            <>
+              <AttendanceEntryForm subjects={data.subjects.filter((subject) => subject.active)} busy={saving} onCreate={createRecord} />
+              <BulkAttendanceForm subjects={data.subjects} onRefresh={() => refresh()} />
+            </>
           ) : (
             <>
               <AttendanceFilterBar
@@ -1033,7 +1120,7 @@ export function AttendanceDashboard({
                 onChange={setFilters}
               />
               <AttendanceSummaryCard summary={data.summary} />
-              <SubjectAttendanceList summary={data.summary} />
+              <SubjectAttendanceList summary={data.summary} target={attendanceTarget} filtered={Boolean(filters.from || filters.to)} onRefresh={() => refresh()} />
               <AttendanceHistory
                 records={data.records}
                 nextCursor={data.nextCursor}
