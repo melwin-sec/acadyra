@@ -17,7 +17,7 @@ describe("student route protection", () => {
     expect(mocks.lookup).toHaveBeenCalledWith(expect.objectContaining({ where: { authId: "verified-auth-id" } }));
   });
   it("allows an existing enrolled student to reach attendance", async () => {
-    const account = { id: "existing-account", studentProfile: { enrollments: [{ registrations: [{ subjectEnrollments: [{ id: "enrollment" }] }] }] } };
+    const account = { id: "existing-account", studentProfile: { branchId: "branch-id", currentSemester: 1 } };
     mocks.lookup.mockResolvedValue(account);
     await expect(requireStudentAccount()).resolves.toEqual(account);
   });

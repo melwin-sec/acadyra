@@ -1,4 +1,6 @@
 import "dotenv/config";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const localHosts = new Set([
   "localhost",
@@ -50,7 +52,7 @@ export function assertLocalTestDatabaseUrl(value = process.env.MIGRATION_DATABAS
   return { connectionString, hostname, databaseName };
 }
 
-if (import.meta.url === new URL(process.argv[1], "file:").href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const { hostname } = assertLocalMigrationDatabaseUrl();
     console.log(`Migration database host approved: ${hostname}`);

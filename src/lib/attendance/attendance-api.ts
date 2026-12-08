@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getAuthenticatedAccount } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { createAttendanceHandlers } from "./api-handlers";
-import { createAttendanceRepository } from "./api-repository";
+import { createPersonalAttendanceRepository } from "./personal-api-repository";
 import { hasPendingAttendanceSelection } from "./selection-guard";
 
 const handlers = createAttendanceHandlers(async () => {
@@ -20,7 +20,7 @@ const handlers = createAttendanceHandlers(async () => {
       currentSemester: account.studentProfile.currentSemester,
     },
   };
-}, createAttendanceRepository(prisma, {
+}, createPersonalAttendanceRepository(prisma, {
   isSelectionPending: hasPendingAttendanceSelection,
 }));
 

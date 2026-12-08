@@ -11,11 +11,11 @@ describe("student profile input", () => {
   it("accepts the CSE attendance profile fields", () => {
     expect(
       validateStudentProfileInput(
-        form({ fullName: "  Ananya Menon ", group: "A", semester: "3" }),
+        form({ fullName: "  Ananya Menon ", group: "A", semester: "3", admissionYear: "2024" }),
       ),
     ).toEqual({
       success: true,
-      value: { fullName: "Ananya Menon", group: "A", semester: 3 },
+      value: { fullName: "Ananya Menon", group: "A", semester: 3, admissionYear: 2024 },
     });
   });
 
@@ -41,4 +41,8 @@ describe("student profile input", () => {
       ).toEqual({ success: false, message: "Select a semester between 1 and 8." });
     },
   );
+
+  it.each(["", "1899", "2101", "2024.5", "abc"])("rejects invalid admission year %s", (admissionYear) => {
+    expect(validateStudentProfileInput(form({ fullName: "Student", group: "A", semester: "1", admissionYear }))).toEqual({ success: false, message: "Enter a valid admission year." });
+  });
 });

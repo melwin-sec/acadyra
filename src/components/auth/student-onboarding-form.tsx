@@ -52,6 +52,10 @@ export function StudentOnboardingForm({ initialName = "" }: { initialName?: stri
           </p>
         </div>
         <label className="text-sm font-medium text-brand-navy">
+          Admission year
+          <input required name="admissionYear" type="number" min={1900} max={2100} step={1} inputMode="numeric" className={controlClass} />
+        </label>
+        <label className="text-sm font-medium text-brand-navy">
           Group
           <select required name="group" defaultValue="" className={controlClass}>
             <option value="">Select group</option>

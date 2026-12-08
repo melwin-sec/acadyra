@@ -25,6 +25,7 @@ export interface SettingsProfile {
   fullName: string | null;
   group: string | null;
   semester: number | null;
+  admissionYear: number | null;
   attendanceTarget: number;
   collegeName: string;
   departmentName: string;
@@ -76,6 +77,10 @@ function ProfileForm({ profile }: { profile: SettingsProfile }) {
             maxLength={120}
             className={controlClass}
           />
+        </label>
+        <label className="text-sm font-medium text-brand-navy">
+          Admission year
+          <input required name="admissionYear" type="number" min={1900} max={2100} step={1} inputMode="numeric" defaultValue={profile.admissionYear ?? ""} className={controlClass} />
         </label>
         <label className="text-sm font-medium text-brand-navy">
           Group

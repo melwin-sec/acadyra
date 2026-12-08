@@ -19,6 +19,7 @@ export default async function SettingsRoute() {
         fullName: account.name,
         group: account.studentProfile?.studentGroup ?? null,
         semester: account.studentProfile?.currentSemester ?? null,
+        admissionYear: account.studentProfile?.admissionYear ?? null,
         attendanceTarget: account.studentProfile?.attendanceTarget ?? 75,
         collegeName: ACADYRA_INSTITUTION.college.name,
         departmentName: ACADYRA_INSTITUTION.department.name,
