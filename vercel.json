@@ -1,7 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "release/early-access-v0.1": false
+      "release/early-access-v0.1": false,
+      "feat/guarded-hosted-db-init": false
     }
   }
 }
