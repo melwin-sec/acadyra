@@ -4,10 +4,10 @@ const mocks = vi.hoisted(() => ({
   account: vi.fn(),
   tx: {
     $queryRaw: vi.fn(async () => []),
-    subjectEnrollment: { findFirst: vi.fn() },
-    attendanceRecord: { findFirst: vi.fn() },
-    attendanceBaseline: { findUnique: vi.fn(), upsert: vi.fn() },
-    attendanceBaselineRevision: { create: vi.fn() },
+    studentSubject: { findFirst: vi.fn() },
+    studentAttendanceRecord: { findFirst: vi.fn() },
+    studentAttendanceBaseline: { findUnique: vi.fn(), upsert: vi.fn() },
+    studentAttendanceChange: { create: vi.fn() },
   },
 }));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
@@ -25,31 +25,31 @@ const baseline = { subjectEnrollmentId: enrollmentId, attended: 40, conducted: 5
 describe("student attendance baseline", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.account.mockResolvedValue({ studentProfile: { id: "profile-1" } });
-    mocks.tx.subjectEnrollment.findFirst.mockResolvedValue({ id: enrollmentId });
-    mocks.tx.attendanceRecord.findFirst.mockResolvedValue(null);
-    mocks.tx.attendanceBaseline.findUnique.mockResolvedValue(null);
+    mocks.account.mockResolvedValue({ id: "user-1", studentProfile: { id: "profile-1" } });
+    mocks.tx.studentSubject.findFirst.mockResolvedValue({ id: enrollmentId });
+    mocks.tx.studentAttendanceRecord.findFirst.mockResolvedValue(null);
+    mocks.tx.studentAttendanceBaseline.findUnique.mockResolvedValue(null);
   });
 
   it("rejects another student's enrollment", async () => {
-    mocks.tx.subjectEnrollment.findFirst.mockResolvedValue(null);
+    mocks.tx.studentSubject.findFirst.mockResolvedValue(null);
     expect((await POST(request(baseline))).status).toBe(404);
-    expect(mocks.tx.subjectEnrollment.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ termRegistration: { studentEnrollment: { studentProfileId: "profile-1" } } }) }));
-    expect(mocks.tx.attendanceBaseline.upsert).not.toHaveBeenCalled();
+    expect(mocks.tx.studentSubject.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ studentProfileId: "profile-1" }) }));
+    expect(mocks.tx.studentAttendanceBaseline.upsert).not.toHaveBeenCalled();
   });
 
   it("rejects overlap and invalid totals before saving", async () => {
-    mocks.tx.attendanceRecord.findFirst.mockResolvedValue({ id: "record" });
+    mocks.tx.studentAttendanceRecord.findFirst.mockResolvedValue({ id: "record" });
     expect((await POST(request(baseline))).status).toBe(409);
-    expect(mocks.tx.attendanceBaseline.upsert).not.toHaveBeenCalled();
+    expect(mocks.tx.studentAttendanceBaseline.upsert).not.toHaveBeenCalled();
     expect((await POST(request({ ...baseline, attended: 51 }))).status).toBe(400);
   });
 
   it("keeps the previous baseline when correcting it", async () => {
     const cutoff = new Date("2019-12-01T00:00:00.000Z");
-    mocks.tx.attendanceBaseline.findUnique.mockResolvedValue({ id: "baseline-1", attended: 20, conducted: 25, cutoffDate: cutoff });
+    mocks.tx.studentAttendanceBaseline.findUnique.mockResolvedValue({ id: "baseline-1", attended: 20, conducted: 25, cutoffDate: cutoff });
     expect((await POST(request(baseline))).status).toBe(200);
-    expect(mocks.tx.attendanceBaselineRevision.create).toHaveBeenCalledWith({ data: { baselineId: "baseline-1", attended: 20, conducted: 25, cutoffDate: cutoff } });
-    expect(mocks.tx.attendanceBaseline.upsert).toHaveBeenCalledOnce();
+    expect(mocks.tx.studentAttendanceChange.create).toHaveBeenCalledWith({ data: { baselineId: "baseline-1", kind: "BASELINE", actorUserId: "user-1", previous: { attended: 20, conducted: 25, cutoffDate: "2019-12-01" }, next: { attended: 40, conducted: 50, cutoffDate: "2020-01-01" } } });
+    expect(mocks.tx.studentAttendanceBaseline.upsert).toHaveBeenCalledOnce();
   });
 });

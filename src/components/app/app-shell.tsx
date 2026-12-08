@@ -97,7 +97,7 @@ export function AppShell({ children, accountEmail, accountName }: AppShellProps)
       </div>
 
       <nav aria-label="Application navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-[max(0.5rem,env(safe-area-inset-left))] pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] lg:hidden">
-        <ul className="mx-auto grid max-w-sm grid-cols-3 gap-2">
+        <ul className="mx-auto grid max-w-sm grid-cols-4 gap-1">
           {appNavigation.map(({ href, label }) => (
             <li key={href}><NavigationLink href={href} label={label} pathname={pathname} compact /></li>
           ))}

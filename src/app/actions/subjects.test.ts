@@ -28,7 +28,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("next/navigation", () => ({
+  redirect: mocks.redirect,
+  unstable_rethrow: (error: unknown) => {
+    if (error instanceof Error && error.message.startsWith("NEXT_REDIRECT:")) throw error;
+  },
+}));
 vi.mock("@/lib/auth/dal", () => ({
   requireAuthenticatedAccount: mocks.requireAuthenticatedAccount,
 }));

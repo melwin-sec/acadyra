@@ -749,8 +749,7 @@ function AttendanceHistory({
             Attendance history
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted">
-            Manually recorded sessions are unverified. Status corrections are
-            retained in the audit history.
+            Corrections are saved in the attendance history.
           </p>
         </CardHeader>
         {records.length > 0 ? (
@@ -773,9 +772,6 @@ function AttendanceHistory({
                     <p className="mt-1 text-xs text-muted">
                       {record.academicTermName} · {formatAttendanceDate(record.sessionDate)} ·{" "}
                       {record.startTime}–{record.endTime}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      Verification: {record.verificationStatus}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

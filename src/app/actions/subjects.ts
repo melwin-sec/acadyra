@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { requireAuthenticatedAccount } from "@/lib/auth/dal";
 import {
   SelectionSemesterLockedError,
@@ -48,6 +48,7 @@ async function persistSelections(
     revalidatePath("/app/subjects");
     return { success: true };
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof SelectionValidationError) {
       return { error: error.message };
     }
