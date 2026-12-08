@@ -1,0 +1,1693 @@
+{
+  "branch": "CSE",
+  "source": "data/academic-sources/ACADYRA_KTU_2024_CSE_S1-S8_Course_Catalogue.txt",
+  "sourceStatus": "transcription; course facts and alternatives are not independently verified",
+  "semesters": [
+    {
+      "semester": 1,
+      "subjects": [
+        {
+          "code": "GAMAT101",
+          "name": "Mathematics for Information Science-1",
+          "category": "fixed"
+        },
+        {
+          "code": "GAPHT121",
+          "name": "Physics for Information Science",
+          "category": "common-slot"
+        },
+        {
+          "code": "GXCYT122",
+          "name": "Chemistry for Information Science",
+          "category": "common-slot",
+          "sourceWarning": "A discrepancy was previously reported for this entry; it has not been independently verified."
+        },
+        {
+          "code": "GMEST103",
+          "name": "Engineering Graphics and Computer Aided Drawing",
+          "category": "fixed"
+        },
+        {
+          "code": "GXEST104",
+          "name": "Introduction to Electrical & Electronics Engineering",
+          "category": "fixed"
+        },
+        {
+          "code": "UCEST105",
+          "name": "Algorithmic Thinking with Python",
+          "category": "fixed"
+        },
+        {
+          "code": "GXESL106",
+          "name": "Basic Electrical and Electronics Engineering Workshop",
+          "category": "fixed"
+        },
+        {
+          "code": "UCHWT127",
+          "name": "Health and Wellness",
+          "category": "common-slot"
+        },
+        {
+          "code": "UCHUT128",
+          "name": "Life Skills and Professional Communication",
+          "category": "common-slot"
+        },
+        {
+          "code": "UCSEM129",
+          "name": "Digital 101 (NASSCOM)",
+          "category": "common-slot",
+          "sourceWarning": "A discrepancy was previously reported for this entry; it has not been independently verified."
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 1,
+          "code": "MOOC-S1-S2-REGISTRATION-OPTION",
+          "name": "MOOC; S1/S2 registration option",
+          "kind": "OPTIONAL",
+          "slot": null,
+          "minimumSelections": 0,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "UCSEM129"
+          ]
+        },
+        {
+          "semester": 1,
+          "code": "S1-S2-COMMON-SLOT-OPTION",
+          "name": "S1/S2 common-slot option",
+          "kind": "OPTIONAL",
+          "slot": null,
+          "minimumSelections": 0,
+          "maximumSelections": 4,
+          "optionCodes": [
+            "GAPHT121",
+            "GXCYT122",
+            "UCHUT128",
+            "UCHWT127"
+          ]
+        }
+      ],
+      "unresolvedChoices": [],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 2,
+      "subjects": [
+        {
+          "code": "GAMAT201",
+          "name": "Mathematics for Information Science-2",
+          "category": "fixed"
+        },
+        {
+          "code": "GAPHT121",
+          "name": "Physics for Information Science",
+          "category": "common-slot"
+        },
+        {
+          "code": "GXCYT122",
+          "name": "Chemistry for Information Science",
+          "category": "common-slot",
+          "sourceWarning": "A discrepancy was previously reported for this entry; it has not been independently verified."
+        },
+        {
+          "code": "GXEST203",
+          "name": "Foundations of Computing: From Hardware Essentials to Web Design",
+          "category": "fixed"
+        },
+        {
+          "code": "GXEST204",
+          "name": "Programming in C",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST205",
+          "name": "Discrete Mathematics",
+          "category": "fixed"
+        },
+        {
+          "code": "UCEST206",
+          "name": "Engineering Entrepreneurship & IPR",
+          "category": "fixed"
+        },
+        {
+          "code": "UCHWT127",
+          "name": "Health and Wellness",
+          "category": "common-slot"
+        },
+        {
+          "code": "UCHUT128",
+          "name": "Life Skills and Professional Communication",
+          "category": "common-slot"
+        },
+        {
+          "code": "GXESL208",
+          "name": "IT Workshop",
+          "category": "fixed"
+        },
+        {
+          "code": "UCSEM129",
+          "name": "Digital 101 (NASSCOM)",
+          "category": "common-slot",
+          "sourceWarning": "A discrepancy was previously reported for this entry; it has not been independently verified."
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 2,
+          "code": "MOOC-S1-S2-REGISTRATION-OPTION",
+          "name": "MOOC; S1/S2 registration option",
+          "kind": "OPTIONAL",
+          "slot": null,
+          "minimumSelections": 0,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "UCSEM129"
+          ]
+        },
+        {
+          "semester": 2,
+          "code": "S1-S2-COMMON-SLOT-OPTION",
+          "name": "S1/S2 common-slot option",
+          "kind": "OPTIONAL",
+          "slot": null,
+          "minimumSelections": 0,
+          "maximumSelections": 4,
+          "optionCodes": [
+            "GAPHT121",
+            "GXCYT122",
+            "UCHUT128",
+            "UCHWT127"
+          ]
+        }
+      ],
+      "unresolvedChoices": [],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 3,
+      "subjects": [
+        {
+          "code": "GAMAT301",
+          "name": "Mathematics for Information Science-3",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST302",
+          "name": "Theory of Computation",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST303",
+          "name": "Data Structures and Algorithms",
+          "category": "fixed"
+        },
+        {
+          "code": "PBCST304",
+          "name": "Object Oriented Programming",
+          "category": "fixed"
+        },
+        {
+          "code": "GAEST305",
+          "name": "Digital Electronics & Logic Design",
+          "category": "fixed"
+        },
+        {
+          "code": "UCHUT346",
+          "name": "Economics for Engineers",
+          "category": "common-slot"
+        },
+        {
+          "code": "UCHUT347",
+          "name": "Engineering Ethics and Sustainable Development",
+          "category": "common-slot"
+        },
+        {
+          "code": "PCCSL307",
+          "name": "Data Structures Lab",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCSL308",
+          "name": "Digital Lab",
+          "category": "fixed"
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 3,
+          "code": "S3-S4-HMC-SLOT",
+          "name": "S3/S4 HMC slot",
+          "kind": "COMMON_SLOT",
+          "slot": "S3/S4",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "UCHUT346",
+            "UCHUT347"
+          ]
+        }
+      ],
+      "unresolvedChoices": [],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 4,
+      "subjects": [
+        {
+          "code": "GAMAT401",
+          "name": "Mathematics for Information Science-4",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST402",
+          "name": "Database Management Systems",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST403",
+          "name": "Operating Systems",
+          "category": "fixed"
+        },
+        {
+          "code": "PBCST404",
+          "name": "Computer Organization and Architecture",
+          "category": "fixed"
+        },
+        {
+          "code": "UCHUT346",
+          "name": "Economics for Engineers",
+          "category": "common-slot"
+        },
+        {
+          "code": "UCHUT347",
+          "name": "Engineering Ethics and Sustainable Development",
+          "category": "common-slot"
+        },
+        {
+          "code": "PCCSL407",
+          "name": "Operating Systems Lab",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCSL408",
+          "name": "DBMS Lab",
+          "category": "fixed"
+        },
+        {
+          "code": "PECST411",
+          "name": "Software Engineering",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST412",
+          "name": "Pattern Recognition",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST413",
+          "name": "Functional Programming",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST414",
+          "name": "Coding Theory",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST416",
+          "name": "Signals And Systems",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST417",
+          "name": "Soft Computing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST418",
+          "name": "Computational Geometry",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST419",
+          "name": "Cyber Ethics, Privacy, And Legal Issues",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST415",
+          "name": "VLSI Design",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST495",
+          "name": "Advanced Data Structures",
+          "category": "elective-option"
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 4,
+          "code": "PECST41N",
+          "name": "Programme Elective 1",
+          "kind": "ELECTIVE",
+          "slot": "E",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "PECST411",
+            "PECST412",
+            "PECST413",
+            "PECST414",
+            "PECST415",
+            "PECST416",
+            "PECST417",
+            "PECST418",
+            "PECST419",
+            "PECST495"
+          ]
+        },
+        {
+          "semester": 4,
+          "code": "S3-S4-HMC-SLOT",
+          "name": "S3/S4 HMC slot",
+          "kind": "COMMON_SLOT",
+          "slot": "S3/S4",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "UCHUT346",
+            "UCHUT347"
+          ]
+        }
+      ],
+      "unresolvedChoices": [
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST411"
+          ],
+          "name": "Software Engineering",
+          "source": "PECST411 — Software Engineering"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST412"
+          ],
+          "name": "Pattern Recognition",
+          "source": "PECST412 — Pattern Recognition"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST413"
+          ],
+          "name": "Functional Programming",
+          "source": "PECST413 — Functional Programming"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST414"
+          ],
+          "name": "Coding Theory",
+          "source": "PECST414 — Coding Theory"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST416"
+          ],
+          "name": "Signals And Systems",
+          "source": "PECST416 — Signals And Systems"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST417"
+          ],
+          "name": "Soft Computing",
+          "source": "PECST417 — Soft Computing"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST418"
+          ],
+          "name": "Computational Geometry",
+          "source": "PECST418 — Computational Geometry"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST419"
+          ],
+          "name": "Cyber Ethics, Privacy, And Legal Issues",
+          "source": "PECST419 — Cyber Ethics, Privacy, And Legal Issues"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST415"
+          ],
+          "name": "VLSI Design",
+          "source": "PECST415 — VLSI Design"
+        },
+        {
+          "semester": 4,
+          "group": "PROGRAMME ELECTIVE 1 — PECST41N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST495"
+          ],
+          "name": "Advanced Data Structures",
+          "source": "PECST495 — Advanced Data Structures"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 5,
+      "subjects": [
+        {
+          "code": "PCCST501",
+          "name": "Computer Networks",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST502",
+          "name": "Design and Analysis of Algorithms",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST503",
+          "name": "Machine Learning",
+          "category": "fixed"
+        },
+        {
+          "code": "PBCST504",
+          "name": "Microcontrollers",
+          "category": "fixed"
+        },
+        {
+          "code": "UCHUM506",
+          "name": "Constitution Of India (MOOC)",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCSL507",
+          "name": "Networks Lab",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCSL508",
+          "name": "Machine Learning Lab",
+          "category": "fixed"
+        },
+        {
+          "code": "PECST521",
+          "name": "Software Project Management",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST522",
+          "name": "Artificial Intelligence",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST523",
+          "name": "Data Analytics",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST524",
+          "name": "Data Compression",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST526",
+          "name": "Digital Signal Processing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST527",
+          "name": "Computer Graphics & Multimedia",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST528",
+          "name": "Advanced Computer Architectures",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST525",
+          "name": "Data Mining",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST595",
+          "name": "Advanced Graph Algorithms",
+          "category": "elective-option"
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 5,
+          "code": "PECST52N",
+          "name": "Programme Elective 2",
+          "kind": "ELECTIVE",
+          "slot": "E",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "PECST521",
+            "PECST522",
+            "PECST523",
+            "PECST524",
+            "PECST525",
+            "PECST526",
+            "PECST527",
+            "PECST528",
+            "PECST595"
+          ]
+        }
+      ],
+      "unresolvedChoices": [
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST521"
+          ],
+          "name": "Software Project Management",
+          "source": "PECST521 — Software Project Management"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST522"
+          ],
+          "name": "Artificial Intelligence",
+          "source": "PECST522 — Artificial Intelligence"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST523"
+          ],
+          "name": "Data Analytics",
+          "source": "PECST523 — Data Analytics"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST524"
+          ],
+          "name": "Data Compression",
+          "source": "PECST524 — Data Compression"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST526"
+          ],
+          "name": "Digital Signal Processing",
+          "source": "PECST526 — Digital Signal Processing"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST527"
+          ],
+          "name": "Computer Graphics & Multimedia",
+          "source": "PECST527 — Computer Graphics & Multimedia"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST528"
+          ],
+          "name": "Advanced Computer Architectures",
+          "source": "PECST528 — Advanced Computer Architectures"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST525"
+          ],
+          "name": "Data Mining",
+          "source": "PECST525 — Data Mining"
+        },
+        {
+          "semester": 5,
+          "group": "PROGRAMME ELECTIVE 2 — PECST52N (slot E; choose an approved listed course)",
+          "codes": [
+            "PECST595"
+          ],
+          "name": "Advanced Graph Algorithms",
+          "source": "PECST595 — Advanced Graph Algorithms"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 6,
+      "subjects": [
+        {
+          "code": "PCCST601",
+          "name": "Compiler Design",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCST602",
+          "name": "Advanced Computing Systems",
+          "category": "fixed"
+        },
+        {
+          "code": "PBCST604",
+          "name": "Fundamentals of Cyber Security",
+          "category": "fixed"
+        },
+        {
+          "code": "GAEST605",
+          "name": "Design Thinking and Product Development (Group Specific Syllabus)",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCSL607",
+          "name": "Systems Lab",
+          "category": "fixed"
+        },
+        {
+          "code": "PCCSP608",
+          "name": "Mini Project: Socially Relevant Project",
+          "category": "project"
+        },
+        {
+          "code": "PECST631",
+          "name": "Software Testing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST632",
+          "name": "Deep Learning",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST633",
+          "name": "Wireless & Mobile Computing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST634",
+          "name": "Advanced Database Systems",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST636",
+          "name": "Digital Image Processing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST637",
+          "name": "Fundamentals of Cryptography",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST638",
+          "name": "Quantum Computing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST639",
+          "name": "Randomized Algorithms",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST635",
+          "name": "Cloud Computing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST695",
+          "name": "Mobile Application Development",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST611",
+          "name": "Data Structures",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST612",
+          "name": "Data Communication",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST613",
+          "name": "Foundations of Cryptography",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST614",
+          "name": "Machine Learning for Engineers",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST615",
+          "name": "Object Oriented Programming",
+          "category": "elective-option"
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 6,
+          "code": "OECST61N",
+          "name": "Open Elective 1",
+          "kind": "ELECTIVE",
+          "slot": "O",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "OECST611",
+            "OECST612",
+            "OECST613",
+            "OECST614",
+            "OECST615"
+          ]
+        },
+        {
+          "semester": 6,
+          "code": "PECST63N",
+          "name": "Programme Elective 3",
+          "kind": "ELECTIVE",
+          "slot": "C",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "PECST631",
+            "PECST632",
+            "PECST633",
+            "PECST634",
+            "PECST635",
+            "PECST636",
+            "PECST637",
+            "PECST638",
+            "PECST639",
+            "PECST695"
+          ]
+        }
+      ],
+      "unresolvedChoices": [
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST631"
+          ],
+          "name": "Software Testing",
+          "source": "PECST631 — Software Testing"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST632"
+          ],
+          "name": "Deep Learning",
+          "source": "PECST632 — Deep Learning"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST633"
+          ],
+          "name": "Wireless & Mobile Computing",
+          "source": "PECST633 — Wireless & Mobile Computing"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST634"
+          ],
+          "name": "Advanced Database Systems",
+          "source": "PECST634 — Advanced Database Systems"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST636"
+          ],
+          "name": "Digital Image Processing",
+          "source": "PECST636 — Digital Image Processing"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST637"
+          ],
+          "name": "Fundamentals of Cryptography",
+          "source": "PECST637 — Fundamentals of Cryptography"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST638"
+          ],
+          "name": "Quantum Computing",
+          "source": "PECST638 — Quantum Computing"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST639"
+          ],
+          "name": "Randomized Algorithms",
+          "source": "PECST639 — Randomized Algorithms"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST635"
+          ],
+          "name": "Cloud Computing",
+          "source": "PECST635 — Cloud Computing"
+        },
+        {
+          "semester": 6,
+          "group": "PROGRAMME ELECTIVE 3 — PECST63N (slot C; choose an approved listed course)",
+          "codes": [
+            "PECST695"
+          ],
+          "name": "Mobile Application Development",
+          "source": "PECST695 — Mobile Application Development"
+        },
+        {
+          "semester": 6,
+          "group": "OPEN ELECTIVE 1 — OECST61N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST611"
+          ],
+          "name": "Data Structures",
+          "source": "OECST611 — Data Structures"
+        },
+        {
+          "semester": 6,
+          "group": "OPEN ELECTIVE 1 — OECST61N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST612"
+          ],
+          "name": "Data Communication",
+          "source": "OECST612 — Data Communication"
+        },
+        {
+          "semester": 6,
+          "group": "OPEN ELECTIVE 1 — OECST61N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST613"
+          ],
+          "name": "Foundations of Cryptography",
+          "source": "OECST613 — Foundations of Cryptography"
+        },
+        {
+          "semester": 6,
+          "group": "OPEN ELECTIVE 1 — OECST61N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST614"
+          ],
+          "name": "Machine Learning for Engineers",
+          "source": "OECST614 — Machine Learning for Engineers"
+        },
+        {
+          "semester": 6,
+          "group": "OPEN ELECTIVE 1 — OECST61N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST615"
+          ],
+          "name": "Object Oriented Programming",
+          "source": "OECST615 — Object Oriented Programming"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 7,
+      "subjects": [
+        {
+          "code": "PCCSS705",
+          "name": "Seminar",
+          "category": "seminar"
+        },
+        {
+          "code": "PCCSP706 / PCCSI706",
+          "name": "Major Project / Internship (curriculum alternatives)",
+          "category": "project",
+          "unresolved": "The transcription lists alternative codes in one row."
+        },
+        {
+          "code": "PECST741",
+          "name": "Formal Methods in Software Engineering",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST742",
+          "name": "Web Programming",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST743",
+          "name": "Bioinformatics",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST744",
+          "name": "Information Security",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST746",
+          "name": "Embedded Systems",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST747",
+          "name": "Blockchain and Cryptocurrencies",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST748",
+          "name": "Realtime Systems",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST749",
+          "name": "Approximation Algorithms",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST745",
+          "name": "Computer Vision",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST795",
+          "name": "Topics in Theoretical Computer Science",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST751",
+          "name": "Advanced Computer Networks",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST752",
+          "name": "Responsible Artificial Intelligence",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST753",
+          "name": "Fuzzy Systems",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST754",
+          "name": "Digital Forensics",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST756",
+          "name": "Game Theory and Mechanism Design",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST757",
+          "name": "High Performance Computing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST758",
+          "name": "Programming Languages",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST759",
+          "name": "Parallel Algorithms",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST755",
+          "name": "Internet of Things",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST785",
+          "name": "Algorithms For Data Science",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST721",
+          "name": "Cyber Security",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST722",
+          "name": "Cloud Computing",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST723",
+          "name": "Software Engineering",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST724",
+          "name": "Computer Networks",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST725",
+          "name": "Mobile Application Development",
+          "category": "elective-option"
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 7,
+          "code": "HMC-ELECTIVE",
+          "name": "HMC Elective (unresolved catalogue slot)",
+          "kind": "OPTIONAL",
+          "slot": null,
+          "minimumSelections": 0,
+          "maximumSelections": 0,
+          "optionCodes": []
+        },
+        {
+          "semester": 7,
+          "code": "OECST72N",
+          "name": "Open Elective 2",
+          "kind": "ELECTIVE",
+          "slot": "O",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "OECST721",
+            "OECST722",
+            "OECST723",
+            "OECST724",
+            "OECST725"
+          ]
+        },
+        {
+          "semester": 7,
+          "code": "PECST74N",
+          "name": "Programme Elective 4",
+          "kind": "ELECTIVE",
+          "slot": "A",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "PECST741",
+            "PECST742",
+            "PECST743",
+            "PECST744",
+            "PECST745",
+            "PECST746",
+            "PECST747",
+            "PECST748",
+            "PECST749",
+            "PECST795"
+          ]
+        },
+        {
+          "semester": 7,
+          "code": "PECST75N",
+          "name": "Programme Elective 5",
+          "kind": "ELECTIVE",
+          "slot": "B",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "PECST751",
+            "PECST752",
+            "PECST753",
+            "PECST754",
+            "PECST755",
+            "PECST756",
+            "PECST757",
+            "PECST758",
+            "PECST759",
+            "PECST785"
+          ]
+        }
+      ],
+      "unresolvedChoices": [
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST741"
+          ],
+          "name": "Formal Methods in Software Engineering",
+          "source": "PECST741 — Formal Methods in Software Engineering"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST742"
+          ],
+          "name": "Web Programming",
+          "source": "PECST742 — Web Programming"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST743"
+          ],
+          "name": "Bioinformatics",
+          "source": "PECST743 — Bioinformatics"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST744"
+          ],
+          "name": "Information Security",
+          "source": "PECST744 — Information Security"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST746"
+          ],
+          "name": "Embedded Systems",
+          "source": "PECST746 — Embedded Systems"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST747"
+          ],
+          "name": "Blockchain and Cryptocurrencies",
+          "source": "PECST747 — Blockchain and Cryptocurrencies"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST748"
+          ],
+          "name": "Realtime Systems",
+          "source": "PECST748 — Realtime Systems"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST749"
+          ],
+          "name": "Approximation Algorithms",
+          "source": "PECST749 — Approximation Algorithms"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST745"
+          ],
+          "name": "Computer Vision",
+          "source": "PECST745 — Computer Vision"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 4 — PECST74N (slot A; choose an approved listed course)",
+          "codes": [
+            "PECST795"
+          ],
+          "name": "Topics in Theoretical Computer Science",
+          "source": "PECST795 — Topics in Theoretical Computer Science"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST751"
+          ],
+          "name": "Advanced Computer Networks",
+          "source": "PECST751 — Advanced Computer Networks"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST752"
+          ],
+          "name": "Responsible Artificial Intelligence",
+          "source": "PECST752 — Responsible Artificial Intelligence"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST753"
+          ],
+          "name": "Fuzzy Systems",
+          "source": "PECST753 — Fuzzy Systems"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST754"
+          ],
+          "name": "Digital Forensics",
+          "source": "PECST754 — Digital Forensics"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST756"
+          ],
+          "name": "Game Theory and Mechanism Design",
+          "source": "PECST756 — Game Theory and Mechanism Design"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST757"
+          ],
+          "name": "High Performance Computing",
+          "source": "PECST757 — High Performance Computing"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST758"
+          ],
+          "name": "Programming Languages",
+          "source": "PECST758 — Programming Languages"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST759"
+          ],
+          "name": "Parallel Algorithms",
+          "source": "PECST759 — Parallel Algorithms"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST755"
+          ],
+          "name": "Internet of Things",
+          "source": "PECST755 — Internet of Things"
+        },
+        {
+          "semester": 7,
+          "group": "PROGRAMME ELECTIVE 5 — PECST75N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST785"
+          ],
+          "name": "Algorithms For Data Science",
+          "source": "PECST785 — Algorithms For Data Science"
+        },
+        {
+          "semester": 7,
+          "group": "OPEN ELECTIVE 2 — OECST72N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST721"
+          ],
+          "name": "Cyber Security",
+          "source": "OECST721 — Cyber Security"
+        },
+        {
+          "semester": 7,
+          "group": "OPEN ELECTIVE 2 — OECST72N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST722"
+          ],
+          "name": "Cloud Computing",
+          "source": "OECST722 — Cloud Computing"
+        },
+        {
+          "semester": 7,
+          "group": "OPEN ELECTIVE 2 — OECST72N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST723"
+          ],
+          "name": "Software Engineering",
+          "source": "OECST723 — Software Engineering"
+        },
+        {
+          "semester": 7,
+          "group": "OPEN ELECTIVE 2 — OECST72N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST724"
+          ],
+          "name": "Computer Networks",
+          "source": "OECST724 — Computer Networks"
+        },
+        {
+          "semester": 7,
+          "group": "OPEN ELECTIVE 2 — OECST72N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST725"
+          ],
+          "name": "Mobile Application Development",
+          "source": "OECST725 — Mobile Application Development"
+        },
+        {
+          "semester": 7,
+          "group": "HMC ELECTIVE OPTIONS (slot I; curriculum lists course areas, not individual codes)",
+          "codes": [],
+          "name": "Project Management: Planning, Execution, Evaluation and Control",
+          "source": "Project Management: Planning, Execution, Evaluation and Control"
+        },
+        {
+          "semester": 7,
+          "group": "HMC ELECTIVE OPTIONS (slot I; curriculum lists course areas, not individual codes)",
+          "codes": [],
+          "name": "Proficiency course in French (MOOC, B1 level)",
+          "source": "Proficiency course in French (MOOC, B1 level)"
+        },
+        {
+          "semester": 7,
+          "group": "HMC ELECTIVE OPTIONS (slot I; curriculum lists course areas, not individual codes)",
+          "codes": [],
+          "name": "Proficiency Course in German (MOOC, B1 level)",
+          "source": "Proficiency Course in German (MOOC, B1 level)"
+        },
+        {
+          "semester": 7,
+          "group": "HMC ELECTIVE OPTIONS (slot I; curriculum lists course areas, not individual codes)",
+          "codes": [],
+          "name": "Proficiency Course in Spanish (MOOC, B1 level)",
+          "source": "Proficiency Course in Spanish (MOOC, B1 level)"
+        },
+        {
+          "semester": 7,
+          "group": "HMC ELECTIVE OPTIONS (slot I; curriculum lists course areas, not individual codes)",
+          "codes": [],
+          "name": "Introduction to Japanese Language and Culture (MOOC, N5 level)",
+          "source": "Introduction to Japanese Language and Culture (MOOC, N5 level)"
+        }
+      ],
+      "unresolvedGroups": [
+        {
+          "semester": 7,
+          "code": "HMC-ELECTIVE",
+          "name": "HMC Elective",
+          "kind": "OPTIONAL",
+          "reason": "the catalogue lists course areas without course codes, so they cannot be selected as subjects"
+        }
+      ]
+    },
+    {
+      "semester": 8,
+      "subjects": [
+        {
+          "code": "UEHUT803 / UEHUM803",
+          "name": "Organizational Behavior and Business Communication",
+          "category": "fixed",
+          "unresolved": "The transcription lists alternative codes in one row."
+        },
+        {
+          "code": "PCCSP806 / PCCSI806 / PCCSJ806",
+          "name": "Major Project / Internship / Major Project Phase-II (curriculum alternatives)",
+          "category": "project",
+          "unresolved": "The transcription lists alternative codes in one row."
+        },
+        {
+          "code": "PECST861",
+          "name": "Software Architectures",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST862",
+          "name": "Natural Language Processing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST863",
+          "name": "Topics in Security",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST864",
+          "name": "Computational Complexity",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST866",
+          "name": "Speech and Audio Processing",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST867",
+          "name": "Storage Systems",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST868",
+          "name": "Prompt Engineering",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST869",
+          "name": "Computational Number Theory",
+          "category": "elective-option"
+        },
+        {
+          "code": "PECST865",
+          "name": "Next Generation Interaction Design",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST831",
+          "name": "Introduction to Algorithms",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST832",
+          "name": "Web Programming",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST833",
+          "name": "Software Testing",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST834",
+          "name": "Internet of Things",
+          "category": "elective-option"
+        },
+        {
+          "code": "OECST835",
+          "name": "Computer Graphics",
+          "category": "elective-option"
+        }
+      ],
+      "choiceGroups": [
+        {
+          "semester": 8,
+          "code": "OECST83N",
+          "name": "Open Elective 3",
+          "kind": "ELECTIVE",
+          "slot": "O",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "OECST831",
+            "OECST832",
+            "OECST833",
+            "OECST834",
+            "OECST835"
+          ]
+        },
+        {
+          "semester": 8,
+          "code": "PECST86N",
+          "name": "Programme Elective 6",
+          "kind": "ELECTIVE",
+          "slot": "B",
+          "minimumSelections": 1,
+          "maximumSelections": 1,
+          "optionCodes": [
+            "PECST861",
+            "PECST862",
+            "PECST863",
+            "PECST864",
+            "PECST865",
+            "PECST866",
+            "PECST867",
+            "PECST868",
+            "PECST869"
+          ]
+        }
+      ],
+      "unresolvedChoices": [
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST861"
+          ],
+          "name": "Software Architectures",
+          "source": "PECST861 — Software Architectures"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST862"
+          ],
+          "name": "Natural Language Processing",
+          "source": "PECST862 — Natural Language Processing"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST863"
+          ],
+          "name": "Topics in Security",
+          "source": "PECST863 — Topics in Security"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST864"
+          ],
+          "name": "Computational Complexity",
+          "source": "PECST864 — Computational Complexity"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST866"
+          ],
+          "name": "Speech and Audio Processing",
+          "source": "PECST866 — Speech and Audio Processing"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST867"
+          ],
+          "name": "Storage Systems",
+          "source": "PECST867 — Storage Systems"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST868"
+          ],
+          "name": "Prompt Engineering",
+          "source": "PECST868 — Prompt Engineering"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST869"
+          ],
+          "name": "Computational Number Theory",
+          "source": "PECST869 — Computational Number Theory"
+        },
+        {
+          "semester": 8,
+          "group": "PROGRAMME ELECTIVE 6 — PECST86N (slot B; choose an approved listed course)",
+          "codes": [
+            "PECST865"
+          ],
+          "name": "Next Generation Interaction Design",
+          "source": "PECST865 — Next Generation Interaction Design"
+        },
+        {
+          "semester": 8,
+          "group": "OPEN ELECTIVE 3 — OECST83N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST831"
+          ],
+          "name": "Introduction to Algorithms",
+          "source": "OECST831 — Introduction to Algorithms"
+        },
+        {
+          "semester": 8,
+          "group": "OPEN ELECTIVE 3 — OECST83N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST832"
+          ],
+          "name": "Web Programming",
+          "source": "OECST832 — Web Programming"
+        },
+        {
+          "semester": 8,
+          "group": "OPEN ELECTIVE 3 — OECST83N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST833"
+          ],
+          "name": "Software Testing",
+          "source": "OECST833 — Software Testing"
+        },
+        {
+          "semester": 8,
+          "group": "OPEN ELECTIVE 3 — OECST83N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST834"
+          ],
+          "name": "Internet of Things",
+          "source": "OECST834 — Internet of Things"
+        },
+        {
+          "semester": 8,
+          "group": "OPEN ELECTIVE 3 — OECST83N (slot O; choose an approved listed course)",
+          "codes": [
+            "OECST835"
+          ],
+          "name": "Computer Graphics",
+          "source": "OECST835 — Computer Graphics"
+        }
+      ],
+      "unresolvedGroups": []
+    }
+  ]
+}

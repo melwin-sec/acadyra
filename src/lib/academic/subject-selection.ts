@@ -4,9 +4,9 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   CatalogueIncompleteError,
-  classifySemesterSubjects,
-  type CatalogueGroup,
 } from "./catalogue-classification";
+import { classifyCseSemester } from "./file-catalogue";
+import { ACADYRA_INSTITUTION } from "@/lib/institution";
 import {
   buildSemesterHistory,
   type EnrollmentHistoryStatus,
@@ -72,80 +72,25 @@ const subjectSelect = {
   provisional: true,
 } satisfies Prisma.SubjectSelect;
 
-async function findPublishedCurriculumId(
-  branchId: string,
-): Promise<string | null> {
-  const curriculum = await prisma.curriculum.findFirst({
-    where: { branchId, status: "PUBLISHED" },
-    orderBy: { version: "desc" },
-    select: { id: true },
-  });
-  return curriculum?.id ?? null;
-}
-
 /**
- * Published choice groups for one semester, in the raw shape the classifier
- * validates. Groups are never filtered out here: an empty published group is a
- * declared catalogue gap and a malformed one must fail classification.
- */
-async function loadSemesterGroups(
-  curriculumId: string,
-  semester: number,
-): Promise<CatalogueGroup[]> {
-  const rows = await prisma.curriculumChoiceGroup.findMany({
-    where: {
-      curriculumId,
-      semester,
-      publicationStatus: "PUBLISHED",
-    },
-    orderBy: [{ code: "asc" }],
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      kind: true,
-      semester: true,
-      minimumSelections: true,
-      maximumSelections: true,
-      options: {
-        where: { publicationStatus: "PUBLISHED" },
-        select: { subjectId: true, sourceCode: true },
-      },
-    },
-  });
-
-  return rows;
-}
-
-/**
- * Everything the catalogue says about one semester: the subjects every student
- * takes, and the groups a student chooses from.
- *
- * Classification is fail-closed: when the published choice data is missing or
- * inconsistent this throws instead of treating unlisted subjects as compulsory.
+ * Resolve the checked-in catalogue to stable subject IDs without changing any
+ * existing enrollments or relying on institutional catalogue publication.
  */
 export async function getSemesterCataloguePlan(
   branchId: string,
   semester: number,
 ): Promise<SemesterCataloguePlan> {
-  const curriculumId = await findPublishedCurriculumId(branchId);
+  const branch = await prisma.branch.findUnique({ where: { id: branchId }, select: { code: true } });
+  if (!branch || !ACADYRA_INSTITUTION.department.branchCodeAliases.some((code) => code === branch.code)) {
+    return { semester, fixedSubjects: [], groups: [], warnings: [] };
+  }
   const subjects = await prisma.subject.findMany({
     where: { branchId, semester },
     orderBy: { code: "asc" },
     select: subjectSelect,
   });
 
-  if (!curriculumId) {
-    if (subjects.length === 0) {
-      return { semester, fixedSubjects: [], groups: [], warnings: [] };
-    }
-    throw new CatalogueIncompleteError(
-      `No published CSE curriculum is available, so semester ${semester} subjects cannot be classified. Publish the catalogue revision before students continue.`,
-    );
-  }
-
-  const groups = await loadSemesterGroups(curriculumId, semester);
-  const result = classifySemesterSubjects({ semester, subjects, groups });
+  const result = classifyCseSemester(semester, subjects);
   if (!result.ok) {
     throw new CatalogueIncompleteError(result.message);
   }

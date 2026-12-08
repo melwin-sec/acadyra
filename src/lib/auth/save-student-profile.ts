@@ -64,11 +64,13 @@ export async function saveStudentProfile(
         userId,
         branchId: branch.id,
         currentSemester: input.semester,
+        admissionYear: input.admissionYear,
         studentGroup: input.group,
       },
       update: {
         branchId: branch.id,
         currentSemester: input.semester,
+        admissionYear: input.admissionYear,
         studentGroup: input.group,
       },
       select: { id: true },

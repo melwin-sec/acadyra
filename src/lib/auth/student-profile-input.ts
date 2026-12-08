@@ -8,6 +8,7 @@ export interface StudentProfileInput {
   fullName: string;
   group: StudentGroup;
   semester: number;
+  admissionYear: number;
 }
 
 export type StudentProfileValidation =
@@ -25,6 +26,7 @@ export function validateStudentProfileInput(
   const fullName = readString(formData, "fullName");
   const group = readString(formData, "group");
   const semester = Number(readString(formData, "semester"));
+  const admissionYear = Number(readString(formData, "admissionYear"));
 
   if (fullName.length === 0 || fullName.length > 120) {
     return { success: false, message: "Enter your full name." };
@@ -38,5 +40,9 @@ export function validateStudentProfileInput(
     return { success: false, message: "Select a semester between 1 and 8." };
   }
 
-  return { success: true, value: { fullName, group, semester } };
+  if (!Number.isInteger(admissionYear) || admissionYear < 2024 || admissionYear > 2100) {
+    return { success: false, message: "Enter a valid admission year for the 2024 scheme." };
+  }
+
+  return { success: true, value: { fullName, group, semester, admissionYear } };
 }

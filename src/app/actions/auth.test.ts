@@ -224,6 +224,7 @@ describe("student onboarding action", () => {
     form.set("fullName", "Student");
     form.set("group", "B");
     form.set("semester", "5");
+    form.set("admissionYear", "2024");
 
     await expect(completeStudentOnboarding({}, form)).resolves.toEqual({
       success: true,
@@ -233,6 +234,7 @@ describe("student onboarding action", () => {
       fullName: "Student",
       group: "B",
       semester: 5,
+      admissionYear: 2024,
     });
   });
 
@@ -247,6 +249,7 @@ describe("student onboarding action", () => {
     form.set("fullName", "Student");
     form.set("group", "A");
     form.set("semester", "4");
+    form.set("admissionYear", "2024");
 
     await expect(completeStudentOnboarding({}, form)).resolves.toEqual({
       success: true,

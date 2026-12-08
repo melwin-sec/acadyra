@@ -37,6 +37,7 @@ model StudentProfile {
   userId          String   @unique @map("user_id") @db.Uuid
   branchId        String?  @map("branch_id") @db.Uuid
   currentSemester Int?     @map("current_semester")
+  admissionYear   Int?     @map("admission_year")
   studentGroup    String?  @map("student_group") @db.VarChar(8)
   attendanceTarget Int     @default(75) @map("attendance_target")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
