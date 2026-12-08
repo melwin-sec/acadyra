@@ -10,9 +10,9 @@ type Exception = ScheduleException & { id: string; scheduleKey: string };
 type Data = { subjects: Subject[]; entries: Entry[]; exceptions: Exception[] };
 const days: ScheduleDay[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 const control = "min-h-11 w-full rounded border border-border bg-background px-3 text-sm";
-const button = "min-h-11 rounded bg-brand-navy px-4 text-sm font-medium text-white disabled:opacity-50";
-async function fetchTimetable(): Promise<Data> {
-  const response = await fetch("/api/v1/timetable", { cache: "no-store" });
+const button = "min-h-11 rounded bg-brand-navy px-4 text-sm font-medium text-on-brand disabled:opacity-50";
+async function fetchTimetable(signal?: AbortSignal): Promise<Data> {
+  const response = await fetch("/api/v1/timetable", { cache: "no-store", signal });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error ?? "Could not load your timetable.");
   return result.data as Data;
@@ -47,10 +47,11 @@ export function TimetablePlanner({ today, target }: { today: string; target: num
   }, []);
   useEffect(() => {
     let active = true;
-    fetchTimetable().then((next) => {
+    const controller = new AbortController();
+    fetchTimetable(controller.signal).then((next) => {
       if (active) { setData(next); setScheduleKey((current) => initialSchedule(current, next)); }
     }).catch(() => { if (active) setError("Could not load your timetable. Refresh to try again."); });
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, []);
 
   async function change(method: "POST" | "DELETE", payload: object) {
@@ -59,7 +60,9 @@ export function TimetablePlanner({ today, target }: { today: string; target: num
       const response = await fetch("/api/v1/timetable", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not update your timetable.");
-      await load(); setNotice("Timetable saved.");
+      setNotice("Timetable saved.");
+      try { await load(); }
+      catch { setError("The timetable was saved, but could not be refreshed. Reload the page to see it."); }
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Could not update your timetable."); }
     finally { setBusy(false); }
   }

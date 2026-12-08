@@ -17,5 +17,6 @@ describe("attendance target", () => {
     const data = new FormData(); data.set("target", "90");
     expect(await saveAttendanceTarget({}, data)).toEqual({ success: true });
     expect(mocks.update).toHaveBeenCalledWith({ where: { userId: "user-1" }, data: { attendanceTarget: 90 } });
+    expect(mocks.revalidate).toHaveBeenCalledWith("/app/timetable");
   });
 });

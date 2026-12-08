@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { requireStudentAccount } from "@/lib/auth/dal";
 import { ACADYRA_INSTITUTION } from "@/lib/institution";
 import { SettingsPage } from "@/components/app/settings/settings-page";
+import { PageLoading } from "@/components/app/page-loading";
 
 export const metadata: Metadata = {
   title: "Settings",
 };
 
-export default async function SettingsRoute() {
+export default function SettingsRoute() {
+  return <Suspense fallback={<PageLoading page="settings" />}><SettingsContent /></Suspense>;
+}
+
+async function SettingsContent() {
   await connection();
   const account = await requireStudentAccount();
 
