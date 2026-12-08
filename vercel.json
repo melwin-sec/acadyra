@@ -1,10 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "release/early-access-v0.1": false,
-      "fix/develop-dependencies": false,
-      "chore/primary-workspace-policy": false,
-      "fix/develop-production-ci": false
+      "**": false,
+      "main": true
     }
   }
 }
