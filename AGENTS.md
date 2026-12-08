@@ -14,3 +14,11 @@ Use `C:\Development\acadyra` as the primary workspace. Switch branches in that
 workspace instead of creating additional worktrees unless the user explicitly
 approves one. Preserve meaningful unfinished work with reviewed checkpoint
 commits and appropriate remote branches.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
