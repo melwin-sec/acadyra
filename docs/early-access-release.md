@@ -1,6 +1,6 @@
 # Restricted early access v0.1
 
-This is a preparation checklist, not authorization to deploy or mutate a production database. The release branch contains the integrated `develop` code and excludes the uncommitted DEV-004 feature work. The documentation branch was separately merged to `main`; review the PR's three-dot diff and retain those documents when merging. `vercel.json` disables automatic deployments from `release/early-access-v0.1`; production-branch deployment remains subject to Vercel project settings and explicit approval.
+This is a preparation checklist, not authorization to deploy or mutate a production database. `vercel.json` allows automatic Git deployments from `main` and disables them for all other branches. Preview deployments must be explicitly approved and use isolated staging credentials and data. Production-branch deployment remains subject to Vercel project settings and explicit approval.
 
 ## Vercel configuration, after approval
 

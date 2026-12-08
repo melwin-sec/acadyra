@@ -7,7 +7,7 @@ import type {
 
 export type AttendanceStatusCount = {
   subjectEnrollmentId: string;
-  status: "PRESENT" | "ABSENT" | "LATE" | "EXCUSED";
+  status: "PRESENT" | "ABSENT" | "CANCELLED" | "LATE" | "EXCUSED";
   count: number;
 };
 

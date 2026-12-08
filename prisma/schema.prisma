@@ -38,6 +38,7 @@ model StudentProfile {
   branchId        String?  @map("branch_id") @db.Uuid
   currentSemester Int?     @map("current_semester")
   studentGroup    String?  @map("student_group") @db.VarChar(8)
+  attendanceTarget Int     @default(75) @map("attendance_target")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -418,6 +419,7 @@ model SubjectEnrollment {
   courseOffering    CourseOffering          @relation(fields: [courseOfferingId, academicTermId], references: [id, academicTermId], onDelete: Restrict)
   termRegistration  StudentTermRegistration @relation(fields: [termRegistrationId, academicTermId], references: [id, academicTermId], onDelete: Restrict)
   attendanceRecords AttendanceRecord[]
+  baseline          AttendanceBaseline?
 
   @@unique([termRegistrationId, courseOfferingId])
   @@unique([id, courseOfferingId])
@@ -430,8 +432,37 @@ model SubjectEnrollment {
 enum AttendanceStatus {
   PRESENT
   ABSENT
+  CANCELLED
   LATE
   EXCUSED
+}
+
+model AttendanceBaseline {
+  id                  String   @id @default(uuid()) @db.Uuid
+  subjectEnrollmentId String   @unique @map("subject_enrollment_id") @db.Uuid
+  attended            Int
+  conducted           Int
+  cutoffDate          DateTime @map("cutoff_date") @db.Date
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subjectEnrollment SubjectEnrollment @relation(fields: [subjectEnrollmentId], references: [id], onDelete: Restrict)
+  revisions AttendanceBaselineRevision[]
+
+  @@map("attendance_baselines")
+}
+
+model AttendanceBaselineRevision {
+  id          String   @id @default(uuid()) @db.Uuid
+  baselineId  String   @map("baseline_id") @db.Uuid
+  attended    Int
+  conducted   Int
+  cutoffDate  DateTime @map("cutoff_date") @db.Date
+  changedAt   DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+  baseline    AttendanceBaseline @relation(fields: [baselineId], references: [id], onDelete: Restrict)
+
+  @@index([baselineId, changedAt])
+  @@map("attendance_baseline_revisions")
 }
 
 enum SessionStatus {

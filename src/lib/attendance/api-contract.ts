@@ -1,4 +1,4 @@
-export type AttendanceApiStatus = "present" | "absent" | "late" | "excused";
+export type AttendanceApiStatus = "present" | "absent" | "cancelled" | "late" | "excused";
 
 export interface AttendanceSubjectOption {
   subjectEnrollmentId: string;
@@ -13,6 +13,7 @@ export interface AttendanceSubjectOption {
   semester: number | null;
   /** False when the student dropped the subject but its history is kept. */
   active: boolean;
+  baseline?: { attended: number; conducted: number; cutoffDate: string } | null;
 }
 
 export interface AttendanceRecordView {

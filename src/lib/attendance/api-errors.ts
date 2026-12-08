@@ -41,3 +41,8 @@ export class AttendanceRecordNotFoundError extends Error {
     this.name = "AttendanceRecordNotFoundError";
   }
 }
+export class AttendanceBaselineOverlapError extends Error {
+  constructor() {
+    super("This date is included in your attendance baseline. Choose a date after the cutoff.");
+  }
+}
