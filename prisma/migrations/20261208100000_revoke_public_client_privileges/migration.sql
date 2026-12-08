@@ -23,6 +23,9 @@ DECLARE
     'attendance_corrections', 'timetables', 'timetable_entries',
     'timetable_exceptions', 'data_sources', 'verification_records', 'audit_logs'
   ];
+  -- These tables belong to the separate attendance feature, which may not
+  -- have been deployed. Its own migration also revokes client privileges.
+  optional_attendance_tables text[] := ARRAY['attendance_baselines', 'attendance_baseline_revisions'];
   application_functions text[] := ARRAY[
     'prevent_published_curriculum_mutation',
     'prevent_published_curriculum_subject_mutation',
@@ -35,9 +38,12 @@ BEGIN
     table_privileges := array_append(table_privileges, 'MAINTAIN');
   END IF;
 
-  FOREACH table_name IN ARRAY application_tables LOOP
+  FOREACH table_name IN ARRAY (application_tables || optional_attendance_tables) LOOP
     table_oid := to_regclass(format('public.%I', table_name));
     IF table_oid IS NULL THEN
+      IF table_name = ANY(optional_attendance_tables) THEN
+        CONTINUE;
+      END IF;
       RAISE EXCEPTION 'Expected application table public.% is missing', table_name;
     END IF;
     SELECT string_agg(quote_ident(a.attname), ', ' ORDER BY a.attnum)

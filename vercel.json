@@ -1,8 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "release/early-access-v0.1": false,
-      "fix/database-client-privileges": false
+      "**": false,
+      "main": true
     }
   }
 }
