@@ -6,26 +6,7 @@ import { prisma } from "../prisma";
 import { createSupabaseServerClient } from "../supabase/server";
 
 const accountInclude = {
-  studentProfile: {
-    include: {
-      enrollments: {
-        where: { status: "ACTIVE" },
-        take: 1,
-        include: {
-          registrations: {
-            where: { status: "REGISTERED" },
-            take: 1,
-            include: {
-              subjectEnrollments: {
-                where: { status: { in: ["REGISTERED", "AUDIT"] } },
-                take: 1,
-              },
-            },
-          },
-        },
-      },
-    },
-  },
+  studentProfile: true,
 } satisfies Prisma.UserInclude;
 
 export async function getAuthenticatedAccount() {
@@ -77,12 +58,6 @@ export async function requireAuthenticatedAccount() {
 
 export async function requireStudentAccount() {
   const account = await requireAuthenticatedAccount();
-  const hasSubjectEnrollment =
-    account.studentProfile?.enrollments.some((enrollment) =>
-      enrollment.registrations.some(
-        (registration) => registration.subjectEnrollments.length > 0,
-      ),
-    ) ?? false;
-  if (!hasSubjectEnrollment) redirect("/onboarding/student");
+  if (!account.studentProfile?.branchId || account.studentProfile.currentSemester === null) redirect("/onboarding/student");
   return account;
 }

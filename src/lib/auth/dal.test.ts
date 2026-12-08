@@ -17,7 +17,7 @@ describe("student route protection", () => {
     expect(mocks.lookup).toHaveBeenCalledWith(expect.objectContaining({ where: { authId: "verified-auth-id" } }));
   });
   it("allows an existing enrolled student to reach attendance", async () => {
-    const account = { id: "existing-account", studentProfile: { enrollments: [{ registrations: [{ subjectEnrollments: [{ id: "enrollment" }] }] }] } };
+    const account = { id: "existing-account", studentProfile: { branchId: "branch-id", currentSemester: 1 } };
     mocks.lookup.mockResolvedValue(account);
     await expect(requireStudentAccount()).resolves.toEqual(account);
   });
@@ -25,5 +25,12 @@ describe("student route protection", () => {
     mocks.claims.mockResolvedValue({ data: null, error: null });
     await expect(requireStudentAccount()).rejects.toThrow("NEXT_REDIRECT:/login");
     expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+  it.each([
+    { branchId: null, currentSemester: 1 },
+    { branchId: "branch-id", currentSemester: null },
+  ])("sends incomplete profiles to onboarding", async (studentProfile) => {
+    mocks.lookup.mockResolvedValue({ id: "incomplete-account", studentProfile });
+    await expect(requireStudentAccount()).rejects.toThrow("NEXT_REDIRECT:/onboarding/student");
   });
 });

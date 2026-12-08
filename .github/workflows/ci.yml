@@ -96,6 +96,10 @@ jobs:
           node -e 'const r = require(process.argv[1]); if (r.publication?.action !== "unchanged" || r.publication?.published !== false) throw new Error("Repeat seed was not idempotent")' "$RUNNER_TEMP/catalogue-repeat.json"
           npm run --silent db:seed:cse > "$RUNNER_TEMP/catalogue-after.json"
           node -e 'const r = require(process.argv[1]); if (r.database?.available !== true || r.database?.decision?.action !== "unchanged") throw new Error("Published catalogue does not match source")' "$RUNNER_TEMP/catalogue-after.json"
+      - name: Verify student-owned attendance and account sync on the disposable database
+        env:
+          ACADYRA_RUN_DISPOSABLE_TESTS: '1'
+        run: npx --no-install vitest run src/lib/attendance/personal-api-repository.integration.test.ts src/lib/auth/account.integration.test.ts
       - name: Verify client and runtime privileges
         run: |
           docker exec -e PGPASSWORD=ci acadyra-ci-db psql \

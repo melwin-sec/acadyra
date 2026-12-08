@@ -37,6 +37,7 @@ model StudentProfile {
   userId          String   @unique @map("user_id") @db.Uuid
   branchId        String?  @map("branch_id") @db.Uuid
   currentSemester Int?     @map("current_semester")
+  admissionYear   Int?     @map("admission_year")
   studentGroup    String?  @map("student_group") @db.VarChar(8)
   attendanceTarget Int     @default(75) @map("attendance_target")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -46,8 +47,11 @@ model StudentProfile {
   branch      Branch?             @relation("StudentProfileBranch", fields: [branchId], references: [id], onDelete: Restrict)
   enrollments StudentEnrollment[]
   timetables  Timetable[]
+  personalSemesters StudentSemester[]
+  personalExceptions PersonalTimetableException[]
 
   @@index([branchId, studentGroup])
+  @@index([branchId])
   @@map("student_profiles")
 }
 
@@ -277,7 +281,7 @@ model CurriculumChoiceGroup {
   options    CurriculumChoiceOption[]
 
   @@unique([curriculumId, semester, code])
-  @@index([curriculumId, semester, publicationStatus])
+  @@index([curriculumId, semester, publicationStatus], map: "curriculum_choice_groups_curriculum_id_semester_publication_sta")
   @@map("curriculum_choice_groups")
 }
 
@@ -446,7 +450,7 @@ model AttendanceBaseline {
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  subjectEnrollment SubjectEnrollment @relation(fields: [subjectEnrollmentId], references: [id], onDelete: Restrict)
+  subjectEnrollment SubjectEnrollment @relation(fields: [subjectEnrollmentId], references: [id], onDelete: Restrict, map: "attendance_baselines_enrollment_fkey")
   revisions AttendanceBaselineRevision[]
 
   @@map("attendance_baselines")
@@ -459,7 +463,7 @@ model AttendanceBaselineRevision {
   conducted   Int
   cutoffDate  DateTime @map("cutoff_date") @db.Date
   changedAt   DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
-  baseline    AttendanceBaseline @relation(fields: [baselineId], references: [id], onDelete: Restrict)
+  baseline    AttendanceBaseline @relation(fields: [baselineId], references: [id], onDelete: Restrict, map: "attendance_baseline_revisions_baseline_fkey")
 
   @@index([baselineId, changedAt])
   @@map("attendance_baseline_revisions")
@@ -673,4 +677,132 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([actorUserId, createdAt])
   @@map("audit_logs")
+}
+
+// Student-owned attendance. The legacy tables remain until a separately
+// approved transition has verified all copied records.
+model StudentSemester {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  semester         Int
+  cycleKey         String   @map("cycle_key")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  studentProfile   StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
+  subjects         StudentSubject[]
+
+  @@unique([studentProfileId, semester, cycleKey])
+  @@unique([id, studentProfileId])
+  @@index([studentProfileId, semester])
+  @@map("student_semesters")
+}
+
+model StudentSubject {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentSemesterId String  @map("student_semester_id") @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  subjectCode      String   @map("subject_code")
+  subjectName      String   @map("subject_name")
+  section          String?
+  sectionKey       String   @default("n:") @map("section_key")
+  status           SubjectEnrollmentStatus @default(REGISTERED)
+  legacySubjectId  String?  @map("legacy_subject_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  semester         StudentSemester @relation(fields: [studentSemesterId, studentProfileId], references: [id, studentProfileId], onDelete: Restrict)
+  baseline         StudentAttendanceBaseline?
+  records          StudentAttendanceRecord[]
+  timetableEntries PersonalTimetableEntry[]
+  exceptions       PersonalTimetableException[]
+
+  @@unique([studentSemesterId, subjectCode, sectionKey], map: "student_subjects_student_semester_id_subject_code_section_key")
+  @@unique([id, studentProfileId])
+  @@index([studentProfileId])
+  @@map("student_subjects")
+}
+
+model StudentAttendanceBaseline {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentSubjectId String   @unique @map("student_subject_id") @db.Uuid
+  attended         Int
+  conducted        Int
+  cutoffDate       DateTime @map("cutoff_date") @db.Date
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  subject          StudentSubject @relation(fields: [studentSubjectId], references: [id], onDelete: Restrict)
+  changes          StudentAttendanceChange[]
+
+  @@map("personal_attendance_baselines")
+}
+
+model StudentAttendanceRecord {
+  id                 String   @id @default(uuid()) @db.Uuid
+  studentSubjectId   String   @map("student_subject_id") @db.Uuid
+  sessionDate        DateTime @map("session_date") @db.Date
+  startTime          DateTime @map("start_time") @db.Time(6)
+  endTime            DateTime @map("end_time") @db.Time(6)
+  status             AttendanceStatus
+  legacyEntrySource  AttendanceEntrySource? @map("legacy_entry_source")
+  legacyVerification AttendanceVerificationStatus? @map("legacy_verification")
+  legacyReporterId   String? @map("legacy_reporter_id") @db.Uuid
+  legacySessionStatus SessionStatus? @map("legacy_session_status")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  subject            StudentSubject @relation(fields: [studentSubjectId], references: [id], onDelete: Restrict)
+  changes            StudentAttendanceChange[]
+
+  @@unique([studentSubjectId, sessionDate, startTime, endTime])
+  @@index([studentSubjectId, sessionDate])
+  @@map("personal_attendance_records")
+}
+
+model StudentAttendanceChange {
+  id          String   @id @default(uuid()) @db.Uuid
+  recordId    String?  @map("record_id") @db.Uuid
+  baselineId  String?  @map("baseline_id") @db.Uuid
+  kind        String
+  previous    Json     @db.JsonB
+  next        Json?    @db.JsonB
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  reason      String?
+  legacyKey   String?  @unique @map("legacy_key")
+  changedAt   DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+  record      StudentAttendanceRecord? @relation(fields: [recordId], references: [id], onDelete: Restrict)
+  baseline    StudentAttendanceBaseline? @relation(fields: [baselineId], references: [id], onDelete: Restrict)
+
+  @@index([recordId, changedAt])
+  @@index([baselineId, changedAt])
+  @@map("attendance_changes")
+}
+
+model PersonalTimetableEntry {
+  id               String @id @default(uuid()) @db.Uuid
+  studentSubjectId String @map("student_subject_id") @db.Uuid
+  scheduleKey      String @default("current") @map("schedule_key")
+  weekday          Weekday
+  startTime        DateTime @map("start_time") @db.Time(6)
+  endTime          DateTime @map("end_time") @db.Time(6)
+  location         String?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  subject          StudentSubject @relation(fields: [studentSubjectId], references: [id], onDelete: Restrict)
+
+  @@unique([studentSubjectId, scheduleKey, weekday, startTime, endTime], map: "personal_timetable_entries_student_subject_id_weekday_start_key")
+  @@map("personal_timetable_entries")
+}
+
+model PersonalTimetableException {
+  id                String @id @default(uuid()) @db.Uuid
+  studentProfileId  String @map("student_profile_id") @db.Uuid
+  studentSubjectId  String? @map("student_subject_id") @db.Uuid
+  semester          Int?
+  exceptionDate     DateTime @map("exception_date") @db.Date
+  type              String
+  startTime         DateTime? @map("start_time") @db.Time(6)
+  endTime           DateTime? @map("end_time") @db.Time(6)
+  reason            String?
+  legacyTimetableId String? @map("legacy_timetable_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  studentProfile    StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Restrict)
+  subject           StudentSubject? @relation(fields: [studentSubjectId, studentProfileId], references: [id, studentProfileId], onDelete: Restrict)
+
+  @@index([studentProfileId, exceptionDate])
+  @@map("personal_timetable_exceptions")
 }

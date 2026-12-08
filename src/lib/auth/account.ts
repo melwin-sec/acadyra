@@ -15,10 +15,8 @@ export async function syncAcadyraAccount(authUser: SupabaseUser) {
         return await prisma.user.upsert({
           where: { authId },
           create: { authId, email, name },
-          update: {
-            email,
-            ...(name ? { name } : {}),
-          },
+          // Profile edits are student-owned; Auth metadata may contain an older name.
+          update: { email },
           select: {
             id: true,
             authId: true,

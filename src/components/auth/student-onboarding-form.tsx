@@ -52,6 +52,10 @@ export function StudentOnboardingForm({ initialName = "" }: { initialName?: stri
           </p>
         </div>
         <label className="text-sm font-medium text-brand-navy">
+          Admission year
+          <input required name="admissionYear" type="number" min={1900} max={2100} step={1} inputMode="numeric" className={controlClass} />
+        </label>
+        <label className="text-sm font-medium text-brand-navy">
           Group
           <select required name="group" defaultValue="" className={controlClass}>
             <option value="">Select group</option>
@@ -81,7 +85,7 @@ export function StudentOnboardingForm({ initialName = "" }: { initialName?: stri
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-[var(--radius-button)] bg-brand-navy px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+        className="min-h-11 rounded-[var(--radius-button)] bg-brand-navy px-5 py-3 text-sm font-medium text-on-brand disabled:opacity-50"
       >
         {pending ? "Saving profile…" : "Continue to attendance"}
       </button>

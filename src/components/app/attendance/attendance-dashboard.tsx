@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -96,15 +96,16 @@ async function readError(response: Response): Promise<string> {
   }
 }
 
-async function loadAttendance(
+export async function loadAttendance(
   filters: AttendanceFilters,
   signal?: AbortSignal,
+  cachedSubjects?: AttendanceSubjectCatalogResponse,
 ): Promise<ApiData> {
   const subjectParams = new URLSearchParams();
   if (filters.semester) subjectParams.set("semester", filters.semester);
   const [subjectsResponse, recordsResponse, summaryResponse] =
     await Promise.all([
-      fetch(`/api/v1/attendance/subjects?${subjectParams.toString()}`, {
+      cachedSubjects ? Promise.resolve(null) : fetch(`/api/v1/attendance/subjects?${subjectParams.toString()}`, {
         cache: "no-store",
         signal,
       }),
@@ -123,11 +124,11 @@ async function loadAttendance(
     recordsResponse,
     summaryResponse,
   ]) {
-    if (!response.ok) throw new Error(await readError(response));
+    if (response && !response.ok) throw new Error(await readError(response));
   }
 
-  const subjects =
-    (await subjectsResponse.json()) as AttendanceSubjectCatalogResponse;
+  const subjects = cachedSubjects ??
+    (await subjectsResponse!.json()) as AttendanceSubjectCatalogResponse;
   const records =
     (await recordsResponse.json()) as AttendanceListResponse<AttendanceRecordView>;
   const summary =
@@ -649,6 +650,7 @@ function SubjectTools({ subject, target, onRefresh }: { subject: AttendanceSumma
   const [futurePresent, setFuturePresent] = useState("0");
   const [futureAbsent, setFutureAbsent] = useState("0");
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
   const totals = { attended: subject.counts.attendedClasses, conducted: subject.counts.totalRecordedClasses };
   const knownTotals = subject.baseline ? totals : null;
   const result = attendanceIntelligence(knownTotals, target);
@@ -656,13 +658,14 @@ function SubjectTools({ subject, target, onRefresh }: { subject: AttendanceSumma
   const simulation = Number.isSafeInteger(p) && p >= 0 && Number.isSafeInteger(m) && m >= 0 ? simulateAttendance(knownTotals, p, m, target) : null;
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("");
+    setMessage(""); setBusy(true);
     try {
       const response = await fetch("/api/v1/attendance/baseline", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subjectEnrollmentId: subject.subjectEnrollmentId, attended: Number(attended), conducted: Number(conducted), cutoffDate: cutoff }) });
       if (!response.ok) throw new Error(await readError(response));
-      await onRefresh();
-      setMessage("Baseline saved.");
+      try { await onRefresh(); setMessage("Baseline saved."); }
+      catch { setMessage("Baseline saved, but the page could not refresh. Reload to see it."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save baseline."); }
+    finally { setBusy(false); }
   }
   return <div className="space-y-3 text-sm">
     <p>Target: {target}% · Safe consecutive absences: {result.safeAbsences ?? "insufficient data"}</p>
@@ -674,7 +677,7 @@ function SubjectTools({ subject, target, onRefresh }: { subject: AttendanceSumma
         <label className="block">Attended units <input className="w-full border p-2" type="number" min="0" max="1000000" required value={attended} onChange={(e) => setAttended(e.target.value)} /></label>
         <label className="block">Conducted units <input className="w-full border p-2" type="number" min="0" max="1000000" required value={conducted} onChange={(e) => setConducted(e.target.value)} /></label>
         <label className="block">Totals include dates through <input className="w-full border p-2" type="date" max={localToday()} required value={cutoff} onChange={(e) => setCutoff(e.target.value)} /></label>
-        <Button type="submit">Save baseline</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save baseline"}</Button>
         {message ? <p role="status">{message}</p> : null}
       </form>
     </details>
@@ -697,7 +700,8 @@ function BulkAttendanceForm({ subjects, onRefresh }: { subjects: AttendanceSubje
     try {
       const response = await fetch("/api/v1/attendance/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(periods.map((period) => ({ ...period, sessionDate: date, status }))) });
       if (!response.ok) throw new Error(await readError(response));
-      await onRefresh(); setMessage("Selected periods saved. Previously cancelled periods were preserved.");
+      try { await onRefresh(); setMessage("Selected periods saved. Previously cancelled periods were preserved."); }
+      catch { setMessage("Selected periods were saved, but the page could not refresh. Reload to see them."); }
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save periods."); }
     finally { setBusy(false); }
   }
@@ -749,8 +753,7 @@ function AttendanceHistory({
             Attendance history
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted">
-            Manually recorded sessions are unverified. Status corrections are
-            retained in the audit history.
+            Corrections are saved in the attendance history.
           </p>
         </CardHeader>
         {records.length > 0 ? (
@@ -773,9 +776,6 @@ function AttendanceHistory({
                     <p className="mt-1 text-xs text-muted">
                       {record.academicTermName} · {formatAttendanceDate(record.sessionDate)} ·{" "}
                       {record.startTime}–{record.endTime}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      Verification: {record.verificationStatus}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -864,6 +864,8 @@ export function AttendanceDashboard({
     nextCursor: null,
   });
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [filtering, setFiltering] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [busyRecordId, setBusyRecordId] = useState<string | null>(null);
@@ -873,11 +875,15 @@ export function AttendanceDashboard({
     pendingSelection ? "view" : "mark",
   );
   const [filters, setFilters] = useState<AttendanceFilters>(emptyFilters);
+  const subjectsCache = useRef<{ semester: string; value: AttendanceSubjectCatalogResponse } | null>(null);
 
   const refresh = useCallback(
     async (signal?: AbortSignal) => {
       const next = await loadAttendance(filters, signal);
+      subjectsCache.current = { semester: filters.semester, value: { data: next.subjects, meta: { count: next.subjects.length, semesters: next.semesters } } };
       setData(next);
+      setHasLoaded(true);
+      setError("");
     },
     [filters],
   );
@@ -885,10 +891,13 @@ export function AttendanceDashboard({
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    void loadAttendance(filters, controller.signal)
+    const cached = subjectsCache.current?.semester === filters.semester ? subjectsCache.current.value : undefined;
+    void loadAttendance(filters, controller.signal, cached)
       .then((next) => {
         if (!active) return;
         setData(next);
+        subjectsCache.current = { semester: filters.semester, value: { data: next.subjects, meta: { count: next.subjects.length, semesters: next.semesters } } };
+        setHasLoaded(true);
         setError("");
       })
       .catch((reason: unknown) => {
@@ -901,7 +910,7 @@ export function AttendanceDashboard({
         );
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) { setLoading(false); setFiltering(false); }
       });
 
     return () => {
@@ -1104,7 +1113,7 @@ export function AttendanceDashboard({
         <p role="status" className="text-sm text-muted">
           Loading your attendance…
         </p>
-      ) : (
+      ) : hasLoaded ? (
         <>
           {activeView === "mark" && !pendingSelection ? (
             <>
@@ -1117,8 +1126,9 @@ export function AttendanceDashboard({
                 subjects={data.subjects}
                 semesters={data.semesters}
                 filters={filters}
-                onChange={setFilters}
+                onChange={(next) => { setFiltering(true); setFilters(next); }}
               />
+              {filtering ? <p role="status" className="text-sm text-muted">Updating attendance…</p> : null}
               <AttendanceSummaryCard summary={data.summary} />
               <SubjectAttendanceList summary={data.summary} target={attendanceTarget} filtered={Boolean(filters.from || filters.to)} onRefresh={() => refresh()} />
               <AttendanceHistory
@@ -1132,7 +1142,7 @@ export function AttendanceDashboard({
             </>
           )}
         </>
-      )}
+      ) : null}
     </div>
   );
 }

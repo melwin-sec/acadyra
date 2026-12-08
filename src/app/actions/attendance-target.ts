@@ -25,6 +25,7 @@ export async function saveAttendanceTarget(
     });
     revalidatePath("/app/settings");
     revalidatePath("/app/attendance");
+    revalidatePath("/app/timetable");
     return { success: true };
   } catch {
     return { error: "Could not save your attendance target. Please try again." };

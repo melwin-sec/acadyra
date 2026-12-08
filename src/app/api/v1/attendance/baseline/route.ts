@@ -24,25 +24,29 @@ export async function POST(request: Request) {
   }
   try {
     const result = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM subject_enrollments WHERE id = ${subjectEnrollmentId}::uuid FOR UPDATE`;
-      const owned = await tx.subjectEnrollment.findFirst({
-        where: { id: subjectEnrollmentId, termRegistration: { studentEnrollment: { studentProfileId: account.studentProfile!.id } } },
+      await tx.$queryRaw`SELECT id FROM student_subjects WHERE id = ${subjectEnrollmentId}::uuid AND student_profile_id = ${account.studentProfile!.id}::uuid FOR UPDATE`;
+      const owned = await tx.studentSubject.findFirst({
+        where: { id: subjectEnrollmentId, studentProfileId: account.studentProfile!.id },
         select: { id: true },
       });
       if (!owned) return "not-found";
       const cutoff = attendanceDateValue(cutoffDate);
-      const overlap = await tx.attendanceRecord.findFirst({
-        where: { subjectEnrollmentId, classSession: { sessionDate: { lte: cutoff } } },
+      const overlap = await tx.studentAttendanceRecord.findFirst({
+        where: { studentSubjectId: subjectEnrollmentId, sessionDate: { lte: cutoff } },
         select: { id: true },
       });
       if (overlap) return "overlap";
-      const current = await tx.attendanceBaseline.findUnique({ where: { subjectEnrollmentId } });
+      const current = await tx.studentAttendanceBaseline.findUnique({ where: { studentSubjectId: subjectEnrollmentId } });
       if (current) {
-        await tx.attendanceBaselineRevision.create({ data: { baselineId: current.id, attended: current.attended, conducted: current.conducted, cutoffDate: current.cutoffDate } });
+        await tx.studentAttendanceChange.create({ data: {
+          baselineId: current.id, kind: "BASELINE", actorUserId: account.id,
+          previous: { attended: current.attended, conducted: current.conducted, cutoffDate: current.cutoffDate.toISOString().slice(0, 10) },
+          next: { attended, conducted, cutoffDate },
+        } });
       }
-      await tx.attendanceBaseline.upsert({
-        where: { subjectEnrollmentId },
-        create: { subjectEnrollmentId, attended, conducted, cutoffDate: cutoff },
+      await tx.studentAttendanceBaseline.upsert({
+        where: { studentSubjectId: subjectEnrollmentId },
+        create: { studentSubjectId: subjectEnrollmentId, attended, conducted, cutoffDate: cutoff },
         update: { attended, conducted, cutoffDate: cutoff },
       });
       return "saved";

@@ -300,6 +300,7 @@ async function saveProfileFromForm(
     revalidatePath("/app/attendance");
     revalidatePath("/app/settings");
     revalidatePath("/app/subjects");
+    revalidatePath("/app/timetable");
 
     if (mode === "onboarding") {
       return {
