@@ -73,6 +73,11 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Configure disposable client-role privilege fixtures
+        run: |
+          docker exec -e PGPASSWORD=ci acadyra-ci-db psql \
+            -h 127.0.0.1 -p 55432 -U ci -d acadyra_test -v ON_ERROR_STOP=1 \
+            -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE app_runtime NOLOGIN; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON TABLES TO anon, authenticated;'
       - name: Apply migrations (guarded local command)
         run: npm run db:migrate:deploy
       - run: npm run db:migrate:status
@@ -91,6 +96,25 @@ jobs:
           node -e 'const r = require(process.argv[1]); if (r.publication?.action !== "unchanged" || r.publication?.published !== false) throw new Error("Repeat seed was not idempotent")' "$RUNNER_TEMP/catalogue-repeat.json"
           npm run --silent db:seed:cse > "$RUNNER_TEMP/catalogue-after.json"
           node -e 'const r = require(process.argv[1]); if (r.database?.available !== true || r.database?.decision?.action !== "unchanged") throw new Error("Published catalogue does not match source")' "$RUNNER_TEMP/catalogue-after.json"
+      - name: Verify client and runtime privileges
+        run: |
+          docker exec -e PGPASSWORD=ci acadyra-ci-db psql \
+            -h 127.0.0.1 -p 55432 -U ci -d acadyra_test -v ON_ERROR_STOP=1 \
+            -c 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_runtime'
+          docker exec -i -e PGPASSWORD=ci acadyra-ci-db psql \
+            -h 127.0.0.1 -p 55432 -U ci -d acadyra_test -v ON_ERROR_STOP=1 \
+            < prisma/tests/client-privileges.sql
+          presence=$(docker exec -e PGPASSWORD=ci acadyra-ci-db psql \
+            -h 127.0.0.1 -p 55432 -U ci -d acadyra_test -Atc \
+            "SELECT (to_regclass('public.attendance_baselines') IS NOT NULL)::int + (to_regclass('public.attendance_baseline_revisions') IS NOT NULL)::int")
+          if [ "$presence" = 2 ]; then
+            docker exec -i -e PGPASSWORD=ci acadyra-ci-db psql \
+              -h 127.0.0.1 -p 55432 -U ci -d acadyra_test -v ON_ERROR_STOP=1 \
+              < prisma/tests/attendance-privileges.sql
+          elif [ "$presence" != 0 ]; then
+            echo 'Only one attendance baseline table exists' >&2
+            exit 1
+          fi
       - name: Remove disposable database
         if: always()
         run: docker rm -f acadyra-ci-db || true
