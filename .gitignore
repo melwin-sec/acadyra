@@ -43,3 +43,6 @@ next-env.d.ts
 /freebuff-sites-build/
 /.open-next/
 /.wrangler/
+
+# Downloaded OAuth client credentials (never commit)
+client_secret*.json

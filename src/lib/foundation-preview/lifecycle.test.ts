@@ -41,10 +41,10 @@ describe("hosted Google OAuth", () => {
   it("constructs an exact Google callback and rejects malformed callbacks", () => {
     expect(callbackUrl(cfg.origin,"google")).toBe("http://127.0.0.1:3000/app/callback?intent=google");
     expect(readCallback(new URLSearchParams("intent=google&code=abc-123"))).toEqual({intent:"google",code:"abc-123"});
-    for(const query of ["intent=google","intent=google&code=a&code=b","intent=google&code=a&intent=recovery","intent=google&code=a&error=access_denied","intent=google&code=https://evil.invalid"]) expect(readCallback(new URLSearchParams(query))).toBeNull();
+    for(const query of ["intent=google&code=a&error_code=access_denied","intent=google&code=a&error_description=denied","intent=google","intent=google&code=a&code=b","intent=google&code=a&intent=recovery","intent=google&code=a&error=access_denied","intent=google&code=https://evil.invalid"]) expect(readCallback(new URLSearchParams(query))).toBeNull();
   });
   it("accepts only the configured Supabase PKCE authorize URL", () => {
     expect(googleAuthorizeUrl(authorize(),cfg)).toBe(authorize());
-    for(const value of [null,"https://evil.invalid/auth/v1/authorize",authorize().replace("/authorize","/token"),authorize({provider:"github"}),authorize({redirect_to:"https://evil.invalid"}),authorize({code_challenge:""}),authorize({code_challenge_method:"plain"}),authorize()+"&provider=google",authorize()+"&redirect_to=https://evil.invalid",authorize()+"#token",authorize().replace("https://","https://user@")]) expect(googleAuthorizeUrl(value,cfg)).toBeNull();
+    for(const value of [null,"https://evil.invalid/auth/v1/authorize",authorize().replace("/authorize","/token"),authorize({provider:"github"}),authorize({redirect_to:"https://evil.invalid"}),authorize({code_challenge:""}),authorize({code_challenge_method:"plain"}),authorize()+"&code_challenge_method=plain",authorize()+"&provider=google",authorize()+"&redirect_to=https://evil.invalid",authorize()+"#token",authorize().replace("https://","https://user@")]) expect(googleAuthorizeUrl(value,cfg)).toBeNull();
   });
 });

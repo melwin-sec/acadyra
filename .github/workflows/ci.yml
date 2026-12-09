@@ -119,6 +119,16 @@ jobs:
             echo 'Only one attendance baseline table exists' >&2
             exit 1
           fi
+      - name: Test deny-by-default registration hook on disposable PostgreSQL
+        run: |
+          set -o pipefail
+          {
+            printf 'BEGIN;\nCREATE ROLE supabase_auth_admin NOLOGIN NOBYPASSRLS;\nCREATE ROLE service_role NOLOGIN;\n'
+            cat database/foundation-v2/auth03/registration-hook.sql
+            cat database/foundation-v2/auth03/registration-hook-tests.sql
+            printf '\nROLLBACK;\n'
+          } | docker exec -i -e PGPASSWORD=ci acadyra-ci-db psql \
+            -h 127.0.0.1 -p 55432 -U ci -d acadyra_test -v ON_ERROR_STOP=1
       - name: Remove disposable database
         if: always()
         run: docker rm -f acadyra-ci-db || true
@@ -140,8 +150,21 @@ jobs:
       - name: Scan Git history for secrets (redacted)
         if: always()
         run: |
+          report_dir=$(mktemp -d)
+          trap 'rm -rf "$report_dir"' EXIT
+          status=0
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -v "$report_dir:/report" \
             ghcr.io/gitleaks/gitleaks:v8.24.3 \
-            git --redact=100 --no-banner --log-opts='--all' /repo
+            git --redact=100 --no-banner --log-opts='--all' --report-format=json --report-path=/report/findings.json /repo || status=$?
+          # Output metadata only. Never print Match, Secret, source lines or raw report.
+          python3 - "$report_dir/findings.json" <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          if p.exists():
+              for item in json.loads(p.read_text()):
+                  print(json.dumps({k: item.get(k) for k in ("RuleID", "File", "StartLine", "EndLine", "Commit")}, ensure_ascii=True))
+          PY
+          exit "$status"

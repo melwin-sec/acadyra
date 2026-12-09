@@ -13,7 +13,7 @@ export function readNewPassword(form: FormData) {
 export function readCallback(search: URLSearchParams) {
   const intent = search.get("intent");
   const code = search.get("code");
-  if ((intent !== "confirm" && intent !== "recovery" && intent !== "google") || !code || !/^[A-Za-z0-9_-]{1,512}$/.test(code) || search.getAll("code").length !== 1 || search.getAll("intent").length !== 1 || search.has("error")) return null;
+  if ((intent !== "confirm" && intent !== "recovery" && intent !== "google") || !code || !/^[A-Za-z0-9_-]{1,512}$/.test(code) || search.getAll("code").length !== 1 || search.getAll("intent").length !== 1 || search.has("error") || search.has("error_code") || search.has("error_description")) return null;
   return { intent, code } as { intent: AuthIntent; code: string };
 }
 export function callbackUrl(origin: string, intent: AuthIntent) {
@@ -35,6 +35,7 @@ export function googleAuthorizeUrl(value: string | null | undefined, config: Nat
         url.searchParams.get("provider") !== "google" ||
         url.searchParams.getAll("redirect_to").length !== 1 ||
         url.searchParams.get("redirect_to") !== callbackUrl(config.origin, "google") ||
+        url.searchParams.getAll("code_challenge_method").length !== 1 ||
         url.searchParams.get("code_challenge_method") !== "s256" ||
         url.searchParams.getAll("code_challenge").length !== 1 ||
         !/^[A-Za-z0-9_-]{43}$/.test(url.searchParams.get("code_challenge") ?? "")) return null;
