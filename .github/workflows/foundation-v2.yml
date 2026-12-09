@@ -45,6 +45,8 @@ jobs:
           SUPABASE_DB_PASSWORD: ''
         run: |
           set -euo pipefail
+          # Empty password overrides the CLI's disposable local default; remove it.
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PGPASSWORD PGHOST PGPORT PGUSER PGDATABASE DATABASE_URL
           export HOME="$(mktemp -d)"
           mkdir -p "$RUNNER_TEMP/foundation-native"
           cd "$RUNNER_TEMP/foundation-native"
