@@ -26,8 +26,13 @@ export async function refreshPreview(request: NextRequest) {
         },
       },
     });
-    // The page/actions separately verify getUser(); a refresh result is not authorization.
-    try { await client.auth.getClaims(); } catch { /* Page fails closed through getUser. */ }
+    // Ask Auth to resolve the stored session (including refresh when expired),
+    // then verify its user. Never authorize from the untrusted cookie session.
+    // The refreshed cookie is forwarded to the page AND returned to the browser.
+    try {
+      const { error } = await client.auth.getSession();
+      if (!error) await client.auth.getUser();
+    } catch { /* Page/actions independently verify getUser and fail closed. */ }
   }
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
