@@ -90,7 +90,8 @@ INSERT INTO public.student_subjects(id,student_semester_id,user_id,branch_id,sem
 ('90000000-0000-0000-0000-000000000006','90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002',1,'Synthetic race baseline','theory','custom'),
 ('90000000-0000-0000-0000-000000000007','90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002',1,'Synthetic race attendance','theory','custom');
 INSERT INTO public.subjects(id,code,name,type,is_active) VALUES ('90000000-0000-0000-0000-000000000010','CONCURRENT-FIXED','Synthetic rollover subject','theory',true);
-INSERT INTO public.curriculum(branch_id,semester,subject_id,allocation_type,source_reference,is_active) VALUES ('90000000-0000-0000-0000-000000000002',2,'90000000-0000-0000-0000-000000000010','fixed','synthetic',true);
+-- Only this disposable synthetic rollover row is verified for allocation.
+INSERT INTO public.curriculum(branch_id,semester,subject_id,allocation_type,source_reference,is_active,source_status) VALUES ('90000000-0000-0000-0000-000000000002',2,'90000000-0000-0000-0000-000000000010','fixed','synthetic',true,'source_verified');
 SQL
 make_mark() {
   local sub="$1" key="$2" date="$3"
