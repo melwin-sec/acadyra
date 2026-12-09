@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewConfig, previewPath } from "@/lib/foundation-preview/config";
 import { readProfile, readSemester } from "@/lib/foundation-preview/input";
-import { callbackUrl, readEmail, readNewPassword } from "@/lib/foundation-preview/lifecycle";
+import { callbackUrl, googleAuthEnabled, googleAuthorizeUrl, readEmail, readNewPassword } from "@/lib/foundation-preview/lifecycle";
 
 function fail(code: string): never {
   redirect(previewPath + "?error=" + code);
@@ -18,6 +18,19 @@ export async function previewSignIn(form: FormData) {
     fail("login");
   }
   redirect(previewPath);
+}
+export async function previewGoogleSignIn() {
+  const config = previewConfig(process.env);
+  if (!config || !googleAuthEnabled(config, process.env)) fail("google");
+  const client = await previewClient(true);
+  if (await verifiedPreviewUser(client)) fail("signout");
+  const { data, error } = await client.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: callbackUrl(config.origin, "google"), skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
+  });
+  const target = !error && googleAuthorizeUrl(data.url, config);
+  if (!target) fail("google");
+  redirect(target);
 }
 export async function previewSignOut() {
   const client = await previewClient(true);
