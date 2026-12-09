@@ -96,6 +96,10 @@ jobs:
         run: |
           npm ci --strict-peer-deps
           npm run db:generate
+      - name: Build canonical native application
+        run: |
+          unset DATABASE_URL MIGRATION_DATABASE_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY NEXT_PUBLIC_SITE_URL
+          npx --no-install next build
       - name: Install pinned browser test runner
         run: |
           python3 -m venv "$RUNNER_TEMP/foundation-browser"
