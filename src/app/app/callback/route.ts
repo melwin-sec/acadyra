@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { previewConfig, previewPath, hasPreviewSessionCookie } from "@/lib/foundation-preview/config";
-import { readCallback } from "@/lib/foundation-preview/lifecycle";
+import { googleAuthEnabled, readCallback } from "@/lib/foundation-preview/lifecycle";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 
 export async function GET(request: NextRequest) {
@@ -14,12 +14,18 @@ export async function GET(request: NextRequest) {
   };
   const parsed = readCallback(request.nextUrl.searchParams);
   if (!parsed) return target("?error=callback");
+  if (parsed.intent === "google" && !googleAuthEnabled(config, process.env)) return target("?error=google");
   // Don't call getUser before exchanging the code: an absent session may
   // cause the SDK to clear the pending PKCE verifier. Reject existing session
   // cookies without treating them as proof of identity.
   if (hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name),config)) return target("?error=signout");
   const client = await previewClient(true);
   const { error } = await client.auth.exchangeCodeForSession(parsed.code);
-  if (error || !await verifiedPreviewUser(client)) return target("?error=callback");
-  return target(parsed.intent === "recovery" ? "?mode=password" : "?notice=confirmed");
+  if (error) return target(parsed.intent === "google" ? "?error=google" : "?error=callback");
+  const user = await verifiedPreviewUser(client);
+  if (!user || (parsed.intent === "google" && !user.identities?.some(identity => identity.provider === "google"))) {
+    await client.auth.signOut({ scope: "local" });
+    return target(parsed.intent === "google" ? "?error=google" : "?error=callback");
+  }
+  return target(parsed.intent === "google" ? "?notice=google" : parsed.intent === "recovery" ? "?mode=password" : "?notice=confirmed");
 }
