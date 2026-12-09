@@ -46,7 +46,7 @@ BEGIN
  FOR n IN 3..5 LOOP
   SELECT coalesce(jsonb_agg(id ORDER BY selection_slot),'[]'::jsonb) INTO selected FROM (SELECT DISTINCT ON (selection_slot) id,selection_slot FROM public.curriculum WHERE branch_id=branch AND semester=n AND selection_slot IS NOT NULL ORDER BY selection_slot,id) x;
   next_sem:=(public.foundation_mutate('start_semester',jsonb_build_object('branch_id',branch,'semester',n,'choices',selected,'archive_semester_id',next_sem))->>'semester_id')::uuid;
-  IF (SELECT count(*) FROM public.student_subjects WHERE student_semester_id=next_sem)<>CASE n WHEN 3 THEN 8 WHEN 4 THEN 8 ELSE 7 END THEN RAISE EXCEPTION 'Allocation count mismatch S%',n; END IF;
+  IF (SELECT count(*) FROM public.student_subjects WHERE student_semester_id=next_sem)<>(CASE n WHEN 3 THEN 8 WHEN 4 THEN 8 ELSE 7 END) THEN RAISE EXCEPTION 'Allocation count mismatch S%',n; END IF;
  END LOOP;
  FOR n IN 6..8 LOOP
   BEGIN
