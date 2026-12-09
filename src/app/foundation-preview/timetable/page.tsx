@@ -9,7 +9,7 @@ import WeeklyEditor from "./weekly-editor";
 import { saveTimings, addException, removeException } from "./actions";
 
 const path=previewPath+"/timetable";
-const field="w-full rounded-lg border border-current/30 bg-transparent p-2";
+const field="min-w-0 w-full rounded-lg border border-current/30 bg-transparent p-2";
 const button="rounded-lg border border-current/40 px-3 py-2 font-medium disabled:opacity-50";
 const panel="space-y-3 rounded-xl border border-current/20 p-4";
 const notices:Record<string,string>={week:"Weekly timetable saved.",timings:"Period timings saved.",exception:"Schedule exception saved.",removed:"Schedule exception removed."};
@@ -62,7 +62,7 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
       <p className="text-sm">Leave both fields blank for an unspecified period. Times are local (India). Periods must be in order without overlap.</p>
       {readonly?<ul>{PERIODS.map(p=><li key={p}>Period {p}: {timings[p]?timings[p].start+"–"+timings[p].end:"Not specified"}</li>)}</ul>:<form action={saveTimings} key={JSON.stringify(viewing.period_timings)} className="space-y-3">
         {context}<input type="hidden" name="expected_timings" value={JSON.stringify(viewing.period_timings)}/>
-        {PERIODS.map(p=><fieldset key={p} className="grid grid-cols-2 gap-2"><legend className="font-medium">Period {p}</legend><label>Start<input type="time" aria-label={"Period "+p+" start"} name={"start_"+p} defaultValue={timings[p]?.start??""} className={field}/></label><label>End<input type="time" aria-label={"Period "+p+" end"} name={"end_"+p} defaultValue={timings[p]?.end??""} className={field}/></label></fieldset>)}
+        {PERIODS.map(p=><fieldset key={p} className="grid min-w-0 grid-cols-2 gap-2"><legend className="font-medium">Period {p}</legend><label>Start<input type="time" aria-label={"Period "+p+" start"} name={"start_"+p} defaultValue={timings[p]?.start??""} className={field}/></label><label>End<input type="time" aria-label={"Period "+p+" end"} name={"end_"+p} defaultValue={timings[p]?.end??""} className={field}/></label></fieldset>)}
         <button className={button}>Save period timings</button>
       </form>}
     </section>
@@ -71,7 +71,7 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
       <form action={path} method="get" className="space-y-2">{readonly&&<input type="hidden" name="history" value={viewing.id}/>}<label className="block">Schedule date<input type="date" name="date" aria-label="Schedule date" defaultValue={date} required className={field}/></label><button className={button}>View date</button></form>
       <h3 className="font-semibold">{DAYS[dayOfWeek(date)-1]} · {date}</h3>
       <p className="text-sm">Based on the current saved weekly schedule and exceptions, not a historical attendance record.</p>
-      {!inBounds?<p>Selected date is outside the semester dates.</p>:schedule.holiday?<p>Holiday — no planned classes.</p>:schedule.planned.length===0?<p>No planned classes for this date.</p>:<ul aria-label="Effective daily classes" className="space-y-2">{schedule.planned.map(e=><li key={e.start_period}>{range(e.start_period,e.end_period)}{timeText(e.start_period,e.end_period)} · {name(e.subject_id)}{e.kind==="extra"?" (Extra class)":""}</li>)}</ul>}
+      {!inBounds?<p>Selected date is outside the semester dates.</p>:schedule.holiday?<p>Holiday — no planned classes.</p>:schedule.planned.length===0?<p>No planned classes for this date.</p>:<ul aria-label="Effective daily classes" className="space-y-2">{schedule.planned.map(e=><li key={e.kind+":"+e.subject_id+":"+e.start_period}>{range(e.start_period,e.end_period)}{timeText(e.start_period,e.end_period)} · {name(e.subject_id)}{e.kind==="extra"?" (Extra class)":""}</li>)}</ul>}
       {inBounds&&schedule.cancelled.length>0&&<ul aria-label="Cancelled classes">{schedule.cancelled.map(e=><li key={e.start_period}>Cancelled: {range(e.start_period,e.end_period)} · {name(e.subject_id)}</li>)}</ul>}
       <h3 className="font-semibold">Saved exceptions for this date</h3>
       {exceptions.data.length===0?<p>No exceptions.</p>:<ul className="space-y-2">{exceptions.data.map(e=><li key={e.id} className="space-y-2 rounded-lg border border-current/20 p-2"><p>{e.type==="holiday"?"Holiday":e.type==="cancelled"?"Cancelled class":"Extra class"}{e.student_subject_id?" · "+name(e.student_subject_id):""}{e.start_period!==null&&e.end_period!==null?" · "+range(e.start_period,e.end_period):""}{e.reason?" — "+e.reason:""}</p>{!readonly&&<form action={removeException} className="space-y-2">{context}<input type="hidden" name="exception_id" value={e.id}/><label className="flex gap-2"><input type="checkbox" name="confirm_delete" value="yes" required/>Confirm removal of this exception.</label><button className={button}>{e.type==="cancelled"?"Restore scheduled class":"Remove "+(e.type==="holiday"?"holiday":"extra class")}</button></form>}</li>)}</ul>}
