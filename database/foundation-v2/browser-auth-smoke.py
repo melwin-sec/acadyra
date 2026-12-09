@@ -76,7 +76,7 @@ def register(page, email, password):
     page.get_by_label("Password",exact=True).fill(password)
     page.get_by_label("Confirm password",exact=True).fill(password)
     page.get_by_role("button",name="Request confirmation email").click()
-    expect(page.get_by_role("status")).to_contain_text("confirmation email")
+    expect(page.get_by_role("main").get_by_role("status")).to_contain_text("confirmation email")
     page.goto(mail_link(email,"signup"))
     expect(page.get_by_role("heading",name="Create your student profile")).to_be_visible()
 
@@ -100,7 +100,7 @@ def login(page,email,password,success=True):
     page.get_by_label("Password",exact=True).fill(password)
     page.get_by_role("button",name="Sign in",exact=True).click()
     if not success:
-        expect(page.get_by_role("alert")).to_contain_text("Sign-in failed")
+        expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("Sign-in failed")
 
 def signout(page):
     page.get_by_role("button",name="Sign out",exact=True).click()
@@ -121,6 +121,7 @@ with tempfile.TemporaryFile() as log:
         else:
             raise RuntimeError("Local preview did not start")
         with sync_playwright() as playwright:
+            expect.set_options(timeout=20000)
             browser = playwright.chromium.launch()
             a = browser.new_context(viewport={"width":390,"height":844})
             b = browser.new_context()
@@ -130,7 +131,7 @@ with tempfile.TemporaryFile() as log:
             pa.set_default_timeout(20000)
             pb.set_default_timeout(20000)
             pa.goto(ORIGIN+PATH+"/callback?intent=confirm&code=invalid")
-            expect(pa.get_by_role("alert")).to_contain_text("invalid")
+            expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("invalid")
             email_a = "browser-a-"+secrets.token_hex(6)+"@example.com"
             email_b = "browser-b-"+secrets.token_hex(6)+"@example.com"
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
@@ -141,10 +142,12 @@ with tempfile.TemporaryFile() as log:
             cookies = [x for x in a.cookies(ORIGIN+PATH) if x["name"].startswith("acadyra-foundation-preview") and "code-verifier" not in x["name"]]
             assert cookies and all(x["httpOnly"] and x["path"] == PATH for x in cookies)
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Mobile horizontal overflow"
-            # CI config sets a 90-second JWT expiry. Idle past that expiry then reload.
-            time.sleep(95)
+            # CI uses 180-second JWTs to exceed the SDK's early-refresh margin.
+            # Wait beyond the expiry; do not weaken the refresh assertion.
+            time.sleep(185)
             pa.reload()
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
+            print("Browser post-expiry session remained authenticated.", flush=True)
             refreshed = [x for x in a.cookies(ORIGIN+PATH) if x["name"].startswith("acadyra-foundation-preview") and "code-verifier" not in x["name"]]
             assert refreshed and {x["value"] for x in refreshed} != {x["value"] for x in cookies}, "Session cookie did not refresh"
             register(pb,email_b,other)
@@ -156,13 +159,13 @@ with tempfile.TemporaryFile() as log:
             pa.goto(ORIGIN+PATH+"?mode=recover")
             pa.get_by_label("Email",exact=True).fill(email_a)
             pa.get_by_role("button",name="Request recovery email").click()
-            expect(pa.get_by_role("status")).to_contain_text("recovery email")
+            expect(pa.get_by_role("main").get_by_role("status")).to_contain_text("recovery email")
             pa.goto(mail_link(email_a,"recovery"))
             expect(pa.get_by_role("heading",name="Set a new password")).to_be_visible()
             pa.get_by_label("New password",exact=True).fill(new)
             pa.get_by_label("Confirm new password",exact=True).fill(new)
             pa.get_by_role("button",name="Save password and sign out").click()
-            expect(pa.get_by_role("status")).to_contain_text("Password saved")
+            expect(pa.get_by_role("main").get_by_role("status")).to_contain_text("Password saved")
             login(pa,email_a,old,False)
             login(pa,email_a,new)
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
