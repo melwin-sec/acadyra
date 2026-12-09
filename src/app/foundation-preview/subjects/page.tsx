@@ -66,7 +66,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
             <form action={savePreferences} className="space-y-2">
               <input type="hidden" name="semester_id" value={active.id}/><input type="hidden" name="subject_id" value={s.id}/>
               <label className="block">Attendance target (%)<input name="target" type="number" min={75} max={100} step="0.01" required defaultValue={s.attendance_target} className={field}/></label>
-              <label className="block">Counting method<select name="counting_mode" defaultValue={s.counting_mode} className={field}><option value="per_period">Each period</option><option value="per_session">Entire session once</option></select></label>
+              <label className="block">Counting method<select name="counting_mode" aria-label="Counting method" defaultValue={s.counting_mode} className={field}><option value="per_period">Each period</option><option value="per_session">Entire session once</option></select></label>
               <p className="text-sm">Counting changes affect future attendance only. Existing units are preserved.</p>
               <button className={button}>Save preferences</button>
             </form>
@@ -74,7 +74,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
               <summary className="cursor-pointer font-medium">Correct subject choice</summary>
               <form action={replaceSubject} className="space-y-2">
                 <input type="hidden" name="semester_id" value={active.id}/><input type="hidden" name="subject_id" value={s.id}/>
-                <label className="block">Replacement subject<select name="curriculum_id" defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{alternatives.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code})</option>)}</select></label>
+                <label className="block">Replacement subject<select name="curriculum_id" aria-label="Replacement subject" defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{alternatives.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code})</option>)}</select></label>
                 <label className="flex items-start gap-2"><input type="checkbox" name="confirm_archive" value="yes" required className="mt-1"/>I confirm: the old subject is archived, its attendance and baseline are retained, and its timetable entries and exceptions are removed. Nothing is transferred.</label>
                 <button className={button}>Replace subject</button>
               </form>
@@ -91,7 +91,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
           <input type="hidden" name="semester_id" value={active.id}/>
           <label className="block">Subject name<input name="name" required maxLength={100} className={field}/></label>
           <label className="block">Optional subject code<input name="code" maxLength={30} className={field}/></label>
-          <label className="block">Subject type<select name="type" className={field}><option value="theory">Theory</option><option value="practical">Practical</option><option value="combined">Combined</option></select></label>
+          <label className="block">Subject type<select name="type" aria-label="Subject type" className={field}><option value="theory">Theory</option><option value="practical">Practical</option><option value="combined">Combined</option></select></label>
           <button className={button}>Add custom subject</button>
         </form>
       </section>
@@ -102,7 +102,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
           <input type="hidden" name="branch" value={active.branch_id}/><input type="hidden" name="semester" value={next}/><input type="hidden" name="archive_semester_id" value={active.id}/>
           <ul className="list-disc pl-5">{plan.fixed.map(c=><li key={c.id}>{c.subjects?.name}</li>)}</ul>
           {suggestions?.error && <p>Rotation suggestions unavailable; confirm choices manually.</p>}
-          {plan.groups.map(g=><label key={g.slot} className="block">{labels[g.slot]??g.slot} — S{next}<select name="choice" defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{g.courses.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code}){suggestions?.data?.some(s=>s.curriculum_id===c.id&&s.suggested)?" — Suggested from previous semester":""}</option>)}</select></label>)}
+          {plan.groups.map(g=><label key={g.slot} className="block">{labels[g.slot]??g.slot} — S{next}<select name="choice" aria-label={(labels[g.slot]??g.slot)+" — S"+next} defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{g.courses.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code}){suggestions?.data?.some(s=>s.curriculum_id===c.id&&s.suggested)?" — Suggested from previous semester":""}</option>)}</select></label>)}
           <label className="flex items-start gap-2"><input type="checkbox" name="confirm_rollover" value="yes" required className="mt-1"/>Archive S{active.semester} and start S{next}. Existing subjects and attendance stay in the previous semester.</label>
           <button className={button}>Start next semester</button>
         </form>}
