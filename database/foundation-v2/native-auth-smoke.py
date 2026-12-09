@@ -43,7 +43,7 @@ def call(path, key, bearer=None, payload=None, expected=(200,)):
     return json.loads(raw) if raw else None
 
 def create_student(label):
-    email = label + "-" + secrets.token_hex(6) + "@example.invalid"
+    email = label + "-" + secrets.token_hex(6) + "@example.com"
     password = secrets.token_urlsafe(24)
     call("/auth/v1/admin/users", service, payload={"email": email, "password": password, "email_confirm": True}, expected=(200, 201))
     login = call("/auth/v1/token?grant_type=password", anon, payload={"email": email, "password": password})
@@ -57,5 +57,25 @@ rows = call("/rest/v1/profiles?select=id", anon, a_token)
 assert rows == [{"id": a_id}], "Cross-student profile read"
 call("/rest/v1/profiles?select=id", anon, expected=(401, 403))
 call("/rest/v1/rpc/foundation_mutate", anon, payload={"p_action": "start_semester", "p_args": {}}, expected=(401, 403, 404))
-call("/rest/v1/rpc/foundation_mutate", anon, a_token, {"p_action": "save_timetable", "p_args": {"semester_id": b_id, "entries": []}}, expected=(403,))
-print("Local Auth JWT, profile RLS and RPC access smoke passed.")
+def mutate(token, action, args, expected=(200,)):
+    return call("/rest/v1/rpc/foundation_mutate", anon, token, {"p_action": action, "p_args": args}, expected=expected)
+
+# The branch and fixed course are installed from synthetic SQL fixtures, not from a live catalogue.
+setup = {"branch_id": "80000000-0000-0000-0000-000000000001", "semester": 1, "choices": []}
+a_sem = mutate(a_token, "start_semester", setup)["semester_id"]
+b_sem = mutate(b_token, "start_semester", setup)["semester_id"]
+a_subject = call("/rest/v1/student_subjects?select=id", anon, a_token)[0]["id"]
+b_subject = call("/rest/v1/student_subjects?select=id", anon, b_token)[0]["id"]
+assert a_subject != b_subject and a_sem != b_sem
+assert call("/rest/v1/student_semesters?select=id", anon, a_token) == [{"id": a_sem}]
+mutate(a_token, "save_timetable", {"semester_id": b_sem, "entries": []}, expected=(403,))
+mutate(a_token, "save_timetable", {"semester_id": a_sem, "entries": [{"subject_id": b_subject, "day": 1, "start_period": 1, "end_period": 1}]}, expected=(400,))
+assert call("/rest/v1/timetable?select=id", anon, a_token) == []
+mutate(a_token, "save_timetable", {"semester_id": a_sem, "entries": [{"subject_id": a_subject, "day": 1, "start_period": 1, "end_period": 1}]})
+args = {"semester_id": a_sem, "date": "2026-01-02", "entries": [{"subject_id": a_subject, "start_period": 1, "end_period": 1, "status": "present", "request_key": "80000000-0000-0000-0000-000000000004"}]}
+assert mutate(a_token, "mark_attendance", args) == mutate(a_token, "mark_attendance", args)
+assert len(call("/rest/v1/attendance?select=id", anon, a_token)) == 1
+assert call("/rest/v1/attendance?select=id", anon, b_token) == []
+call("/rest/v1/attendance", anon, a_token, {"user_id": a_id}, expected=(403,))
+call("/rest/v1/rpc/mutate", anon, a_token, {"p_action": "start_semester", "p_args": setup}, expected=(404,))
+print("Local Auth JWT, positive RPC, retry, RLS and direct-write denial smoke passed.")
