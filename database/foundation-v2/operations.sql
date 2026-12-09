@@ -220,10 +220,14 @@ BEGIN
  END IF;
  RAISE EXCEPTION 'Unsupported operation';
 END $$;
+-- Supabase postgres is not necessarily a superuser. Grant installation-only
+-- membership so PostgreSQL permits the ownership transfer, then revoke it.
+GRANT foundation_writer TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;
 ALTER FUNCTION foundation_private.mutate(text,jsonb) OWNER TO foundation_writer;
 REVOKE CREATE ON SCHEMA foundation_private FROM foundation_writer;
 REVOKE ALL ON FUNCTION foundation_private.mutate(text,jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION foundation_private.mutate(text,jsonb) TO authenticated;
+REVOKE foundation_writer FROM CURRENT_USER;
 -- Public entry is invoker, while the private worker is a restricted non-owner RLS role.
 CREATE FUNCTION public.foundation_mutate(p_action text,p_args jsonb) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$
  SELECT foundation_private.mutate(p_action,p_args)
