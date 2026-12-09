@@ -1,3 +1,4 @@
+import {WorkspaceNav} from "../workspace-nav";
 import {Suspense} from "react";
 import Link from "next/link";
 import {connection} from "next/server";
@@ -33,13 +34,13 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  if(!user)redirect(previewPath);
  const q=await searchParams,today=todayIndia(),date=validDate(q.date)?q.date:today;
  const semesters=await client.from("student_semesters").select("id,semester,status,start_date,end_date,created_at",{count:"exact"}).eq("user_id",user.id).order("created_at",{ascending:false});
- const unavailable=<main className="p-6"><p role="alert">Unable to load complete attendance data. Reload before making changes.</p><Link href={previewPath}>Back to preview</Link></main>;
+ const unavailable=<main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load complete attendance data. Reload before making changes.</p><Link href={previewPath}>Back to preview</Link></main>;
  if(semesters.error||semesters.count!==semesters.data.length)return unavailable;
  const active=semesters.data.find(s=>s.status==="active");
  if(!active)redirect(previewPath);
  const archives=semesters.data.filter(s=>s.status==="archived");
  const viewing=q.history?archives.find(s=>s.id===q.history):active;
- if(!viewing)return <main className="p-6"><p role="alert">Archived semester unavailable.</p><Link href={path}>Back to attendance</Link></main>;
+ if(!viewing)return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Archived semester unavailable.</p><Link href={path}>Back to attendance</Link></main>;
  const readonly=viewing.status==="archived";
  const inBounds=(!viewing.start_date||date>=viewing.start_date)&&(!viewing.end_date||date<=viewing.end_date);
  const [subjects,week,exceptions]=await Promise.all([
@@ -96,8 +97,8 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
  const markingAllowed=!readonly&&inBounds&&date<=today;
  const totals=subjects.data.filter(s=>s.status==="active").map(s=>countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null)).reduce((a,b)=>({attended:a.attended+b.attended,total:a.total+b.total}),{attended:0,total:0});
- return <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-  <nav aria-label="Foundation navigation" className="flex flex-wrap gap-4 text-sm"><Link href={previewPath} className="underline">Back to foundation preview</Link><Link className="underline" href={previewPath+"/subjects"+(readonly?"?history="+viewing.id:"")}>Manage subjects</Link><Link className="underline" href={previewPath+"/timetable"+(readonly?"?history="+viewing.id:"")}>Manage timetable</Link></nav>
+ return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+  <WorkspaceNav current="attendance" history={readonly?viewing.id:undefined}/>
   <h1 className="text-2xl font-semibold">My attendance — S{viewing.semester}</h1>
   <p>{readonly?"Archived semester — read only.":"Recorded outcomes only. Planned classes are not attendance."}</p>
   {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
@@ -152,4 +153,4 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
   </section>
  </main>;
 }
-export default function AttendancePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main className="p-6">Loading attendance…</main>}><AttendanceContent searchParams={searchParams}/></Suspense>;}
+export default function AttendancePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading attendance…</p></main>}><AttendanceContent searchParams={searchParams}/></Suspense>;}
