@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "./database.types";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { createServerCookieMethods } from "@/lib/supabase/cookies";
@@ -9,7 +10,7 @@ export async function previewClient(mutable = false) {
   const config = previewConfig(process.env);
   if (!config) notFound();
   const store = await cookies();
-  return createServerClient(config.url, config.key, {
+  return createServerClient<Database>(config.url, config.key, {
     auth: { flowType: "pkce" },
     cookieOptions: previewCookieOptions,
     cookies: createServerCookieMethods(store, mutable ? "mutable" : "read-only"),
