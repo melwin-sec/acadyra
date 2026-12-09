@@ -1,0 +1,88 @@
+name: Foundation v2 isolated SQL
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['database/foundation-v2/**', '.github/workflows/foundation-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test clean schema with synthetic Auth fixture
+        run: |
+          set -eu
+          docker run -d --name foundation-v2-db --network none -e POSTGRES_PASSWORD=synthetic -e POSTGRES_DB=foundation_test postgres:16
+          trap 'docker rm -f foundation-v2-db' EXIT
+          for attempt in $(seq 1 60); do
+            if docker exec foundation-v2-db pg_isready -U postgres -d foundation_test; then break; fi
+            sleep 1
+          done
+          for file in auth-fixture.sql bootstrap.sql tests.sql writer-role.sql writer-auth-grants.sql operations.sql operations-tests.sql; do
+            docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
+          done
+          bash database/foundation-v2/concurrency-tests.sh
+
+  native:
+    name: Native local Supabase and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Validate against disposable Supabase
+        env:
+          SUPABASE_ACCESS_TOKEN: ''
+          SUPABASE_DB_PASSWORD: ''
+        run: |
+          set -euo pipefail
+          # Empty password overrides the CLI's disposable local default; remove it.
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PGPASSWORD PGHOST PGPORT PGUSER PGDATABASE DATABASE_URL
+          export HOME="$(mktemp -d)"
+          mkdir -p "$RUNNER_TEMP/foundation-native"
+          cd "$RUNNER_TEMP/foundation-native"
+          sb() { npx --yes supabase@2.122.0 "$@"; }
+          sb --version
+          sb init --help >/dev/null
+          sb start --help >/dev/null
+          sb gen types --help >/dev/null
+          sb stop --help >/dev/null
+          sb init
+          # The CLI project is unlinked and has no cloud credentials.
+          test ! -e supabase/.temp/project-ref
+          trap 'sb stop --no-backup >/dev/null 2>&1 || true' EXIT
+          sb start >"$RUNNER_TEMP/foundation-native-start.log" 2>&1 || { echo 'Local Supabase startup failed'; exit 1; }
+          container=supabase_db_foundation-native
+          docker inspect "$container" >/dev/null
+          for file in bootstrap.sql tests.sql writer-role.sql; do
+            docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
+          done
+          # Only the disposable local Auth owner can issue these narrow grants.
+          docker exec -i "$container" psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/writer-auth-grants.sql"
+          for file in operations.sql operations-tests.sql native-fixture.sql; do
+            docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
+          done
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
+          sb status -o env > "$RUNNER_TEMP/foundation-native.env"
+          chmod 600 "$RUNNER_TEMP/foundation-native.env"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/native-auth-smoke.py" "$RUNNER_TEMP/foundation-native.env"
+          rm -f "$RUNNER_TEMP/foundation-native.env"
+          sb gen types typescript --local --schema public > "$RUNNER_TEMP/foundation-database.types.ts"
+          test -s "$RUNNER_TEMP/foundation-database.types.ts"
+          grep -q 'foundation_mutate' "$RUNNER_TEMP/foundation-database.types.ts"
+          grep -q 'attendance_changes' "$RUNNER_TEMP/foundation-database.types.ts"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foundation-database-types
+          path: ${{ runner.temp }}/foundation-database.types.ts
+          if-no-files-found: error
+          retention-days: 7
