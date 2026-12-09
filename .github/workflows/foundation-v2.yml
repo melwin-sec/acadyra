@@ -98,13 +98,14 @@ jobs:
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SET foundation.disposable_seed = 'ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cse-test-publish.sql"
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/cse-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/native-auth-lifecycle.py" "$RUNNER_TEMP/foundation-native.env"
-          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/foundation-chromium" "$RUNNER_TEMP/foundation-browser/bin/python" "$GITHUB_WORKSPACE/database/foundation-v2/browser-auth-smoke.py" "$RUNNER_TEMP/foundation-native.env"
-          rm -f "$RUNNER_TEMP/foundation-native.env"
           sb gen types typescript --local --schema public > "$RUNNER_TEMP/foundation-database.types.ts"
           test -s "$RUNNER_TEMP/foundation-database.types.ts"
           grep -q 'foundation_mutate' "$RUNNER_TEMP/foundation-database.types.ts"
           grep -q 'attendance_changes' "$RUNNER_TEMP/foundation-database.types.ts"
           cmp "$RUNNER_TEMP/foundation-database.types.ts" "$GITHUB_WORKSPACE/src/lib/foundation-preview/database.types.ts"
+          echo 'Generated database type parity passed.'
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/foundation-chromium" "$RUNNER_TEMP/foundation-browser/bin/python" "$GITHUB_WORKSPACE/database/foundation-v2/browser-auth-smoke.py" "$RUNNER_TEMP/foundation-native.env"
+          rm -f "$RUNNER_TEMP/foundation-native.env"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: foundation-database-types
