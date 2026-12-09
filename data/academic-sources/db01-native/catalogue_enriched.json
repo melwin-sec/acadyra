@@ -1,0 +1,2947 @@
+{
+  "scheme": 2024,
+  "programme": "B.Tech",
+  "branch_code": "CS",
+  "branch_name": "Computer Science and Engineering",
+  "group": "A",
+  "status": "review_only_not_published",
+  "source": {
+    "file": "cse.pdf",
+    "sha256": "3b2873db3c34b60955857bf679e74e1e3a424d5fb50d2715e79674a9d43f8b25",
+    "pages": "physical PDF pages, cover is page 1"
+  },
+  "course_rows": [
+    {
+      "semester": 1,
+      "slot": "",
+      "code": "UCSEM129",
+      "title": "Digital 101 (NASSCOM)",
+      "kind": "mooc",
+      "choice_group": "S1_digital101",
+      "weekly_hours": null,
+      "attendance_mode": "completion_only",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": null,
+      "credits_as_printed_or_explained": 1,
+      "credit_note": "One course credit, recorded in S2, may complete in either semester."
+    },
+    {
+      "semester": 1,
+      "slot": "A",
+      "code": "GAMAT101",
+      "title": "Mathematics for Information Science-1",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 1,
+      "slot": "B",
+      "code": "GAPHT121",
+      "title": "Physics for Information Science",
+      "kind": "rotating",
+      "choice_group": "S1_science",
+      "weekly_hours": 5,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 1,
+      "slot": "B",
+      "code": "GXCYT122",
+      "title": "Chemistry for Information Science",
+      "kind": "rotating",
+      "choice_group": "S1_science",
+      "weekly_hours": 5,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 1,
+      "slot": "C",
+      "code": "GMEST103",
+      "title": "Engineering Graphics and Computer Aided Drawing",
+      "kind": "integrated",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 1,
+      "slot": "D",
+      "code": "GXEST104",
+      "title": "Introduction to Electrical & Electronics Engineering",
+      "kind": "integrated",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4,
+      "credit_note": "Two parts 2+2 credits; combined L hours."
+    },
+    {
+      "semester": 1,
+      "slot": "F",
+      "code": "UCEST105",
+      "title": "Algorithmic Thinking with Python",
+      "kind": "integrated",
+      "choice_group": null,
+      "weekly_hours": 5,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 1,
+      "slot": "I",
+      "code": "UCHUT128",
+      "title": "Life Skills and Professional Communication",
+      "kind": "rotating",
+      "choice_group": "S1_wellness",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 1,
+      "slot": "I",
+      "code": "UCHWT127",
+      "title": "Health and Wellness",
+      "kind": "rotating",
+      "choice_group": "S1_wellness",
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 1,
+      "slot": "L",
+      "code": "GXESL106",
+      "title": "Basic Electrical and Electronics Engineering Workshop",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 2,
+      "slot": "",
+      "code": "UCSEM129",
+      "title": "Digital 101 (NASSCOM)",
+      "kind": "mooc",
+      "choice_group": "S2_digital101",
+      "weekly_hours": null,
+      "attendance_mode": "completion_only",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": null,
+      "credits_as_printed_or_explained": 1,
+      "credit_note": "One course credit, recorded in S2, may complete in either semester."
+    },
+    {
+      "semester": 2,
+      "slot": "A",
+      "code": "GAMAT201",
+      "title": "Mathematics for Information Science-2",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 2,
+      "slot": "B",
+      "code": "GAPHT121",
+      "title": "Physics for Information Science",
+      "kind": "rotating",
+      "choice_group": "S2_science",
+      "weekly_hours": 5,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 2,
+      "slot": "B",
+      "code": "GXCYT122",
+      "title": "Chemistry for Information Science",
+      "kind": "rotating",
+      "choice_group": "S2_science",
+      "weekly_hours": 5,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 2,
+      "slot": "C",
+      "code": "GXEST203",
+      "title": "Foundations of Computing: From Hardware Essentials to Web Design",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 2,
+      "slot": "D",
+      "code": "GXEST204",
+      "title": "Programming in C",
+      "kind": "integrated",
+      "choice_group": null,
+      "weekly_hours": 5,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 2,
+      "slot": "E",
+      "code": "PCCST205",
+      "title": "Discrete Mathematics",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 2,
+      "slot": "F",
+      "code": "UCEST206",
+      "title": "Engineering Entrepreneurship & IPR",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 2,
+      "slot": "I",
+      "code": "UCHUT128",
+      "title": "Life Skills and Professional Communication",
+      "kind": "rotating",
+      "choice_group": "S2_wellness",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 2,
+      "slot": "I",
+      "code": "UCHWT127",
+      "title": "Health and Wellness",
+      "kind": "rotating",
+      "choice_group": "S2_wellness",
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 2,
+      "slot": "L",
+      "code": "GXESL208",
+      "title": "IT Workshop",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 2,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 3,
+      "slot": "A",
+      "code": "GAMAT301",
+      "title": "Mathematics for Information Science-3",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 3,
+      "slot": "B",
+      "code": "PCCST302",
+      "title": "Theory of Computation",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 3,
+      "slot": "C",
+      "code": "PCCST303",
+      "title": "Data Structures and Algorithms",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 3,
+      "slot": "D",
+      "code": "PBCST304",
+      "title": "Object Oriented Programming",
+      "kind": "project_based",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        1
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 3,
+      "slot": "F",
+      "code": "GAEST305",
+      "title": "Digital Electronics & Logic Design",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "conflict_review_required",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        1,
+        0,
+        null
+      ],
+      "credits_as_printed_or_explained": 4,
+      "metadata_note": "R column blank in semester table; do not assume a value."
+    },
+    {
+      "semester": 3,
+      "slot": "G",
+      "code": "UCHUT346",
+      "title": "Economics for Engineers",
+      "kind": "rotating",
+      "choice_group": "S3_humanities",
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 3,
+      "slot": "G",
+      "code": "UCHUT347",
+      "title": "Engineering Ethics and Sustainable Development",
+      "kind": "rotating",
+      "choice_group": "S3_humanities",
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 3,
+      "slot": "L",
+      "code": "PCCSL307",
+      "title": "Data Structures Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 3,
+      "slot": "Q",
+      "code": "PCCSL308",
+      "title": "Digital Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 4,
+      "slot": "A",
+      "code": "GAMAT401",
+      "title": "Mathematics for Information Science-4",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "B",
+      "code": "PCCST402",
+      "title": "Database Management Systems",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 4,
+      "slot": "C",
+      "code": "PCCST403",
+      "title": "Operating Systems",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 4,
+      "slot": "D",
+      "code": "PBCST404",
+      "title": "Computer Organization and Architecture",
+      "kind": "project_based",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        1
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST411",
+      "title": "Software Engineering",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST412",
+      "title": "Pattern Recognition",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST413",
+      "title": "Functional Programming",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST414",
+      "title": "Coding Theory",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST415",
+      "title": "VLSI Design",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST416",
+      "title": "Signals And Systems",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST417",
+      "title": "Soft Computing",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST418",
+      "title": "Computational Geometry",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST419",
+      "title": "Cyber Ethics, Privacy, And Legal Issues",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 4,
+      "slot": "E",
+      "code": "PECST495",
+      "title": "Advanced Data Structures",
+      "kind": "programme_elective",
+      "choice_group": "PE1",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 4,
+      "slot": "G",
+      "code": "UCHUT346",
+      "title": "Economics for Engineers",
+      "kind": "rotating",
+      "choice_group": "S4_humanities",
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 4,
+      "slot": "G",
+      "code": "UCHUT347",
+      "title": "Engineering Ethics and Sustainable Development",
+      "kind": "rotating",
+      "choice_group": "S4_humanities",
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 4,
+      "slot": "L",
+      "code": "PCCSL407",
+      "title": "Operating Systems Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 4,
+      "slot": "Q",
+      "code": "PCCSL408",
+      "title": "DBMS Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 4,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 5,
+      "slot": "A",
+      "code": "PCCST501",
+      "title": "Computer Networks",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 5,
+      "slot": "B",
+      "code": "PCCST502",
+      "title": "Design and Analysis of Algorithms",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 5,
+      "slot": "C",
+      "code": "PCCST503",
+      "title": "Machine Learning",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "D",
+      "code": "PBCST504",
+      "title": "Microcontrollers",
+      "kind": "project_based",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        1
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST521",
+      "title": "Software Project Management",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST522",
+      "title": "Artificial Intelligence",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST523",
+      "title": "Data Analytics",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST524",
+      "title": "Data Compression",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST525",
+      "title": "Data Mining",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST526",
+      "title": "Digital Signal Processing",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST527",
+      "title": "Computer Graphics & Multimedia",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST528",
+      "title": "Advanced Computer Architectures",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "conflict_review_required",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 5,
+      "slot": "E",
+      "code": "PECST595",
+      "title": "Advanced Graph Algorithms",
+      "kind": "programme_elective",
+      "choice_group": "PE2",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 5,
+      "slot": "I",
+      "code": "UCHUM506",
+      "title": "Constitution of India (MOOC)",
+      "kind": "mooc",
+      "choice_group": null,
+      "weekly_hours": null,
+      "attendance_mode": "completion_only",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": null,
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 5,
+      "slot": "L",
+      "code": "PCCSL507",
+      "title": "Networks Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 5,
+      "slot": "Q",
+      "code": "PCCSL508",
+      "title": "Machine Learning Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 5,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 6,
+      "slot": "A",
+      "code": "PCCST601",
+      "title": "Compiler Design",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 6,
+      "slot": "B",
+      "code": "PCCST602",
+      "title": "Advanced Computing Systems",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST631",
+      "title": "Software Testing",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST632",
+      "title": "Deep Learning",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST633",
+      "title": "Wireless & Mobile Computing",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST634",
+      "title": "Advanced Database Systems",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST635",
+      "title": "Cloud Computing",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST636",
+      "title": "Digital Image Processing",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST637",
+      "title": "Fundamentals of Cryptography",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST638",
+      "title": "Quantum Computing",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST639",
+      "title": "Randomized Algorithms",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "C",
+      "code": "PECST695",
+      "title": "Mobile Application Development",
+      "kind": "programme_elective",
+      "choice_group": "PE3",
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 6,
+      "slot": "D",
+      "code": "PBCST604",
+      "title": "Fundamentals of Cyber Security",
+      "kind": "project_based",
+      "choice_group": null,
+      "weekly_hours": 4,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        3,
+        0,
+        0,
+        1
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 6,
+      "slot": "F",
+      "code": "GAEST605",
+      "title": "Design Thinking and Product Development",
+      "kind": "core",
+      "choice_group": null,
+      "weekly_hours": 2,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "conflict_review_required",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 6,
+      "slot": "L",
+      "code": "PCCSL607",
+      "title": "Systems Lab",
+      "kind": "lab",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "scheduled",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": true,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 6,
+      "slot": "O",
+      "code": "OECST611",
+      "title": "Data Structures",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "O",
+      "code": "OECST612",
+      "title": "Data Communication",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "O",
+      "code": "OECST613",
+      "title": "Foundations of Cryptography",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "O",
+      "code": "OECST614",
+      "title": "Machine Learning for Engineers",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "O",
+      "code": "OECST615",
+      "title": "Object Oriented Programming",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 6,
+      "slot": "P",
+      "code": "PCCSP608",
+      "title": "Mini Project: Socially Relevant Project",
+      "kind": "project",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 6,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST741",
+      "title": "Formal Methods in Software Engineering",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST742",
+      "title": "Web Programming",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST743",
+      "title": "Bioinformatics",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST744",
+      "title": "Information Security",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST745",
+      "title": "Computer Vision",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST746",
+      "title": "Embedded Systems",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST747",
+      "title": "Blockchain and Cryptocurrencies",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST748",
+      "title": "Realtime Systems",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST749",
+      "title": "Approximation Algorithms",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 5,
+      "credit_note": "Elective table prints 5; semester basket 3. Review before credit use."
+    },
+    {
+      "semester": 7,
+      "slot": "A",
+      "code": "PECST795",
+      "title": "Topics in Theoretical Computer Science",
+      "kind": "programme_elective",
+      "choice_group": "PE4",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST751",
+      "title": "Advanced Computer Networks",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST752",
+      "title": "Responsible Artificial Intelligence",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST753",
+      "title": "Fuzzy Systems",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "conflict_review_required",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST754",
+      "title": "Digital Forensics",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST755",
+      "title": "Internet of Things",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST756",
+      "title": "Game Theory and Mechanism Design",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "conflict_review_required",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST757",
+      "title": "High Performance Computing",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST758",
+      "title": "Programming Languages",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST759",
+      "title": "Parallel Algorithms",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "B",
+      "code": "PECST785",
+      "title": "Algorithms For Data Science",
+      "kind": "programme_elective",
+      "choice_group": "PE5",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 7,
+      "slot": "O",
+      "code": "OECST721",
+      "title": "Cyber Security",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "O",
+      "code": "OECST722",
+      "title": "Cloud Computing",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "O",
+      "code": "OECST723",
+      "title": "Software Engineering",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "O",
+      "code": "OECST724",
+      "title": "Computer Networks",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "O",
+      "code": "OECST725",
+      "title": "Mobile Application Development",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 8,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 7,
+      "slot": "P",
+      "code": "PCCSI706",
+      "title": "Internship (4–6 Months)",
+      "kind": "project_path",
+      "choice_group": "S7_project",
+      "weekly_hours": 8,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        0,
+        8
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 7,
+      "slot": "P",
+      "code": "PCCSP706",
+      "title": "Major Project",
+      "kind": "project_path",
+      "choice_group": "S7_project",
+      "weekly_hours": 8,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        0,
+        8
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 7,
+      "slot": "S",
+      "code": "PCCSS705",
+      "title": "Seminar",
+      "kind": "seminar",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 7,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        3,
+        0
+      ],
+      "credits_as_printed_or_explained": 2
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST861",
+      "title": "Software Architectures",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST862",
+      "title": "Natural Language Processing",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST863",
+      "title": "Topics in Security",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST864",
+      "title": "Computational Complexity",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST865",
+      "title": "Next Generation Interaction Design",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": [
+        3,
+        5
+      ],
+      "credit_note": "Table prints 5/3; extra credits conditional, not two courses."
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST866",
+      "title": "Speech and Audio Processing",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST867",
+      "title": "Storage Systems",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST868",
+      "title": "Prompt Engineering",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "A",
+      "code": "PECST869",
+      "title": "Computational Number Theory",
+      "kind": "programme_elective",
+      "choice_group": "PE6",
+      "weekly_hours": 3,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "I",
+      "code": "UEHUM803",
+      "title": "Organizational Behavior and Business Communication",
+      "kind": "delivery_variant",
+      "choice_group": "S8_HMC",
+      "weekly_hours": 2,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 8,
+      "slot": "I",
+      "code": "UEHUT803",
+      "title": "Organizational Behavior and Business Communication",
+      "kind": "delivery_variant",
+      "choice_group": "S8_HMC",
+      "weekly_hours": 2,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 1
+    },
+    {
+      "semester": 8,
+      "slot": "O",
+      "code": "OECST831",
+      "title": "Introduction to Algorithms",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "O",
+      "code": "OECST832",
+      "title": "Web Programming",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "O",
+      "code": "OECST833",
+      "title": "Software Testing",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "O",
+      "code": "OECST834",
+      "title": "Internet of Things",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "O",
+      "code": "OECST835",
+      "title": "Computer Graphics",
+      "kind": "outbound_open_elective",
+      "choice_group": null,
+      "weekly_hours": 3,
+      "attendance_mode": "not_default_for_cse",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "credits_as_printed_or_explained": 3
+    },
+    {
+      "semester": 8,
+      "slot": "P",
+      "code": "PCCSI806",
+      "title": "Internship (4–6 Months)",
+      "kind": "project_path",
+      "choice_group": "S8_project",
+      "weekly_hours": 8,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        0,
+        8
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 8,
+      "slot": "P",
+      "code": "PCCSJ806",
+      "title": "Major Project Phase-II",
+      "kind": "project_path",
+      "choice_group": "S8_project",
+      "weekly_hours": 8,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        0,
+        8
+      ],
+      "credits_as_printed_or_explained": 4
+    },
+    {
+      "semester": 8,
+      "slot": "P",
+      "code": "PCCSP806",
+      "title": "Major Project",
+      "kind": "project_path",
+      "choice_group": "S8_project",
+      "weekly_hours": 8,
+      "attendance_mode": "confirm_delivery",
+      "source_pdf_page": 9,
+      "source_status": "extracted_pending_revision_check",
+      "auto_enroll_candidate": false,
+      "ltpr": [
+        0,
+        0,
+        0,
+        8
+      ],
+      "credits_as_printed_or_explained": 4
+    }
+  ],
+  "choice_groups": [
+    {
+      "id": "S1_science",
+      "semester": 1,
+      "slot": "B",
+      "rule": "choose_one_each_semester_no_repeat",
+      "paired_group": "S2_science",
+      "required": true
+    },
+    {
+      "id": "S1_wellness",
+      "semester": 1,
+      "slot": "I",
+      "rule": "choose_one_each_semester_no_repeat",
+      "paired_group": "S2_wellness",
+      "required": true
+    },
+    {
+      "id": "S1_digital101",
+      "semester": 1,
+      "slot": "",
+      "rule": "complete_once_across_s1_s2",
+      "paired_group": "S2_digital101",
+      "required": false
+    },
+    {
+      "id": "S2_science",
+      "semester": 2,
+      "slot": "B",
+      "rule": "choose_one_each_semester_no_repeat",
+      "paired_group": "S1_science",
+      "required": true
+    },
+    {
+      "id": "S2_wellness",
+      "semester": 2,
+      "slot": "I",
+      "rule": "choose_one_each_semester_no_repeat",
+      "paired_group": "S1_wellness",
+      "required": true
+    },
+    {
+      "id": "S2_digital101",
+      "semester": 2,
+      "slot": "",
+      "rule": "complete_once_across_s1_s2",
+      "paired_group": "S1_digital101",
+      "required": false
+    },
+    {
+      "id": "S3_humanities",
+      "semester": 3,
+      "slot": "G",
+      "rule": "choose_one_each_semester_no_repeat",
+      "paired_group": "S4_humanities",
+      "required": true
+    },
+    {
+      "id": "S4_humanities",
+      "semester": 4,
+      "slot": "G",
+      "rule": "choose_one_each_semester_no_repeat",
+      "paired_group": "S3_humanities",
+      "required": true
+    },
+    {
+      "id": "PE1",
+      "semester": 4,
+      "slot": "E",
+      "rule": "choose_one_college_approved",
+      "required": true,
+      "pattern": "PECST41N",
+      "delivery_variants": null
+    },
+    {
+      "id": "PE2",
+      "semester": 5,
+      "slot": "E",
+      "rule": "choose_one_college_approved",
+      "required": true,
+      "pattern": "PECST52N",
+      "delivery_variants": null
+    },
+    {
+      "id": "PE3",
+      "semester": 6,
+      "slot": "C",
+      "rule": "choose_one_college_approved",
+      "required": true,
+      "pattern": "PECST63N",
+      "delivery_variants": null
+    },
+    {
+      "id": "PE4",
+      "semester": 7,
+      "slot": "A",
+      "rule": "choose_one_college_approved",
+      "required": true,
+      "pattern": "PECST74N",
+      "delivery_variants": "approved self-study/MOOC/online for internship students"
+    },
+    {
+      "id": "PE5",
+      "semester": 7,
+      "slot": "B",
+      "rule": "choose_one_college_approved",
+      "required": true,
+      "pattern": "PECST75N",
+      "delivery_variants": "approved self-study/MOOC/online for internship students"
+    },
+    {
+      "id": "PE6",
+      "semester": 8,
+      "slot": "A",
+      "rule": "choose_one_college_approved",
+      "required": true,
+      "pattern": "PECST86N",
+      "delivery_variants": "approved self-study/MOOC/online for internship students"
+    },
+    {
+      "id": "OE1",
+      "semester": 6,
+      "slot": "O",
+      "required": true,
+      "pattern": "OECST61N",
+      "rule": "choose_one_college_approved_external_department_or_industry_linked",
+      "options_incomplete": true
+    },
+    {
+      "id": "OE2",
+      "semester": 7,
+      "slot": "O",
+      "required": true,
+      "pattern": "OECST72N",
+      "rule": "choose_one_college_approved_external_department_or_industry_linked",
+      "options_incomplete": true
+    },
+    {
+      "id": "OE3",
+      "semester": 8,
+      "slot": "O",
+      "required": true,
+      "pattern": "OECST83N",
+      "rule": "choose_one_college_approved_external_department_or_industry_linked",
+      "options_incomplete": true
+    },
+    {
+      "id": "S7_project",
+      "semester": 7,
+      "slot": "P",
+      "rule": "choose_one_approved_path_max_one_full_semester_internship_across_s7_s8",
+      "required": true
+    },
+    {
+      "id": "S8_project",
+      "semester": 8,
+      "slot": "P",
+      "rule": "choose_one_approved_path_max_one_full_semester_internship_across_s7_s8",
+      "required": true
+    },
+    {
+      "id": "S7_HMC",
+      "semester": 7,
+      "slot": "I",
+      "rule": "choose_one_confirm_specific_code_and_delivery",
+      "required": true,
+      "source_pdf_page": 8,
+      "pattern": "UEHUT704 / UEHUM70N",
+      "options_incomplete": true,
+      "options_without_individual_codes": [
+        "Project Management: Planning, Execution, Evaluation and Control",
+        "Proficiency course in French (MOOC) (B1 level)",
+        "Proficiency Course in German (B1 Level) (MOOC)",
+        "Proficiency Course in Spanish (B1 Level) (MOOC)",
+        "Introduction to Japanese Language and Culture (N5 level) (MOOC)"
+      ]
+    },
+    {
+      "id": "S8_HMC",
+      "semester": 8,
+      "slot": "I",
+      "rule": "choose_one_approved_delivery_variant",
+      "required": true
+    },
+    {
+      "id": "S3_optional",
+      "semester": 3,
+      "slot": "R/M",
+      "required": false,
+      "rule": "only_if_registered",
+      "options_incomplete": true,
+      "description": "Remedial/Minor"
+    },
+    {
+      "id": "S4_optional",
+      "semester": 4,
+      "slot": "R/M/H",
+      "required": false,
+      "rule": "only_if_registered",
+      "options_incomplete": true,
+      "description": "Remedial/Minor/Honours"
+    },
+    {
+      "id": "S5_optional",
+      "semester": 5,
+      "slot": "R/M/H",
+      "required": false,
+      "rule": "only_if_registered",
+      "options_incomplete": true,
+      "description": "Remedial/Minor/Honours"
+    },
+    {
+      "id": "S6_optional",
+      "semester": 6,
+      "slot": "R/M/H",
+      "required": false,
+      "rule": "only_if_registered",
+      "options_incomplete": true,
+      "description": "Remedial/Minor/Honours"
+    },
+    {
+      "id": "S7_optional",
+      "semester": 7,
+      "slot": "R/H",
+      "required": false,
+      "rule": "only_if_registered",
+      "options_incomplete": true,
+      "description": "Remedial/Honours"
+    }
+  ],
+  "additional_requirements": [
+    "S1 induction and UHV (10 days), bridge course (15 hours)",
+    "S3 lateral entry bridge course (15 hours)",
+    "S5/S6 industrial visit or industrial training",
+    "Mandatory student activities: separate activity credits, not daily course attendance"
+  ],
+  "review_notes": [
+    "PECST528: PDF Advanced Computer Architectures; supplied S5 filter Advanced Java Programming.",
+    "PECST753: PDF Fuzzy Systems; supplied S7 filter Game Theory and Mechanism Design. PDF uses PECST756 for the latter.",
+    "GAEST305 and GAEST605: semester tables differ from summary page 10.",
+    "PE6 slot A in S8 table, B in elective basket; use A provisionally.",
+    "PECST749 credits shown as 5 in basket vs 3 elective requirement; credits not imported.",
+    "S1 exam timetable lists Python slot E, curriculum lists F.",
+    "Do not auto-enrol outbound CSE open electives; import approved external offerings separately.",
+    "S7 HMC option-specific codes not provided; no fabricated course codes.",
+    "Weekly hours are curriculum guidance, not actual held attendance periods.",
+    "GXEST104 contains Electrical and Electronics parts under one course code.",
+    "S7/S8 delivery must be confirmed for internship students; alternative MOOC codes not resolved."
+  ],
+  "application_mapping": {
+    "subject_identity": [
+      "branch_id",
+      "semester",
+      "code"
+    ],
+    "publication_status": "DRAFT",
+    "notes": "Credits and regulation effective date must be verified before writing runtime tables. No outbound elective auto-enrollment."
+  }
+}

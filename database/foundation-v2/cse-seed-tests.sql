@@ -15,8 +15,8 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 -- Test-only activation, rolled back below. S6–S8 deliberately remain unavailable.
-UPDATE public.branches SET is_active=true WHERE code='CSE';
-UPDATE public.curriculum SET is_active=true WHERE branch_id=(SELECT id FROM public.branches WHERE code='CSE') AND semester<=5;
+UPDATE public.branches SET is_active=true,catalogue_status='verified',source_file='synthetic-fixture',source_sha256=repeat('0',64),source_verification='hash_matched' WHERE code='CSE';
+UPDATE public.curriculum SET is_active=true,source_status='source_verified' WHERE branch_id=(SELECT id FROM public.branches WHERE code='CSE') AND semester<=5;
 UPDATE public.subjects SET is_active=true WHERE id IN (SELECT c.subject_id FROM public.curriculum c JOIN public.branches b ON b.id=c.branch_id WHERE b.code='CSE' AND c.is_active);
 SET LOCAL ROLE authenticated;
 DO $test$

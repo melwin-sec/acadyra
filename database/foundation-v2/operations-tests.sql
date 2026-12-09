@@ -2,27 +2,59 @@
 BEGIN;
 INSERT INTO auth.users(id) VALUES ('10000000-0000-0000-0000-000000000001'),('10000000-0000-0000-0000-000000000002');
 INSERT INTO public.profiles(id,full_name) VALUES ('10000000-0000-0000-0000-000000000001','Synthetic A'),('10000000-0000-0000-0000-000000000002','Synthetic B');
-INSERT INTO public.branches(id,code,name,is_active) VALUES ('20000000-0000-0000-0000-000000000001','TEST','Synthetic branch',true);
+INSERT INTO public.branches(id,code,name,is_active,catalogue_status,source_file,source_sha256,source_verification) VALUES ('20000000-0000-0000-0000-000000000001','TEST','Synthetic branch',true,'verified','synthetic-fixture',repeat('0',64),'hash_matched');
 INSERT INTO public.subjects(id,code,name,type,is_active) VALUES
 ('40000000-0000-0000-0000-000000000001','TEST-A','Synthetic fixed','theory',true),
 ('40000000-0000-0000-0000-000000000002','TEST-B','Synthetic choice B','practical',true),
 ('40000000-0000-0000-0000-000000000003','TEST-C','Synthetic choice C','practical',true);
+INSERT INTO public.subjects(id,code,name,type,is_active) VALUES
+('40000000-0000-0000-0000-000000000007','TEST-U','Synthetic unverified','unverified',true);
+INSERT INTO public.subjects(id,code,name,type,is_active) VALUES
+('40000000-0000-0000-0000-000000000008','TEST-P','Synthetic pending source','theory',true);
 INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,selection_slot,rotation_key,source_reference,is_active) VALUES
 ('50000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000001','fixed',NULL,NULL,'synthetic',true),
 ('50000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000002','rotational','science','science','synthetic',true),
 ('50000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000003','rotational','science','science','synthetic',true),
 ('50000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000001','fixed',NULL,NULL,'synthetic',true);
+INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,source_reference,is_active) VALUES
+('50000000-0000-0000-0000-000000000007','20000000-0000-0000-0000-000000000001',3,'40000000-0000-0000-0000-000000000007','fixed','synthetic',true),
+('50000000-0000-0000-0000-000000000008','20000000-0000-0000-0000-000000000001',4,'40000000-0000-0000-0000-000000000008','fixed','synthetic',true);
 -- Synthetic linked choice: TEST-B requires the fixed subject in semester 1.
 UPDATE public.curriculum SET required_companion_ids=ARRAY['50000000-0000-0000-0000-000000000001'::uuid] WHERE id='50000000-0000-0000-0000-000000000002';
 INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,selection_slot,rotation_key,source_reference,is_active) VALUES
 ('50000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000002','rotational','science','science','synthetic',true),
 ('50000000-0000-0000-0000-000000000006','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000003','rotational','science','science','synthetic',true);
+UPDATE public.curriculum SET source_status='source_verified';
+UPDATE public.curriculum SET source_status='extracted_pending_revision_check' WHERE id='50000000-0000-0000-0000-000000000008';
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='foundation_writer' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole)) THEN RAISE EXCEPTION 'unsafe writer role'; END IF;
  IF pg_has_role('authenticated','foundation_writer','MEMBER') OR has_function_privilege('anon','public.foundation_mutate(text,jsonb)','EXECUTE') OR has_function_privilege('anon','foundation_private.mutate(text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'unsafe function grants'; END IF;
 END $$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+-- The update trigger is installed by operations.sql; test it as the profile owner.
+UPDATE public.profiles SET full_name='Synthetic A updated' WHERE id='10000000-0000-0000-0000-000000000001';
+DO $$ BEGIN
+ IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id='10000000-0000-0000-0000-000000000001' AND updated_at>created_at) THEN
+  RAISE EXCEPTION 'updated_at trigger did not advance profile timestamp';
+ END IF;
+END $$;
+DO $$ BEGIN
+ BEGIN
+  PERFORM public.foundation_mutate('start_semester',jsonb_build_object('branch_id','20000000-0000-0000-0000-000000000001','semester',3,'choices','[]'::jsonb));
+  RAISE EXCEPTION 'test failure: unverified catalogue type accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN
+  IF SQLERRM<>'Catalogue subject type is unverified' THEN RAISE; END IF;
+ END;
+END $$;
+DO $$ BEGIN
+ BEGIN
+  PERFORM public.foundation_mutate('start_semester',jsonb_build_object('branch_id','20000000-0000-0000-0000-000000000001','semester',4,'choices','[]'::jsonb));
+  RAISE EXCEPTION 'test failure: pending source row accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN
+  IF SQLERRM<>'Catalogue source row is not verified' THEN RAISE; END IF;
+ END;
+END $$;
 DO $test$
 DECLARE base jsonb; sem uuid; nextsem uuid; sub uuid; custom uuid; a uuid; response jsonb; batch jsonb; item jsonb; args jsonb;
 BEGIN
