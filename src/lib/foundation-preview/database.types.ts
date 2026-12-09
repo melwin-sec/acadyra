@@ -79,28 +79,28 @@ isOneToOne: false
                   ]
                 },"branches": {
                   Row: {
-                    "catalogue_metadata": Json,"catalogue_status": string,"code": string,"id": string,"is_active": boolean,"name": string,"source_file": string | null,"source_sha256": string | null,"source_verification": string
+                    "catalogue_metadata": NonNullable<Json>,"catalogue_status": string,"code": string,"id": string,"is_active": boolean,"name": string,"source_file": string | null,"source_sha256": string | null,"source_verification": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "catalogue_metadata"?: Json,"catalogue_status"?: string,"code": string,"id"?: string,"is_active"?: boolean,"name": string,"source_file": string | null,"source_sha256": string | null,"source_verification"?: string
+                    "catalogue_metadata"?: NonNullable<Json>,"catalogue_status"?: string,"code": string,"id"?: string,"is_active"?: boolean,"name": string,"source_file"?: string | null,"source_sha256"?: string | null,"source_verification"?: string
                   }
                   Update: {
-                    "catalogue_metadata"?: Json,"catalogue_status"?: string,"code"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"source_file"?: string | null,"source_sha256"?: string | null,"source_verification"?: string
+                    "catalogue_metadata"?: NonNullable<Json>,"catalogue_status"?: string,"code"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"source_file"?: string | null,"source_sha256"?: string | null,"source_verification"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"curriculum": {
                   Row: {
-                    "allocation_type": string,"attendance_mode": string | null,"auto_enroll_candidate": boolean,"branch_id": string,"credit_value_kind": string,"credits": number | null,"id": string,"is_active": boolean,"maximum_selections": number,"minimum_selections": number,"required_companion_ids": (string)[],"rotation_key": string | null,"selection_slot": string | null,"semester": number,"source_course_kind": string | null,"source_metadata": Json,"source_page": number | null,"source_reference": string,"source_status": string,"subject_id": string,"weekly_hours": number | null
+                    "allocation_type": string,"attendance_mode": string | null,"auto_enroll_candidate": boolean,"branch_id": string,"credit_value_kind": string,"credits": number | null,"id": string,"is_active": boolean,"maximum_selections": number,"minimum_selections": number,"required_companion_ids": (string)[],"rotation_key": string | null,"selection_slot": string | null,"semester": number,"source_course_kind": string | null,"source_metadata": NonNullable<Json>,"source_page": number | null,"source_reference": string,"source_status": string,"subject_id": string,"weekly_hours": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allocation_type": string,"attendance_mode": string | null,"auto_enroll_candidate"?: boolean,"branch_id": string,"credit_value_kind"?: string,"credits": number | null,"id"?: string,"is_active"?: boolean,"maximum_selections"?: number,"minimum_selections"?: number,"required_companion_ids"?: (string)[],"rotation_key"?: string | null,"selection_slot"?: string | null,"semester": number,"source_course_kind": string | null,"source_metadata"?: Json,"source_page": number | null,"source_reference": string,"source_status"?: string,"subject_id": string,"weekly_hours": number | null
+                    "allocation_type": string,"attendance_mode"?: string | null,"auto_enroll_candidate"?: boolean,"branch_id": string,"credit_value_kind"?: string,"credits"?: number | null,"id"?: string,"is_active"?: boolean,"maximum_selections"?: number,"minimum_selections"?: number,"required_companion_ids"?: (string)[],"rotation_key"?: string | null,"selection_slot"?: string | null,"semester": number,"source_course_kind"?: string | null,"source_metadata"?: NonNullable<Json>,"source_page"?: number | null,"source_reference": string,"source_status"?: string,"subject_id": string,"weekly_hours"?: number | null
                   }
                   Update: {
-                    "allocation_type"?: string,"attendance_mode"?: string | null,"auto_enroll_candidate"?: boolean,"branch_id"?: string,"credit_value_kind"?: string,"credits"?: number | null,"id"?: string,"is_active"?: boolean,"maximum_selections"?: number,"minimum_selections"?: number,"required_companion_ids"?: (string)[],"rotation_key"?: string | null,"selection_slot"?: string | null,"semester"?: number,"source_course_kind"?: string | null,"source_metadata"?: Json,"source_page"?: number | null,"source_reference"?: string,"source_status"?: string,"subject_id"?: string,"weekly_hours"?: number | null
+                    "allocation_type"?: string,"attendance_mode"?: string | null,"auto_enroll_candidate"?: boolean,"branch_id"?: string,"credit_value_kind"?: string,"credits"?: number | null,"id"?: string,"is_active"?: boolean,"maximum_selections"?: number,"minimum_selections"?: number,"required_companion_ids"?: (string)[],"rotation_key"?: string | null,"selection_slot"?: string | null,"semester"?: number,"source_course_kind"?: string | null,"source_metadata"?: NonNullable<Json>,"source_page"?: number | null,"source_reference"?: string,"source_status"?: string,"subject_id"?: string,"weekly_hours"?: number | null
                   }
                   Relationships: [
                     {
