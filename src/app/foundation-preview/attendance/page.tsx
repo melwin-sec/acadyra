@@ -32,9 +32,9 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  const user=await verifiedPreviewUser(client);
  if(!user)redirect(previewPath);
  const q=await searchParams,today=todayIndia(),date=validDate(q.date)?q.date:today;
- const semesters=await client.from("student_semesters").select("id,semester,status,start_date,end_date,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ const semesters=await client.from("student_semesters").select("id,semester,status,start_date,end_date,created_at",{count:"exact"}).eq("user_id",user.id).order("created_at",{ascending:false});
  const unavailable=<main className="p-6"><p role="alert">Unable to load complete attendance data. Reload before making changes.</p><Link href={previewPath}>Back to preview</Link></main>;
- if(semesters.error)return unavailable;
+ if(semesters.error||semesters.count!==semesters.data.length)return unavailable;
  const active=semesters.data.find(s=>s.status==="active");
  if(!active)redirect(previewPath);
  const archives=semesters.data.filter(s=>s.status==="archived");
@@ -43,25 +43,32 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  const readonly=viewing.status==="archived";
  const inBounds=(!viewing.start_date||date>=viewing.start_date)&&(!viewing.end_date||date<=viewing.end_date);
  const [subjects,week,exceptions]=await Promise.all([
-  client.from("student_subjects").select("id,name,code,status,attendance_target,counting_mode").eq("user_id",user.id).eq("student_semester_id",viewing.id).order("name"),
+  client.from("student_subjects").select("id,name,code,status,attendance_target,counting_mode",{count:"exact"}).eq("user_id",user.id).eq("student_semester_id",viewing.id).order("name"),
   client.from("timetable").select("student_subject_id,day_of_week,start_period,end_period").eq("user_id",user.id).eq("student_semester_id",viewing.id),
   client.from("timetable_exceptions").select("id,type,student_subject_id,start_period,end_period,reason").eq("user_id",user.id).eq("student_semester_id",viewing.id).eq("exception_date",date)
  ]);
- if(subjects.error||week.error||exceptions.error)return unavailable;
+ if(subjects.error||subjects.count!==subjects.data.length||week.error||exceptions.error)return unavailable;
  // PostgREST may cap results at 1000. Fetch deterministic pages, never calculate
  // from a silently truncated result. Count and page limits fail closed.
  const rows:Row[]=[];
+ let expectedCount:number|null=null;
  for(let offset=0;;offset+=500){
   const page=await client.from("attendance").select("*",{count:"exact"}).eq("user_id",user.id).eq("student_semester_id",viewing.id).order("id").range(offset,offset+499);
   if(page.error||page.count===null||page.count>20000)return unavailable;
+  if(expectedCount!==null&&page.count!==expectedCount)return unavailable;
+  expectedCount=page.count;
   rows.push(...page.data);
   if(rows.length>=page.count){if(rows.length!==page.count)return unavailable;break;}
   if(page.data.length!==500)return unavailable;
  }
+ if(new Set(rows.map(e=>e.id)).size!==rows.length)return unavailable;
  const ids=subjects.data.map(s=>s.id);
- const baselineResult=ids.length?await client.from("attendance_baselines").select("id,student_subject_id,cutoff_date,total_classes,attended_classes").eq("user_id",user.id).in("student_subject_id",ids):{data:[],error:null};
- if(baselineResult.error||!baselineResult.data)return unavailable;
- const baselines=baselineResult.data;
+ const baselines:Pick<Database["public"]["Tables"]["attendance_baselines"]["Row"],"id"|"student_subject_id"|"cutoff_date"|"total_classes"|"attended_classes">[]=[];
+ for(let i=0;i<ids.length;i+=100){
+  const result=await client.from("attendance_baselines").select("id,student_subject_id,cutoff_date,total_classes,attended_classes",{count:"exact"}).eq("user_id",user.id).in("student_subject_id",ids.slice(i,i+100));
+  if(result.error||result.count!==result.data.length)return unavailable;
+  baselines.push(...result.data);
+ }
  const baselinesBySubject=new Map(baselines.map(b=>[b.student_subject_id,b]));
  const cutoffs=Object.fromEntries(baselines.map(b=>[b.student_subject_id,b.cutoff_date]));
  const eligible=subjects.data.filter(s=>s.status==="active");
@@ -127,6 +134,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
     <p>{info.meets===null?"No target assessment":info.meets?"At or above target":"Below target"} · Safe missed units: {info.safe} · Recovery units: {info.recovery===null?"Unattainable":info.recovery}</p>
     <p className="text-sm">Current counting: {s.counting_mode==="per_session"?"Per session":"Per period"}. Past units are not recalculated.</p>
     <p>{baseline?"Baseline "+baseline.attended_classes+"/"+baseline.total_classes+" through "+baseline.cutoff_date+" (inclusive).":"No baseline recorded."}</p>
+    {baseline&&own.some(e=>!e.voided_at&&e.attendance_date<=baseline.cutoff_date)&&<p role="alert">Historical rows overlap the baseline. They are excluded from this total to avoid double counting. Review imported data before relying on this summary.</p>}
     {canEdit&&<details><summary className="cursor-pointer font-medium">{baseline?"Revise existing baseline":"Enter previous attendance baseline"}</summary>
       <form action={saveBaseline} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={s.id}/>
        <p className="text-sm">Use verified historical totals in counted units. The cutoff includes the entire date. Recorded non-voided rows on or before it must be reconciled first; no records are silently deleted.</p>
