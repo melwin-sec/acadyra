@@ -39,6 +39,23 @@ BEGIN
  EXCEPTION WHEN exclusion_violation THEN NULL; END;
  IF (SELECT count(*) FROM public.timetable WHERE student_semester_id=sem)<>1 THEN RAISE EXCEPTION 'schedule rollback failed'; END IF;
  PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date','2026-01-04','type','holiday'));
+ BEGIN
+ PERFORM public.foundation_mutate('set_period_timings',jsonb_build_object('semester_id',sem,'timings','{"1":{"start":"09:00","end":"10:00"},"2":{"start":"09:30","end":"11:00"}}'::jsonb));
+ RAISE EXCEPTION 'test failure: overlapping timings accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+ BEGIN
+ PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date','2026-01-05','type','extra','subject_id',custom,'start_period',3,'end_period',3));
+ RAISE EXCEPTION 'test failure: extra overlaps regular class' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+ PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date','2026-01-05','type','cancelled','subject_id',sub,'start_period',2,'end_period',4));
+ PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date','2026-01-05','type','extra','subject_id',custom,'start_period',3,'end_period',3));
+ BEGIN
+ PERFORM public.foundation_mutate('delete_exception',jsonb_build_object('semester_id',sem,'exception_id',(SELECT id FROM public.timetable_exceptions WHERE student_semester_id=sem AND type='cancelled')));
+ RAISE EXCEPTION 'test failure: conflicting restoration accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+ PERFORM public.foundation_mutate('delete_exception',jsonb_build_object('semester_id',sem,'exception_id',(SELECT id FROM public.timetable_exceptions WHERE student_semester_id=sem AND type='extra')));
+ PERFORM public.foundation_mutate('delete_exception',jsonb_build_object('semester_id',sem,'exception_id',(SELECT id FROM public.timetable_exceptions WHERE student_semester_id=sem AND type='cancelled')));
+
  PERFORM public.foundation_mutate('save_baseline',args||'{"cutoff_date":"2026-01-01","total":5,"attended":4}'::jsonb);
  PERFORM public.foundation_mutate('save_baseline',args||'{"cutoff_date":"2026-01-01","total":6,"attended":5,"reason":"synthetic correction"}'::jsonb);
  item:=jsonb_build_object('subject_id',sub,'start_period',2,'end_period',4,'status','present','request_key','60000000-0000-0000-0000-000000000001');
