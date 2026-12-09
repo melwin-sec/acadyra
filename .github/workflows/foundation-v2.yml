@@ -28,6 +28,16 @@ jobs:
           assert json.loads(Path("vercel.json").read_text())["git"]["deploymentEnabled"] == {"**": False, "main": True}
           print("Main-only Vercel configuration unchanged")
           PY
+      - name: Validate offline retirement and rollback preparation
+        run: |
+          set -eu
+          python3 -m unittest discover -s database/foundation-v2/retirement -p 'test_*.py' -v
+          python3 database/foundation-v2/retirement/scan_dependencies.py
+          python3 database/foundation-v2/retirement/check_retirement.py database/foundation-v2/retirement/retirement-plan.example.json --as-of 2026-12-09T00:00:00Z
+          status=0
+          python3 database/foundation-v2/retirement/check_retirement.py database/foundation-v2/retirement/retirement-plan.example.json --as-of 2026-12-09T00:00:00Z --require-review-complete || status=$?
+          test "$status" = 2
+          echo 'FR-14A offline evidence and rollback decision tests passed; retirement remains blocked.'
       - name: Test clean schema with synthetic Auth fixture
         run: |
           set -eu
