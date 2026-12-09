@@ -45,7 +45,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   const current = subjects.data.filter(s=>s.status==="active");
   const retired = subjects.data.filter(s=>s.status==="archived");
   return <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-    <Link className="underline" href={previewPath}>Back to foundation preview</Link>
+    <nav className="flex flex-wrap gap-4"><Link className="underline" href={previewPath}>Back to foundation preview</Link><Link className="underline" href={previewPath+"/timetable"+(readonly?"?history="+viewing.id:"")}>Manage timetable</Link></nav>
     <h1 className="text-2xl font-semibold">My subjects — S{viewing.semester}</h1>
     <p className="text-sm">Local candidate catalogue only. {readonly?"Archived semester — read only.":"Manage your active semester."}</p>
     {message && <p role="status">{message}</p>}

@@ -130,6 +130,9 @@ with tempfile.TemporaryFile() as log:
             pa,pb = a.new_page(),b.new_page()
             pa.set_default_timeout(20000)
             pb.set_default_timeout(20000)
+            callback_response = pa.request.get(ORIGIN+PATH+"/callback?intent=confirm&code=invalid",max_redirects=0)
+            assert callback_response.status == 303
+            assert callback_response.headers.get("referrer-policy") == "no-referrer", "PKCE callback referrer protection lost"
             pa.goto(ORIGIN+PATH+"/callback?intent=confirm&code=invalid")
             expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("invalid")
             email_a = "browser-a-"+secrets.token_hex(6)+"@example.com"
@@ -201,6 +204,130 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("article",name=re.compile("Chemistry for Information Science",re.I))).to_be_visible()
             expect(pa.get_by_role("article",name=re.compile("Physics for Information Science",re.I))).to_have_count(0)
             expect(pa.get_by_role("heading",name="Archived subjects")).to_be_visible()
+            # FR-09: exercise real schedule forms while student A still owns the S1 lab.
+            from datetime import datetime, timedelta
+            from zoneinfo import ZoneInfo
+            today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+            sunday = (today + timedelta(days=(6-today.weekday()) % 7 + 7)).isoformat()
+            pa.get_by_role("link",name="Manage timetable").click()
+            expect(pa.get_by_role("heading",name="My timetable — S1")).to_be_visible()
+            # Use a real document navigation to verify its HTTP policy, then
+            # deliberately send a native form POST (no React/fetch interception).
+            document = pa.reload()
+            assert document and document.headers.get("referrer-policy") == "same-origin", "Incorrect timetable document policy"
+            expect(pa.get_by_role("heading",name="My timetable — S1")).to_be_visible()
+            probe = ORIGIN+PATH+"/timetable?origin-probe=1"
+            # Intercept ONLY this synthetic request. Never submit it to the app.
+            pa.route(probe, lambda route: route.fulfill(status=204,body=""))
+            try:
+                with pa.expect_request(lambda req: req.url==probe and req.method=="POST") as observed:
+                    pa.evaluate("""url => {
+                        const frame = document.createElement('iframe');
+                        frame.name = 'native-origin-probe';
+                        frame.hidden = true;
+                        document.body.append(frame);
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = url;
+                        form.target = frame.name;
+                        document.body.append(form);
+                        HTMLFormElement.prototype.submit.call(form);
+                        form.remove();
+                    }""",probe)
+                assert observed.value.header_value("origin") == ORIGIN, "Native same-origin form sent an invalid Origin"
+                print("Browser native form POST preserved same-origin Origin; callback remains no-referrer.",flush=True)
+            finally:
+                pa.unroute(probe)
+                pa.evaluate("document.querySelector('iframe[name=native-origin-probe]')?.remove()")
+            # Diagnostic metadata only: never log a body, cookie, token or URL.
+            def timetable_post(request):
+                if request.method=="POST" and request.url.startswith(ORIGIN+PATH+"/timetable"):
+                    origin=request.header_value("origin")
+                    category="same-origin" if origin==ORIGIN else "null" if origin=="null" else "missing" if origin is None else "other"
+                    print("Timetable POST origin: "+category,flush=True)
+            pa.on("request",timetable_post)
+            editor = pa.get_by_role("region",name="Weekly timetable editor")
+            sunday_card = editor.get_by_role("region",name="Sunday",exact=True)
+            def timetable_notice(message):
+                expect(pa.get_by_role("main").get_by_role("status").filter(has_text=message)).to_be_visible()
+            def choose_subject(control,code):
+                locator = pa.get_by_label(control,exact=True)
+                option = locator.locator("option").filter(has_text=code)
+                locator.select_option(value=option.get_attribute("value"))
+            pa.get_by_label("Weekly day",exact=True).select_option("7")
+            choose_subject("Weekly subject","PRIVATE-LAB")
+            pa.get_by_label("Weekly start period",exact=True).select_option("2")
+            pa.get_by_label("Weekly end period",exact=True).select_option("4")
+            pa.get_by_role("button",name="Add class to draft").click()
+            expect(sunday_card).to_contain_text("P2–P4")
+            choose_subject("Weekly subject","GXCYT122")
+            expect(editor.get_by_role("alert")).to_contain_text("overlaps")
+            expect(pa.get_by_role("button",name="Add class to draft")).to_be_disabled()
+            pa.get_by_role("button",name="Save weekly timetable").click()
+            timetable_notice("Weekly timetable saved.")
+            pa.reload()
+            expect(sunday_card).to_contain_text("Synthetic Personal Lab")
+            sunday_card.get_by_role("button",name="Edit class").click()
+            pa.get_by_label("Weekly end period",exact=True).select_option("5")
+            pa.get_by_role("button",name="Apply class edit").click()
+            expect(sunday_card).to_contain_text("P2–P5")
+            pa.get_by_role("button",name="Discard draft").click()
+            expect(sunday_card).to_contain_text("P2–P4")
+            pa.get_by_label("Period 2 start",exact=True).fill("09:00")
+            pa.get_by_label("Period 2 end",exact=True).fill("10:00")
+            pa.get_by_label("Period 4 start",exact=True).fill("11:00")
+            pa.get_by_label("Period 4 end",exact=True).fill("12:00")
+            pa.get_by_role("button",name="Save period timings").click()
+            timetable_notice("Period timings saved.")
+            pa.get_by_label("Schedule date",exact=True).fill(sunday)
+            pa.get_by_role("button",name="View date").click()
+            daily = pa.get_by_role("list",name="Effective daily classes")
+            expect(daily).to_contain_text("Synthetic Personal Lab")
+            expect(daily).to_contain_text("09:00–12:00")
+            pa.get_by_role("button",name="Cancel scheduled class",exact=True).click()
+            timetable_notice("Schedule exception saved.")
+            expect(pa.get_by_role("list",name="Cancelled classes")).to_contain_text("Synthetic Personal Lab")
+            choose_subject("Extra subject","GXCYT122")
+            pa.get_by_label("Extra start period",exact=True).select_option("2")
+            pa.get_by_label("Extra end period",exact=True).select_option("3")
+            pa.get_by_role("button",name="Save extra class").click()
+            timetable_notice("Schedule exception saved.")
+            expect(daily).to_contain_text("Extra class")
+            def remove_exception(button):
+                row=pa.get_by_role("listitem").filter(has=pa.get_by_role("button",name=button,exact=True))
+                row.get_by_role("checkbox").check()
+                row.get_by_role("button",name=button,exact=True).click()
+            remove_exception("Restore scheduled class")
+            expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("conflicts")
+            remove_exception("Remove extra class")
+            timetable_notice("Schedule exception removed.")
+            expect(pa.get_by_role("button",name="Remove extra class",exact=True)).to_have_count(0)
+            remove_exception("Restore scheduled class")
+            timetable_notice("Schedule exception removed.")
+            expect(pa.get_by_role("button",name="Restore scheduled class",exact=True)).to_have_count(0)
+            expect(daily).to_contain_text("Synthetic Personal Lab")
+            pa.get_by_role("button",name="Mark date as holiday").click()
+            timetable_notice("Schedule exception saved.")
+            expect(pa.get_by_text("Holiday — no planned classes.",exact=True)).to_be_visible()
+            expect(daily).to_have_count(0)
+            remove_exception("Remove holiday")
+            timetable_notice("Schedule exception removed.")
+            expect(pa.get_by_role("button",name="Remove holiday",exact=True)).to_have_count(0)
+            expect(pa.get_by_text("Holiday — no planned classes.",exact=True)).to_have_count(0)
+            expect(daily).to_contain_text("Synthetic Personal Lab")
+            # An empty week needs explicit confirmation; discard rather than erase the fixture.
+            sunday_card.get_by_role("button",name="Remove class").click()
+            expect(pa.get_by_role("button",name="Save weekly timetable")).to_be_disabled()
+            pa.get_by_role("button",name="Discard draft").click()
+            expect(sunday_card).to_contain_text("P2–P4")
+            assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Timetable mobile overflow"
+            pb.get_by_role("link",name="Manage timetable").click()
+            expect(pb.get_by_role("heading",name="My timetable — S1")).to_be_visible()
+            expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
+            expect(pb.get_by_role("region",name="Sunday",exact=True)).to_contain_text("No classes")
+            pb.get_by_role("link",name="Back to foundation preview").click()
+            pa.get_by_role("link",name="Manage subjects").click()
+            expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             for label,code in [("Science subject — S2","GAPHT121"),("Wellness subject — S2","UCHUT128")]:
                 select=pa.get_by_label(label,exact=True)
                 option=select.locator("option").filter(has_text=code)
@@ -213,6 +340,13 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_text("Archived semester — read only.",exact=False)).to_be_visible()
             expect(pa.get_by_role("article",name="Synthetic Personal Lab",exact=True)).to_contain_text("85%")
             expect(pa.get_by_role("button",name="Save preferences")).to_have_count(0)
+            pa.get_by_role("link",name="Manage timetable").click()
+            expect(pa.get_by_role("heading",name="Archived weekly timetable")).to_be_visible()
+            expect(pa.get_by_text("P2–P4 Synthetic Personal Lab",exact=True)).to_be_visible()
+            expect(pa.get_by_role("button",name="Save weekly timetable")).to_have_count(0)
+            pa.get_by_role("link",name="Manage subjects").click()
+            print("Browser timetable: Sunday lab, overlap, persistence, timings, exceptions, restoration conflict, archive and isolation passed.")
+
             pb.get_by_role("link",name="Manage subjects").click()
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
