@@ -23,7 +23,8 @@ export default function MarkEditor({semesterId,date,subjects,planned,occupied,cu
  const blocked=(e:Planned)=>!!(cutoffs[e.subject_id]&&date<=cutoffs[e.subject_id])||occupied.some(o=>intersects(e,o))||draft.some(o=>intersects(e,o));
  function add(e:Planned,source:"manual"|"timetable"){
   if(!subjects.some(s=>s.id===e.subject_id)||blocked(e)){setProblem("This class overlaps recorded or draft attendance, or is included in a baseline.");return;}
-  setDraft(old=>[...old,{...e,source,status:"",request_key:crypto.randomUUID()}].sort((a,b)=>a.start_period-b.start_period));setConfirmed(false);setProblem("");
+  const entry:Draft={...e,source,status:"",request_key:crypto.randomUUID()};
+  setDraft(old=>[...old,entry].sort((a,b)=>a.start_period-b.start_period));setConfirmed(false);setProblem("");
  }
  function loadDay(){
   const available=planned.filter(e=>!blocked(e)&&subjects.some(s=>s.id===e.subject_id));
