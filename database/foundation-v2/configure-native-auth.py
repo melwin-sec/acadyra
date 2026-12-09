@@ -21,7 +21,7 @@ def change(section, key, value):
 change("auth", "site_url", '"http://localhost:3000"')
 change("auth", "additional_redirect_urls", '["http://localhost:3000/foundation-preview/callback?intent=confirm", "http://localhost:3000/foundation-preview/callback?intent=recovery"]')
 # Short expiry and sufficient local mail capacity for deterministic browser tests.
-change("auth", "jwt_expiry", "90")
+change("auth", "jwt_expiry", "180")
 change("auth.rate_limit", "email_sent", "100")
 change("auth.email", "enable_confirmations", "true")
 change("auth.email", "max_frequency", '"1s"')
