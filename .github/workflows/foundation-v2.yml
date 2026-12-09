@@ -27,6 +27,10 @@ jobs:
             docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
           done
           bash database/foundation-v2/concurrency-tests.sh
+          python3 database/foundation-v2/build-cse-seed.py
+          python3 database/foundation-v2/build-cse-seed.py --sql > "$RUNNER_TEMP/cse-draft.sql"
+          docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/cse-draft.sql"
+          docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/cse-seed-tests.sql
 
   native:
     name: Native local Supabase and types
@@ -76,6 +80,10 @@ jobs:
           chmod 600 "$RUNNER_TEMP/foundation-native.env"
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/native-auth-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           rm -f "$RUNNER_TEMP/foundation-native.env"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/build-cse-seed.py"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/build-cse-seed.py" --sql > "$RUNNER_TEMP/cse-draft.sql"
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/cse-draft.sql"
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/cse-seed-tests.sql"
           sb gen types typescript --local --schema public > "$RUNNER_TEMP/foundation-database.types.ts"
           test -s "$RUNNER_TEMP/foundation-database.types.ts"
           grep -q 'foundation_mutate' "$RUNNER_TEMP/foundation-database.types.ts"
