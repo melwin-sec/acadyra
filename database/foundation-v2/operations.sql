@@ -27,6 +27,9 @@ CREATE POLICY writer_owned ON public.attendance_baselines FOR ALL TO foundation_
 GRANT SELECT, INSERT ON public.attendance_changes TO foundation_writer;
 CREATE POLICY writer_audit_read ON public.attendance_changes FOR SELECT TO foundation_writer USING(user_id=(select auth.uid()));
 CREATE POLICY writer_audit_insert ON public.attendance_changes FOR INSERT TO foundation_writer WITH CHECK(user_id=(select auth.uid()) AND actor_user_id=(select auth.uid()));
+-- Catalogue maintainers may declare source-backed AND dependencies; never infer them.
+ALTER TABLE public.curriculum ADD COLUMN required_companion_ids uuid[] NOT NULL DEFAULT ARRAY[]::uuid[];
+ALTER TABLE public.curriculum ADD CONSTRAINT companion_ids_valid CHECK(array_position(required_companion_ids,NULL) IS NULL AND NOT(id=ANY(required_companion_ids)));
 ALTER TABLE public.attendance ADD COLUMN session_units integer CHECK(session_units>0);
 ALTER TABLE public.attendance ADD CONSTRAINT attendance_units_snapshot CHECK(source='legacy' OR (session_units IS NOT NULL AND (units=session_units OR (status='cancelled' AND units=0))));
 -- Store original request payload for stable retries even after corrections.
@@ -76,6 +79,7 @@ BEGIN
   INSERT INTO public.student_subjects(student_semester_id,user_id,branch_id,semester,curriculum_id,name,code,short_name,type,source,attendance_target)
    SELECT s.id,u,v_branch,v_sem,c.id,t.name,t.code,t.short_name,t.type,'official',v_target FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
    WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active AND (c.allocation_type='fixed' OR c.id=ANY(v_choices));
+  IF EXISTS(SELECT 1 FROM public.student_subjects ss JOIN public.curriculum c ON c.id=ss.curriculum_id CROSS JOIN LATERAL unnest(c.required_companion_ids) AS req(required_id) WHERE ss.student_semester_id=s.id AND ss.status='active' AND NOT EXISTS(SELECT 1 FROM public.student_subjects companion WHERE companion.student_semester_id=s.id AND companion.status='active' AND companion.curriculum_id=req.required_id)) THEN RAISE EXCEPTION 'Required companion subject missing'; END IF;
   RETURN jsonb_build_object('semester_id',s.id);
  END IF;
  SELECT * INTO s FROM public.student_semesters WHERE id=(p_args->>'semester_id')::uuid AND user_id=u AND status='active';
@@ -100,6 +104,7 @@ BEGIN
   SELECT default_attendance_target INTO v_target FROM public.profiles WHERE id=u;
   INSERT INTO public.student_subjects(student_semester_id,user_id,branch_id,semester,curriculum_id,name,code,short_name,type,source,attendance_target)
   SELECT s.id,u,s.branch_id,s.semester,c.id,t.name,t.code,t.short_name,t.type,'official',v_target FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id WHERE c.id=v_id RETURNING id INTO v_id;
+  IF EXISTS(SELECT 1 FROM public.student_subjects ss JOIN public.curriculum c ON c.id=ss.curriculum_id CROSS JOIN LATERAL unnest(c.required_companion_ids) AS req(required_id) WHERE ss.student_semester_id=s.id AND ss.status='active' AND NOT EXISTS(SELECT 1 FROM public.student_subjects companion WHERE companion.student_semester_id=s.id AND companion.status='active' AND companion.curriculum_id=req.required_id)) THEN RAISE EXCEPTION 'Required companion subject missing'; END IF;
   RETURN jsonb_build_object('subject_id',v_id,'archived_subject_id',sub.id);
  ELSIF p_action='set_period_timings' THEN
   IF p_args->'timings' IS NULL THEN RAISE EXCEPTION 'Timings field required'; END IF;
@@ -225,4 +230,32 @@ CREATE FUNCTION public.foundation_mutate(p_action text,p_args jsonb) RETURNS jso
 $$;
 REVOKE ALL ON FUNCTION public.foundation_mutate(text,jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.foundation_mutate(text,jsonb) TO authenticated;
+-- Read-only suggestions; they do not allocate subjects or assert college group rules.
+CREATE FUNCTION public.foundation_rotation_suggestions(p_branch uuid,p_semester smallint)
+RETURNS TABLE(curriculum_id uuid,rotation_key text,subject_code text,suggested boolean)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$
+ WITH previous AS (
+  SELECT s.id FROM public.student_semesters s
+  WHERE s.user_id=auth.uid() AND s.branch_id=p_branch AND s.semester=p_semester-1
+  ORDER BY s.created_at DESC,s.id DESC LIMIT 1
+ ), taken AS (
+  SELECT c.rotation_key,t.subject_id FROM previous p
+  JOIN public.student_subjects ss ON ss.student_semester_id=p.id
+  JOIN public.curriculum c ON c.id=ss.curriculum_id
+  JOIN public.curriculum t ON t.id=c.id
+  WHERE ss.status='active' AND c.allocation_type='rotational'
+ ), candidates AS (
+  SELECT c.id,c.rotation_key,c.subject_id,t.code,
+   count(*) OVER(PARTITION BY c.rotation_key) AS option_count
+  FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
+  WHERE c.branch_id=p_branch AND c.semester=p_semester AND c.allocation_type='rotational' AND c.is_active AND t.is_active
+ )
+ SELECT n.id,n.rotation_key,n.code,
+  n.option_count=2 AND (SELECT count(*) FROM taken x WHERE x.rotation_key=n.rotation_key)=1
+  AND NOT EXISTS(SELECT 1 FROM taken x WHERE x.rotation_key=n.rotation_key AND x.subject_id=n.subject_id)
+  AND EXISTS(SELECT 1 FROM taken x JOIN candidates other ON other.subject_id=x.subject_id AND other.rotation_key=x.rotation_key WHERE x.rotation_key=n.rotation_key)
+ FROM candidates n
+$$;
+REVOKE ALL ON FUNCTION public.foundation_rotation_suggestions(uuid,smallint) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.foundation_rotation_suggestions(uuid,smallint) TO authenticated;
 COMMIT;
