@@ -35,6 +35,10 @@ export async function refreshPreview(request: NextRequest) {
     } catch { /* Page/actions independently verify getUser and fail closed. */ }
   }
   response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("Referrer-Policy", "no-referrer");
+  // Native (pre-hydration) form POSTs under no-referrer can carry Origin: null,
+  // which Next.js correctly rejects as a cross-origin Server Action request.
+  // Ordinary preview pages keep same-origin referrers only. The callback
+  // still suppresses every referrer, including during its code-bearing redirect.
+  response.headers.set("Referrer-Policy", request.nextUrl.pathname === previewPath + "/callback" ? "no-referrer" : "same-origin");
   return response;
 }
