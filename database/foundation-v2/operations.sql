@@ -1,12 +1,18 @@
 -- FR-05B isolated candidate; only after bootstrap.sql on disposable DB.
 BEGIN;
-CREATE ROLE foundation_writer NOLOGIN NOINHERIT NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION;
+-- writer-role.sql and writer-auth-grants.sql must run before this file.
+DO $$ BEGIN
+ IF NOT has_schema_privilege('foundation_writer','auth','USAGE')
+ OR NOT has_function_privilege('foundation_writer','auth.uid()','EXECUTE') THEN
+  RAISE EXCEPTION 'Auth owner must grant writer access to auth.uid() before installation';
+ END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='foundation_writer' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole OR rolcreatedb OR rolreplication OR rolinherit)) THEN RAISE EXCEPTION 'Unsafe foundation writer role'; END IF;
+END $$;
 CREATE SCHEMA foundation_private;
 REVOKE ALL ON SCHEMA foundation_private FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA foundation_private TO authenticated, foundation_writer;
 GRANT CREATE ON SCHEMA foundation_private TO foundation_writer;
-GRANT USAGE ON SCHEMA public, auth TO foundation_writer;
-GRANT EXECUTE ON FUNCTION auth.uid() TO foundation_writer;
+GRANT USAGE ON SCHEMA public TO foundation_writer;
 GRANT SELECT ON public.profiles, public.branches, public.subjects, public.curriculum TO foundation_writer;
 CREATE POLICY writer_profile_read ON public.profiles FOR SELECT TO foundation_writer USING(id=(select auth.uid()));
 CREATE POLICY writer_catalogue_read ON public.branches FOR SELECT TO foundation_writer USING(is_active);
