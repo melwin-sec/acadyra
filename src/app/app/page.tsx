@@ -116,7 +116,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) ? notices[query.notice] : null;
   return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-10">
     <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
-    <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
+    <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "hosted-dev" ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database." : previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
     {message && <p role="alert" className="rounded-lg border border-danger p-3">{message}</p>}
     {notice && <p role="status" className="rounded-lg border border-current/20 p-3">{notice}</p>}
     {content}
