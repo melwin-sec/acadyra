@@ -1,12 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { refreshPreview } from "@/lib/foundation-preview/refresh";
+import { previewPath } from "@/lib/foundation-preview/config";
 import {
   copySessionResponse,
   updateSupabaseSession,
 } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
-  const { response, claims } = await updateSupabaseSession(request);
   const pathname = request.nextUrl.pathname;
+  if (pathname === previewPath || pathname.startsWith(previewPath + "/")) return refreshPreview(request);
+  const { response, claims } = await updateSupabaseSession(request);
   const isAuthenticated = typeof claims?.sub === "string";
 
   if (pathname.startsWith("/app") || pathname === "/onboarding/student") {
@@ -35,6 +38,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/foundation-preview/:path*",
     "/app/:path*",
     "/onboarding/student",
     "/auth/callback",
