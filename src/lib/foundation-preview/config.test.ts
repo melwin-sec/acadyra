@@ -35,6 +35,12 @@ describe("explicit hosted development configuration",()=>{
  });
  it("rejects legacy credentials, direct connections and privileged keys",()=>{
   for(const name of ["DATABASE_URL","MIGRATION_DATABASE_URL","NEXT_PUBLIC_SUPABASE_URL","NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY","NEXT_PUBLIC_SUPABASE_ANON_KEY","NEXT_PUBLIC_SITE_URL","DIRECT_URL","POSTGRES_URL","SUPABASE_DB_PASSWORD","SUPABASE_SERVICE_ROLE_KEY","SUPABASE_SECRET_KEY","NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY","ACADYRA_DEV_SUPABASE_SECRET_KEY"])expect(previewConfig({...dev,[name]:"fixture"})).toBeNull();
-  for(const key of ["sb_secret_fixture","eyJhbGciOiJIUzI.eyJyb2xlIjoiYW5vbiJ9.fixture","sb_publishable_short","sb_publishable_"+"x".repeat(24)+" "])expect(previewConfig({...dev,ACADYRA_DEV_SUPABASE_PUBLISHABLE_KEY:key})).toBeNull();
+  // Construct a deliberately invalid legacy JWT; this is not a signed token.
+  const invalidLegacyJwt = [
+    Buffer.from(JSON.stringify({alg:"HS256"})).toString("base64url"),
+    Buffer.from(JSON.stringify({role:"anon"})).toString("base64url"),
+    "fixture",
+  ].join(".");
+  for(const key of ["sb_secret_fixture",invalidLegacyJwt,"sb_publishable_short","sb_publishable_"+"x".repeat(24)+" "])expect(previewConfig({...dev,ACADYRA_DEV_SUPABASE_PUBLISHABLE_KEY:key})).toBeNull();
  });
 });
