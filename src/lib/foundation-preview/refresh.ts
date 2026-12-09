@@ -1,7 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { previewConfig, previewCookieOptions, previewPath } from "./config";
+import { previewConfig, previewCookieOptions, previewPath, hasPreviewSessionCookie } from "./config";
 
 export async function refreshPreview(request: NextRequest) {
   const config = previewConfig(process.env);
@@ -9,7 +9,7 @@ export async function refreshPreview(request: NextRequest) {
   // Keep the browser on one configured loopback origin; never trust a Host header for email redirects.
   if (request.headers.get("host") !== new URL(config.origin).host) return new NextResponse(null, { status: 404 });
   let response = NextResponse.next({ request });
-  if (request.nextUrl.pathname !== previewPath + "/callback") {
+  if (request.nextUrl.pathname !== previewPath + "/callback" && hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name))) {
     const client = createServerClient(config.url, config.key, {
       auth: { flowType: "pkce" },
       cookieOptions: previewCookieOptions,
