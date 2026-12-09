@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "./database.types";
 import { NextResponse, type NextRequest } from "next/server";
 import { previewConfig, previewCookieOptions, previewPath, hasPreviewSessionCookie } from "./config";
 
@@ -10,7 +11,7 @@ export async function refreshPreview(request: NextRequest) {
   if (request.headers.get("host") !== new URL(config.origin).host) return new NextResponse(null, { status: 404 });
   let response = NextResponse.next({ request });
   if (request.nextUrl.pathname !== previewPath + "/callback" && hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name))) {
-    const client = createServerClient(config.url, config.key, {
+    const client = createServerClient<Database>(config.url, config.key, {
       auth: { flowType: "pkce" },
       cookieOptions: previewCookieOptions,
       cookies: {
