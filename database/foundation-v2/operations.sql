@@ -122,8 +122,12 @@ BEGIN
    INSERT INTO public.timetable(student_semester_id,student_subject_id,user_id,day_of_week,start_period,end_period)
     VALUES(s.id,sub.id,u,(v_item->>'day')::smallint,(v_item->>'start_period')::smallint,(v_item->>'end_period')::smallint);
   END LOOP;
+  -- Future exceptions must remain coherent with the replacement schedule.
+  IF EXISTS(SELECT 1 FROM public.timetable_exceptions e WHERE e.student_semester_id=s.id AND e.exception_date>=v_today AND e.type='cancelled' AND NOT EXISTS(SELECT 1 FROM public.timetable t WHERE t.student_semester_id=s.id AND t.student_subject_id=e.student_subject_id AND t.day_of_week=extract(isodow FROM e.exception_date) AND t.start_period=e.start_period AND t.end_period=e.end_period)) THEN RAISE EXCEPTION 'Remove or reconcile future cancelled classes before changing timetable'; END IF;
+  IF EXISTS(SELECT 1 FROM public.timetable_exceptions e JOIN public.timetable t ON t.student_semester_id=e.student_semester_id AND t.day_of_week=extract(isodow FROM e.exception_date) AND t.start_period<=e.end_period AND t.end_period>=e.start_period WHERE e.student_semester_id=s.id AND e.exception_date>=v_today AND e.type='extra' AND NOT EXISTS(SELECT 1 FROM public.timetable_exceptions k WHERE k.student_semester_id=s.id AND k.exception_date=e.exception_date AND k.type='cancelled' AND k.student_subject_id=t.student_subject_id AND k.start_period=t.start_period AND k.end_period=t.end_period)) THEN RAISE EXCEPTION 'Future extra class conflicts with timetable'; END IF;
   RETURN jsonb_build_object('saved',jsonb_array_length(p_args->'entries'));
  ELSIF p_action='delete_exception' THEN
+  IF EXISTS(SELECT 1 FROM public.timetable_exceptions k JOIN public.timetable_exceptions e ON e.student_semester_id=k.student_semester_id AND e.exception_date=k.exception_date AND e.type='extra' AND e.start_period<=k.end_period AND e.end_period>=k.start_period WHERE k.id=(p_args->>'exception_id')::uuid AND k.student_semester_id=s.id AND k.user_id=u AND k.type='cancelled') THEN RAISE EXCEPTION 'Remove conflicting extra class before restoring scheduled class'; END IF;
   DELETE FROM public.timetable_exceptions WHERE id=(p_args->>'exception_id')::uuid AND student_semester_id=s.id AND user_id=u;
   IF NOT FOUND THEN RAISE EXCEPTION 'Exception not found'; END IF;
   RETURN jsonb_build_object('deleted',true);
@@ -133,6 +137,8 @@ BEGIN
   IF v_date IS NULL OR (s.start_date IS NOT NULL AND v_date<s.start_date) OR (s.end_date IS NOT NULL AND v_date>s.end_date) THEN RAISE EXCEPTION 'Invalid exception date'; END IF;
   IF v_type<>'holiday' AND NOT EXISTS(SELECT 1 FROM public.student_subjects WHERE id=v_subject AND student_semester_id=s.id AND user_id=u AND status='active') THEN RAISE EXCEPTION 'Invalid exception subject'; END IF;
   IF EXISTS(SELECT 1 FROM public.timetable_exceptions e WHERE e.student_semester_id=s.id AND e.exception_date=v_date AND (e.type='holiday' OR v_type='holiday' OR (e.type=v_type AND e.start_period<=v_end AND e.end_period>=v_start))) THEN RAISE EXCEPTION 'Conflicting exception'; END IF;
+  IF v_type='cancelled' AND NOT EXISTS(SELECT 1 FROM public.timetable t WHERE t.student_semester_id=s.id AND t.student_subject_id=v_subject AND t.day_of_week=extract(isodow FROM v_date) AND t.start_period=v_start AND t.end_period=v_end) THEN RAISE EXCEPTION 'Cancellation must match a scheduled class'; END IF;
+  IF v_type='extra' AND EXISTS(SELECT 1 FROM public.timetable t WHERE t.student_semester_id=s.id AND t.day_of_week=extract(isodow FROM v_date) AND t.start_period<=v_end AND t.end_period>=v_start AND NOT EXISTS(SELECT 1 FROM public.timetable_exceptions e WHERE e.student_semester_id=s.id AND e.exception_date=v_date AND e.type='cancelled' AND e.student_subject_id=t.student_subject_id AND e.start_period=t.start_period AND e.end_period=t.end_period)) THEN RAISE EXCEPTION 'Extra class overlaps scheduled class'; END IF;
   INSERT INTO public.timetable_exceptions(student_semester_id,student_subject_id,user_id,exception_date,type,start_period,end_period,reason)
    VALUES(s.id,v_subject,u,v_date,v_type,v_start,v_end,p_args->>'reason') RETURNING id INTO v_id;
   RETURN jsonb_build_object('exception_id',v_id);
@@ -140,6 +146,7 @@ BEGIN
   v_date:=(p_args->>'date')::date;
   IF v_date IS NULL OR v_date>v_today OR (s.start_date IS NOT NULL AND v_date<s.start_date) OR (s.end_date IS NOT NULL AND v_date>s.end_date) THEN RAISE EXCEPTION 'Invalid attendance date'; END IF;
   IF jsonb_typeof(p_args->'entries') IS DISTINCT FROM 'array' OR jsonb_array_length(p_args->'entries') NOT BETWEEN 1 AND 49 THEN RAISE EXCEPTION 'Invalid attendance batch'; END IF;
+  IF (SELECT count(DISTINCT x->>'request_key') FROM jsonb_array_elements(p_args->'entries') x)<>jsonb_array_length(p_args->'entries') THEN RAISE EXCEPTION 'Missing or duplicate request key'; END IF;
   FOR v_item IN SELECT value FROM jsonb_array_elements(p_args->'entries') LOOP
    v_request:=(v_item->>'request_key')::uuid;
    IF v_request IS NULL THEN RAISE EXCEPTION 'Request key required'; END IF;
@@ -156,6 +163,11 @@ BEGIN
    IF EXISTS(SELECT 1 FROM public.attendance_baselines WHERE student_subject_id=sub.id AND cutoff_date>=v_date) THEN RAISE EXCEPTION 'Attendance overlaps baseline'; END IF;
    -- Unknown historical period cannot be reconciled automatically with a new period.
    IF EXISTS(SELECT 1 FROM public.attendance WHERE student_semester_id=s.id AND attendance_date=v_date AND voided_at IS NULL AND start_period IS NULL) THEN RAISE EXCEPTION 'Reconcile unknown historical period first'; END IF;
+   IF coalesce(v_item->>'source','manual')='timetable' AND NOT (
+    EXISTS(SELECT 1 FROM public.timetable_exceptions e WHERE e.student_semester_id=s.id AND e.exception_date=v_date AND e.type='extra' AND e.student_subject_id=sub.id AND e.start_period=v_start AND e.end_period=v_end)
+    OR (EXISTS(SELECT 1 FROM public.timetable t WHERE t.student_semester_id=s.id AND t.student_subject_id=sub.id AND t.day_of_week=extract(isodow FROM v_date) AND t.start_period=v_start AND t.end_period=v_end)
+    AND NOT EXISTS(SELECT 1 FROM public.timetable_exceptions e WHERE e.student_semester_id=s.id AND e.exception_date=v_date AND (e.type='holiday' OR (e.type='cancelled' AND e.student_subject_id=sub.id AND e.start_period=v_start AND e.end_period=v_end)))))
+   THEN RAISE EXCEPTION 'Class not in effective timetable'; END IF;
    v_units:=CASE WHEN sub.counting_mode='per_session' THEN 1 ELSE v_end-v_start+1 END;
    INSERT INTO public.attendance(student_subject_id,student_semester_id,user_id,attendance_date,start_period,end_period,status,units,session_units,source,request_key,original_request,notes)
     VALUES(sub.id,s.id,u,v_date,v_start,v_end,v_status,CASE WHEN v_status='cancelled' THEN 0 ELSE v_units END,v_units,coalesce(v_item->>'source','manual'),v_request,v_item,v_item->>'notes') RETURNING id INTO v_id;
