@@ -1,4 +1,7 @@
 # Foundation v2 — FR-05 candidate
+
+**Current release direction (2026-12-09):** [Fresh installation](fresh-install/README.md). The owner reports deletion of the legacy Supabase project and requests a new empty project, with no legacy import. Prior migration and retirement documents are historical preparation, not the active release sequence. No hosted configuration is authorized yet.
+
 This is a parallel, isolated schema candidate, not a deployable migration or replacement runtime. Never run against production. bootstrap.sql refuses existing public tables. Existing Prisma and runtime remain unchanged. CI has two paths: network-disabled disposable PostgreSQL with synthetic Auth, and a separately started unlinked local Supabase stack with SQL tests, real Auth/PostgREST smoke checks and type generation. No hosted database or cloud credentials are used.
 
 ## Tables and security
