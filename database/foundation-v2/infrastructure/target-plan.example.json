@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "mode": "preparation-only",
+  "legacy_project_ref": "yydcpkktnfeknzdvzurs",
+  "targets": {
+    "staging": {
+      "project_ref": null,
+      "api_origin": null,
+      "app_origin": null
+    },
+    "production": {
+      "project_ref": null,
+      "api_origin": null,
+      "app_origin": null
+    }
+  },
+  "auth": {
+    "require_email_confirmation": true,
+    "allow_anonymous": false,
+    "allow_wildcard_redirects": false,
+    "custom_smtp_required": true
+  },
+  "data_api": {
+    "exposed_schemas": [
+      "public"
+    ],
+    "private_schema_exposed": false
+  },
+  "deployment": {
+    "production_branch": "main",
+    "automatic_feature_deployments": false
+  },
+  "gates": {
+    "backup_restore_verified": false,
+    "catalogue_approved": false,
+    "hosted_role_grants_verified": false,
+    "staging_acceptance_passed": false,
+    "production_cutover_approved": false
+  }
+}
