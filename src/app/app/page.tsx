@@ -2,21 +2,21 @@ import { Suspense } from "react";
 import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
-import { previewPath } from "@/lib/foundation-preview/config";
+import { previewPath, previewConfig } from "@/lib/foundation-preview/config";
 import { groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword } from "./actions";
 
 const button = "rounded-lg bg-brand-indigo px-4 py-2 text-white font-medium";
 const field = "w-full rounded-lg border border-current/20 bg-transparent p-2";
 const messages: Record<string, string> = {
-  login: "Sign-in failed. Use a confirmed local test account.",
+  login: "Sign-in failed. Use a confirmed account.",
   profile: "Enter a name between 2 and 100 characters.",
   selection: "Subject setup could not be completed. Check the selections and try again.",
-  retry: "The local database is temporarily unavailable. Try again.",
+  retry: "The student workspace is temporarily unavailable. Try again.",
   callback: "This email link is invalid, expired, or was opened in another browser. Request a new link.",
   signout: "Sign out of the current account before starting another authentication flow.",
   credentials: "Enter a valid email and, where required, matching passwords of 12–128 characters.",
-  confirmation_config: "The local Auth server must require email confirmation. Ask the developer to correct its configuration.",
+  confirmation_config: "Email confirmation is required. Contact support.",
   password: "Password update failed. Request a fresh recovery link and try again.",
   password_saved: "Password saved, but session revocation could not be verified. Sign out and try signing in again.",
 };
@@ -39,7 +39,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     </form>;
   } else if (!user && query.mode === "register") {
     content = <form action={previewRegister} className="space-y-4">
-      <h2 className="text-xl font-semibold">Register a local test account</h2>
+      <h2 className="text-xl font-semibold">Create an account</h2>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
       <label className="block">Password<input className={field} name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
       <label className="block">Confirm password<input className={field} name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
@@ -54,7 +54,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   } else if (!user) {
     content = <form action={previewSignIn} className="space-y-4">
       <h2 className="text-xl font-semibold">Sign in</h2>
-      <p>Use a confirmed synthetic account from the disposable local Supabase project.</p>
+      <p>Sign in with your confirmed student account.</p>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
       <label className="block">Password<input className={field} name="password" type="password" autoComplete="current-password" required maxLength={256}/></label>
       <button className={button}>Sign in</button>
@@ -75,13 +75,13 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
         content = <StudentDashboard client={client} userId={user.id} semesterId={active.data.id} semester={active.data.semester} fullName={profile.data.full_name}/>;
       } else {
         const branch = await client.from("branches").select("id,name").eq("code","CSE").eq("is_active",true).maybeSingle();
-        if (branch.error || !branch.data) content = <p role="alert">CSE test catalogue is unavailable. No semester has been created.</p>;
+        if (branch.error || !branch.data) content = <p role="alert">CSE catalogue is unavailable. No semester has been created.</p>;
         else {
           const rows = await client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",branch.data.id).eq("semester",semester).eq("is_active",true).order("selection_slot").order("id");
           const plan = rows.error ? null : groupCourses(rows.data);
           content = <section className="space-y-4">
             <h2 className="text-xl font-semibold">Academic setup</h2>
-            <p>{branch.data.name} — KTU 2024 candidate catalogue</p>
+            <p>{branch.data.name} — KTU 2024 catalogue</p>
             <form action={previewPath} method="get" className="flex flex-wrap items-end gap-3">
               <label>Semester<select name="semester" defaultValue={semester} className={field}>{[1,2,3,4,5].map(n => <option key={n} value={n}>S{n}</option>)}</select></label>
               <button className={button}>Load subjects</button>
@@ -108,15 +108,15 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   }
   const message = typeof query.error === "string" && Object.hasOwn(messages,query.error) ? messages[query.error] : null;
   const notices: Record<string,string> = {
-    register: "If registration can proceed, a confirmation email will appear in the local test inbox. Open it in this browser.",
-    recover: "If the account is eligible, a recovery email will appear in the local test inbox. Open it in this browser.",
+    register: "If registration can proceed, you will receive a confirmation email. Open it in this browser.",
+    recover: "If the account is eligible, you will receive a recovery email. Open it in this browser.",
     confirmed: "Email confirmed. Continue your academic setup.",
     password: "Password saved. Sign in with your new password.",
   };
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) ? notices[query.notice] : null;
   return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-    <h1 className="text-2xl font-semibold sm:text-3xl">ACADYRA Foundation Preview</h1>
-    <p className="text-sm text-muted">Personal academic workspace. Live student accounts and data are not connected to this preview.</p>
+    <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
+    <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
     {message && <p role="alert" className="rounded-lg border border-danger p-3">{message}</p>}
     {notice && <p role="status" className="rounded-lg border border-current/20 p-3">{notice}</p>}
     {content}
@@ -130,5 +130,5 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   </main>;
 }
 export default function PreviewPage({ searchParams }: { searchParams: Params }) {
-  return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading foundation preview…</p></main>}><PreviewContent searchParams={searchParams}/></Suspense>;
+  return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading your workspace…</p></main>}><PreviewContent searchParams={searchParams}/></Suspense>;
 }
