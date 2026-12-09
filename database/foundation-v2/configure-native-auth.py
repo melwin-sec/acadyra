@@ -19,7 +19,7 @@ def change(section, key, value):
         raise RuntimeError("Missing or duplicate local config key " + key)
     text = text[:match.start()] + body + text[match.end():]
 change("auth", "site_url", '"http://localhost:3000"')
-change("auth", "additional_redirect_urls", '["http://localhost:3000/foundation-preview/callback?intent=confirm", "http://localhost:3000/foundation-preview/callback?intent=recovery"]')
+change("auth", "additional_redirect_urls", '["http://localhost:3000/app/callback?intent=confirm", "http://localhost:3000/app/callback?intent=recovery"]')
 # Short expiry and sufficient local mail capacity for deterministic browser tests.
 change("auth", "jwt_expiry", "180")
 change("auth.rate_limit", "email_sent", "100")

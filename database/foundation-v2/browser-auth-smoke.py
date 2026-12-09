@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORIGIN = "http://localhost:3000"
-PATH = "/foundation-preview"
+PATH = "/app"
 settings = {}
 for line in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
     if "=" in line:
@@ -27,18 +27,14 @@ for line in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
 assert settings["API_URL"] in {"http://localhost:54321", "http://127.0.0.1:54321"}
 env = dict(os.environ)
 for key in tuple(env):
-    if key.startswith(("SUPABASE_", "NEXT_PUBLIC_SUPABASE_", "ACADYRA_FOUNDATION_")) or key in {"DATABASE_URL","MIGRATION_DATABASE_URL","VERCEL","NODE_ENV"}:
+    if key.startswith(("SUPABASE_", "NEXT_PUBLIC_SUPABASE_", "ACADYRA_FOUNDATION_", "ACADYRA_TARGET_", "ACADYRA_NATIVE_")) or key in {"DATABASE_URL","MIGRATION_DATABASE_URL","VERCEL","VERCEL_ENV","NODE_ENV","NEXT_PUBLIC_SITE_URL"}:
         del env[key]
 env.update({
     "ACADYRA_FOUNDATION_PREVIEW":"1",
+    "ACADYRA_NATIVE_LOCAL_BUILD_TEST":"1",
     "ACADYRA_FOUNDATION_URL":settings["API_URL"],
     "ACADYRA_FOUNDATION_ANON_KEY":settings["ANON_KEY"],
     "ACADYRA_FOUNDATION_ORIGIN":ORIGIN,
-    "NEXT_PUBLIC_SUPABASE_URL":"https://ci.invalid",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY":"ci-placeholder",
-    "NEXT_PUBLIC_SITE_URL":ORIGIN,
-    "DATABASE_URL":"postgresql://ci:ci@127.0.0.1:55432/acadyra_test",
-    "MIGRATION_DATABASE_URL":"postgresql://ci:ci@127.0.0.1:55432/acadyra_test",
     "NEXT_TELEMETRY_DISABLED":"1",
 })
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -107,7 +103,7 @@ def signout(page):
     expect(page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
 
 with tempfile.TemporaryFile() as log:
-    server = subprocess.Popen(["npm","run","dev","--","--hostname","127.0.0.1","--port","3000"],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+    server = subprocess.Popen(["npm","run","start","--","--hostname","127.0.0.1","--port","3000"],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
     try:
         for _ in range(90):
             if server.poll() is not None:
@@ -140,6 +136,14 @@ with tempfile.TemporaryFile() as log:
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
+            pa.get_by_role("link",name="Settings",exact=True).click()
+            expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+            pa.get_by_label("College (optional)").fill("Synthetic College")
+            pa.get_by_role("button",name="Save profile settings").click()
+            expect(pa.get_by_role("status")).to_contain_text("Profile settings saved")
+            pa.reload()
+            expect(pa.get_by_label("College (optional)")).to_have_value("Synthetic College")
+            pa.get_by_role("link",name="Back to dashboard").click()
             overview = pa.get_by_role("region",name="Semester dashboard")
             expect(overview).to_contain_text("0/0 counted units")
             expect(overview).to_contain_text("7 without counted attendance")
@@ -339,7 +343,7 @@ with tempfile.TemporaryFile() as log:
             expect(pb.get_by_role("heading",name="My timetable — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
             expect(pb.get_by_role("region",name="Sunday",exact=True)).to_contain_text("No classes")
-            pb.get_by_role("link",name="Back to foundation preview").click()
+            pb.get_by_role("link",name="Back to dashboard").click()
             pa.get_by_role("link",name="Manage subjects").click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             # FR-10: use the preceding Sunday, never a future attendance date.
@@ -403,7 +407,7 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_text("Synthetic outcome correction",exact=True)).to_be_visible()
             expect(pa.get_by_text("Synthetic invalid record",exact=True)).to_be_visible()
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Attendance mobile overflow"
-            pa.get_by_role("link",name="Back to foundation preview").click()
+            pa.get_by_role("link",name="Back to dashboard").click()
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
             expect(overview).to_contain_text("60.00%")
             expect(overview).to_contain_text("3/5 counted units")
@@ -417,7 +421,7 @@ with tempfile.TemporaryFile() as log:
             expect(pb.get_by_role("heading",name="My attendance — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
             expect(pb.get_by_text("No corrections or baseline revisions.",exact=True)).to_be_visible()
-            pb.get_by_role("link",name="Back to foundation preview").click()
+            pb.get_by_role("link",name="Back to dashboard").click()
             pa.get_by_role("link",name="Manage subjects").click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             for label,code in [("Science subject — S2","GAPHT121"),("Wellness subject — S2","UCHUT128")]:
@@ -451,8 +455,8 @@ with tempfile.TemporaryFile() as log:
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
             expect(pb.get_by_role("link",name=re.compile("Archived S1"))).to_have_count(0)
-            pa.get_by_role("link",name="Back to foundation preview").click()
-            pb.get_by_role("link",name="Back to foundation preview").click()
+            pa.get_by_role("link",name="Back to dashboard").click()
+            pb.get_by_role("link",name="Back to dashboard").click()
             expect(pa.get_by_text("Semester 2 is active.",exact=False)).to_be_visible()
             expect(pb.get_by_text("Semester 1 is active.",exact=False)).to_be_visible()
             expect(overview).to_contain_text("0/0 counted units")
@@ -467,7 +471,7 @@ with tempfile.TemporaryFile() as log:
             print("Browser subjects: custom, duplicate denial, preferences, replacement, rollover, read-only history and isolation passed.")
             signout(pa)
             signout(pb)
-            for route in ("/subjects","/timetable","/attendance"):
+            for route in ("/subjects","/timetable","/attendance","/settings"):
                 pa.goto(ORIGIN+PATH+route)
                 expect(pa.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
                 expect(pa.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)

@@ -29,7 +29,8 @@
         "src/app/auth/",
         "src/app/login/",
         "src/app/signup/",
-        "src/app/onboarding/"
+        "src/app/onboarding/",
+        "src/legacy-routes/"
       ]
     },
     {
@@ -77,7 +78,7 @@
       "action": "Preserve candidate functionality; hosted routing/auth remains a separate release gate.",
       "paths": [],
       "prefixes": [
-        "src/app/foundation-preview/",
+        "src/app/app/",
         "src/lib/foundation-preview/",
         "database/foundation-v2/"
       ]

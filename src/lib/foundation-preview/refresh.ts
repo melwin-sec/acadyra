@@ -6,14 +6,14 @@ import { previewConfig, previewCookieOptions, previewPath, hasPreviewSessionCook
 
 export async function refreshPreview(request: NextRequest) {
   const config = previewConfig(process.env);
-  if (!config) return new NextResponse(null, { status: 404 });
+  if (!config) return new NextResponse(request.nextUrl.pathname===previewPath+"/callback"?"Authentication unavailable. Request a new link after configuration.":"ACADYRA is being prepared. The student workspace is temporarily unavailable.", { status: 503, headers: {"Cache-Control":"no-store","Referrer-Policy":"no-referrer","Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex"} });
   // Keep the browser on one configured loopback origin; never trust a Host header for email redirects.
   if (request.headers.get("host") !== new URL(config.origin).host) return new NextResponse(null, { status: 404 });
   let response = NextResponse.next({ request });
-  if (request.nextUrl.pathname !== previewPath + "/callback" && hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name))) {
+  if (request.nextUrl.pathname !== previewPath + "/callback" && hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name),config)) {
     const client = createServerClient<Database>(config.url, config.key, {
       auth: { flowType: "pkce" },
-      cookieOptions: previewCookieOptions,
+      cookieOptions: previewCookieOptions(config),
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(values, headers) {
@@ -35,6 +35,7 @@ export async function refreshPreview(request: NextRequest) {
     } catch { /* Page/actions independently verify getUser and fail closed. */ }
   }
   response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag","noindex");
   // Native (pre-hydration) form POSTs under no-referrer can carry Origin: null,
   // which Next.js correctly rejects as a cross-origin Server Action request.
   // Ordinary preview pages keep same-origin referrers only. The callback

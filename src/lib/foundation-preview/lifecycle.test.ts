@@ -7,7 +7,7 @@ describe("preview auth lifecycle", () => {
     for (const value of ["intent=recovery","intent=other&code=abc","intent=confirm&code=abc&code=def","intent=confirm&intent=recovery&code=abc","intent=confirm&code=abc&error=denied","intent=confirm&code=https://bad"]) expect(readCallback(new URLSearchParams(value))).toBeNull();
   });
   it("uses fixed local callback paths and ignores arbitrary redirects", () => {
-    expect(callbackUrl("http://localhost:3000","recovery")).toBe("http://localhost:3000/foundation-preview/callback?intent=recovery");
+    expect(callbackUrl("http://localhost:3000","recovery")).toBe("http://localhost:3000/app/callback?intent=recovery");
     const env = { NODE_ENV:"development", ACADYRA_FOUNDATION_PREVIEW:"1", ACADYRA_FOUNDATION_URL:"http://127.0.0.1:54321", ACADYRA_FOUNDATION_ANON_KEY:"sb_publishable_fixture" };
     expect(previewConfig({...env,ACADYRA_FOUNDATION_ORIGIN:"https://example.com"})).toBeNull();
     expect(previewConfig(env)?.origin).toBe("http://localhost:3000");
