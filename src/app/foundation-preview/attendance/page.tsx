@@ -1,0 +1,147 @@
+import {Suspense} from "react";
+import Link from "next/link";
+import {connection} from "next/server";
+import {redirect} from "next/navigation";
+import {previewClient,verifiedPreviewUser} from "@/lib/foundation-preview/server";
+import {previewPath} from "@/lib/foundation-preview/config";
+import {todayIndia,validDate,effectiveSchedule} from "@/lib/foundation-preview/timetable";
+import {countsFor,intelligence} from "@/lib/foundation-preview/attendance";
+import type {Database,Json} from "@/lib/foundation-preview/database.types";
+import MarkEditor from "./mark-editor";
+import Prediction from "./prediction";
+import {saveBaseline,correctMark,voidMark} from "./actions";
+
+const path=previewPath+"/attendance";
+const field="min-w-0 w-full rounded-lg border border-current/30 bg-transparent p-2";
+const button="rounded-lg border border-current/40 px-3 py-2 font-medium disabled:opacity-50";
+const panel="space-y-3 rounded-xl border border-current/20 p-4";
+const notices:Record<string,string>={marked:"Attendance batch saved.",baseline:"Attendance baseline saved.",corrected:"Attendance corrected.",voided:"Attendance record voided."};
+const errors:Record<string,string>={invalid:"Check dates, numbers, outcomes and confirmations.",overlap:"One or more periods overlap existing attendance. The batch was rejected.",conflict:"The change conflicts with a baseline, existing record, effective schedule or semester dates. Review your records before retrying.",stale:"The record changed. Reload and review before editing.",save:"The save could not be confirmed. Reload and verify recorded attendance before retrying."};
+type Params=Promise<{date?:string;history?:string;notice?:string;error?:string}>;
+type Row=Database["public"]["Tables"]["attendance"]["Row"];
+type Audit=Database["public"]["Tables"]["attendance_changes"]["Row"];
+function auditValues(value:Json){
+ if(typeof value!=="object"||value===null||Array.isArray(value))return "Unavailable";
+ if(typeof value.status==="string")return value.voided_at?"Voided":value.status+" · "+String(value.units)+" units";
+ if(typeof value.attended_classes==="number"&&typeof value.total_classes==="number")return value.attended_classes+"/"+value.total_classes+" through "+String(value.cutoff_date);
+ return "Recorded change";
+}
+async function AttendanceContent({searchParams}:{searchParams:Params}){
+ await connection();
+ const client=await previewClient();
+ const user=await verifiedPreviewUser(client);
+ if(!user)redirect(previewPath);
+ const q=await searchParams,today=todayIndia(),date=validDate(q.date)?q.date:today;
+ const semesters=await client.from("student_semesters").select("id,semester,status,start_date,end_date,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ const unavailable=<main className="p-6"><p role="alert">Unable to load complete attendance data. Reload before making changes.</p><Link href={previewPath}>Back to preview</Link></main>;
+ if(semesters.error)return unavailable;
+ const active=semesters.data.find(s=>s.status==="active");
+ if(!active)redirect(previewPath);
+ const archives=semesters.data.filter(s=>s.status==="archived");
+ const viewing=q.history?archives.find(s=>s.id===q.history):active;
+ if(!viewing)return <main className="p-6"><p role="alert">Archived semester unavailable.</p><Link href={path}>Back to attendance</Link></main>;
+ const readonly=viewing.status==="archived";
+ const inBounds=(!viewing.start_date||date>=viewing.start_date)&&(!viewing.end_date||date<=viewing.end_date);
+ const [subjects,week,exceptions]=await Promise.all([
+  client.from("student_subjects").select("id,name,code,status,attendance_target,counting_mode").eq("user_id",user.id).eq("student_semester_id",viewing.id).order("name"),
+  client.from("timetable").select("student_subject_id,day_of_week,start_period,end_period").eq("user_id",user.id).eq("student_semester_id",viewing.id),
+  client.from("timetable_exceptions").select("id,type,student_subject_id,start_period,end_period,reason").eq("user_id",user.id).eq("student_semester_id",viewing.id).eq("exception_date",date)
+ ]);
+ if(subjects.error||week.error||exceptions.error)return unavailable;
+ // PostgREST may cap results at 1000. Fetch deterministic pages, never calculate
+ // from a silently truncated result. Count and page limits fail closed.
+ const rows:Row[]=[];
+ for(let offset=0;;offset+=500){
+  const page=await client.from("attendance").select("*",{count:"exact"}).eq("user_id",user.id).eq("student_semester_id",viewing.id).order("id").range(offset,offset+499);
+  if(page.error||page.count===null||page.count>20000)return unavailable;
+  rows.push(...page.data);
+  if(rows.length>=page.count){if(rows.length!==page.count)return unavailable;break;}
+  if(page.data.length!==500)return unavailable;
+ }
+ const ids=subjects.data.map(s=>s.id);
+ const baselineResult=ids.length?await client.from("attendance_baselines").select("id,student_subject_id,cutoff_date,total_classes,attended_classes").eq("user_id",user.id).in("student_subject_id",ids):{data:[],error:null};
+ if(baselineResult.error||!baselineResult.data)return unavailable;
+ const baselines=baselineResult.data;
+ const baselinesBySubject=new Map(baselines.map(b=>[b.student_subject_id,b]));
+ const cutoffs=Object.fromEntries(baselines.map(b=>[b.student_subject_id,b.cutoff_date]));
+ const eligible=subjects.data.filter(s=>s.status==="active");
+ const dayRows=rows.filter(e=>e.attendance_date===date).sort((a,b)=>(a.start_period??0)-(b.start_period??0));
+ const occupied=dayRows.filter(e=>!e.voided_at);
+ const plan=effectiveSchedule(week.data.map(e=>({subject_id:e.student_subject_id,day:e.day_of_week,start_period:e.start_period,end_period:e.end_period})),exceptions.data,date);
+ const name=(id:string)=>subjects.data.find(s=>s.id===id)?.name??"Unavailable subject";
+ // Only audit rows belonging to this selected semester. Partition ID filters
+ // into short requests and page each response; don't expose raw snapshots.
+ const audit:Audit[]=[];
+ for(const [column,values] of [["attendance_id",rows.map(e=>e.id)],["baseline_id",baselines.map(e=>e.id)]] as const){
+  for(let i=0;i<values.length;i+=100){
+   for(let offset=0;;offset+=500){
+    const result=await client.from("attendance_changes").select("*",{count:"exact"}).eq("user_id",user.id).in(column,values.slice(i,i+100)).order("id").range(offset,offset+499);
+    if(result.error||result.count===null||audit.length+result.data.length>20000)return unavailable;
+    audit.push(...result.data);
+    if(offset+result.data.length>=result.count)break;
+    if(result.data.length!==500)return unavailable;
+   }
+  }
+ }
+ audit.sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id));
+ const notice=typeof q.notice==="string"&&Object.hasOwn(notices,q.notice)?notices[q.notice]:null;
+ const error=typeof q.error==="string"&&Object.hasOwn(errors,q.error)?errors[q.error]:null;
+ const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
+ const markingAllowed=!readonly&&inBounds&&date<=today;
+ const totals=subjects.data.filter(s=>s.status==="active").map(s=>countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null)).reduce((a,b)=>({attended:a.attended+b.attended,total:a.total+b.total}),{attended:0,total:0});
+ return <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+  <nav aria-label="Foundation navigation" className="flex flex-wrap gap-4 text-sm"><Link href={previewPath} className="underline">Back to foundation preview</Link><Link className="underline" href={previewPath+"/subjects"+(readonly?"?history="+viewing.id:"")}>Manage subjects</Link><Link className="underline" href={previewPath+"/timetable"+(readonly?"?history="+viewing.id:"")}>Manage timetable</Link></nav>
+  <h1 className="text-2xl font-semibold">My attendance — S{viewing.semester}</h1>
+  <p>{readonly?"Archived semester — read only.":"Recorded outcomes only. Planned classes are not attendance."}</p>
+  {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
+  {archives.length>0&&<nav className="flex flex-wrap gap-3" aria-label="Attendance history"><Link href={path} className="underline">Active attendance</Link>{archives.map(s=><Link key={s.id} href={path+"?history="+s.id} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}</nav>}
+  <section className={panel}><h2 className="font-semibold">Semester overview</h2><p className="text-2xl font-semibold">{totals.total?(totals.attended/totals.total*100).toFixed(2)+"%":"No counted attendance"}</p><p>{totals.attended} attended / {totals.total} counted units in current subject allocations</p><p className="text-sm">Archived replacement subjects are shown separately below and excluded from this combined figure. Individual targets determine eligibility, not the combined percentage.</p></section>
+  <section className={panel}>
+   <h2 className="text-xl font-semibold">Choose attendance date</h2>
+   <form action={path} method="get" className="space-y-2">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
+   <p>{date}{date>today?" — Future recording is unavailable.":!inBounds?" — Outside semester dates.":plan.holiday?" — Timetable holiday; manual recording remains available.":""}</p>
+  </section>
+  {markingAllowed&&<MarkEditor key={viewing.id+":"+date+":"+occupied.map(e=>e.id+":"+e.updated_at).join(",")+":"+JSON.stringify(cutoffs)} semesterId={viewing.id} date={date} subjects={eligible} planned={plan.planned.map(e=>({subject_id:e.subject_id,start_period:e.start_period,end_period:e.end_period}))} occupied={occupied.map(e=>({start_period:e.start_period,end_period:e.end_period}))} cutoffs={cutoffs}/>}
+  <section className={panel}><h2 className="text-xl font-semibold">Recorded attendance for {date}</h2>
+   {dayRows.length===0?<p>No attendance recorded for this date.</p>:dayRows.map(e=>{
+    const mutable=markingAllowed&&!e.voided_at&&eligible.some(s=>s.id===e.student_subject_id);
+    return <article key={e.id} aria-label={name(e.student_subject_id)+" P"+(e.start_period??"unknown")} className="space-y-2 rounded-lg border border-current/20 p-3">
+      <h3 className="font-semibold">{name(e.student_subject_id)} · {e.start_period===null?"Unknown historical periods":"P"+e.start_period+"–P"+e.end_period}</h3>
+      <p>{e.voided_at?"Voided":e.status} · {e.units} stored units · {e.source}</p>
+      {e.void_reason&&<p>Void reason: {e.void_reason}</p>}
+      {mutable&&<details><summary className="cursor-pointer font-medium">Correct or void record</summary>
+       {e.source!=="legacy"&&<form action={correctMark} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={e.student_subject_id}/><input type="hidden" name="attendance_id" value={e.id}/><label className="block">Corrected outcome<select aria-label="Corrected outcome" name="status" defaultValue={e.status} className={field}><option value="present">Present</option><option value="absent">Absent</option><option value="cancelled">Cancelled</option></select></label><label className="block">Correction reason<input className={field} name="reason" required maxLength={300}/></label><label className="flex gap-2"><input name="confirm_correction" type="checkbox" value="yes" required/>Confirm correction.</label><button className={button}>Save correction</button></form>}
+       <form action={voidMark} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={e.student_subject_id}/><input type="hidden" name="attendance_id" value={e.id}/><label className="block">Void reason<input className={field} name="reason" required maxLength={300}/></label><label className="flex gap-2"><input name="confirm_correction" type="checkbox" value="yes" required/>Confirm voiding; the audit record remains.</label><button className={button}>Void attendance record</button></form>
+      </details>}
+    </article>;
+   })}
+  </section>
+  <section className="space-y-3" aria-label="Subject attendance summaries"><h2 className="text-xl font-semibold">Subject attendance</h2>
+  {subjects.data.map(s=>{
+   const baseline=baselinesBySubject.get(s.id)??null, own=rows.filter(e=>e.student_subject_id===s.id),c=countsFor(own,baseline),info=intelligence(c,s.attendance_target),canEdit=!readonly&&s.status==="active";
+   return <article key={s.id} aria-label={s.name+" attendance summary"} className={panel}>
+    <h3 className="font-semibold">{s.name} {s.code&&<small>({s.code})</small>}</h3>
+    {s.status==="archived"&&<p>Archived replacement subject — read only</p>}
+    <p className="text-2xl font-semibold">{info.percentage===null?"No counted attendance":info.percentage.toFixed(2)+"%"}</p>
+    <p>{c.attended} attended / {c.total} counted units · Target {s.attendance_target}%</p>
+    <p>{info.meets===null?"No target assessment":info.meets?"At or above target":"Below target"} · Safe missed units: {info.safe} · Recovery units: {info.recovery===null?"Unattainable":info.recovery}</p>
+    <p className="text-sm">Current counting: {s.counting_mode==="per_session"?"Per session":"Per period"}. Past units are not recalculated.</p>
+    <p>{baseline?"Baseline "+baseline.attended_classes+"/"+baseline.total_classes+" through "+baseline.cutoff_date+" (inclusive).":"No baseline recorded."}</p>
+    {canEdit&&<details><summary className="cursor-pointer font-medium">{baseline?"Revise existing baseline":"Enter previous attendance baseline"}</summary>
+      <form action={saveBaseline} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={s.id}/>
+       <p className="text-sm">Use verified historical totals in counted units. The cutoff includes the entire date. Recorded non-voided rows on or before it must be reconciled first; no records are silently deleted.</p>
+       <label className="block">Baseline cutoff date<input type="date" name="cutoff_date" className={field} defaultValue={baseline?.cutoff_date??date} max={today} required/></label>
+       <div className="grid grid-cols-2 gap-2"><label>Total counted units<input className={field} name="total" type="number" min="0" max="1000000" step="1" required defaultValue={baseline?.total_classes??""}/></label><label>Attended units<input className={field} name="attended" type="number" min="0" max="1000000" step="1" required defaultValue={baseline?.attended_classes??""}/></label></div>
+       <label className="block">Baseline reason{baseline?" (required)":" (optional)"}<input className={field} name="reason" required={!!baseline} maxLength={300}/></label>
+       <label className="flex gap-2"><input name="confirm_baseline" type="checkbox" value="yes" required/>Confirm totals and inclusive cutoff.</label><button className={button}>Save baseline</button>
+      </form>
+    </details>}
+    {canEdit&&<Prediction counts={c} target={s.attendance_target}/>}
+   </article>;
+  })}</section>
+  <section className={panel}><h2 className="text-xl font-semibold">Correction and baseline audit history</h2>
+   {audit.length===0?<p>No corrections or baseline revisions.</p>:<ul className="space-y-2">{audit.map(a=><li key={a.id} className="break-words rounded-lg border border-current/20 p-2"><strong>{a.change_type==="baseline_revision"?"Baseline revision":a.change_type==="invalidation"?"Invalidation":"Correction"}</strong><p>{name(rows.find(e=>e.id===a.attendance_id)?.student_subject_id??baselines.find(e=>e.id===a.baseline_id)?.student_subject_id??"")}</p><p>{auditValues(a.previous_values)} → {auditValues(a.new_values)}</p><p>{a.reason}</p><small>{a.created_at.slice(0,10)}</small></li>)}</ul>}
+  </section>
+ </main>;
+}
+export default function AttendancePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main className="p-6">Loading attendance…</main>}><AttendanceContent searchParams={searchParams}/></Suspense>;}
