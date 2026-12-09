@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callbackUrl, readCallback, readEmail, readNewPassword } from "./lifecycle";
+import { callbackUrl, googleAuthEnabled, googleAuthorizeUrl, readCallback, readEmail, readNewPassword } from "./lifecycle";
 import { hasPreviewSessionCookie, previewConfig } from "./config";
 describe("preview auth lifecycle", () => {
   it("accepts a single PKCE code and known intent only", () => {
@@ -23,5 +23,28 @@ describe("preview auth lifecycle", () => {
     expect(readNewPassword(form)).toBe("synthetic-password");
     form.set("confirmation","wrong"); expect(readNewPassword(form)).toBeNull();
     form.set("email","not an email"); expect(readEmail(form)).toBeNull();
+  });
+});
+
+describe("hosted Google OAuth", () => {
+  const cfg = { mode:"hosted-dev" as const, url:"https://fixture.supabase.co", key:"fixture", origin:"http://127.0.0.1:3000", cookieName:"fixture" };
+  const opt = { ACADYRA_GOOGLE_AUTH:"1" };
+  const authorize = (patch: Record<string,string> = {}) => cfg.url+"/auth/v1/authorize?"+new URLSearchParams({provider:"google",redirect_to:callbackUrl(cfg.origin,"google"),code_challenge_method:"s256",code_challenge:"a".repeat(43),...patch});
+  it("requires explicit hosted opt-in and preserves disposable mode", () => {
+    expect(googleAuthEnabled(cfg,opt)).toBe(true);
+    expect(googleAuthEnabled({...cfg,mode:"hosted"},opt)).toBe(true);
+    expect(googleAuthEnabled(cfg,{})).toBe(false);
+    expect(googleAuthEnabled(cfg,{ACADYRA_GOOGLE_AUTH:"0"})).toBe(false);
+    expect(googleAuthEnabled(null,opt)).toBe(false);
+    expect(googleAuthEnabled({...cfg,mode:"local"},opt)).toBe(false);
+  });
+  it("constructs an exact Google callback and rejects malformed callbacks", () => {
+    expect(callbackUrl(cfg.origin,"google")).toBe("http://127.0.0.1:3000/app/callback?intent=google");
+    expect(readCallback(new URLSearchParams("intent=google&code=abc-123"))).toEqual({intent:"google",code:"abc-123"});
+    for(const query of ["intent=google","intent=google&code=a&code=b","intent=google&code=a&intent=recovery","intent=google&code=a&error=access_denied","intent=google&code=https://evil.invalid"]) expect(readCallback(new URLSearchParams(query))).toBeNull();
+  });
+  it("accepts only the configured Supabase PKCE authorize URL", () => {
+    expect(googleAuthorizeUrl(authorize(),cfg)).toBe(authorize());
+    for(const value of [null,"https://evil.invalid/auth/v1/authorize",authorize().replace("/authorize","/token"),authorize({provider:"github"}),authorize({redirect_to:"https://evil.invalid"}),authorize({code_challenge:""}),authorize({code_challenge_method:"plain"}),authorize()+"&provider=google",authorize()+"&redirect_to=https://evil.invalid",authorize()+"#token",authorize().replace("https://","https://user@")]) expect(googleAuthorizeUrl(value,cfg)).toBeNull();
   });
 });
