@@ -51,3 +51,62 @@ if p -c "$auth $baseline" >"$tmp/baseline" 2>&1; then
 fi
 grep -q 'Baseline overlaps attendance' "$tmp/baseline"
 echo 'Concurrent identical retries and baseline conflict passed.'
+
+# Run a genuine two-session race with A holding the student mutation lock.
+# B must wait, then fail with the expected conflict after A commits.
+race_reject() {
+  local first="$1" second="$2" message="$3"
+  p -c "SELECT pg_advisory_lock(90211); SELECT pg_sleep(60);" >"$tmp/gate2" 2>&1 &
+  local gate_pid=$!
+  local i
+  for i in $(seq 1 100); do
+    if [ "$(p -c "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=90211 AND granted")" = 1 ]; then break; fi
+    sleep .1
+  done
+  [ "$(p -c "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=90211 AND granted")" = 1 ]
+  p -c "$auth SET application_name='foundation-conflict-a'; BEGIN; $first SELECT pg_advisory_xact_lock(90211); COMMIT;" >"$tmp/conflict-a" 2>&1 &
+  local a_pid=$!
+  for i in $(seq 1 100); do
+    if [ "$(p -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='foundation-conflict-a' AND wait_event_type='Lock' AND wait_event='advisory'")" = 1 ]; then break; fi
+    sleep .1
+  done
+  [ "$(p -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='foundation-conflict-a' AND wait_event_type='Lock' AND wait_event='advisory'")" = 1 ]
+  p -c "$auth SET application_name='foundation-conflict-b'; $second" >"$tmp/conflict-b" 2>&1 &
+  local b_pid=$!
+  for i in $(seq 1 100); do
+    if [ "$(p -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='foundation-conflict-b' AND wait_event_type='Lock' AND wait_event='advisory'")" = 1 ]; then break; fi
+    sleep .1
+  done
+  [ "$(p -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='foundation-conflict-b' AND wait_event_type='Lock' AND wait_event='advisory'")" = 1 ]
+  p -c "SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype='advisory' AND objid=90211 AND granted;" >/dev/null
+  wait "$gate_pid" || true
+  wait "$a_pid" || { cat "$tmp/conflict-a"; exit 1; }
+  if wait "$b_pid"; then echo 'Conflicting mutation unexpectedly committed' >&2; exit 1; fi
+  grep -q "$message" "$tmp/conflict-b" || { cat "$tmp/conflict-b"; exit 1; }
+}
+# Use separate fixture subjects so the preceding successful retry remains intact.
+p <<'SQL'
+INSERT INTO public.student_subjects(id,student_semester_id,user_id,branch_id,semester,name,type,source) VALUES
+('90000000-0000-0000-0000-000000000006','90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002',1,'Synthetic race baseline','theory','custom'),
+('90000000-0000-0000-0000-000000000007','90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002',1,'Synthetic race attendance','theory','custom');
+INSERT INTO public.subjects(id,code,name,type,is_active) VALUES ('90000000-0000-0000-0000-000000000010','CONCURRENT-FIXED','Synthetic rollover subject','theory',true);
+INSERT INTO public.curriculum(branch_id,semester,subject_id,allocation_type,source_reference,is_active) VALUES ('90000000-0000-0000-0000-000000000002',2,'90000000-0000-0000-0000-000000000010','fixed','synthetic',true);
+SQL
+make_mark() {
+  local sub="$1" key="$2" date="$3"
+  printf '%s' "SELECT public.foundation_mutate('mark_attendance','{\"semester_id\":\"90000000-0000-0000-0000-000000000003\",\"date\":\"$date\",\"entries\":[{\"subject_id\":\"$sub\",\"start_period\":2,\"end_period\":2,\"status\":\"present\",\"request_key\":\"$key\"}]}');"
+}
+make_baseline() {
+  local sub="$1" date="$2"
+  printf '%s' "SELECT public.foundation_mutate('save_baseline','{\"semester_id\":\"90000000-0000-0000-0000-000000000003\",\"subject_id\":\"$sub\",\"cutoff_date\":\"$date\",\"total\":1,\"attended\":1}');"
+}
+s6=90000000-0000-0000-0000-000000000006
+s7=90000000-0000-0000-0000-000000000007
+race_reject "$(make_baseline "$s6" 2026-01-03)" "$(make_mark "$s6" 90000000-0000-0000-0000-000000000008 2026-01-03)" 'Attendance overlaps baseline'
+race_reject "$(make_mark "$s7" 90000000-0000-0000-0000-000000000009 2026-01-04)" "$(make_baseline "$s7" 2026-01-04)" 'Baseline overlaps attendance'
+rollover="SELECT public.foundation_mutate('start_semester','{\"branch_id\":\"90000000-0000-0000-0000-000000000002\",\"semester\":2,\"choices\":[],\"archive_semester_id\":\"90000000-0000-0000-0000-000000000003\"}');"
+race_reject "$rollover" "$(make_mark "$s7" 90000000-0000-0000-0000-000000000011 2026-01-05)" 'Active semester not found'
+[ "$(p -c 'SELECT count(*) FROM public.attendance')" = 2 ]
+[ "$(p -c 'SELECT count(*) FROM public.attendance_baselines')" = 1 ]
+[ "$(p -c "SELECT count(*) FROM public.student_semesters WHERE status='active'")" = 1 ]
+echo 'Concurrent baseline/attendance in both orders and rollover conflict passed.'
