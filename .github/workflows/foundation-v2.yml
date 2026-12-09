@@ -26,3 +26,4 @@ jobs:
           for file in auth-fixture.sql bootstrap.sql tests.sql operations.sql operations-tests.sql; do
             docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
           done
+          bash database/foundation-v2/concurrency-tests.sh
