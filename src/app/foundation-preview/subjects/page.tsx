@@ -13,7 +13,7 @@ const field = "w-full rounded-lg border border-current/30 bg-transparent p-2";
 const button = "rounded-lg border border-current/40 px-4 py-2 font-medium hover:bg-current/5 focus-visible:outline-2";
 const panel = "space-y-3 rounded-xl border border-current/20 p-4";
 const notices: Record<string,string> = {added:"Custom subject added.",preferences:"Subject preferences saved.",replaced:"Choice replaced. Previous attendance remains with the archived subject.",advanced:"Next semester activated. Previous semester archived."};
-const errors: Record<string,string> = {invalid:"Check the fields and confirm the operation.",save:"The change could not be saved. No partial change was made. Reload and verify the current subjects before retrying.",stale:"Your active semester has changed. Review it before retrying."};
+const errors: Record<string,string> = {invalid:"Check the fields and confirm the operation.",save:"The save could not be confirmed. Reload and verify the current subjects before retrying.",stale:"Your active semester has changed. Review it before retrying."};
 const labels: Record<string,string> = {science:"Science subject",wellness:"Wellness subject",hmc:"Humanities subject"};
 type Params = Promise<{history?:string;notice?:string;error?:string}>;
 
