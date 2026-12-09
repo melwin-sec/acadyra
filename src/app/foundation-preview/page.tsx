@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
@@ -76,7 +77,9 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
           <h2 className="text-xl font-semibold">Welcome, {profile.data.full_name}</h2>
           <p>Semester {active.data.semester} is active. Your profile and subject list are saved.</p>
           {subjects.error ? <p role="alert">Unable to load your subjects.</p> : <ul className="space-y-2">{subjects.data?.map(s => <li key={s.id}>{s.name} {s.code && <small>({s.code})</small>}</li>)}</ul>}
-          <p className="text-sm">Foundation preview ends here. The existing attendance dashboard is not connected to this database.</p>
+          <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/subjects"}>Manage subjects</Link>
+          <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/timetable"}>Manage timetable</Link>
+          <p className="text-sm">The existing attendance dashboard is not connected to this database.</p>
         </section>;
       } else {
         const branch = await client.from("branches").select("id,name").eq("code","CSE").eq("is_active",true).maybeSingle();
