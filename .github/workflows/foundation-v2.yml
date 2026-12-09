@@ -66,7 +66,7 @@ jobs:
           done
           # Only the disposable local Auth owner can issue these narrow grants.
           docker exec -i "$container" psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/writer-auth-grants.sql"
-          for file in operations.sql operations-tests.sql; do
+          for file in operations.sql operations-tests.sql native-fixture.sql; do
             docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
           done
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
