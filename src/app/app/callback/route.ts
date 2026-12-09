@@ -1,9 +1,11 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 import { previewConfig, previewPath, hasPreviewSessionCookie } from "@/lib/foundation-preview/config";
 import { readCallback } from "@/lib/foundation-preview/lifecycle";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 
 export async function GET(request: NextRequest) {
+  // Evaluate runtime configuration and PKCE state only for an actual request.
+  await connection();
   const config = previewConfig(process.env);
   if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse(null,{status:404,headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
   const target = (suffix: string) => {
