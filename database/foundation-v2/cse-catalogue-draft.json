@@ -1,0 +1,1509 @@
+{
+  "version": 1,
+  "branch": "CSE",
+  "scheme": 2024,
+  "status": "draft",
+  "input": {
+    "path": "data/academic-catalogue/ktu-2024-cse.json",
+    "gitBlob": "8427d82a55083ffc79a1a89ad0f02a8e62da5386"
+  },
+  "sourceUrl": "https://stthomaskannur.ac.in/stm2/files/Btech_Curriculum_2024.pdf",
+  "semesters": [
+    {
+      "semester": 1,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending"
+      ],
+      "rows": [
+        {
+          "code": "GAMAT101",
+          "name": "Mathematics for Information Science-1",
+          "type": "theory",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "GAPHT121",
+          "name": "Physics for Information Science",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "science",
+          "rotationKey": "first-year-science",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "GXCYT122",
+          "name": "Chemistry for Information Science",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "science",
+          "rotationKey": "first-year-science",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "GMEST103",
+          "name": "Engineering Graphics and Computer Aided Drawing",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "GXEST104",
+          "name": "Introduction to Electrical & Electronics Engineering",
+          "type": "theory",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "UCEST105",
+          "name": "Algorithmic Thinking with Python",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "GXESL106",
+          "name": "Basic Electrical and Electronics Engineering Workshop",
+          "type": "practical",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "UCHWT127",
+          "name": "Health and Wellness",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "wellness",
+          "rotationKey": "first-year-wellness",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        },
+        {
+          "code": "UCHUT128",
+          "name": "Life Skills and Professional Communication",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "wellness",
+          "rotationKey": "first-year-wellness",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 1; full page review pending"
+        }
+      ],
+      "excluded": [
+        {
+          "code": "UCSEM129",
+          "name": "Digital 101 (NASSCOM)",
+          "reason": "online_course_not_regular_attendance"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 2,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending"
+      ],
+      "rows": [
+        {
+          "code": "GAMAT201",
+          "name": "Mathematics for Information Science-2",
+          "type": "theory",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "GAPHT121",
+          "name": "Physics for Information Science",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "science",
+          "rotationKey": "first-year-science",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "GXCYT122",
+          "name": "Chemistry for Information Science",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "science",
+          "rotationKey": "first-year-science",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "GXEST203",
+          "name": "Foundations of Computing: From Hardware Essentials to Web Design",
+          "type": "theory",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "GXEST204",
+          "name": "Programming in C",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "PCCST205",
+          "name": "Discrete Mathematics",
+          "type": "theory",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "UCEST206",
+          "name": "Engineering Entrepreneurship & IPR",
+          "type": "theory",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "UCHWT127",
+          "name": "Health and Wellness",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "wellness",
+          "rotationKey": "first-year-wellness",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "UCHUT128",
+          "name": "Life Skills and Professional Communication",
+          "type": "combined",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "rotational",
+          "slot": "wellness",
+          "rotationKey": "first-year-wellness",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        },
+        {
+          "code": "GXESL208",
+          "name": "IT Workshop",
+          "type": "practical",
+          "typeStatus": "source_text_reviewed",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 2; full page review pending"
+        }
+      ],
+      "excluded": [
+        {
+          "code": "UCSEM129",
+          "name": "Digital 101 (NASSCOM)",
+          "reason": "online_course_not_regular_attendance"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 3,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending"
+      ],
+      "rows": [
+        {
+          "code": "GAMAT301",
+          "name": "Mathematics for Information Science-3",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "PCCST302",
+          "name": "Theory of Computation",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "PCCST303",
+          "name": "Data Structures and Algorithms",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "PBCST304",
+          "name": "Object Oriented Programming",
+          "type": "combined",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "GAEST305",
+          "name": "Digital Electronics & Logic Design",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "UCHUT346",
+          "name": "Economics for Engineers",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "rotational",
+          "slot": "hmc",
+          "rotationKey": "second-year-hmc",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "UCHUT347",
+          "name": "Engineering Ethics and Sustainable Development",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "rotational",
+          "slot": "hmc",
+          "rotationKey": "second-year-hmc",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "PCCSL307",
+          "name": "Data Structures Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        },
+        {
+          "code": "PCCSL308",
+          "name": "Digital Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 3; full page review pending"
+        }
+      ],
+      "excluded": [],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 4,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending"
+      ],
+      "rows": [
+        {
+          "code": "GAMAT401",
+          "name": "Mathematics for Information Science-4",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PCCST402",
+          "name": "Database Management Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PCCST403",
+          "name": "Operating Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PBCST404",
+          "name": "Computer Organization and Architecture",
+          "type": "combined",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "UCHUT346",
+          "name": "Economics for Engineers",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "rotational",
+          "slot": "hmc",
+          "rotationKey": "second-year-hmc",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "UCHUT347",
+          "name": "Engineering Ethics and Sustainable Development",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "rotational",
+          "slot": "hmc",
+          "rotationKey": "second-year-hmc",
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PCCSL407",
+          "name": "Operating Systems Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PCCSL408",
+          "name": "DBMS Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST411",
+          "name": "Software Engineering",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST412",
+          "name": "Pattern Recognition",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST413",
+          "name": "Functional Programming",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST414",
+          "name": "Coding Theory",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST416",
+          "name": "Signals And Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST417",
+          "name": "Soft Computing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST418",
+          "name": "Computational Geometry",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST419",
+          "name": "Cyber Ethics, Privacy, And Legal Issues",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST415",
+          "name": "VLSI Design",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        },
+        {
+          "code": "PECST495",
+          "name": "Advanced Data Structures",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST41N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 4; full page review pending"
+        }
+      ],
+      "excluded": [],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 5,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending"
+      ],
+      "rows": [
+        {
+          "code": "PCCST501",
+          "name": "Computer Networks",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PCCST502",
+          "name": "Design and Analysis of Algorithms",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PCCST503",
+          "name": "Machine Learning",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PBCST504",
+          "name": "Microcontrollers",
+          "type": "combined",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PCCSL507",
+          "name": "Networks Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PCCSL508",
+          "name": "Machine Learning Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST521",
+          "name": "Software Project Management",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST522",
+          "name": "Artificial Intelligence",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST523",
+          "name": "Data Analytics",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST524",
+          "name": "Data Compression",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST526",
+          "name": "Digital Signal Processing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST527",
+          "name": "Computer Graphics & Multimedia",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST528",
+          "name": "Advanced Computer Architectures",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST525",
+          "name": "Data Mining",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        },
+        {
+          "code": "PECST595",
+          "name": "Advanced Graph Algorithms",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST52N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 5; full page review pending"
+        }
+      ],
+      "excluded": [
+        {
+          "code": "UCHUM506",
+          "name": "Constitution Of India (MOOC)",
+          "reason": "online_course_not_regular_attendance"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 6,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending",
+        "incoming open/industry elective offerings unresolved"
+      ],
+      "rows": [
+        {
+          "code": "PCCST601",
+          "name": "Compiler Design",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PCCST602",
+          "name": "Advanced Computing Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PBCST604",
+          "name": "Fundamentals of Cyber Security",
+          "type": "combined",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "GAEST605",
+          "name": "Design Thinking and Product Development (Group Specific Syllabus)",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PCCSL607",
+          "name": "Systems Lab",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PCCSP608",
+          "name": "Mini Project: Socially Relevant Project",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST631",
+          "name": "Software Testing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST632",
+          "name": "Deep Learning",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST633",
+          "name": "Wireless & Mobile Computing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST634",
+          "name": "Advanced Database Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST636",
+          "name": "Digital Image Processing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST637",
+          "name": "Fundamentals of Cryptography",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST638",
+          "name": "Quantum Computing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST639",
+          "name": "Randomized Algorithms",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST635",
+          "name": "Cloud Computing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        },
+        {
+          "code": "PECST695",
+          "name": "Mobile Application Development",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST63N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 6; full page review pending"
+        }
+      ],
+      "excluded": [
+        {
+          "code": "OECST611",
+          "name": "Data Structures",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST612",
+          "name": "Data Communication",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST613",
+          "name": "Foundations of Cryptography",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST614",
+          "name": "Machine Learning for Engineers",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST615",
+          "name": "Object Oriented Programming",
+          "reason": "outbound_open_elective"
+        }
+      ],
+      "unresolvedGroups": []
+    },
+    {
+      "semester": 7,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending",
+        "incoming open/industry elective offerings unresolved",
+        "project/internship pathways and uncoded alternatives unresolved"
+      ],
+      "rows": [
+        {
+          "code": "PCCSS705",
+          "name": "Seminar",
+          "type": "practical",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "fixed",
+          "slot": null,
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST741",
+          "name": "Formal Methods in Software Engineering",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST742",
+          "name": "Web Programming",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST743",
+          "name": "Bioinformatics",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST744",
+          "name": "Information Security",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST746",
+          "name": "Embedded Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST747",
+          "name": "Blockchain and Cryptocurrencies",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST748",
+          "name": "Realtime Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST749",
+          "name": "Approximation Algorithms",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST745",
+          "name": "Computer Vision",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST795",
+          "name": "Topics in Theoretical Computer Science",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST74N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST751",
+          "name": "Advanced Computer Networks",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST752",
+          "name": "Responsible Artificial Intelligence",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST753",
+          "name": "Fuzzy Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST754",
+          "name": "Digital Forensics",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST756",
+          "name": "Game Theory and Mechanism Design",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST757",
+          "name": "High Performance Computing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST758",
+          "name": "Programming Languages",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST759",
+          "name": "Parallel Algorithms",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST755",
+          "name": "Internet of Things",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        },
+        {
+          "code": "PECST785",
+          "name": "Algorithms For Data Science",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST75N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 7; full page review pending"
+        }
+      ],
+      "excluded": [
+        {
+          "code": "PCCSP706 / PCCSI706",
+          "name": "Major Project / Internship (curriculum alternatives)",
+          "reason": "combined_alternative_codes"
+        },
+        {
+          "code": "OECST721",
+          "name": "Cyber Security",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST722",
+          "name": "Cloud Computing",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST723",
+          "name": "Software Engineering",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST724",
+          "name": "Computer Networks",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST725",
+          "name": "Mobile Application Development",
+          "reason": "outbound_open_elective"
+        }
+      ],
+      "unresolvedGroups": [
+        {
+          "semester": 7,
+          "code": "HMC-ELECTIVE",
+          "name": "HMC Elective",
+          "kind": "OPTIONAL",
+          "reason": "the catalogue lists course areas without course codes, so they cannot be selected as subjects"
+        }
+      ]
+    },
+    {
+      "semester": 8,
+      "publication": "blocked",
+      "blockers": [
+        "official source revision and full page review pending",
+        "incoming open/industry elective offerings unresolved",
+        "project/internship pathways and uncoded alternatives unresolved"
+      ],
+      "rows": [
+        {
+          "code": "PECST861",
+          "name": "Software Architectures",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST862",
+          "name": "Natural Language Processing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST863",
+          "name": "Topics in Security",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST864",
+          "name": "Computational Complexity",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST866",
+          "name": "Speech and Audio Processing",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST867",
+          "name": "Storage Systems",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST868",
+          "name": "Prompt Engineering",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST869",
+          "name": "Computational Number Theory",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        },
+        {
+          "code": "PECST865",
+          "name": "Next Generation Interaction Design",
+          "type": "theory",
+          "typeStatus": "provisional_requires_ltp_review",
+          "allocation": "elective",
+          "slot": "PECST86N",
+          "rotationKey": null,
+          "min": 1,
+          "max": 1,
+          "source": "repository transcription; KTU CSE 2024 printed semester table 8; full page review pending"
+        }
+      ],
+      "excluded": [
+        {
+          "code": "UEHUT803 / UEHUM803",
+          "name": "Organizational Behavior and Business Communication",
+          "reason": "combined_alternative_codes"
+        },
+        {
+          "code": "PCCSP806 / PCCSI806 / PCCSJ806",
+          "name": "Major Project / Internship / Major Project Phase-II (curriculum alternatives)",
+          "reason": "combined_alternative_codes"
+        },
+        {
+          "code": "OECST831",
+          "name": "Introduction to Algorithms",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST832",
+          "name": "Web Programming",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST833",
+          "name": "Software Testing",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST834",
+          "name": "Internet of Things",
+          "reason": "outbound_open_elective"
+        },
+        {
+          "code": "OECST835",
+          "name": "Computer Graphics",
+          "reason": "outbound_open_elective"
+        }
+      ],
+      "unresolvedGroups": []
+    }
+  ]
+}
