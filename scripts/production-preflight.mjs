@@ -30,15 +30,28 @@ export function validateTarget(value, confirmedRef) {
   if (confirmedRef !== projectRef || !value) throw new PreflightError("Production project confirmation is missing or invalid.");
   let url;
   try { url = new URL(value); } catch { throw new PreflightError("Invalid database connection configuration."); }
+  let name;
+  try { name = decodeURIComponent(url.username); } catch { throw new PreflightError("Invalid database connection configuration."); }
+  const direct = url.hostname === `db.${projectRef}.supabase.co`;
+  const pooler = /^aws-[0-9]+-ap-south-1\.pooler\.supabase\.com$/.test(url.hostname) && name.endsWith(`.${projectRef}`);
   if (!["postgres:", "postgresql:"].includes(url.protocol) ||
-      url.hostname !== `db.${projectRef}.supabase.co` ||
+      (!direct && !pooler) ||
       (url.port && url.port !== "5432") || url.pathname !== "/postgres" ||
       !url.username || url.hash || url.searchParams.getAll("sslmode").length !== 1 ||
       url.searchParams.get("sslmode") !== "verify-full" ||
       [...url.searchParams.keys()].some((key) => key !== "sslmode")) {
-    throw new PreflightError("Refusing target: expected the confirmed direct production database with verify-full TLS.");
+    throw new PreflightError("Refusing target: expected the confirmed production database or session pooler with verify-full TLS.");
   }
   return value;
+}
+
+export async function createVerifiedClient(value, applicationName, caFile) {
+  const url = new URL(value);
+  url.searchParams.delete("sslmode");
+  const ca = caFile ? await readFile(caFile, "utf8") : undefined;
+  return new pg.Client({ connectionString: url.toString(),
+    ssl: { rejectUnauthorized: true, servername: url.hostname, ...(ca ? { ca } : {}) },
+    application_name: applicationName, connectionTimeoutMillis: 10000 });
 }
 
 export function validateHistory(rows) {
@@ -46,6 +59,20 @@ export function validateHistory(rows) {
     row.migration_name !== expectedMigrations[i][0] || row.checksum !== expectedMigrations[i][1] ||
     row.finished_at === null || row.rolled_back_at !== null || row.applied_steps_count !== 1)) {
     throw new PreflightError("Migration history differs from the expected six-migration baseline.");
+  }
+}
+
+export async function validateCompletedHistory(rows) {
+  if (rows.length !== expectedMigrations.length) throw new PreflightError("Migration history is incomplete or contains unexpected entries.");
+  validateHistory(rows.slice(0, 6));
+  for (let i = 6; i < expectedMigrations.length; i++) {
+    const [name] = expectedMigrations[i];
+    const bytes = await readFile(new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url));
+    const exactChecksum = createHash("sha256").update(bytes).digest("hex");
+    const row = rows[i];
+    if (row.migration_name !== name || row.checksum !== exactChecksum || row.finished_at === null || row.rolled_back_at !== null || row.applied_steps_count !== 1) {
+      throw new PreflightError("Completed migration history does not match the exact executed files.");
+    }
   }
 }
 
@@ -129,7 +156,7 @@ export async function inspect(client, expectedDatabase = "postgres", expectedMaj
 async function main() {
   const connectionString = validateTarget(process.env.ACADYRA_PRODUCTION_PREFLIGHT_URL, process.env.ACADYRA_CONFIRM_PROJECT_REF);
   await verifyMigrationFiles();
-  const client = new pg.Client({ connectionString, application_name: "acadyra-production-readonly-preflight", connectionTimeoutMillis: 10000 });
+  const client = await createVerifiedClient(connectionString, "acadyra-production-readonly-preflight", process.env.ACADYRA_BACKUP_CA_FILE);
   try {
     await client.connect();
     const report = await inspect(client);

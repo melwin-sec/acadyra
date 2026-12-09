@@ -8,6 +8,8 @@ const url = `postgresql://reviewer:example@db.${ref}.supabase.co:5432/postgres?s
 describe("production read-only preflight", () => {
   it("requires the exact confirmed direct host and verified TLS", () => {
     expect(validateTarget(url, ref)).toBe(url);
+    const pooler = `postgresql://reader.${ref}:example@aws-1-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=verify-full`;
+    expect(validateTarget(pooler, ref)).toBe(pooler);
     for (const bad of [
       url.replace(ref, "abcdefghijklmnopqrst"),
       url.replace(`db.${ref}.supabase.co`, "localhost"),
@@ -15,6 +17,7 @@ describe("production read-only preflight", () => {
       `${url}&sslmode=disable`,
       `${url}&options=-csearch_path=public`,
       url.replace("/postgres?", "/other?"),
+      pooler.replace(`reader.${ref}`, "reader.anotherproject"),
     ]) expect(() => validateTarget(bad, ref)).toThrow();
     expect(() => validateTarget(url, "unconfirmed")).toThrow();
   });

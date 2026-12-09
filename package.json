@@ -13,6 +13,7 @@
     "db:migrate": "node scripts/assert-local-migration-database.mjs && prisma migrate dev",
     "db:migrate:deploy": "node scripts/assert-local-migration-database.mjs && prisma migrate deploy",
     "db:migrate:status": "node scripts/assert-local-migration-database.mjs && prisma migrate status",
+    "db:migrate:resolve": "node scripts/assert-local-migration-database.mjs && prisma migrate resolve",
     "db:seed:cse": "node scripts/seed-cse-catalogue.mjs",
     "db:seed:cse:apply": "node scripts/seed-cse-catalogue.mjs --apply",
     "typecheck": "tsc --noEmit"
