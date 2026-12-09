@@ -1,0 +1,20 @@
+"use client";
+import {useSyncExternalStore} from "react";
+type Theme="light"|"dark"|"system";
+function readTheme():Theme{
+ try{const value=localStorage.getItem("acadyra-theme");return value==="dark"||value==="light"?value:"system";}catch{return "system";}
+}
+function applyTheme(theme:Theme){
+ const dark=theme==="dark"||(theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+ document.documentElement.dataset.theme=dark?"dark":"light";
+}
+function subscribe(notify:()=>void){
+ const media=matchMedia("(prefers-color-scheme: dark)");
+ function sync(){applyTheme(readTheme());notify();}
+ window.addEventListener("storage",sync);window.addEventListener("acadyra-preview-theme",sync);media.addEventListener("change",sync);
+ return ()=>{window.removeEventListener("storage",sync);window.removeEventListener("acadyra-preview-theme",sync);media.removeEventListener("change",sync);};
+}
+export default function ThemeControl(){
+ const theme=useSyncExternalStore(subscribe,readTheme,()=>"system" as Theme);
+ return <label className="foundation-theme">Appearance<select aria-label="Appearance" value={theme} onChange={e=>{const next=e.target.value as Theme;try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>;
+}

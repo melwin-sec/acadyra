@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
@@ -72,16 +72,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       const active = await client.from("student_semesters").select("id,semester").eq("user_id",user.id).eq("status","active").maybeSingle();
       if (active.error) content = <p role="alert">Unable to load your semester. Refresh and try again.</p>;
       else if (active.data) {
-        const subjects = await client.from("student_subjects").select("id,name,code").eq("user_id",user.id).eq("student_semester_id",active.data.id).eq("status","active").order("name");
-        content = <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Welcome, {profile.data.full_name}</h2>
-          <p>Semester {active.data.semester} is active. Your profile and subject list are saved.</p>
-          {subjects.error ? <p role="alert">Unable to load your subjects.</p> : <ul className="space-y-2">{subjects.data?.map(s => <li key={s.id}>{s.name} {s.code && <small>({s.code})</small>}</li>)}</ul>}
-          <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/subjects"}>Manage subjects</Link>
-          <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/timetable"}>Manage timetable</Link>
-          <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/attendance"}>Manage attendance</Link>
-          <p className="text-sm">The existing attendance dashboard is not connected to this database.</p>
-        </section>;
+        content = <StudentDashboard client={client} userId={user.id} semesterId={active.data.id} semester={active.data.semester} fullName={profile.data.full_name}/>;
       } else {
         const branch = await client.from("branches").select("id,name").eq("code","CSE").eq("is_active",true).maybeSingle();
         if (branch.error || !branch.data) content = <p role="alert">CSE test catalogue is unavailable. No semester has been created.</p>;
@@ -123,9 +114,9 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     password: "Password saved. Sign in with your new password.",
   };
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) ? notices[query.notice] : null;
-  return <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+  return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-10">
     <h1 className="text-2xl font-semibold sm:text-3xl">ACADYRA Foundation Preview</h1>
-    <p className="rounded-lg border border-current/20 p-3 text-sm">Local development only · Candidate catalogue · Do not use real student data.</p>
+    <p className="text-sm text-muted">Personal academic workspace. Live student accounts and data are not connected to this preview.</p>
     {message && <p role="alert" className="rounded-lg border border-danger p-3">{message}</p>}
     {notice && <p role="status" className="rounded-lg border border-current/20 p-3">{notice}</p>}
     {content}
@@ -139,5 +130,5 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   </main>;
 }
 export default function PreviewPage({ searchParams }: { searchParams: Params }) {
-  return <Suspense fallback={<main className="p-6">Loading foundation preview…</main>}><PreviewContent searchParams={searchParams}/></Suspense>;
+  return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading foundation preview…</p></main>}><PreviewContent searchParams={searchParams}/></Suspense>;
 }
