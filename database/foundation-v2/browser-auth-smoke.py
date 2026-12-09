@@ -189,7 +189,7 @@ with tempfile.TemporaryFile() as log:
             expect(lab.get_by_label("Counting method")).to_have_value("per_session")
             pa.get_by_label("Subject name",exact=True).fill("synthetic personal lab")
             pa.get_by_role("button",name="Add custom subject").click()
-            expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("could not be saved")
+            expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("save could not be confirmed")
             expect(lab).to_have_count(1)
             physics = pa.get_by_role("article",name=re.compile("Physics for Information Science",re.I))
             physics.get_by_text("Correct subject choice",exact=True).click()
