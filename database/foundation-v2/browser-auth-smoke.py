@@ -130,6 +130,9 @@ with tempfile.TemporaryFile() as log:
             pa,pb = a.new_page(),b.new_page()
             pa.set_default_timeout(20000)
             pb.set_default_timeout(20000)
+            callback_response = pa.request.get(ORIGIN+PATH+"/callback?intent=confirm&code=invalid",max_redirects=0)
+            assert callback_response.status == 303
+            assert callback_response.headers.get("referrer-policy") == "no-referrer", "PKCE callback referrer protection lost"
             pa.goto(ORIGIN+PATH+"/callback?intent=confirm&code=invalid")
             expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("invalid")
             email_a = "browser-a-"+secrets.token_hex(6)+"@example.com"
@@ -208,6 +211,41 @@ with tempfile.TemporaryFile() as log:
             sunday = (today + timedelta(days=(6-today.weekday()) % 7 + 7)).isoformat()
             pa.get_by_role("link",name="Manage timetable").click()
             expect(pa.get_by_role("heading",name="My timetable — S1")).to_be_visible()
+            # Use a real document navigation to verify its HTTP policy, then
+            # deliberately send a native form POST (no React/fetch interception).
+            document = pa.reload()
+            assert document and document.headers.get("referrer-policy") == "same-origin", "Incorrect timetable document policy"
+            expect(pa.get_by_role("heading",name="My timetable — S1")).to_be_visible()
+            probe = ORIGIN+PATH+"/timetable?origin-probe=1"
+            # Intercept ONLY this synthetic request. Never submit it to the app.
+            pa.route(probe, lambda route: route.fulfill(status=204,body=""))
+            try:
+                with pa.expect_request(lambda req: req.url==probe and req.method=="POST") as observed:
+                    pa.evaluate("""url => {
+                        const frame = document.createElement('iframe');
+                        frame.name = 'native-origin-probe';
+                        frame.hidden = true;
+                        document.body.append(frame);
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = url;
+                        form.target = frame.name;
+                        document.body.append(form);
+                        HTMLFormElement.prototype.submit.call(form);
+                        form.remove();
+                    }""",probe)
+                assert observed.value.header_value("origin") == ORIGIN, "Native same-origin form sent an invalid Origin"
+                print("Browser native form POST preserved same-origin Origin; callback remains no-referrer.",flush=True)
+            finally:
+                pa.unroute(probe)
+                pa.evaluate("document.querySelector('iframe[name=native-origin-probe]')?.remove()")
+            # Diagnostic metadata only: never log a body, cookie, token or URL.
+            def timetable_post(request):
+                if request.method=="POST" and request.url.startswith(ORIGIN+PATH+"/timetable"):
+                    origin=request.header_value("origin")
+                    category="same-origin" if origin==ORIGIN else "null" if origin=="null" else "missing" if origin is None else "other"
+                    print("Timetable POST origin: "+category,flush=True)
+            pa.on("request",timetable_post)
             editor = pa.get_by_role("region",name="Weekly timetable editor")
             sunday_card = editor.get_by_role("region",name="Sunday",exact=True)
             def timetable_notice(message):
@@ -263,8 +301,10 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("conflicts")
             remove_exception("Remove extra class")
             timetable_notice("Schedule exception removed.")
+            expect(pa.get_by_role("button",name="Remove extra class",exact=True)).to_have_count(0)
             remove_exception("Restore scheduled class")
             timetable_notice("Schedule exception removed.")
+            expect(pa.get_by_role("button",name="Restore scheduled class",exact=True)).to_have_count(0)
             expect(daily).to_contain_text("Synthetic Personal Lab")
             pa.get_by_role("button",name="Mark date as holiday").click()
             timetable_notice("Schedule exception saved.")
@@ -272,6 +312,8 @@ with tempfile.TemporaryFile() as log:
             expect(daily).to_have_count(0)
             remove_exception("Remove holiday")
             timetable_notice("Schedule exception removed.")
+            expect(pa.get_by_role("button",name="Remove holiday",exact=True)).to_have_count(0)
+            expect(pa.get_by_text("Holiday — no planned classes.",exact=True)).to_have_count(0)
             expect(daily).to_contain_text("Synthetic Personal Lab")
             # An empty week needs explicit confirmation; discard rather than erase the fixture.
             sunday_card.get_by_role("button",name="Remove class").click()
