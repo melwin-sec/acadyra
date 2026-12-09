@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
-import { groupCourses, type Course } from "@/lib/foundation-preview/input";
+import { groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword } from "./actions";
 
 const button = "rounded-lg bg-brand-indigo px-4 py-2 text-white font-medium";
@@ -83,7 +83,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
         if (branch.error || !branch.data) content = <p role="alert">CSE test catalogue is unavailable. No semester has been created.</p>;
         else {
           const rows = await client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",branch.data.id).eq("semester",semester).eq("is_active",true).order("selection_slot").order("id");
-          const plan = rows.error ? null : groupCourses(rows.data as unknown as Course[]);
+          const plan = rows.error ? null : groupCourses(rows.data);
           content = <section className="space-y-4">
             <h2 className="text-xl font-semibold">Academic setup</h2>
             <p>{branch.data.name} — KTU 2024 candidate catalogue</p>
