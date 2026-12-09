@@ -1,0 +1,28 @@
+name: Foundation v2 isolated SQL
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['database/foundation-v2/**', '.github/workflows/foundation-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test clean schema with synthetic Auth fixture
+        run: |
+          set -eu
+          docker run -d --name foundation-v2-db --network none -e POSTGRES_PASSWORD=synthetic -e POSTGRES_DB=foundation_test postgres:16
+          trap 'docker rm -f foundation-v2-db' EXIT
+          for attempt in $(seq 1 60); do
+            if docker exec foundation-v2-db pg_isready -U postgres -d foundation_test; then break; fi
+            sleep 1
+          done
+          for file in auth-fixture.sql bootstrap.sql tests.sql; do
+            docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
+          done
