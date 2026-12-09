@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { createServerCookieMethods } from "@/lib/supabase/cookies";
-import { previewConfig, previewPath } from "./config";
+import { previewConfig, previewCookieOptions } from "./config";
 
 export async function previewClient(mutable = false) {
   const config = previewConfig(process.env);
@@ -11,7 +11,7 @@ export async function previewClient(mutable = false) {
   const store = await cookies();
   return createServerClient(config.url, config.key, {
     auth: { flowType: "pkce" },
-    cookieOptions: { name: "acadyra-foundation-preview", path: previewPath, httpOnly: true, sameSite: "lax", secure: false },
+    cookieOptions: previewCookieOptions,
     cookies: createServerCookieMethods(store, mutable ? "mutable" : "read-only"),
   });
 }
