@@ -12,6 +12,11 @@ INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,s
 ('50000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000002','rotational','science','science','synthetic',true),
 ('50000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000003','rotational','science','science','synthetic',true),
 ('50000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000001','fixed',NULL,NULL,'synthetic',true);
+-- Synthetic linked choice: TEST-B requires the fixed subject in semester 1.
+UPDATE public.curriculum SET required_companion_ids=ARRAY['50000000-0000-0000-0000-000000000001'::uuid] WHERE id='50000000-0000-0000-0000-000000000002';
+INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,selection_slot,rotation_key,source_reference,is_active) VALUES
+('50000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000002','rotational','science','science','synthetic',true),
+('50000000-0000-0000-0000-000000000006','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000003','rotational','science','science','synthetic',true);
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='foundation_writer' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole)) THEN RAISE EXCEPTION 'unsafe writer role'; END IF;
  IF pg_has_role('authenticated','foundation_writer','MEMBER') OR has_function_privilege('anon','public.foundation_mutate(text,jsonb)','EXECUTE') OR has_function_privilege('anon','foundation_private.mutate(text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'unsafe function grants'; END IF;
@@ -27,6 +32,7 @@ BEGIN
  RAISE EXCEPTION 'test failure: missing choice accepted' USING ERRCODE='ZX001';
  EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
  sem:=(public.foundation_mutate('start_semester',base)->>'semester_id')::uuid;
+ IF NOT EXISTS(SELECT 1 FROM public.foundation_rotation_suggestions('20000000-0000-0000-0000-000000000001',2::smallint) WHERE subject_code='TEST-C' AND suggested) THEN RAISE EXCEPTION 'complementary choice suggestion missing'; END IF;
  IF (SELECT count(*) FROM public.student_subjects WHERE student_semester_id=sem)<>2 THEN RAISE EXCEPTION 'fixed/selected allocation failed'; END IF;
  SELECT id INTO sub FROM public.student_subjects WHERE student_semester_id=sem AND code='TEST-B';
  args:=jsonb_build_object('semester_id',sem,'subject_id',sub);
@@ -91,7 +97,7 @@ BEGIN
  RAISE EXCEPTION 'test failure: cross-owner mutation accepted' USING ERRCODE='ZX001';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
- nextsem:=(public.foundation_mutate('start_semester',base||jsonb_build_object('semester',2,'choices','[]'::jsonb,'archive_semester_id',sem))->>'semester_id')::uuid;
+ nextsem:=(public.foundation_mutate('start_semester',base||jsonb_build_object('semester',2,'choices',jsonb_build_array('50000000-0000-0000-0000-000000000005'),'archive_semester_id',sem))->>'semester_id')::uuid;
  IF nextsem=sem OR (SELECT status FROM public.student_semesters WHERE id=sem)<>'archived' THEN RAISE EXCEPTION 'rollover failed'; END IF;
  BEGIN
  PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb));
