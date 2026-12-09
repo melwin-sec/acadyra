@@ -160,16 +160,14 @@ describe("updateSupabaseSession", () => {
     } finally { warn.mockRestore(); }
   });
 
-  it("keeps protected pages behind login when the client cannot initialize", async () => {
+  it("returns a safe unavailable response when the native runtime is unconfigured", async () => {
     createServerClientMock.mockImplementation(() => { throw new TypeError("private invalid URL"); });
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    try {
-      const response = await routeProxy(new NextRequest("https://acadyra.test/app/attendance"));
-      expect(response.status).toBe(307);
-      expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
-      expect(response.cookies.getAll()).toEqual([]);
-      expect(JSON.stringify(warn.mock.calls)).not.toContain("private invalid URL");
-    } finally { warn.mockRestore(); }
+    const response = await routeProxy(new NextRequest("https://acadyra.test/app/attendance"));
+    expect(response.status).toBe(503);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.cookies.getAll()).toEqual([]);
+    expect(await response.text()).toContain("temporarily unavailable");
+    expect(createServerClientMock).not.toHaveBeenCalled();
   });
 
   it("persists refreshed cookies and cache headers on the proxy response", async () => {
