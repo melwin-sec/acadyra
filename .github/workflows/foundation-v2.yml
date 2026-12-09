@@ -64,6 +64,10 @@ jobs:
           for file in bootstrap.sql tests.sql operations.sql operations-tests.sql; do
             docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
           done
+          sb status -o env > "$RUNNER_TEMP/foundation-native.env"
+          chmod 600 "$RUNNER_TEMP/foundation-native.env"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/native-auth-smoke.py" "$RUNNER_TEMP/foundation-native.env"
+          rm -f "$RUNNER_TEMP/foundation-native.env"
           sb gen types typescript --local --schema public > "$RUNNER_TEMP/foundation-database.types.ts"
           test -s "$RUNNER_TEMP/foundation-database.types.ts"
           grep -q 'foundation_mutate' "$RUNNER_TEMP/foundation-database.types.ts"
