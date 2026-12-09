@@ -125,6 +125,28 @@ BEGIN
  PERFORM public.foundation_mutate('correct_attendance',args||jsonb_build_object('attendance_id',a,'status','absent','reason','synthetic correction'));
  IF (SELECT units FROM public.attendance WHERE id=a) IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'historical units changed'; END IF;
  IF (SELECT count(*) FROM public.attendance_changes)<>3 THEN RAISE EXCEPTION 'missing correction history'; END IF;
+ -- FR-10: future records and baselines overlapping existing rows are rejected.
+ BEGIN
+ PERFORM public.foundation_mutate('mark_attendance',batch||jsonb_build_object('date',((statement_timestamp() AT TIME ZONE 'Asia/Kolkata')::date+1)));
+ RAISE EXCEPTION 'future attendance accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM<>'Invalid attendance date' THEN RAISE; END IF; END;
+ BEGIN
+ PERFORM public.foundation_mutate('save_baseline',args||'{"cutoff_date":"2026-01-02","total":9,"attended":6,"reason":"overlap"}'::jsonb);
+ RAISE EXCEPTION 'overlapping baseline accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM<>'Baseline overlaps attendance' THEN RAISE; END IF; END;
+ -- A mixed-source batch: per-session custom lab and cancelled regular class.
+ item:=jsonb_build_object('subject_id',custom,'start_period',5,'end_period',7,'status','present','source','manual','request_key','60000000-0000-0000-0000-000000000003');
+ batch:=jsonb_build_object('semester_id',sem,'date','2026-01-05','entries',jsonb_build_array(item,jsonb_build_object('subject_id',sub,'start_period',2,'end_period',4,'status','cancelled','source','timetable','request_key','60000000-0000-0000-0000-000000000004')));
+ response:=public.foundation_mutate('mark_attendance',batch);
+ IF (SELECT units FROM public.attendance WHERE id=(response->'attendance_ids'->>0)::uuid) IS DISTINCT FROM 1 OR (SELECT units FROM public.attendance WHERE id=(response->'attendance_ids'->>1)::uuid) IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'session or cancelled units incorrect'; END IF;
+ IF public.foundation_mutate('mark_attendance',batch) IS DISTINCT FROM response THEN RAISE EXCEPTION 'mixed batch replay not idempotent'; END IF;
+ BEGIN
+ PERFORM public.foundation_mutate('mark_attendance',batch||jsonb_build_object('entries',jsonb_build_array(item||'{"status":"absent"}'::jsonb)));
+ RAISE EXCEPTION 'changed request replay accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM<>'Request key conflict' THEN RAISE; END IF; END;
+ PERFORM public.foundation_mutate('void_attendance',jsonb_build_object('semester_id',sem,'subject_id',custom,'attendance_id',(response->'attendance_ids'->>0),'reason','synthetic void'));
+ IF NOT EXISTS(SELECT 1 FROM public.attendance WHERE id=(response->'attendance_ids'->>0)::uuid AND voided_at IS NOT NULL AND units=1) OR NOT EXISTS(SELECT 1 FROM public.attendance_changes WHERE attendance_id=(response->'attendance_ids'->>0)::uuid AND change_type='invalidation') THEN RAISE EXCEPTION 'void or audit missing'; END IF;
+
  BEGIN
  PERFORM public.foundation_mutate('replace_choice',args||'{"curriculum_id":"50000000-0000-0000-0000-000000000003"}'::jsonb);
  RAISE EXCEPTION 'test failure: unconfirmed replacement accepted' USING ERRCODE='ZX001';

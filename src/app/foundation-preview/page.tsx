@@ -79,6 +79,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
           {subjects.error ? <p role="alert">Unable to load your subjects.</p> : <ul className="space-y-2">{subjects.data?.map(s => <li key={s.id}>{s.name} {s.code && <small>({s.code})</small>}</li>)}</ul>}
           <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/subjects"}>Manage subjects</Link>
           <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/timetable"}>Manage timetable</Link>
+          <Link className="inline-block rounded-lg border border-current/40 px-4 py-2 font-medium" href={previewPath+"/attendance"}>Manage attendance</Link>
           <p className="text-sm">The existing attendance dashboard is not connected to this database.</p>
         </section>;
       } else {
