@@ -34,11 +34,11 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 -- The update trigger is installed by operations.sql; test it as the profile owner.
 UPDATE public.profiles SET full_name='Synthetic A updated' WHERE id='10000000-0000-0000-0000-000000000001';
-DO $ BEGIN
+DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id='10000000-0000-0000-0000-000000000001' AND updated_at>created_at) THEN
   RAISE EXCEPTION 'updated_at trigger did not advance profile timestamp';
  END IF;
-END $;
+END $$;
 DO $$ BEGIN
  BEGIN
   PERFORM public.foundation_mutate('start_semester',jsonb_build_object('branch_id','20000000-0000-0000-0000-000000000001','semester',3,'choices','[]'::jsonb));
