@@ -61,6 +61,7 @@ jobs:
           sb gen types --help >/dev/null
           sb stop --help >/dev/null
           sb init
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/configure-native-auth.py" "$PWD"
           # The CLI project is unlinked and has no cloud credentials.
           test ! -e supabase/.temp/project-ref
           trap 'sb stop --no-backup >/dev/null 2>&1 || true' EXIT
@@ -84,6 +85,7 @@ jobs:
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/cse-seed-tests.sql"
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SET foundation.disposable_seed = 'ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cse-test-publish.sql"
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/cse-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/native-auth-lifecycle.py" "$RUNNER_TEMP/foundation-native.env"
           rm -f "$RUNNER_TEMP/foundation-native.env"
           sb gen types typescript --local --schema public > "$RUNNER_TEMP/foundation-database.types.ts"
           test -s "$RUNNER_TEMP/foundation-database.types.ts"
