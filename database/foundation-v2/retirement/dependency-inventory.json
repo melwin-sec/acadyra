@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "scope": "tracked-repository-only",
+  "groups": [
+    {
+      "id": "legacy_database",
+      "action": "Replace runtime dependency only after verified hosted cutover; preserve migrations for restore and evidence.",
+      "paths": [
+        "prisma/schema.prisma",
+        "prisma.config.ts",
+        "src/lib/prisma.ts",
+        "package.json",
+        "package-lock.json"
+      ],
+      "prefixes": [
+        "prisma/migrations/",
+        "prisma/tests/"
+      ]
+    },
+    {
+      "id": "legacy_web_and_api",
+      "action": "Migrate or retire every public/private route with client contract, access and redirect checks; no blind deletion.",
+      "paths": [
+        "src/proxy.ts"
+      ],
+      "prefixes": [
+        "src/app/app/",
+        "src/app/api/v1/",
+        "src/app/auth/",
+        "src/app/login/",
+        "src/app/signup/",
+        "src/app/onboarding/"
+      ]
+    },
+    {
+      "id": "legacy_and_shared_logic",
+      "action": "Review transitive users and preserve shared pure logic; not a deletion list.",
+      "paths": [],
+      "prefixes": [
+        "src/lib/academic/",
+        "src/lib/attendance/",
+        "src/lib/auth/",
+        "src/lib/supabase/"
+      ]
+    },
+    {
+      "id": "legacy_operations",
+      "action": "Preserve backups, prior migration evidence and scripts; disable legacy write tooling only after review.",
+      "paths": [
+        "scripts/production-preflight.mjs",
+        "scripts/production-postflight.mjs",
+        "scripts/backup-connection-check.mjs",
+        "scripts/seed-cse-catalogue.mjs",
+        "scripts/assert-local-migration-database.mjs",
+        "scripts/verify-prisma-readonly.ts",
+        "docs/production-reconciliation.md",
+        "docs/early-access-release.md"
+      ],
+      "prefixes": [
+        "scripts/lib/"
+      ]
+    },
+    {
+      "id": "shared_release_and_environment",
+      "action": "Review both old/new environment contracts, CI and exact immutable deployment pairing; do not remove shared Supabase SDK.",
+      "paths": [
+        ".env.example",
+        "vercel.json",
+        "next.config.ts",
+        ".github/workflows/ci.yml",
+        ".github/workflows/foundation-v2.yml"
+      ],
+      "prefixes": []
+    },
+    {
+      "id": "foundation_candidate",
+      "action": "Preserve candidate functionality; hosted routing/auth remains a separate release gate.",
+      "paths": [],
+      "prefixes": [
+        "src/app/foundation-preview/",
+        "src/lib/foundation-preview/",
+        "database/foundation-v2/"
+      ]
+    }
+  ],
+  "external_review": [
+    "Vercel production, preview and old deployment aliases; environment scope; protected routes; scheduled functions and integrations",
+    "Supabase Auth, sessions, API keys, direct database roles, Data API, Storage, Realtime, functions, hooks, cron, webhooks, extensions, replication, backups and project settings",
+    "GitHub Actions environments, secrets, service accounts, external runners and branch rules",
+    "All third-party writers, clients, mobile/bookmarked URLs, SMTP, DNS, monitoring, backup retention and user support"
+  ]
+}

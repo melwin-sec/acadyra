@@ -1,7 +1,7 @@
 name: Foundation v2 isolated SQL
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, 'feat/fr-*']
     paths: ['database/foundation-v2/**', '.github/workflows/foundation-v2.yml', 'src/app/foundation-preview/**', 'src/lib/foundation-preview/**', 'src/proxy.ts', 'package-lock.json']
   workflow_dispatch:
 permissions:
@@ -14,6 +14,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Validate offline infrastructure preparation
+        run: |
+          set -eu
+          python3 -m unittest discover -s database/foundation-v2/infrastructure -p 'test_*.py' -v
+          python3 database/foundation-v2/infrastructure/check_plan.py database/foundation-v2/infrastructure/target-plan.example.json
+          status=0
+          python3 database/foundation-v2/infrastructure/check_plan.py database/foundation-v2/infrastructure/target-plan.example.json --require-configured || status=$?
+          test "$status" = 2
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          assert json.loads(Path("vercel.json").read_text())["git"]["deploymentEnabled"] == {"**": False, "main": True}
+          print("Main-only Vercel configuration unchanged")
+          PY
+      - name: Validate offline retirement and rollback preparation
+        run: |
+          set -eu
+          python3 -m unittest discover -s database/foundation-v2/retirement -p 'test_*.py' -v
+          python3 database/foundation-v2/retirement/scan_dependencies.py
+          python3 database/foundation-v2/retirement/check_retirement.py database/foundation-v2/retirement/retirement-plan.example.json --as-of 2026-12-09T00:00:00Z
+          status=0
+          python3 database/foundation-v2/retirement/check_retirement.py database/foundation-v2/retirement/retirement-plan.example.json --as-of 2026-12-09T00:00:00Z --require-review-complete || status=$?
+          test "$status" = 2
+          echo 'FR-14A offline evidence and rollback decision tests passed; retirement remains blocked.'
       - name: Test clean schema with synthetic Auth fixture
         run: |
           set -eu
@@ -26,11 +50,16 @@ jobs:
           for file in auth-fixture.sql bootstrap.sql tests.sql writer-role.sql writer-auth-grants.sql operations.sql operations-tests.sql; do
             docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
           done
-          bash database/foundation-v2/concurrency-tests.sh
+          docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/infrastructure/assert-security.sql
           python3 database/foundation-v2/build-cse-seed.py
           python3 database/foundation-v2/build-cse-seed.py --sql > "$RUNNER_TEMP/cse-draft.sql"
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c "SET foundation.disposable_seed = 'ci-only';" -f - < "$RUNNER_TEMP/cse-draft.sql"
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/cse-seed-tests.sql
+          python3 -m unittest discover -s database/foundation-v2/migration-rehearsal -p 'test_*.py' -v
+          python3 database/foundation-v2/migration-rehearsal/check_inventory.py
+          docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c "SET foundation.rehearsal = 'synthetic-ci-only';" -f - < database/foundation-v2/migration-rehearsal/rehearse.sql
+          # Concurrency tests commit their own synthetic rows; run after rollback rehearsal.
+          bash database/foundation-v2/concurrency-tests.sh
 
   native:
     name: Native local Supabase and types
@@ -88,6 +117,7 @@ jobs:
           for file in operations.sql operations-tests.sql native-fixture.sql; do
             docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
           done
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/infrastructure/assert-security.sql"
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
           sb status -o env > "$RUNNER_TEMP/foundation-native.env"
           chmod 600 "$RUNNER_TEMP/foundation-native.env"
