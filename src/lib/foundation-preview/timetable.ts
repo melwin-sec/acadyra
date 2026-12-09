@@ -90,7 +90,9 @@ export function readException(form:FormData) {
   const base={semester_id,date,type,reason:reason.trim()||null};
   if(type==="holiday") return {...base,subject_id:null,start_period:null,end_period:null};
   if(type!=="extra"&&type!=="cancelled") return null;
-  const subject_id=id(form,"subject_id"), start_period=Number(single(form,"start_period")),end_period=Number(single(form,"end_period"));
+  const rawStart=single(form,"start_period"),rawEnd=single(form,"end_period");
+  if (!rawStart||!rawEnd||!/^[1-7]$/.test(rawStart)||!/^[1-7]$/.test(rawEnd)) return null;
+  const subject_id=id(form,"subject_id"), start_period=Number(rawStart),end_period=Number(rawEnd);
   if(!subject_id||!isPeriod(start_period)||!isPeriod(end_period)||end_period<start_period) return null;
   return {...base,subject_id,start_period,end_period};
 }
