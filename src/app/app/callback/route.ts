@@ -1,11 +1,13 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 import { previewConfig, previewPath, hasPreviewSessionCookie } from "@/lib/foundation-preview/config";
 import { readCallback } from "@/lib/foundation-preview/lifecycle";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 
 export async function GET(request: NextRequest) {
+  // Evaluate runtime configuration and PKCE state only for an actual request.
+  await connection();
   const config = previewConfig(process.env);
-  if (!config) return new NextResponse(null,{status:404});
+  if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse(null,{status:404,headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
   const target = (suffix: string) => {
     const response = NextResponse.redirect(config.origin + previewPath + suffix,303);
     response.headers.set("Cache-Control","no-store");
@@ -17,7 +19,7 @@ export async function GET(request: NextRequest) {
   // Don't call getUser before exchanging the code: an absent session may
   // cause the SDK to clear the pending PKCE verifier. Reject existing session
   // cookies without treating them as proof of identity.
-  if (hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name))) return target("?error=signout");
+  if (hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name),config)) return target("?error=signout");
   const client = await previewClient(true);
   const { error } = await client.auth.exchangeCodeForSession(parsed.code);
   if (error || !await verifiedPreviewUser(client)) return target("?error=callback");

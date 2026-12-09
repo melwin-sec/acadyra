@@ -12,7 +12,7 @@ export async function previewClient(mutable = false) {
   const store = await cookies();
   return createServerClient<Database>(config.url, config.key, {
     auth: { flowType: "pkce" },
-    cookieOptions: previewCookieOptions,
+    cookieOptions: previewCookieOptions(config),
     cookies: createServerCookieMethods(store, mutable ? "mutable" : "read-only"),
   });
 }

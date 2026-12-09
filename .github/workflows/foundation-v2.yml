@@ -53,10 +53,17 @@ jobs:
           set -eu
           docker run -d --name foundation-v2-db --network none -e POSTGRES_PASSWORD=synthetic -e POSTGRES_DB=foundation_test postgres:16
           trap 'docker rm -f foundation-v2-db' EXIT
+          # The image's temporary init server listens on a Unix socket only.
+          # Wait for the final TCP listener and an authenticated query, not initdb.
+          ready=0
           for attempt in $(seq 1 60); do
-            if docker exec foundation-v2-db pg_isready -U postgres -d foundation_test; then break; fi
+            if docker exec -e PGPASSWORD=synthetic foundation-v2-db psql -X -qAt -h 127.0.0.1 -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c 'SELECT 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
             sleep 1
           done
+          if [ "$ready" != 1 ]; then echo 'Disposable PostgreSQL did not become ready' >&2; exit 1; fi
           for file in auth-fixture.sql bootstrap.sql tests.sql writer-role.sql writer-auth-grants.sql operations.sql operations-tests.sql; do
             docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
           done
@@ -96,6 +103,10 @@ jobs:
         run: |
           npm ci --strict-peer-deps
           npm run db:generate
+      - name: Build canonical native application
+        run: |
+          unset DATABASE_URL MIGRATION_DATABASE_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY NEXT_PUBLIC_SITE_URL
+          npx --no-install next build
       - name: Install pinned browser test runner
         run: |
           python3 -m venv "$RUNNER_TEMP/foundation-browser"

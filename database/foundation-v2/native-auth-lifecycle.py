@@ -23,7 +23,7 @@ for line in open(sys.argv[1], encoding="utf-8"):
 api = settings["API_URL"].rstrip("/")
 assert api in {"http://127.0.0.1:54321","http://localhost:54321"}
 anon = settings["ANON_KEY"]
-origin = "http://localhost:3000/foundation-preview/callback"
+origin = "http://localhost:3000/app/callback"
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         return None
@@ -64,7 +64,7 @@ def email_code(email, intent, link_type):
             if parsed.path == "/auth/v1/verify" and params.get("type") == [link_type]:
                 _,location = request(link,expected=(302,303))
                 target = urllib.parse.urlparse(location or "")
-                assert target.scheme == "http" and target.netloc == "localhost:3000" and target.path == "/foundation-preview/callback"
+                assert target.scheme == "http" and target.netloc == "localhost:3000" and target.path == "/app/callback"
                 values = urllib.parse.parse_qs(target.query)
                 assert values.get("intent") == [intent] and len(values.get("code",[])) == 1
                 return values["code"][0]
