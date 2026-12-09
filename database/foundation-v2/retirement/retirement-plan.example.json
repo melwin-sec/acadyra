@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "mode": "review-only",
+  "legacy_project_ref": "yydcpkktnfeknzdvzurs",
+  "candidate_project_ref": null,
+  "legacy_deployment": null,
+  "candidate_deployment": null,
+  "cutover_at": null,
+  "last_material_incident_at": null,
+  "retention_days": null,
+  "open_incidents": null,
+  "unreconciled_records": null,
+  "active_legacy_writers": null,
+  "evidence": {
+    "backup_restore_verified": null,
+    "hosted_staging_verified": null,
+    "catalogue_and_mapping_approved": null,
+    "rollback_drill_verified": null,
+    "cutover_approved": null,
+    "final_delta_reconciled": null,
+    "live_acceptance_verified": null,
+    "legacy_writers_isolated": null,
+    "post_cutover_changes_reconciled": null,
+    "stable_monitoring_verified": null,
+    "dependency_review_complete": null,
+    "retention_policy_approved": null,
+    "retirement_review_approved": null
+  }
+}
