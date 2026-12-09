@@ -16,11 +16,17 @@ CREATE TABLE public.profiles (
 );
 CREATE TABLE public.branches (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code text NOT NULL UNIQUE, name text NOT NULL,
- is_active boolean NOT NULL DEFAULT false
+ is_active boolean NOT NULL DEFAULT false,
+ catalogue_status text NOT NULL DEFAULT 'unverified' CHECK(catalogue_status IN ('unverified','draft','verified')),
+ source_file text,
+ source_sha256 text CHECK(source_sha256 IS NULL OR source_sha256 ~ '^[0-9a-f]{64}$'),
+ source_verification text NOT NULL DEFAULT 'unverified' CHECK(source_verification IN ('unverified','missing','hash_matched')),
+ catalogue_metadata jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(catalogue_metadata)='object'),
+ CHECK(NOT is_active OR (catalogue_status='verified' AND source_verification='hash_matched' AND source_file IS NOT NULL AND source_sha256 IS NOT NULL))
 );
 CREATE TABLE public.subjects (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code text NOT NULL UNIQUE, name text NOT NULL,
- short_name text, type text NOT NULL CHECK(type IN ('theory','practical','combined')),
+ short_name text, type text NOT NULL CHECK(type IN ('theory','practical','combined','unverified')),
  is_active boolean NOT NULL DEFAULT false
 );
 CREATE TABLE public.curriculum (
@@ -30,7 +36,17 @@ CREATE TABLE public.curriculum (
  selection_slot text, rotation_key text, source_reference text NOT NULL,
  minimum_selections smallint NOT NULL DEFAULT 1, maximum_selections smallint NOT NULL DEFAULT 1,
  is_active boolean NOT NULL DEFAULT false,
+ credits numeric(4,1) CHECK(credits IS NULL OR credits>=0),
+ credit_value_kind text NOT NULL DEFAULT 'unavailable' CHECK(credit_value_kind IN ('fixed','conditional','variable','unavailable')),
+ weekly_hours numeric(4,1) CHECK(weekly_hours IS NULL OR weekly_hours>=0),
+ source_course_kind text,
+ attendance_mode text CHECK(attendance_mode IS NULL OR attendance_mode IN ('scheduled','completion_only','not_default_for_cse','confirm_delivery')),
+ source_page smallint CHECK(source_page IS NULL OR source_page BETWEEN 1 AND 12),
+ source_status text NOT NULL DEFAULT 'unverified' CHECK(source_status IN ('unverified','extracted_pending_revision_check','conflict_review_required','transcription_conflict_resolved_source_text','source_verified')),
+ auto_enroll_candidate boolean NOT NULL DEFAULT false,
+ source_metadata jsonb NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(source_metadata)='object'),
  CHECK(minimum_selections>=0 AND maximum_selections>=minimum_selections AND maximum_selections>=1),
+ CHECK(credit_value_kind='unavailable' OR credits IS NOT NULL),
  CHECK((allocation_type='fixed' AND selection_slot IS NULL AND rotation_key IS NULL AND minimum_selections=1 AND maximum_selections=1)
  OR (allocation_type='rotational' AND selection_slot IS NOT NULL AND rotation_key IS NOT NULL)
  OR (allocation_type='elective' AND selection_slot IS NOT NULL AND rotation_key IS NULL)),
@@ -52,7 +68,7 @@ CREATE TABLE public.student_subjects (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), student_semester_id uuid NOT NULL, user_id uuid NOT NULL,
  branch_id uuid NOT NULL, semester smallint NOT NULL, curriculum_id uuid,
  name text NOT NULL CHECK(length(trim(name))>0), code text, short_name text,
- type text NOT NULL CHECK(type IN ('theory','practical','combined')),
+ type text NOT NULL CHECK(type IN ('theory','practical','combined','unverified')),
  source text NOT NULL CHECK(source IN ('official','custom')),
  attendance_target numeric(5,2) NOT NULL DEFAULT 75 CHECK(attendance_target BETWEEN 75 AND 100),
  counting_mode text NOT NULL DEFAULT 'per_period' CHECK(counting_mode IN ('per_period','per_session')),

@@ -13,6 +13,19 @@ REVOKE ALL ON SCHEMA foundation_private FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA foundation_private TO authenticated, foundation_writer;
 GRANT CREATE ON SCHEMA foundation_private TO foundation_writer;
 GRANT USAGE ON SCHEMA public TO foundation_writer;
+CREATE FUNCTION foundation_private.set_updated_at()
+RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
+BEGIN
+ NEW.updated_at := pg_catalog.clock_timestamp();
+ RETURN NEW;
+END
+$$;
+REVOKE ALL ON FUNCTION foundation_private.set_updated_at() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER profiles_set_updated_at BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION foundation_private.set_updated_at();
+CREATE TRIGGER timetable_set_updated_at BEFORE UPDATE ON public.timetable FOR EACH ROW EXECUTE FUNCTION foundation_private.set_updated_at();
+CREATE TRIGGER timetable_exceptions_set_updated_at BEFORE UPDATE ON public.timetable_exceptions FOR EACH ROW EXECUTE FUNCTION foundation_private.set_updated_at();
+CREATE TRIGGER attendance_set_updated_at BEFORE UPDATE ON public.attendance FOR EACH ROW EXECUTE FUNCTION foundation_private.set_updated_at();
+CREATE TRIGGER attendance_baselines_set_updated_at BEFORE UPDATE ON public.attendance_baselines FOR EACH ROW EXECUTE FUNCTION foundation_private.set_updated_at();
 GRANT SELECT ON public.profiles, public.branches, public.subjects, public.curriculum TO foundation_writer;
 CREATE POLICY writer_profile_read ON public.profiles FOR SELECT TO foundation_writer USING(id=(select auth.uid()));
 CREATE POLICY writer_catalogue_read ON public.branches FOR SELECT TO foundation_writer USING(is_active);
@@ -66,7 +79,15 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(u::text, 52705));
  IF p_action='start_semester' THEN
   v_branch := (p_args->>'branch_id')::uuid; v_sem := (p_args->>'semester')::smallint;
-  IF v_sem IS NULL OR v_sem NOT BETWEEN 1 AND 8 OR NOT EXISTS(SELECT 1 FROM public.branches WHERE id=v_branch AND is_active) THEN RAISE EXCEPTION 'Invalid branch or semester'; END IF;
+  IF v_sem IS NULL OR v_sem NOT BETWEEN 1 AND 8 OR NOT EXISTS(SELECT 1 FROM public.branches WHERE id=v_branch AND is_active AND catalogue_status='verified' AND source_verification='hash_matched') THEN RAISE EXCEPTION 'Invalid branch or semester'; END IF;
+  IF EXISTS(
+   SELECT 1 FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
+   WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active AND t.type='unverified'
+  ) THEN RAISE EXCEPTION 'Catalogue subject type is unverified'; END IF;
+  IF EXISTS(
+   SELECT 1 FROM public.curriculum c
+   WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND c.source_status<>'source_verified'
+  ) THEN RAISE EXCEPTION 'Catalogue source row is not verified'; END IF;
   IF jsonb_typeof(p_args->'choices') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Explicit choices array required'; END IF;
   SELECT coalesce(array_agg(x::uuid),ARRAY[]::uuid[]) INTO v_choices FROM jsonb_array_elements_text(p_args->'choices') AS x;
   IF cardinality(v_choices)<>(SELECT count(DISTINCT x) FROM unnest(v_choices) x) THEN RAISE EXCEPTION 'Duplicate choices'; END IF;

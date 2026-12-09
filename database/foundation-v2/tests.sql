@@ -7,7 +7,14 @@ DO $$ BEGIN
 END $$;
 INSERT INTO auth.users(id) VALUES ('10000000-0000-0000-0000-000000000001'),('10000000-0000-0000-0000-000000000002');
 INSERT INTO public.profiles(id,full_name) VALUES ('10000000-0000-0000-0000-000000000001','Synthetic A'),('10000000-0000-0000-0000-000000000002','Synthetic B');
-INSERT INTO public.branches(id,code,name,is_active) VALUES ('20000000-0000-0000-0000-000000000001','TEST','Synthetic branch',true);
+INSERT INTO public.branches(id,code,name,is_active,catalogue_status,source_file,source_sha256,source_verification) VALUES ('20000000-0000-0000-0000-000000000001','TEST','Synthetic branch',true,'verified','synthetic-fixture',repeat('0',64),'hash_matched');
+INSERT INTO public.branches(id,code,name) VALUES ('20000000-0000-0000-0000-000000000002','DRAFT','Unverified branch');
+DO $$ BEGIN
+ BEGIN
+  UPDATE public.branches SET is_active=true WHERE code='DRAFT';
+  RAISE EXCEPTION 'test failure: unverified branch activated' USING ERRCODE='ZX001';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+END $$;
 INSERT INTO public.student_semesters(id,user_id,branch_id,semester) VALUES ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',1),('30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001',1);
 INSERT INTO public.student_subjects(id,student_semester_id,user_id,branch_id,semester,name,type,source) VALUES ('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',1,'Synthetic lab','practical','custom');
 INSERT INTO public.timetable(student_semester_id,student_subject_id,user_id,day_of_week,start_period,end_period) VALUES ('30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',7,5,7);
@@ -31,6 +38,7 @@ DO $$ BEGIN
 END $$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+-- Timestamp trigger coverage runs in operations-tests.sql after operations.sql installs it.
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.profiles)<>1 THEN RAISE EXCEPTION 'profile RLS failure'; END IF;
  IF (SELECT count(*) FROM public.student_semesters)<>1 THEN RAISE EXCEPTION 'semester RLS failure'; END IF;

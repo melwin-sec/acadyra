@@ -3,13 +3,15 @@ import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath, previewConfig } from "@/lib/foundation-preview/config";
+import { googleAuthEnabled } from "@/lib/foundation-preview/lifecycle";
 import { groupCourses } from "@/lib/foundation-preview/input";
-import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword } from "./actions";
+import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword, previewGoogleSignIn } from "./actions";
 
 const button = "rounded-lg bg-brand-indigo px-4 py-2 text-white font-medium";
 const field = "w-full rounded-lg border border-current/20 bg-transparent p-2";
 const messages: Record<string, string> = {
   login: "Sign-in failed. Use a confirmed account.",
+  google: "Google sign-in could not be completed. Try again in the same browser.",
   profile: "Enter a name between 2 and 100 characters.",
   selection: "Subject setup could not be completed. Check the selections and try again.",
   retry: "The student workspace is temporarily unavailable. Try again.",
@@ -111,15 +113,20 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     register: "If registration can proceed, you will receive a confirmation email. Open it in this browser.",
     recover: "If the account is eligible, you will receive a recovery email. Open it in this browser.",
     confirmed: "Email confirmed. Continue your academic setup.",
+    google: "Signed in with Google. Continue your academic setup.",
     password: "Password saved. Sign in with your new password.",
   };
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) ? notices[query.notice] : null;
   return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-10">
     <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
-    <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
+    <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "hosted-dev" ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database." : previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
     {message && <p role="alert" className="rounded-lg border border-danger p-3">{message}</p>}
     {notice && <p role="status" className="rounded-lg border border-current/20 p-3">{notice}</p>}
     {content}
+    {!user && query.mode !== "recover" && googleAuthEnabled(previewConfig(process.env), process.env) && <form action={previewGoogleSignIn} className="space-y-2">
+      <button className="w-full rounded-lg border border-current/30 px-4 py-3 font-medium" type="submit">Continue with Google</button>
+      <p className="text-sm text-muted">Use your Google account to register or sign in.</p>
+    </form>}
     {!user && <nav aria-label="Authentication" className="flex flex-wrap gap-4 text-sm">
       <a className="underline" href={previewPath}>Sign in</a>
       <a className="underline" href={previewPath+"?mode=register"}>Register</a>

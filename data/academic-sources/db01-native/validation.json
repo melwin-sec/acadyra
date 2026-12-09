@@ -1,0 +1,52 @@
+{
+  "source_sha256": "3b2873db3c34b60955857bf679e74e1e3a424d5fb50d2715e79674a9d43f8b25",
+  "source_hash_matched": true,
+  "source_pdf_pages": 12,
+  "source_code_page_checks": 132,
+  "source_title_page_checks": 132,
+  "source_rows": 132,
+  "choice_groups": 26,
+  "runtime_mappings": 107,
+  "runtime_unique_subjects": 101,
+  "runtime_allocations": {
+    "fixed": 37,
+    "rotational": 12,
+    "elective": 58
+  },
+  "runtime_subject_types": {
+    "theory": 79,
+    "practical": 11,
+    "combined": 11
+  },
+  "excluded_mappings": 25,
+  "excluded_reasons": {
+    "outbound_open_elective": 15,
+    "mooc": 3,
+    "project_path": 5,
+    "delivery_variant": 2
+  },
+  "by_semester": {
+    "1": 9,
+    "2": 10,
+    "3": 9,
+    "4": 18,
+    "5": 15,
+    "6": 16,
+    "7": 21,
+    "8": 9
+  },
+  "resolved_transcription_conflicts": [
+    "PECST528",
+    "PECST753",
+    "PECST756"
+  ],
+  "unresolved_course_conflicts": [
+    "GAEST305",
+    "GAEST605"
+  ],
+  "unresolved_source_discrepancies": [
+    "PE6 slot: S8 semester table A, elective basket B",
+    "PECST749 credits: elective basket 5, programme-elective requirement 3"
+  ],
+  "publication": "blocked"
+}
