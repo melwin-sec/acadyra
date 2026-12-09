@@ -75,6 +75,7 @@ def compile_sql(data, subjects):
     branch = uid("branch:CSE")
     out = ["-- Inactive candidate only. Execute only in disposable CI.", "BEGIN;", "SET LOCAL standard_conforming_strings=on;",
            """DO $$ BEGIN
+ IF current_setting('foundation.disposable_seed',true) IS DISTINCT FROM 'ci-only' THEN RAISE EXCEPTION 'Explicit disposable CI seed session required'; END IF;
  IF current_database() NOT IN ('foundation_test','postgres') OR to_regprocedure('public.foundation_mutate(text,jsonb)') IS NULL OR (SELECT count(*) FROM pg_tables WHERE schemaname='public')<>11 THEN RAISE EXCEPTION 'Foundation test schema required'; END IF;
  IF EXISTS(SELECT 1 FROM public.branches WHERE code='CSE') THEN RAISE EXCEPTION 'Refusing to replace existing CSE catalogue'; END IF;
 END $$;""",
