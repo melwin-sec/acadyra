@@ -115,6 +115,8 @@ BEGIN
   IF EXISTS(SELECT 1 FROM public.student_subjects ss JOIN public.curriculum c ON c.id=ss.curriculum_id CROSS JOIN LATERAL unnest(c.required_companion_ids) AS req(required_id) WHERE ss.student_semester_id=s.id AND ss.status='active' AND NOT EXISTS(SELECT 1 FROM public.student_subjects companion WHERE companion.student_semester_id=s.id AND companion.status='active' AND companion.curriculum_id=req.required_id)) THEN RAISE EXCEPTION 'Required companion subject missing'; END IF;
   RETURN jsonb_build_object('subject_id',v_id,'archived_subject_id',sub.id);
  ELSIF p_action='set_period_timings' THEN
+  -- Preview supplies the observed snapshot; check under the existing user lock.
+  IF p_args ? 'expected_timings' AND p_args->'expected_timings' IS DISTINCT FROM coalesce(s.period_timings,'null'::jsonb) THEN RAISE EXCEPTION 'Period timings changed; reload before saving' USING ERRCODE='40001'; END IF;
   IF p_args->'timings' IS NULL THEN RAISE EXCEPTION 'Timings field required'; END IF;
   IF p_args->'timings'='null'::jsonb THEN
    UPDATE public.student_semesters SET period_timings=NULL WHERE id=s.id AND user_id=u;
@@ -127,6 +129,8 @@ BEGIN
   RETURN jsonb_build_object('semester_id',s.id);
  ELSIF p_action='save_timetable' THEN
   IF jsonb_typeof(p_args->'entries') IS DISTINCT FROM 'array' OR jsonb_array_length(p_args->'entries')>49 THEN RAISE EXCEPTION 'Invalid timetable'; END IF;
+  -- Optional compare-and-swap for interactive editors, within the user lock.
+  IF p_args ? 'expected_ids' AND p_args->'expected_ids' IS DISTINCT FROM (SELECT coalesce(jsonb_agg(id::text ORDER BY id::text),'[]'::jsonb) FROM public.timetable WHERE student_semester_id=s.id AND user_id=u) THEN RAISE EXCEPTION 'Timetable changed; reload before saving' USING ERRCODE='40001'; END IF;
   -- Entire weekly schedule replaced atomically; no attendance changes.
   DELETE FROM public.timetable WHERE student_semester_id=s.id AND user_id=u;
   FOR v_item IN SELECT value FROM jsonb_array_elements(p_args->'entries') LOOP
