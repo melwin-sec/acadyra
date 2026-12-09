@@ -62,6 +62,29 @@ BEGIN
  RAISE EXCEPTION 'test failure: overlap accepted' USING ERRCODE='ZX001';
  EXCEPTION WHEN exclusion_violation THEN NULL; END;
  IF (SELECT count(*) FROM public.timetable WHERE student_semester_id=sem)<>1 THEN RAISE EXCEPTION 'schedule rollback failed'; END IF;
+ -- FR-09: compare-and-swap must reject stale editors, including empty saves.
+ BEGIN
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb,'expected_ids','[]'::jsonb));
+ RAISE EXCEPTION 'stale schedule accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN serialization_failure THEN NULL; END;
+ BEGIN
+ PERFORM public.foundation_mutate('set_period_timings',jsonb_build_object('semester_id',sem,'timings',NULL,'expected_timings',NULL));
+ RAISE EXCEPTION 'stale timings accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN serialization_failure THEN NULL; END;
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'expected_ids',(SELECT jsonb_agg(id::text ORDER BY id::text) FROM public.timetable WHERE student_semester_id=sem),'entries',jsonb_build_array(jsonb_build_object('subject_id',sub,'day',1,'start_period',2,'end_period',4),jsonb_build_object('subject_id',custom,'day',7,'start_period',2,'end_period',4))));
+ IF (SELECT count(*) FROM public.timetable WHERE student_semester_id=sem)<>2 OR NOT EXISTS(SELECT 1 FROM public.timetable WHERE student_semester_id=sem AND day_of_week=7 AND start_period=2 AND end_period=4) THEN RAISE EXCEPTION 'weekend lab not saved'; END IF;
+ -- Future exception cannot be orphaned by a subsequent weekly replacement.
+ PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date',((statement_timestamp() AT TIME ZONE 'Asia/Kolkata')::date+ (7-extract(isodow FROM statement_timestamp() AT TIME ZONE 'Asia/Kolkata')::int)+7),'type','cancelled','subject_id',custom,'start_period',2,'end_period',4));
+ BEGIN
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb,'expected_ids',(SELECT jsonb_agg(id::text ORDER BY id::text) FROM public.timetable WHERE student_semester_id=sem)));
+ RAISE EXCEPTION 'future cancellation orphaned' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Remove or reconcile future%' THEN RAISE; END IF; END;
+ IF (SELECT count(*) FROM public.timetable WHERE student_semester_id=sem)<>2 THEN RAISE EXCEPTION 'future conflict rollback failed'; END IF;
+ PERFORM public.foundation_mutate('delete_exception',jsonb_build_object('semester_id',sem,'exception_id',(SELECT id FROM public.timetable_exceptions WHERE student_semester_id=sem AND type='cancelled')));
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb,'expected_ids',(SELECT jsonb_agg(id::text ORDER BY id::text) FROM public.timetable WHERE student_semester_id=sem)));
+ IF EXISTS(SELECT 1 FROM public.timetable WHERE student_semester_id=sem) OR EXISTS(SELECT 1 FROM public.attendance WHERE student_semester_id=sem) THEN RAISE EXCEPTION 'clearing timetable created data'; END IF;
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries',jsonb_build_array(jsonb_build_object('subject_id',sub,'day',1,'start_period',2,'end_period',4)),'expected_ids','[]'::jsonb));
+
  PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date','2026-01-04','type','holiday'));
  BEGIN
  PERFORM public.foundation_mutate('set_period_timings',jsonb_build_object('semester_id',sem,'timings','{"1":{"start":"09:00","end":"10:00"},"2":{"start":"09:30","end":"11:00"}}'::jsonb));
