@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mode": "fresh-install-review-only",
+  "legacy_disposition": "deleted-by-owner-no-import",
+  "target": {
+    "project_ref": null,
+    "api_origin": null,
+    "app_origin": null
+  },
+  "auth": {
+    "require_email_confirmation": true,
+    "allow_anonymous": false,
+    "allow_wildcard_redirects": false,
+    "custom_smtp_required": true
+  },
+  "data_api": {
+    "exposed_schemas": [
+      "public"
+    ],
+    "private_schema_exposed": false
+  },
+  "deployment": {
+    "production_branch": "main",
+    "automatic_feature_deployments": false
+  },
+  "gates": {
+    "owner_fresh_start_confirmed": false,
+    "empty_target_verified": false,
+    "hosted_installation_verified": false,
+    "hosted_security_verified": false,
+    "catalogue_approved": false,
+    "native_runtime_integrated": false,
+    "hosted_student_journey_passed": false,
+    "launch_approved": false
+  }
+}
