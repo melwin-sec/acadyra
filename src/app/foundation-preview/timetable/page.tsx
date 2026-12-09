@@ -51,7 +51,7 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
   const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
   const exceptionContext=<>{context}<input type="hidden" name="date" value={date}/></>;
   return <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-    <nav aria-label="Foundation navigation" className="flex flex-wrap gap-4 text-sm"><Link className="underline" href={previewPath}>Back to foundation preview</Link><Link className="underline" href={previewPath+"/subjects"+(readonly?"?history="+viewing.id:"")}>Manage subjects</Link></nav>
+    <nav aria-label="Foundation navigation" className="flex flex-wrap gap-4 text-sm"><Link className="underline" href={previewPath}>Back to foundation preview</Link><Link className="underline" href={previewPath+"/subjects"+(readonly?"?history="+viewing.id:"")}>Manage subjects</Link><Link className="underline" href={previewPath+"/attendance"+(readonly?"?history="+viewing.id:"")}>Manage attendance</Link></nav>
     <h1 className="text-2xl font-semibold">My timetable — S{viewing.semester}</h1>
     <p className="text-sm">{readonly?"Archived semester — read only.":"Personal weekly schedule."} Planned classes never create attendance records.</p>
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
