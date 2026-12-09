@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "source_schema_blob": "5562d42603886889440febb390f4ce48863d5e5e",
+  "scope": "synthetic-rehearsal-only",
+  "auth": {
+    "users": "Preserve existing auth.users UUIDs; supported hosted identity transfer, password hashes, providers, sessions and recovery are separate blocked gates.",
+    "identities": "Preserve and verify provider linkage using supported Auth migration; no raw credential export."
+  },
+  "tables": {
+    "academic_terms": {
+      "disposition": "preserve-review",
+      "rule": "Preserve academic term/date evidence."
+    },
+    "attendance_baseline_revisions": {
+      "disposition": "reconcile-legacy",
+      "rule": "Preserve revision history in evidence; reconcile personal audit lineage."
+    },
+    "attendance_baselines": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile against personal baselines; do not duplicate."
+    },
+    "attendance_changes": {
+      "disposition": "partial-review",
+      "rule": "Supported status corrections only with explicit actor and reason; all other kinds remain blocked."
+    },
+    "attendance_corrections": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile audit lineage and actor mapping; no duplicate audit."
+    },
+    "attendance_records": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile against personal records and migration lineage; never import twice."
+    },
+    "audit_logs": {
+      "disposition": "preserve-review",
+      "rule": "Retain protected historical audit evidence; no silent deletion."
+    },
+    "branches": {
+      "disposition": "catalogue-review",
+      "rule": "Explicit branch-code match to approved new catalogue."
+    },
+    "class_sessions": {
+      "disposition": "reconcile-legacy",
+      "rule": "Shared sessions are not personal schedules; verify cancellation semantics."
+    },
+    "colleges": {
+      "disposition": "catalogue-review",
+      "rule": "Resolve verified college information; no inferred profile college."
+    },
+    "course_offerings": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile section and course lineage."
+    },
+    "curricula": {
+      "disposition": "catalogue-review",
+      "rule": "Review source and publication; do not copy status."
+    },
+    "curriculum_choice_groups": {
+      "disposition": "catalogue-review",
+      "rule": "Resolve actual slots, choices and cardinality."
+    },
+    "curriculum_choice_options": {
+      "disposition": "catalogue-review",
+      "rule": "Resolve actual options and eligibility."
+    },
+    "curriculum_subjects": {
+      "disposition": "catalogue-review",
+      "rule": "Resolve actual approved curriculum rows."
+    },
+    "data_sources": {
+      "disposition": "preserve-review",
+      "rule": "Preserve provenance and retention evidence."
+    },
+    "personal_attendance_baselines": {
+      "disposition": "transform",
+      "rule": "Preserve ID, attended/conducted and inclusive cutoff; overlap blocks."
+    },
+    "personal_attendance_records": {
+      "disposition": "transform",
+      "rule": "Preserve ID, date, exact time and effective status; one unit per counted legacy record; period unknown."
+    },
+    "personal_timetable_entries": {
+      "disposition": "review-required",
+      "rule": "Time-based schedule needs reviewed period/timing mapping and cycle selection; not imported by this rehearsal."
+    },
+    "personal_timetable_exceptions": {
+      "disposition": "review-required",
+      "rule": "Resolve semester, subject and periods; no automatic conversion."
+    },
+    "programme_curricula": {
+      "disposition": "catalogue-review",
+      "rule": "Retain source mapping."
+    },
+    "programmes": {
+      "disposition": "catalogue-review",
+      "rule": "Retain provenance; no inferred publication."
+    },
+    "regulations": {
+      "disposition": "catalogue-review",
+      "rule": "Retain scheme provenance; no inferred publication."
+    },
+    "roles": {
+      "disposition": "preserve-review",
+      "rule": "Review non-student roles separately; no privilege elevation."
+    },
+    "student_enrollments": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile ownership, institutional enrollment and historical branch."
+    },
+    "student_profiles": {
+      "disposition": "transform",
+      "rule": "Profile keyed by verified Auth UUID, preserve name and default target; missing or conflicting identity blocks."
+    },
+    "student_semesters": {
+      "disposition": "transform",
+      "rule": "Preserve ID and cycle in evidence; explicit active/archive resolution; no latest-cycle guess."
+    },
+    "student_subjects": {
+      "disposition": "transform",
+      "rule": "Preserve ID/code/name; explicit official curriculum or approved custom mapping, target and future counting preference."
+    },
+    "student_term_registrations": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile cycles and term lineage."
+    },
+    "subject_enrollments": {
+      "disposition": "reconcile-legacy",
+      "rule": "Map old offering lineage to personal subjects; no duplicate attendance."
+    },
+    "subjects": {
+      "disposition": "catalogue-review",
+      "rule": "Review code/name/type and approved target curriculum."
+    },
+    "timetable_entries": {
+      "disposition": "reconcile-legacy",
+      "rule": "Resolve old schedule lineage before any conversion."
+    },
+    "timetable_exceptions": {
+      "disposition": "reconcile-legacy",
+      "rule": "Resolve old exception lineage before conversion."
+    },
+    "timetables": {
+      "disposition": "reconcile-legacy",
+      "rule": "Reconcile legacy shared and personal schedule; no automatic import."
+    },
+    "universities": {
+      "disposition": "catalogue-review",
+      "rule": "Retain provenance; no inferred publication."
+    },
+    "user_roles": {
+      "disposition": "preserve-review",
+      "rule": "Review role assignments separately; no privilege elevation."
+    },
+    "users": {
+      "disposition": "identity-map",
+      "rule": "Resolve application user ID to auth_id; preserve Auth UUID, no email-based joins."
+    },
+    "verification_records": {
+      "disposition": "preserve-review",
+      "rule": "Preserve verification evidence and reconcile references."
+    }
+  }
+}
