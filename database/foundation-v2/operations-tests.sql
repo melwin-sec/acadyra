@@ -37,6 +37,24 @@ BEGIN
  SELECT id INTO sub FROM public.student_subjects WHERE student_semester_id=sem AND code='TEST-B';
  args:=jsonb_build_object('semester_id',sem,'subject_id',sub);
  custom:=(public.foundation_mutate('add_custom_subject',jsonb_build_object('semester_id',sem,'name','Private synthetic subject','type','theory'))->>'subject_id')::uuid;
+ BEGIN
+ PERFORM public.foundation_mutate('add_custom_subject',jsonb_build_object('semester_id',sem,'name',' PRIVATE SYNTHETIC SUBJECT ','type','theory'));
+ RAISE EXCEPTION 'duplicate custom subject accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM<>'Duplicate active subject' THEN RAISE; END IF; END;
+ BEGIN
+ PERFORM public.foundation_mutate('add_custom_subject',jsonb_build_object('semester_id',sem,'name','Another subject','code','test-a','type','theory'));
+ RAISE EXCEPTION 'duplicate official code accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM<>'Duplicate active subject' THEN RAISE; END IF; END;
+ PERFORM public.foundation_mutate('set_subject_preferences',jsonb_build_object('semester_id',sem,'subject_id',custom,'target',82.5,'counting_mode','per_session'));
+ IF NOT EXISTS(SELECT 1 FROM public.student_subjects WHERE id=custom AND attendance_target=82.5 AND counting_mode='per_session') THEN RAISE EXCEPTION 'preferences not persisted'; END IF;
+ BEGIN
+ PERFORM public.foundation_mutate('set_subject_preferences',jsonb_build_object('semester_id',sem,'subject_id',custom,'target',101));
+ RAISE EXCEPTION 'invalid target accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ BEGIN
+ PERFORM public.foundation_mutate('replace_choice',jsonb_build_object('semester_id',sem,'subject_id',(SELECT id FROM public.student_subjects WHERE student_semester_id=sem AND code='TEST-A'),'curriculum_id','50000000-0000-0000-0000-000000000003','confirm_archive',true));
+ RAISE EXCEPTION 'fixed subject replaced' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
  PERFORM public.foundation_mutate('set_period_timings',jsonb_build_object('semester_id',sem,'timings','{"1":{"start":"09:00","end":"10:00"}}'::jsonb));
  PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries',jsonb_build_array(jsonb_build_object('subject_id',sub,'day',1,'start_period',2,'end_period',4))));
  BEGIN
@@ -93,6 +111,10 @@ BEGIN
  PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
  IF EXISTS(SELECT 1 FROM public.attendance) THEN RAISE EXCEPTION 'foreign attendance visible'; END IF;
  BEGIN
+ PERFORM public.foundation_mutate('set_subject_preferences',jsonb_build_object('semester_id',sem,'subject_id',custom,'target',90));
+ RAISE EXCEPTION 'foreign preference mutation accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN
  PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb));
  RAISE EXCEPTION 'test failure: cross-owner mutation accepted' USING ERRCODE='ZX001';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
@@ -104,6 +126,11 @@ BEGIN
  RAISE EXCEPTION 'test failure: archived semester mutation accepted' USING ERRCODE='ZX001';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  IF NOT EXISTS(SELECT 1 FROM public.attendance WHERE id=a) THEN RAISE EXCEPTION 'archive lost attendance'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.attendance_baselines WHERE student_subject_id=sub AND total_classes=6) THEN RAISE EXCEPTION 'archive lost baseline'; END IF;
+ BEGIN
+ PERFORM public.foundation_mutate('set_subject_preferences',jsonb_build_object('semester_id',sem,'subject_id',custom,'target',90));
+ RAISE EXCEPTION 'archived subject mutation accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  IF has_table_privilege(current_user,'public.attendance','INSERT') OR has_table_privilege(current_user,'public.attendance_changes','UPDATE') THEN RAISE EXCEPTION 'direct writes allowed'; END IF;
 END $test$;
 RESET ROLE;
