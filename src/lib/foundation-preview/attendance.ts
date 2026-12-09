@@ -25,7 +25,7 @@ export function parseMarks(v:unknown):MarkEntry[]|null {
 }
 export function readMarks(f:FormData,today=todayIndia()){
  const semester_id=id(f,"semester_id"),date=single(f,"date"),raw=single(f,"entries");
- if(!semester_id||!validDate(date)||date>today||!raw||raw.length>30000)return null;
+ if(!semester_id||!validDate(date)||date>today||!raw||raw.length>30000||single(f,"confirm_marks")!=="yes")return null;
  try{const entries=parseMarks(JSON.parse(raw));return entries?{semester_id,date,entries}:null;}catch{return null;}
 }
 export function readBaseline(f:FormData,today=todayIndia()){
