@@ -1,0 +1,3 @@
+# AUTH-03: verified synthetic invalid-JWT regression fixture, not a credential.
+# Exact immutable historical occurrence only; no file, rule, or commit-wide exclusions.
+f26e2969f43266128ec373decce290b932c73dbd:src/lib/foundation-preview/config.test.ts:generic-api-key:38
