@@ -127,7 +127,8 @@ with tempfile.TemporaryFile() as log:
             pa.set_default_timeout(20000)
             pb.set_default_timeout(20000)
             callback_response = pa.request.get(ORIGIN+PATH+"/callback?intent=confirm&code=invalid",max_redirects=0)
-            assert callback_response.status == 303
+            # Diagnostic metadata only; never print callback URL, headers, body or tokens.
+            assert callback_response.status == 303, f"Invalid PKCE callback returned HTTP {callback_response.status}, expected 303"
             assert callback_response.headers.get("referrer-policy") == "no-referrer", "PKCE callback referrer protection lost"
             pa.goto(ORIGIN+PATH+"/callback?intent=confirm&code=invalid")
             expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("invalid")
