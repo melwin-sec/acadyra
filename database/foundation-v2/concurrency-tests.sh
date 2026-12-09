@@ -5,7 +5,7 @@ p() { docker exec -i foundation-v2-db psql -X -qAt -U postgres -d foundation_tes
 p <<'SQL'
 INSERT INTO auth.users(id) VALUES ('90000000-0000-0000-0000-000000000001');
 INSERT INTO public.profiles(id,full_name) VALUES ('90000000-0000-0000-0000-000000000001','Synthetic concurrent');
-INSERT INTO public.branches(id,code,name,is_active) VALUES ('90000000-0000-0000-0000-000000000002','CONCURRENT','Synthetic concurrent',true);
+INSERT INTO public.branches(id,code,name,is_active,catalogue_status,source_file,source_sha256,source_verification) VALUES ('90000000-0000-0000-0000-000000000002','CONCURRENT','Synthetic concurrent',true,'verified','synthetic-fixture',repeat('0',64),'hash_matched');
 INSERT INTO public.student_semesters(id,user_id,branch_id,semester) VALUES ('90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002',1);
 INSERT INTO public.student_subjects(id,student_semester_id,user_id,branch_id,semester,name,type,source) VALUES ('90000000-0000-0000-0000-000000000004','90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002',1,'Synthetic subject','theory','custom');
 SQL

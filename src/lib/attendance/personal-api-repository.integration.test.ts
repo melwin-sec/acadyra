@@ -18,7 +18,7 @@ describe.skipIf(process.env.ACADYRA_RUN_DISPOSABLE_TESTS !== "1")("personal atte
     const { saveStudentProfile } = await import("@/lib/auth/save-student-profile");
     const { getSemesterSubjectPlan, saveStudentSubjectSelections } = await import("@/lib/academic/subject-selection");
     const { createPersonalAttendanceRepository } = await import("./personal-api-repository");
-    const timetable = await import("@/app/api/v1/timetable/route");
+    const timetable = await import("@/legacy-routes/api/v1/timetable/route");
     const { predictLeave } = await import("./leave-prediction");
     const { localToday } = await import("./attendance-date");
     try {
