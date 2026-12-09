@@ -25,7 +25,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   if (!user) redirect(previewPath);
   const query = await searchParams;
   const semesters = await client.from("student_semesters").select("id,semester,branch_id,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
-  if (semesters.error) return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load your semesters. Try again.</p><Link href={previewPath}>Back to preview</Link></main>;
+  if (semesters.error) return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load your semesters. Try again.</p><Link href={previewPath}>Back to dashboard</Link></main>;
   const active = semesters.data.find(s=>s.status==="active");
   if (!active) redirect(previewPath);
   const archives = semesters.data.filter(s=>s.status==="archived");
@@ -38,7 +38,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
     client.from("student_subjects").select("id,name,code,type,source,status,curriculum_id,attendance_target,counting_mode").eq("user_id",user.id).eq("student_semester_id",viewing.id).order("name"),
     client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",viewing.branch_id).eq("is_active",true).order("id"),
   ]);
-  if (subjects.error || catalogue.error) return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load subject information. Try again.</p><Link href={previewPath}>Back to preview</Link></main>;
+  if (subjects.error || catalogue.error) return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load subject information. Try again.</p><Link href={previewPath}>Back to dashboard</Link></main>;
   const courses = catalogue.data.filter(c=>c.semester===viewing.semester);
   const next = readonly ? null : nextAvailableSemester(active.semester,[...new Set(catalogue.data.map(c=>c.semester))]);
   const plan = next===null ? null : groupCourses(catalogue.data.filter(c=>c.semester===next));
@@ -48,7 +48,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-8">
     <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined}/>
     <h1 className="text-2xl font-semibold">My subjects — S{viewing.semester}</h1>
-    <p className="text-sm">Local candidate catalogue only. {readonly?"Archived semester — read only.":"Manage your active semester."}</p>
+    <p className="text-sm">Published catalogue subjects. {readonly?"Archived semester — read only.":"Manage your active semester."}</p>
     {message && <p role="status">{message}</p>}
     {error && <p role="alert">{error}</p>}
     {archives.length>0 && <nav aria-label="Semester history" className="flex flex-wrap gap-3">

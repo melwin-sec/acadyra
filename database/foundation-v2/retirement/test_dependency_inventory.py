@@ -9,7 +9,7 @@ class InventoryTests(unittest.TestCase):
         inventory=json.loads((HERE/"dependency-inventory.json").read_text())
         self.assertIn("legacy_database",groups_for("src/lib/prisma.ts",inventory["groups"]))
         self.assertIn("legacy_web_and_api",groups_for("src/app/api/v1/attendance/route.ts",inventory["groups"]))
-        self.assertIn("foundation_candidate",groups_for("src/app/foundation-preview/page.tsx",inventory["groups"]))
+        self.assertIn("foundation_candidate",groups_for("src/app/app/page.tsx",inventory["groups"]))
     def test_indicators(self):
         self.assertEqual(set(indicators('import { PrismaClient } from "@prisma/client"; process.env.DATABASE_URL;')),{"prisma_import","legacy_db_variable"})
         self.assertEqual(indicators("public.foundation_mutate()"),[])
