@@ -1,0 +1,87 @@
+\set ON_ERROR_STOP on
+BEGIN;
+INSERT INTO auth.users(id) VALUES ('10000000-0000-0000-0000-000000000001'),('10000000-0000-0000-0000-000000000002');
+INSERT INTO public.profiles(id,full_name) VALUES ('10000000-0000-0000-0000-000000000001','Synthetic A'),('10000000-0000-0000-0000-000000000002','Synthetic B');
+INSERT INTO public.branches(id,code,name,is_active) VALUES ('20000000-0000-0000-0000-000000000001','TEST','Synthetic branch',true);
+INSERT INTO public.subjects(id,code,name,type,is_active) VALUES
+('40000000-0000-0000-0000-000000000001','TEST-A','Synthetic fixed','theory',true),
+('40000000-0000-0000-0000-000000000002','TEST-B','Synthetic choice B','practical',true),
+('40000000-0000-0000-0000-000000000003','TEST-C','Synthetic choice C','practical',true);
+INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,selection_slot,rotation_key,source_reference,is_active) VALUES
+('50000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000001','fixed',NULL,NULL,'synthetic',true),
+('50000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000002','rotational','science','science','synthetic',true),
+('50000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000001',1,'40000000-0000-0000-0000-000000000003','rotational','science','science','synthetic',true),
+('50000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000001','fixed',NULL,NULL,'synthetic',true);
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='foundation_writer' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole)) THEN RAISE EXCEPTION 'unsafe writer role'; END IF;
+ IF pg_has_role('authenticated','foundation_writer','MEMBER') OR has_function_privilege('anon','public.foundation_mutate(text,jsonb)','EXECUTE') OR has_function_privilege('anon','foundation_private.mutate(text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'unsafe function grants'; END IF;
+END $$;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+DO $test$
+DECLARE base jsonb; sem uuid; nextsem uuid; sub uuid; custom uuid; a uuid; response jsonb; batch jsonb; item jsonb; args jsonb;
+BEGIN
+ base:=jsonb_build_object('branch_id','20000000-0000-0000-0000-000000000001','semester',1,'choices',jsonb_build_array('50000000-0000-0000-0000-000000000002'));
+ BEGIN
+ PERFORM public.foundation_mutate('start_semester',base||'{"choices":[]}'::jsonb);
+ RAISE EXCEPTION 'test failure: missing choice accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+ sem:=(public.foundation_mutate('start_semester',base)->>'semester_id')::uuid;
+ IF (SELECT count(*) FROM public.student_subjects WHERE student_semester_id=sem)<>2 THEN RAISE EXCEPTION 'fixed/selected allocation failed'; END IF;
+ SELECT id INTO sub FROM public.student_subjects WHERE student_semester_id=sem AND code='TEST-B';
+ args:=jsonb_build_object('semester_id',sem,'subject_id',sub);
+ custom:=(public.foundation_mutate('add_custom_subject',jsonb_build_object('semester_id',sem,'name','Private synthetic subject','type','theory'))->>'subject_id')::uuid;
+ PERFORM public.foundation_mutate('set_period_timings',jsonb_build_object('semester_id',sem,'timings','{"1":{"start":"09:00","end":"10:00"}}'::jsonb));
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries',jsonb_build_array(jsonb_build_object('subject_id',sub,'day',1,'start_period',2,'end_period',4))));
+ BEGIN
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries',jsonb_build_array(jsonb_build_object('subject_id',sub,'day',1,'start_period',2,'end_period',4),jsonb_build_object('subject_id',custom,'day',1,'start_period',3,'end_period',3))));
+ RAISE EXCEPTION 'test failure: overlap accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN exclusion_violation THEN NULL; END;
+ IF (SELECT count(*) FROM public.timetable WHERE student_semester_id=sem)<>1 THEN RAISE EXCEPTION 'schedule rollback failed'; END IF;
+ PERFORM public.foundation_mutate('add_exception',jsonb_build_object('semester_id',sem,'date','2026-01-04','type','holiday'));
+ PERFORM public.foundation_mutate('save_baseline',args||'{"cutoff_date":"2026-01-01","total":5,"attended":4}'::jsonb);
+ PERFORM public.foundation_mutate('save_baseline',args||'{"cutoff_date":"2026-01-01","total":6,"attended":5,"reason":"synthetic correction"}'::jsonb);
+ item:=jsonb_build_object('subject_id',sub,'start_period',2,'end_period',4,'status','present','request_key','60000000-0000-0000-0000-000000000001');
+ batch:=jsonb_build_object('semester_id',sem,'date','2026-01-02','entries',jsonb_build_array(item));
+ BEGIN
+ PERFORM public.foundation_mutate('mark_attendance',batch||'{"date":"2026-01-01"}'::jsonb);
+ RAISE EXCEPTION 'test failure: cutoff overlap accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+ BEGIN
+ PERFORM public.foundation_mutate('mark_attendance',batch||jsonb_build_object('entries',jsonb_build_array(item,item||'{"request_key":"60000000-0000-0000-0000-000000000002"}'::jsonb)));
+ RAISE EXCEPTION 'test failure: overlapping batch accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN exclusion_violation THEN NULL; END;
+ IF EXISTS(SELECT 1 FROM public.attendance) THEN RAISE EXCEPTION 'batch rollback failed'; END IF;
+ response:=public.foundation_mutate('mark_attendance',batch);
+ a:=(response->'attendance_ids'->>0)::uuid;
+ IF (SELECT units FROM public.attendance WHERE id=a) IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'period units incorrect'; END IF;
+ IF public.foundation_mutate('mark_attendance',batch) IS DISTINCT FROM response OR (SELECT count(*) FROM public.attendance)<>1 THEN RAISE EXCEPTION 'retry duplicated attendance'; END IF;
+ PERFORM public.foundation_mutate('set_subject_preferences',args||'{"counting_mode":"per_session"}'::jsonb);
+ PERFORM public.foundation_mutate('correct_attendance',args||jsonb_build_object('attendance_id',a,'status','cancelled','reason','synthetic cancellation'));
+ PERFORM public.foundation_mutate('correct_attendance',args||jsonb_build_object('attendance_id',a,'status','absent','reason','synthetic correction'));
+ IF (SELECT units FROM public.attendance WHERE id=a) IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'historical units changed'; END IF;
+ IF (SELECT count(*) FROM public.attendance_changes)<>3 THEN RAISE EXCEPTION 'missing correction history'; END IF;
+ BEGIN
+ PERFORM public.foundation_mutate('replace_choice',args||'{"curriculum_id":"50000000-0000-0000-0000-000000000003"}'::jsonb);
+ RAISE EXCEPTION 'test failure: unconfirmed replacement accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END;
+ PERFORM public.foundation_mutate('replace_choice',args||'{"curriculum_id":"50000000-0000-0000-0000-000000000003","confirm_archive":true}'::jsonb);
+ IF (SELECT student_subject_id FROM public.attendance WHERE id=a) IS DISTINCT FROM sub OR (SELECT status FROM public.student_subjects WHERE id=sub)<>'archived' THEN RAISE EXCEPTION 'choice history lost'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+ IF EXISTS(SELECT 1 FROM public.attendance) THEN RAISE EXCEPTION 'foreign attendance visible'; END IF;
+ BEGIN
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb));
+ RAISE EXCEPTION 'test failure: cross-owner mutation accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+ nextsem:=(public.foundation_mutate('start_semester',base||jsonb_build_object('semester',2,'choices','[]'::jsonb,'archive_semester_id',sem))->>'semester_id')::uuid;
+ IF nextsem=sem OR (SELECT status FROM public.student_semesters WHERE id=sem)<>'archived' THEN RAISE EXCEPTION 'rollover failed'; END IF;
+ BEGIN
+ PERFORM public.foundation_mutate('save_timetable',jsonb_build_object('semester_id',sem,'entries','[]'::jsonb));
+ RAISE EXCEPTION 'test failure: archived semester mutation accepted' USING ERRCODE='ZX001';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ IF NOT EXISTS(SELECT 1 FROM public.attendance WHERE id=a) THEN RAISE EXCEPTION 'archive lost attendance'; END IF;
+ IF has_table_privilege(current_user,'public.attendance','INSERT') OR has_table_privilege(current_user,'public.attendance_changes','UPDATE') THEN RAISE EXCEPTION 'direct writes allowed'; END IF;
+END $test$;
+RESET ROLE;
+ROLLBACK;
