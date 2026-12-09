@@ -38,12 +38,7 @@ DO $$ BEGIN
 END $$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
-UPDATE public.profiles SET full_name='Synthetic A updated' WHERE id='10000000-0000-0000-0000-000000000001';
-DO $$ BEGIN
- IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id='10000000-0000-0000-0000-000000000001' AND updated_at>created_at) THEN
-  RAISE EXCEPTION 'updated_at trigger did not advance profile timestamp';
- END IF;
-END $$;
+-- Timestamp trigger coverage runs in operations-tests.sql after operations.sql installs it.
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.profiles)<>1 THEN RAISE EXCEPTION 'profile RLS failure'; END IF;
  IF (SELECT count(*) FROM public.student_semesters)<>1 THEN RAISE EXCEPTION 'semester RLS failure'; END IF;
