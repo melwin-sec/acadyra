@@ -91,7 +91,9 @@ BEGIN
  SELECT * INTO s FROM public.student_semesters WHERE id=(p_args->>'semester_id')::uuid AND user_id=u AND status='active';
  IF NOT FOUND THEN RAISE EXCEPTION 'Active semester not found' USING ERRCODE='42501'; END IF;
  IF p_action='add_custom_subject' THEN
-  IF length(trim(coalesce(p_args->>'name','')))=0 THEN RAISE EXCEPTION 'Subject name required'; END IF;
+  IF length(trim(coalesce(p_args->>'name',''))) NOT BETWEEN 1 AND 100 OR length(trim(coalesce(p_args->>'code','')))>30 THEN RAISE EXCEPTION 'Invalid custom subject name or code'; END IF;
+  -- Student-level transaction lock makes repeat submissions fail closed.
+  IF EXISTS(SELECT 1 FROM public.student_subjects ss WHERE ss.student_semester_id=s.id AND ss.status='active' AND (lower(trim(ss.name))=lower(trim(p_args->>'name')) OR (nullif(trim(p_args->>'code'),'') IS NOT NULL AND lower(trim(ss.code))=lower(trim(p_args->>'code'))))) THEN RAISE EXCEPTION 'Duplicate active subject'; END IF;
   SELECT default_attendance_target INTO v_target FROM public.profiles WHERE id=u;
   INSERT INTO public.student_subjects(student_semester_id,user_id,branch_id,semester,name,code,type,source,attendance_target)
    VALUES(s.id,u,s.branch_id,s.semester,trim(p_args->>'name'),nullif(trim(p_args->>'code'),''),p_args->>'type','custom',v_target) RETURNING id INTO v_id;
