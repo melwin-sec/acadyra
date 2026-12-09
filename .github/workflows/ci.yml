@@ -2,7 +2,7 @@ name: ACADYRA CI
 
 on:
   pull_request:
-    branches: [develop, main, 'feat/fr-*']
+    branches: [develop, main, 'feat/fr-*', 'feat/db*']
   push:
     branches: [develop, main]
   workflow_dispatch:
