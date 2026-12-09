@@ -81,7 +81,8 @@ auth("token?grant_type=password",{"email":email,"password":old},expected=(400,40
 code = email_code(email,"confirm","signup")
 session = auth("token?grant_type=pkce",{"auth_code":code,"code_verifier":verifier})
 assert session["user"]["email_confirmed_at"] and session["user"]["email"] == email
-auth("token?grant_type=pkce",{"auth_code":code,"code_verifier":verifier},expected=(400,401,403,422))
+replay = auth("token?grant_type=pkce",{"auth_code":code,"code_verifier":verifier},expected=(404,))
+assert replay.get("error_code") == "flow_state_not_found" and not replay.get("access_token"), "Unexpected replay rejection"
 uid = session["user"]["id"]
 refreshed = auth("token?grant_type=refresh_token",{"refresh_token":session["refresh_token"]})
 assert refreshed["user"]["id"] == uid
