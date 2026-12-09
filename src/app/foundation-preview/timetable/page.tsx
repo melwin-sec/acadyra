@@ -1,3 +1,4 @@
+import {WorkspaceNav} from "../workspace-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -24,19 +25,19 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
   const q=await searchParams;
   const date=validDate(q.date)?q.date:todayIndia();
   const semesters=await client.from("student_semesters").select("id,semester,status,period_timings,start_date,end_date,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
-  if(semesters.error)return <main className="p-6"><p role="alert">Unable to load your semesters.</p><Link href={previewPath}>Back to preview</Link></main>;
+  if(semesters.error)return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load your semesters.</p><Link href={previewPath}>Back to preview</Link></main>;
   const active=semesters.data.find(s=>s.status==="active");
   if(!active)redirect(previewPath);
   const archives=semesters.data.filter(s=>s.status==="archived");
   const viewing=q.history?archives.find(s=>s.id===q.history):active;
-  if(!viewing)return <main className="p-6"><p role="alert">Archived semester unavailable.</p><Link href={path}>Back to timetable</Link></main>;
+  if(!viewing)return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Archived semester unavailable.</p><Link href={path}>Back to timetable</Link></main>;
   const readonly=viewing.status==="archived";
   const [subjects,week,exceptions]=await Promise.all([
     client.from("student_subjects").select("id,name,code,status").eq("user_id",user.id).eq("student_semester_id",viewing.id).order("name"),
     client.from("timetable").select("id,student_subject_id,day_of_week,start_period,end_period").eq("user_id",user.id).eq("student_semester_id",viewing.id).order("day_of_week").order("start_period"),
     client.from("timetable_exceptions").select("id,type,student_subject_id,start_period,end_period,reason").eq("user_id",user.id).eq("student_semester_id",viewing.id).eq("exception_date",date).order("start_period"),
   ]);
-  if(subjects.error||week.error||exceptions.error)return <main className="p-6"><p role="alert">Unable to load your schedule. Reload before making changes.</p><Link href={previewPath}>Back to preview</Link></main>;
+  if(subjects.error||week.error||exceptions.error)return <main id="foundation-main" tabIndex={-1} className="p-6"><p role="alert">Unable to load your schedule. Reload before making changes.</p><Link href={previewPath}>Back to preview</Link></main>;
   const entries:Entry[]=sortedEntries(week.data.map(e=>({subject_id:e.student_subject_id,day:e.day_of_week,start_period:e.start_period,end_period:e.end_period})));
   const ids=week.data.map(e=>e.id).sort();
   const eligible=subjects.data.filter(s=>s.status==="active");
@@ -50,8 +51,8 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
   function timeText(start:number,end:number){return timings[start]&&timings[end]?" · "+timings[start].start+"–"+timings[end].end:"";}
   const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
   const exceptionContext=<>{context}<input type="hidden" name="date" value={date}/></>;
-  return <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-    <nav aria-label="Foundation navigation" className="flex flex-wrap gap-4 text-sm"><Link className="underline" href={previewPath}>Back to foundation preview</Link><Link className="underline" href={previewPath+"/subjects"+(readonly?"?history="+viewing.id:"")}>Manage subjects</Link><Link className="underline" href={previewPath+"/attendance"+(readonly?"?history="+viewing.id:"")}>Manage attendance</Link></nav>
+  return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+    <WorkspaceNav current="timetable" history={readonly?viewing.id:undefined}/>
     <h1 className="text-2xl font-semibold">My timetable — S{viewing.semester}</h1>
     <p className="text-sm">{readonly?"Archived semester — read only.":"Personal weekly schedule."} Planned classes never create attendance records.</p>
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
@@ -89,4 +90,4 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
     </section>
   </main>;
 }
-export default function TimetablePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main className="p-6">Loading timetable…</main>}><TimetableContent searchParams={searchParams}/></Suspense>;}
+export default function TimetablePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading timetable…</p></main>}><TimetableContent searchParams={searchParams}/></Suspense>;}
