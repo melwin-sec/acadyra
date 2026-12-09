@@ -38,6 +38,16 @@ jobs:
           python3 database/foundation-v2/retirement/check_retirement.py database/foundation-v2/retirement/retirement-plan.example.json --as-of 2026-12-09T00:00:00Z --require-review-complete || status=$?
           test "$status" = 2
           echo 'FR-14A offline evidence and rollback decision tests passed; retirement remains blocked.'
+      - name: Validate fresh-install preparation
+        run: |
+          set -eu
+          python3 -m unittest discover -s database/foundation-v2/fresh-install -p 'test_*.py' -v
+          python3 database/foundation-v2/fresh-install/install_manifest.py > "$RUNNER_TEMP/fresh-install-manifest.json"
+          python3 database/foundation-v2/fresh-install/check_launch.py database/foundation-v2/fresh-install/launch-plan.example.json
+          status=0
+          python3 database/foundation-v2/fresh-install/check_launch.py database/foundation-v2/fresh-install/launch-plan.example.json --require-launch-review || status=$?
+          test "$status" = 2
+          echo 'Fresh-install preparation checks passed; hosted launch remains blocked.'
       - name: Test clean schema with synthetic Auth fixture
         run: |
           set -eu
@@ -51,10 +61,17 @@ jobs:
             docker exec -i foundation-v2-db psql -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
           done
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/infrastructure/assert-security.sql
+          docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/fresh-install/assert-empty-install.sql
           python3 database/foundation-v2/build-cse-seed.py
           python3 database/foundation-v2/build-cse-seed.py --sql > "$RUNNER_TEMP/cse-draft.sql"
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c "SET foundation.disposable_seed = 'ci-only';" -f - < "$RUNNER_TEMP/cse-draft.sql"
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/cse-seed-tests.sql
+          # An initialized-but-populated target must not be classified as empty.
+          status=0
+          docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < database/foundation-v2/fresh-install/assert-empty-install.sql > "$RUNNER_TEMP/fresh-install-negative.log" 2>&1 || status=$?
+          test "$status" = 3
+          grep -q 'Fresh installation unexpectedly contains rows in branches' "$RUNNER_TEMP/fresh-install-negative.log"
+          echo 'Fresh-install empty check correctly rejects populated catalogue.'
           python3 -m unittest discover -s database/foundation-v2/migration-rehearsal -p 'test_*.py' -v
           python3 database/foundation-v2/migration-rehearsal/check_inventory.py
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c "SET foundation.rehearsal = 'synthetic-ci-only';" -f - < database/foundation-v2/migration-rehearsal/rehearse.sql
@@ -114,10 +131,12 @@ jobs:
           done
           # Only the disposable local Auth owner can issue these narrow grants.
           docker exec -i "$container" psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/writer-auth-grants.sql"
-          for file in operations.sql operations-tests.sql native-fixture.sql; do
+          for file in operations.sql operations-tests.sql; do
             docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
           done
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/infrastructure/assert-security.sql"
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/fresh-install/assert-empty-install.sql"
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/native-fixture.sql"
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema';"
           sb status -o env > "$RUNNER_TEMP/foundation-native.env"
           chmod 600 "$RUNNER_TEMP/foundation-native.env"
