@@ -1,5 +1,7 @@
 # AUTH-03 — Controlled Google registration review
 
+**2026-12-10 status:** AUTH-04 has been installed on the approved fresh hosted project; the owner confirms hook activation and closed signup. See [recorded installation and AUTH-05 preparation](../fresh-install/auth04-recorded-installation.md). The original review below is historical evidence, not a current installation instruction.
+
 Status: candidate only. Public signup stays disabled, no hosted permissions or schema changes were applied, no real test account was created. Preserve the inactive catalogue and the eleven existing public tables.
 
 ## CI and credential incident
