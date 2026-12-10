@@ -2,6 +2,7 @@ import Link from "next/link";
 import {previewPath} from "@/lib/foundation-preview/config";
 import {previewClient} from "@/lib/foundation-preview/server";
 import {todayIndia} from "@/lib/foundation-preview/timetable";
+import {attendanceLevelLabels} from "@/lib/foundation-preview/attendance";
 import {summarizeDashboard,type DashboardRow,type DashboardBaseline} from "@/lib/foundation-preview/dashboard";
 import {WorkspaceNav} from "./workspace-nav";
 
@@ -40,15 +41,13 @@ export default async function StudentDashboard({client,userId,semesterId,semeste
   if(complete){
    const view=summarizeDashboard(subjects.data,rows,baselines,week.data.map(e=>({subject_id:e.student_subject_id,day:e.day_of_week,start_period:e.start_period,end_period:e.end_period})),exceptions.data,date);
    overview=<>
-    <section aria-label="Semester dashboard" className="space-y-3">
-     <h3 className="text-xl font-semibold">Semester overview</h3>
+    <section aria-label="Attendance dashboard" className="space-y-3">
+     <h3 className="text-xl font-semibold">Attendance today</h3>
      <dl className="foundation-dashboard-grid">
-      <div className="foundation-metric"><dt>Overall attendance</dt><dd>{view.percentage===null?"—":view.percentage.toFixed(2)+"%"}</dd><span className="text-sm">{view.totals.attended}/{view.totals.total} counted units</span></div>
       <div className="foundation-metric"><dt>Below target</dt><dd>{view.below}</dd><span className="text-sm">Subjects needing attention</span></div>
       <div className="foundation-metric"><dt>Active subjects</dt><dd>{subjects.data.length}</dd><span className="text-sm">{view.unmeasured} without counted attendance</span></div>
-      <div className="foundation-metric"><dt>Today’s recorded sessions</dt><dd>{view.recordedToday}</dd><span className="text-sm">{view.planned.length} effective planned classes</span></div>
+      <div className="foundation-metric"><dt>Today’s marking progress</dt><dd>{view.markedPlanned}/{view.planned.length}</dd><span className="text-sm">Planned entries marked · {view.recordedToday} recorded sessions</span></div>
      </dl>
-     <p className="text-sm text-muted">Combined attendance is informational. Each subject has its own target; cancelled and voided records do not contribute units.</p>
      {view.overlap&&<p role="alert">Some historical records overlap a baseline. Review attendance before relying on totals.</p>}
     </section>
     <div className="foundation-dashboard-columns">
@@ -61,7 +60,7 @@ export default async function StudentDashboard({client,userId,semesterId,semeste
       <Link href={previewPath+"/attendance"} className="underline font-medium">Review subject intelligence</Link>
      </section>
     </div>
-    <section className={panel} aria-label="Active academic subjects"><h3 className="font-semibold">Your subjects</h3><ul className="space-y-2">{view.summaries.map(s=><li key={s.id} className="flex flex-wrap justify-between gap-2 border-b border-current/10 py-2"><span>{s.name} {s.code&&<small>({s.code})</small>}</span><span className="text-sm font-medium">{s.percentage===null?"No counted attendance":s.percentage.toFixed(2)+"%"} · {s.meets===null?"Not assessed":s.meets?"At target":"Below target"}</span></li>)}</ul></section>
+    <section className={panel} aria-label="Active academic subjects"><h3 className="font-semibold">Your subjects</h3><ul className="space-y-2">{view.summaries.map(s=><li key={s.id} className="flex flex-wrap justify-between gap-2 border-b border-current/10 py-2"><span>{s.name} {s.code&&<small>({s.code})</small>}</span><span className="text-sm font-medium">{s.percentage===null?"Not started — no attendance recorded":s.percentage.toFixed(2)+"% · "+attendanceLevelLabels[s.level]}</span></li>)}</ul></section>
     {archives.data.length>0&&<section className={panel}><h3 className="font-semibold">Academic history</h3><p className="text-sm">Archived semesters are read only.</p>{archives.data.map(s=><Link key={s.id} className="block underline" href={previewPath+"/attendance?history="+s.id}>View archived S{s.semester} attendance ({s.created_at.slice(0,10)})</Link>)}</section>}
    </>;
   }

@@ -6,7 +6,7 @@ import {redirect} from "next/navigation";
 import {previewClient,verifiedPreviewUser} from "@/lib/foundation-preview/server";
 import {previewPath} from "@/lib/foundation-preview/config";
 import {todayIndia,validDate,effectiveSchedule} from "@/lib/foundation-preview/timetable";
-import {countsFor,intelligence} from "@/lib/foundation-preview/attendance";
+import {countsFor,subjectIntelligence,attendanceLevelLabels} from "@/lib/foundation-preview/attendance";
 import type {Database,Json} from "@/lib/foundation-preview/database.types";
 import MarkEditor from "./mark-editor";
 import Prediction from "./prediction";
@@ -96,14 +96,12 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  const error=typeof q.error==="string"&&Object.hasOwn(errors,q.error)?errors[q.error]:null;
  const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
  const markingAllowed=!readonly&&inBounds&&date<=today;
- const totals=subjects.data.filter(s=>s.status==="active").map(s=>countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null)).reduce((a,b)=>({attended:a.attended+b.attended,total:a.total+b.total}),{attended:0,total:0});
  return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-8">
   <WorkspaceNav current="attendance" history={readonly?viewing.id:undefined}/>
   <h1 className="text-2xl font-semibold">My attendance — S{viewing.semester}</h1>
   <p>{readonly?"Archived semester — read only.":"Recorded outcomes only. Planned classes are not attendance."}</p>
   {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
   {archives.length>0&&<nav className="flex flex-wrap gap-3" aria-label="Attendance history"><Link href={path} className="underline">Active attendance</Link>{archives.map(s=><Link key={s.id} href={path+"?history="+s.id} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}</nav>}
-  <section className={panel}><h2 className="font-semibold">Semester overview</h2><p className="text-2xl font-semibold">{totals.total?(totals.attended/totals.total*100).toFixed(2)+"%":"No counted attendance"}</p><p>{totals.attended} attended / {totals.total} counted units in current subject allocations</p><p className="text-sm">Archived replacement subjects are shown separately below and excluded from this combined figure. Individual targets determine eligibility, not the combined percentage.</p></section>
   <section className={panel}>
    <h2 className="text-xl font-semibold">Choose attendance date</h2>
    <form action={path} method="get" className="space-y-2">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
@@ -126,13 +124,20 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
   </section>
   <section className="space-y-3" aria-label="Subject attendance summaries"><h2 className="text-xl font-semibold">Subject attendance</h2>
   {subjects.data.map(s=>{
-   const baseline=baselinesBySubject.get(s.id)??null, own=rows.filter(e=>e.student_subject_id===s.id),c=countsFor(own,baseline),info=intelligence(c,s.attendance_target),canEdit=!readonly&&s.status==="active";
+   const baseline=baselinesBySubject.get(s.id)??null, own=rows.filter(e=>e.student_subject_id===s.id),c=countsFor(own,baseline),info=subjectIntelligence(c,s.attendance_target),canEdit=!readonly&&s.status==="active";
    return <article key={s.id} aria-label={s.name+" attendance summary"} className={panel}>
     <h3 className="font-semibold">{s.name} {s.code&&<small>({s.code})</small>}</h3>
     {s.status==="archived"&&<p>Archived replacement subject — read only</p>}
-    <p className="text-2xl font-semibold">{info.percentage===null?"No counted attendance":info.percentage.toFixed(2)+"%"}</p>
-    <p>{c.attended} attended / {c.total} counted units · Target {s.attendance_target}%</p>
-    <p>{info.meets===null?"No target assessment":info.meets?"At or above target":"Below target"} · Safe missed units: {info.safe} · Recovery units: {info.recovery===null?"Unattainable":info.recovery}</p>
+    <p className="text-2xl font-semibold">{info.percentage===null?"Not started":info.percentage.toFixed(2)+"%"}</p>
+    {info.percentage===null?<p>No attendance recorded.</p>:<p>{attendanceLevelLabels[info.level]}</p>}
+    <p>{c.attended} attended / {c.total} counted units · {info.missed} missed</p>
+    <div className="space-y-2" aria-label="Attendance targets">
+     {info.targets.map(t=><div key={t.target} className="rounded-lg border border-current/20 p-2">
+      <p className="font-medium">{t.target}% {t.target===75||t.target===85?"reference target":"configured target"}{t.target===s.attendance_target&&(t.target===75||t.target===85)?" (configured)":""}</p>
+      {t.meets===null?<p className="text-sm">Not assessed — no counted attendance.</p>:<p className="text-sm">{t.meets?"Target met":"Below target"} · Allowable absences: {t.safe} · Recovery units: {t.recovery===null?"Unattainable":t.recovery}</p>}
+     </div>)}
+    </div>
+    <p className="text-sm">Targets are assessed before rounding. Attendance status is not an examination eligibility decision.</p>
     <p className="text-sm">Current counting: {s.counting_mode==="per_session"?"Per session":"Per period"}. Past units are not recalculated.</p>
     <p>{baseline?"Baseline "+baseline.attended_classes+"/"+baseline.total_classes+" through "+baseline.cutoff_date+" (inclusive).":"No baseline recorded."}</p>
     {baseline&&own.some(e=>!e.voided_at&&e.attendance_date<=baseline.cutoff_date)&&<p role="alert">Historical rows overlap the baseline. They are excluded from this total to avoid double counting. Review imported data before relying on this summary.</p>}

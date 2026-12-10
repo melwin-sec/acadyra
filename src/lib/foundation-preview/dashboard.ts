@@ -1,4 +1,4 @@
-import {countsFor,intelligence,type AttendanceRow,type Baseline} from "./attendance";
+import {countsFor,subjectIntelligence,type AttendanceRow,type Baseline} from "./attendance";
 import {effectiveSchedule,type Entry,type ScheduleException} from "./timetable";
 
 export type DashboardSubject={id:string;name:string;code:string|null;attendance_target:number;counting_mode:string};
@@ -14,9 +14,8 @@ export function summarizeDashboard(subjects:DashboardSubject[],rows:DashboardRow
  const summaries=subjects.map(s=>{
   const own=bySubject.get(s.id)??[],baseline=byBaseline.get(s.id)??null;
   const counts=countsFor(own,baseline);
-  return {...s,...counts,...intelligence(counts,s.attendance_target),overlap:!!baseline&&own.some(e=>!e.voided_at&&e.attendance_date<=baseline.cutoff_date)};
+  return {...s,...subjectIntelligence(counts,s.attendance_target),overlap:!!baseline&&own.some(e=>!e.voided_at&&e.attendance_date<=baseline.cutoff_date)};
  });
- const totals=summaries.reduce((a,s)=>({attended:a.attended+s.attended,total:a.total+s.total}),{attended:0,total:0});
  const effective=effectiveSchedule(week,exceptions,date);
  const actual=rows.filter(e=>e.attendance_date===date&&!e.voided_at);
  // Occupancy alone is not proof of a match: manual records and old timetable
@@ -27,5 +26,6 @@ export function summarizeDashboard(subjects:DashboardSubject[],rows:DashboardRow
   const covered=byBaseline.get(e.subject_id);
   return {...e,outcome:exact?exact.status:covered&&date<=covered.cutoff_date?"baseline":occupied?"review":"unrecorded"};
  });
- return {summaries,totals,percentage:totals.total?totals.attended/totals.total*100:null,below:summaries.filter(s=>s.meets===false).length,unmeasured:summaries.filter(s=>s.meets===null).length,overlap:summaries.some(s=>s.overlap),holiday:effective.holiday,planned,recordedToday:actual.length};
+ const markedPlanned=planned.filter(e=>["present","absent","cancelled","late","excused"].includes(e.outcome)).length;
+ return {summaries,markedPlanned,below:summaries.filter(s=>s.meets===false).length,unmeasured:summaries.filter(s=>s.meets===null).length,overlap:summaries.some(s=>s.overlap),holiday:effective.holiday,planned,recordedToday:actual.length};
 }

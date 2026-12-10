@@ -59,6 +59,23 @@ export function intelligence({attended,total}:Counts,target:number){
  const recovery=deficit<=0?0:bps===10000?null:Math.ceil(deficit/(10000-bps));
  return {percentage,meets,safe,recovery};
 }
+export type AttendanceLevel="not_started"|"critical"|"below_minimum"|"threshold_met"|"excellent";
+export const attendanceLevelLabels:Record<AttendanceLevel,string>={
+ not_started:"Not started",critical:"Critical",below_minimum:"Below minimum",threshold_met:"Attendance threshold met",excellent:"Excellent"
+};
+export function attendanceLevel({attended,total}:Counts):AttendanceLevel{
+ if(total===0)return "not_started";
+ if(attended*100>=85*total)return "excellent";
+ if(attended*100>=75*total)return "threshold_met";
+ if(attended*100>=60*total)return "below_minimum";
+ return "critical";
+}
+// Preserve the existing configured subject target; true preference inheritance
+// requires a later schema change. Always include both standard references.
+export function subjectIntelligence(c:Counts,configuredTarget:number){
+ const targets=[...new Set([75,85,configuredTarget])].sort((a,b)=>a-b).map(target=>({target,...intelligence(c,target)}));
+ return {...c,missed:c.total-c.attended,level:attendanceLevel(c),targets,...intelligence(c,configuredTarget)};
+}
 export function simulate(c:Counts,present:number,absent:number,target:number){
  if(!integer(present,10000)||!integer(absent,10000))return null;
  const projected={attended:c.attended+present,total:c.total+present+absent};
