@@ -92,6 +92,14 @@ INSERT INTO public.student_subjects(id,student_semester_id,user_id,branch_id,sem
 INSERT INTO public.subjects(id,code,name,type,is_active) VALUES ('90000000-0000-0000-0000-000000000010','CONCURRENT-FIXED','Synthetic rollover subject','theory',true);
 -- Only this disposable synthetic rollover row is verified for allocation.
 INSERT INTO public.curriculum(branch_id,semester,subject_id,allocation_type,source_reference,is_active,source_status) VALUES ('90000000-0000-0000-0000-000000000002',2,'90000000-0000-0000-0000-000000000010','fixed','synthetic',true,'source_verified');
+-- Synthetic approval fixture only: snapshot the expected rows BEFORE tampering tests.
+UPDATE public.branches b SET catalogue_metadata=jsonb_set(b.catalogue_metadata,'{approved_semesters}',
+ (SELECT jsonb_object_agg(semester::text,expected) FROM (
+  SELECT c.semester,jsonb_object_agg(t.code,jsonb_build_array(t.name,t.type,c.allocation_type,c.selection_slot,c.rotation_key,c.minimum_selections,c.maximum_selections,to_jsonb(c.required_companion_ids))) AS expected
+  FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
+  WHERE c.branch_id=b.id AND c.is_active AND t.is_active GROUP BY c.semester
+ ) x),true)
+WHERE b.code='CONCURRENT';
 SQL
 make_mark() {
   local sub="$1" key="$2" date="$3"

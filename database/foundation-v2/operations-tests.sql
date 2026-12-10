@@ -26,6 +26,14 @@ INSERT INTO public.curriculum(id,branch_id,semester,subject_id,allocation_type,s
 ('50000000-0000-0000-0000-000000000006','20000000-0000-0000-0000-000000000001',2,'40000000-0000-0000-0000-000000000003','rotational','science','science','synthetic',true);
 UPDATE public.curriculum SET source_status='source_verified';
 UPDATE public.curriculum SET source_status='extracted_pending_revision_check' WHERE id='50000000-0000-0000-0000-000000000008';
+-- Synthetic approval fixture only: snapshot the expected rows BEFORE tampering tests.
+UPDATE public.branches b SET catalogue_metadata=jsonb_set(b.catalogue_metadata,'{approved_semesters}',
+ (SELECT jsonb_object_agg(semester::text,expected) FROM (
+  SELECT c.semester,jsonb_object_agg(t.code,jsonb_build_array(t.name,t.type,c.allocation_type,c.selection_slot,c.rotation_key,c.minimum_selections,c.maximum_selections,to_jsonb(c.required_companion_ids))) AS expected
+  FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
+  WHERE c.branch_id=b.id AND c.is_active AND t.is_active GROUP BY c.semester
+ ) x),true)
+WHERE b.code='TEST';
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='foundation_writer' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole)) THEN RAISE EXCEPTION 'unsafe writer role'; END IF;
  IF pg_has_role('authenticated','foundation_writer','MEMBER') OR has_function_privilege('anon','public.foundation_mutate(text,jsonb)','EXECUTE') OR has_function_privilege('anon','foundation_private.mutate(text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'unsafe function grants'; END IF;

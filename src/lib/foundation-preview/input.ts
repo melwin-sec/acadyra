@@ -12,6 +12,18 @@ export function readSemester(form: FormData) {
   if (choices.length > 32 || choices.some(x => typeof x !== "string" || !uuid.test(x)) || new Set(choices).size !== choices.length) return null;
   return { branch_id: branch, semester: Number(semester), choices: choices as string[] };
 }
+// Approval metadata is maintained by the database administrator. This is a
+// presentation filter only; the RPC independently checks the exact manifest.
+export function approvedSemesters(metadata: unknown): number[] {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return [];
+  const value = (metadata as Record<string, unknown>).approved_semesters;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  const manifests = value as Record<string, unknown>;
+  return [1, 2, 3, 4, 5].filter(n => {
+    const manifest = manifests[String(n)];
+    return !!manifest && typeof manifest === "object" && !Array.isArray(manifest) && Object.keys(manifest).length > 0;
+  });
+}
 export type Course = { id: string; semester: number; allocation_type: string; selection_slot: string | null; minimum_selections: number; maximum_selections: number; subjects: { code: string; name: string } | null };
 export function groupCourses(rows: Course[]) {
   const fixed: Course[] = [];
