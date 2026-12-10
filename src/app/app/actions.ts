@@ -3,12 +3,16 @@ import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewConfig, previewPath } from "@/lib/foundation-preview/config";
 import { readProfile, readSemester } from "@/lib/foundation-preview/input";
-import { callbackUrl, googleAuthEnabled, googleAuthorizeUrl, readEmail, readNewPassword } from "@/lib/foundation-preview/lifecycle";
+import { callbackUrl, emailAuthEnabled, googleAuthEnabled, googleAuthorizeUrl, readEmail, readNewPassword } from "@/lib/foundation-preview/lifecycle";
 
 function fail(code: string): never {
   redirect(previewPath + "?error=" + code);
 }
+function requireLocalEmailAuth() {
+  if (!emailAuthEnabled(previewConfig(process.env))) fail("google_only");
+}
 export async function previewSignIn(form: FormData) {
+  requireLocalEmailAuth();
   const client = await previewClient(true);
   const email = form.get("email"), password = form.get("password");
   if (typeof email !== "string" || typeof password !== "string" || email.length > 254 || password.length > 256 || !email.trim() || !password) fail("login");
@@ -68,6 +72,7 @@ export async function previewStartSemester(form: FormData) {
 }
 
 export async function previewRegister(form: FormData) {
+  requireLocalEmailAuth();
   const client = await previewClient(true);
   const config = previewConfig(process.env);
   if (!config) fail("retry");
@@ -85,6 +90,7 @@ export async function previewRegister(form: FormData) {
   redirect(previewPath + "?notice=register");
 }
 export async function previewRecover(form: FormData) {
+  requireLocalEmailAuth();
   const client = await previewClient(true);
   const config = previewConfig(process.env);
   if (!config) fail("retry");
@@ -96,6 +102,7 @@ export async function previewRecover(form: FormData) {
   redirect(previewPath + "?notice=recover");
 }
 export async function previewUpdatePassword(form: FormData) {
+  requireLocalEmailAuth();
   const client = await previewClient(true);
   // A recovered or normally signed-in user can update only their own password.
   if (!await verifiedPreviewUser(client)) fail("login");
