@@ -82,7 +82,7 @@ BEGIN
     PERFORM public.foundation_mutate('start_semester',jsonb_build_object('branch_id',b,'semester',n,'choices','[]'::jsonb,'archive_semester_id',s2));
     RAISE EXCEPTION 'Unpublished semester accepted' USING ERRCODE='ZX001';
    EXCEPTION WHEN SQLSTATE 'P0001' THEN
-    IF SQLERRM<>CASE WHEN n<=5 THEN 'Semester not approved' ELSE 'Semester not supported' END THEN RAISE; END IF;
+    IF SQLERRM IS DISTINCT FROM (CASE WHEN n<=5 THEN 'Semester not approved' ELSE 'Semester not supported' END) THEN RAISE; END IF;
    END;
   END LOOP;
   IF (SELECT status FROM public.student_semesters WHERE id=s2) IS DISTINCT FROM 'active' THEN RAISE EXCEPTION 'Rejected request changed current semester'; END IF;
