@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {countsFor,intelligence,simulate,periodUnits,parseMarks,readMarks,readBaseline,readCorrection} from "./attendance";
+import {countsFor,intelligence,subjectIntelligence,attendanceLevel,simulate,periodUnits,parseMarks,readMarks,readBaseline,readCorrection} from "./attendance";
 const sem="10000000-0000-0000-0000-000000000001",subject="10000000-0000-0000-0000-000000000002",key="10000000-0000-0000-0000-000000000003",other="10000000-0000-0000-0000-000000000004";
 const entry={subject_id:subject,request_key:key,start_period:2,end_period:4,status:"present",source:"manual"};
 function form(values:Record<string,string>){const f=new FormData();for(const [k,v] of Object.entries(values))f.set(k,v);return f;}
@@ -18,6 +18,20 @@ describe("foundation attendance",()=>{
   expect(intelligence({attended:9,total:10},100).recovery).toBeNull();
   expect(intelligence({attended:0,total:0},75)).toEqual({percentage:null,meets:null,safe:0,recovery:0});
   expect(intelligence({attended:5,total:7},75.25).recovery).toBe(2);
+ });
+ it("classifies subject attendance using unrounded exact boundaries",()=>{
+  const cases=[[0,0,"not_started"],[0,10,"critical"],[5999,10000,"critical"],[6,10,"below_minimum"],[7499,10000,"below_minimum"],[3,4,"threshold_met"],[8499,10000,"threshold_met"],[17,20,"excellent"],[10,10,"excellent"]] as const;
+  for(const [attended,total,level] of cases)expect(attendanceLevel({attended,total})).toBe(level);
+ });
+ it("evaluates independent reference and configured targets without duplicates",()=>{
+  const info=subjectIntelligence({attended:34,total:40},90);
+  expect(info.missed).toBe(6);
+  expect(info.level).toBe("excellent");
+  expect(info.targets.map(({target,safe,recovery})=>({target,safe,recovery}))).toEqual([{target:75,safe:5,recovery:0},{target:85,safe:0,recovery:0},{target:90,safe:0,recovery:20}]);
+  expect(subjectIntelligence({attended:3,total:4},75).targets.map(t=>t.target)).toEqual([75,85]);
+  expect(subjectIntelligence({attended:3,total:4},85).targets).toHaveLength(2);
+  expect(subjectIntelligence({attended:3,total:4},100).targets.at(-1)?.recovery).toBeNull();
+  expect(subjectIntelligence({attended:0,total:0},90).targets.every(t=>t.meets===null&&t.percentage===null)).toBe(true);
  });
  it("simulates without changing original counts",()=>{
   const c={attended:7,total:10};

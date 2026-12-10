@@ -20,6 +20,14 @@ export function callbackUrl(origin: string, intent: AuthIntent) {
   return origin + previewPath + "/callback?intent=" + intent;
 }
 
+// Password-based auth is retained solely for the isolated loopback test stack.
+export function emailAuthEnabled(config: NativeConfig | null) {
+  return config?.mode === "local";
+}
+export function authIntentEnabled(intent: AuthIntent, config: NativeConfig | null, env: Record<string, string | undefined>) {
+  return intent === "google" ? googleAuthEnabled(config, env) : emailAuthEnabled(config);
+}
+
 // Opt in only on a configured hosted runtime, never on a disposable test database.
 export function googleAuthEnabled(config: NativeConfig | null, env: Record<string, string | undefined>) {
   return !!config && config.mode !== "local" && env.ACADYRA_GOOGLE_AUTH === "1";
