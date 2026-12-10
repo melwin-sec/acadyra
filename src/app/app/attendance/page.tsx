@@ -107,6 +107,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
    <form action={path} method="get" className="space-y-2">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
    <p>{date}{date>today?" — Future recording is unavailable.":!inBounds?" — Outside semester dates.":plan.holiday?" — Timetable holiday; manual recording remains available.":""}</p>
   </section>
+  {markingAllowed&&<p className="text-sm">Class replaced or a special working day? <Link className="underline" href={previewPath+"/timetable?date="+date}>Adjust this date’s timetable</Link> before marking. If the original class was already recorded, correct or void it first.</p>}
   {markingAllowed&&<MarkEditor key={viewing.id+":"+date+":"+occupied.map(e=>e.id+":"+e.updated_at).join(",")+":"+JSON.stringify(cutoffs)} semesterId={viewing.id} date={date} subjects={eligible} planned={plan.planned.map(e=>({subject_id:e.subject_id,start_period:e.start_period,end_period:e.end_period}))} occupied={occupied.map(e=>({start_period:e.start_period,end_period:e.end_period}))} cutoffs={cutoffs}/>}
   <section className={panel}><h2 className="text-xl font-semibold">Recorded attendance for {date}</h2>
    {dayRows.length===0?<p>No attendance recorded for this date.</p>:dayRows.map(e=>{
