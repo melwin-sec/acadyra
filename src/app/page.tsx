@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { AcadyraLogo } from "@/components/brand/acadyra-logo";
+import { SiteFooter } from "@/components/site/site-footer";
 
 export default function Home() {
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <AcadyraLogo />
@@ -13,7 +14,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-5xl items-center px-5 py-16 sm:px-8 sm:py-24">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-5 py-16 sm:px-8 sm:py-24">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold tracking-[0.14em] text-brand-indigo uppercase">
             KTU attendance tracker
@@ -35,7 +36,8 @@ export default function Home() {
             endorsed by KTU.
           </p>
         </div>
-      </section>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
