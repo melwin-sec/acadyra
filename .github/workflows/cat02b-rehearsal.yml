@@ -1,0 +1,72 @@
+name: CAT-02B recorded upgrade rehearsal
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['database/foundation-v2/cat02b/**', 'database/foundation-v2/operations.sql', 'supabase/migrations/**', '.github/workflows/cat02b-rehearsal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recorded-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Check exact source compatibility
+        run: python3 database/foundation-v2/cat02b/check_candidate.py
+      - name: Rehearse recorded chain on unlinked local Supabase
+        env:
+          SUPABASE_ACCESS_TOKEN: ''
+          SUPABASE_DB_PASSWORD: ''
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PGPASSWORD PGHOST PGPORT PGUSER PGDATABASE DATABASE_URL MIGRATION_DATABASE_URL
+          export HOME="$(mktemp -d)"
+          mkdir -p "$RUNNER_TEMP/foundation-native"
+          cd "$RUNNER_TEMP/foundation-native"
+          sb() { npx --yes supabase@2.122.0 "$@"; }
+          sb --version
+          sb init
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/configure-native-auth.py" "$PWD"
+          test ! -e supabase/.temp/project-ref
+          trap 'sb stop --no-backup >/dev/null 2>&1 || true' EXIT
+          sb start > "$RUNNER_TEMP/cat02b-start.log" 2>&1 || { echo 'Disposable Supabase startup failed'; exit 1; }
+          container=supabase_db_foundation-native
+          docker inspect "$container" >/dev/null
+          # The already-recorded files are immutable. Apply only to this fresh local project.
+          mkdir -p supabase/migrations
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261209144012_acadyra_db02_foundation_v2_inactive_cse.sql" supabase/migrations/
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261210055401_acadyra_auth04_private_registration_hook.sql" supabase/migrations/
+          sb migration up --help >/dev/null
+          sb migration up --local
+          sql() { docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+          sql -c "SET cat02b.disposable_rehearsal='ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cat02b/fixture.sql"
+          # Generate the new version with the CLI; candidate is not a committed pending migration.
+          sb migration new --help >/dev/null
+          sb migration new cat02b_semester_allocation_guard
+          candidate=$(find supabase/migrations -maxdepth 1 -name '*_cat02b_semester_allocation_guard.sql')
+          test -n "$candidate"
+          cp "$GITHUB_WORKSPACE/database/foundation-v2/cat02b/upgrade-candidate.sql" "$candidate"
+          sb migration up --local
+          sb migration list --local
+          sql -c "SET cat02b.disposable_rehearsal='ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cat02b/post-rehearsal.sql"
+          # Reapplying raw candidate must abort (already recorded); no reset or force.
+          status=0
+          sql -f - < "$candidate" > "$RUNNER_TEMP/cat02b-repeat.log" 2>&1 || status=$?
+          test "$status" -eq 3
+          grep -q 'CAT-02B unexpected migration history' "$RUNNER_TEMP/cat02b-repeat.log"
+          # Existing production-shaped fixture and rollback-only regression suite.
+          sql -f - < "$GITHUB_WORKSPACE/database/foundation-v2/operations-tests.sql"
+          sql -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cse-seed-tests.sql"
+          sql -f - < "$GITHUB_WORKSPACE/database/foundation-v2/native-fixture.sql"
+          sql -c "SET foundation.disposable_seed='ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cse-test-publish.sql"
+          sql -c "NOTIFY pgrst, 'reload schema';"
+          sb status -o env > "$RUNNER_TEMP/cat02b-local.env"
+          chmod 600 "$RUNNER_TEMP/cat02b-local.env"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/cse-native-smoke.py" "$RUNNER_TEMP/cat02b-local.env"
+          rm -f "$RUNNER_TEMP/cat02b-local.env"
