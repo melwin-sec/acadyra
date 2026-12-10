@@ -1,0 +1,69 @@
+name: CAT-03B S1-S2 publication rehearsal
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['database/foundation-v2/cat03b/**', 'database/foundation-v2/cat03a-s1-s2-publication-review.json', 'supabase/migrations/**', '.github/workflows/cat03b-rehearsal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Check exact source compatibility
+        run: python3 database/foundation-v2/cat03b/check_manifest.py
+      - name: Rehearse recorded chain on unlinked local Supabase
+        env:
+          SUPABASE_ACCESS_TOKEN: ''
+          SUPABASE_DB_PASSWORD: ''
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PGPASSWORD PGHOST PGPORT PGUSER PGDATABASE DATABASE_URL MIGRATION_DATABASE_URL
+          export HOME="$(mktemp -d)"
+          mkdir -p "$RUNNER_TEMP/foundation-native"
+          cd "$RUNNER_TEMP/foundation-native"
+          sb() { npx --yes supabase@2.122.0 "$@"; }
+          sb --version
+          sb init
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/configure-native-auth.py" "$PWD"
+          test ! -e supabase/.temp/project-ref
+          trap 'sb stop --no-backup >/dev/null 2>&1 || true' EXIT
+          sb start > "$RUNNER_TEMP/cat03b-start.log" 2>&1 || { echo 'Disposable Supabase startup failed'; exit 1; }
+          container=supabase_db_foundation-native
+          docker inspect "$container" >/dev/null
+          # The already-recorded files are immutable. Apply only to this fresh local project.
+          mkdir -p supabase/migrations
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261209144012_acadyra_db02_foundation_v2_inactive_cse.sql" supabase/migrations/
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261210055401_acadyra_auth04_private_registration_hook.sql" supabase/migrations/
+          sb migration up --help >/dev/null
+          sb migration up --local
+          sql() { docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+          sql -c "SET cat02b.disposable_rehearsal='ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cat02b/fixture.sql"
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261210091103_acadyra_cat02c_semester_allocation_guard.sql" supabase/migrations/
+          sb migration up --local
+          # Deliberately corrupt a draft row inside a transaction; the exact candidate must abort.
+          candidate="$GITHUB_WORKSPACE/database/foundation-v2/cat03b/publication-candidate.sql"
+          status=0
+          { echo "BEGIN; UPDATE public.curriculum SET maximum_selections=2 WHERE semester=1 AND selection_slot='science';"; cat "$candidate"; echo "COMMIT;"; } | sql -f - > "$RUNNER_TEMP/cat03b-drift.log" 2>&1 || status=$?
+          test "$status" -eq 3
+          grep -q 'CAT-03B exact semester manifest mismatch' "$RUNNER_TEMP/cat03b-drift.log"
+          # Generate a temporary version; never commit or apply a pending hosted migration.
+          sb migration new --help >/dev/null
+          sb migration new cat03b_pilot_rehearsal
+          generated=$(find supabase/migrations -maxdepth 1 -name '*_cat03b_pilot_rehearsal.sql')
+          test -n "$generated"
+          cp "$candidate" "$generated"
+          sb migration up --local
+          sb migration list --local
+          sql -c "SET cat03b.disposable_rehearsal='ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cat03b/pilot-tests.sql"
+          status=0
+          sql -f - < "$candidate" > "$RUNNER_TEMP/cat03b-repeat.log" 2>&1 || status=$?
+          test "$status" -eq 3
+          grep -q 'CAT-03B unexpected migration history' "$RUNNER_TEMP/cat03b-repeat.log"

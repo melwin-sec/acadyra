@@ -1,0 +1,239 @@
+{
+  "status": "review_only_not_approved",
+  "base_commit": "4cf8a523f9fcd537e19eda665c8129727889042b",
+  "source": {
+    "pinned_sha256": "3b2873db3c34b60955857bf679e74e1e3a424d5fb50d2715e79674a9d43f8b25",
+    "native_candidate_blob": "c3aee5579094c54979b963d8145a5942acbe36b9",
+    "enriched_blob": "ca7f7ff1a7a6d62ce75fa41a5cc2c5252a16ed7d",
+    "corroboration": "https://stthomaskannur.ac.in/stm2/files/Btech_Curriculum_2024.pdf#page=2",
+    "source_document_revision_current_verified": false,
+    "exact_pinned_pdf_reopened": false
+  },
+  "scope": {
+    "scheme": 2024,
+    "branch": "CSE",
+    "university_branch": "CS",
+    "semesters": [
+      1,
+      2
+    ],
+    "mappings": 19,
+    "distinct_subjects": 15,
+    "allocation_counts": {
+      "1": 7,
+      "2": 8
+    },
+    "remaining_inactive_mappings": 88,
+    "remaining_inactive_subjects": 86,
+    "approved": false
+  },
+  "proposed_approved_semesters": {
+    "1": {
+      "GAMAT101": [
+        "Mathematics for Information Science-1",
+        "theory",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "GAPHT121": [
+        "Physics for Information Science",
+        "combined",
+        "rotational",
+        "science",
+        "first-year-science",
+        1,
+        1,
+        []
+      ],
+      "GMEST103": [
+        "Engineering Graphics and Computer Aided Drawing",
+        "combined",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "GXCYT122": [
+        "Chemistry for Information Science",
+        "combined",
+        "rotational",
+        "science",
+        "first-year-science",
+        1,
+        1,
+        []
+      ],
+      "GXESL106": [
+        "Basic Electrical and Electronics Engineering Workshop",
+        "practical",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "GXEST104": [
+        "Introduction to Electrical & Electronics Engineering",
+        "theory",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "UCEST105": [
+        "Algorithmic Thinking with Python",
+        "combined",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "UCHUT128": [
+        "Life Skills and Professional Communication",
+        "combined",
+        "rotational",
+        "wellness",
+        "first-year-wellness",
+        1,
+        1,
+        []
+      ],
+      "UCHWT127": [
+        "Health and Wellness",
+        "combined",
+        "rotational",
+        "wellness",
+        "first-year-wellness",
+        1,
+        1,
+        []
+      ]
+    },
+    "2": {
+      "GAMAT201": [
+        "Mathematics for Information Science-2",
+        "theory",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "GAPHT121": [
+        "Physics for Information Science",
+        "combined",
+        "rotational",
+        "science",
+        "first-year-science",
+        1,
+        1,
+        []
+      ],
+      "GXCYT122": [
+        "Chemistry for Information Science",
+        "combined",
+        "rotational",
+        "science",
+        "first-year-science",
+        1,
+        1,
+        []
+      ],
+      "GXESL208": [
+        "IT Workshop",
+        "practical",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "GXEST203": [
+        "Foundations of Computing: From Hardware Essentials to Web Design",
+        "theory",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "GXEST204": [
+        "Programming in C",
+        "combined",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "PCCST205": [
+        "Discrete Mathematics",
+        "theory",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "UCEST206": [
+        "Engineering Entrepreneurship & IPR",
+        "theory",
+        "fixed",
+        null,
+        null,
+        1,
+        1,
+        []
+      ],
+      "UCHUT128": [
+        "Life Skills and Professional Communication",
+        "combined",
+        "rotational",
+        "wellness",
+        "first-year-wellness",
+        1,
+        1,
+        []
+      ],
+      "UCHWT127": [
+        "Health and Wellness",
+        "combined",
+        "rotational",
+        "wellness",
+        "first-year-wellness",
+        1,
+        1,
+        []
+      ]
+    }
+  },
+  "student_choice_rules": {
+    "science": "choose one per semester; use actual registered complementary subject in S2",
+    "wellness": "choose one per semester; use actual registered complementary subject in S2",
+    "digital101": "completion-only, excluded from default attendance"
+  },
+  "release_gates": [
+    "Owner confirms applicable KTU 2024 CSE curriculum and actual registered science/wellness options for pilot; obtain current syllabus or source PDF if discrepancies arise",
+    "Confirm actual attendance counting for lecture and lab and optional registered subjects; use actual timetable rather than deriving sessions from credits",
+    "Review and explicitly approve exact pilot scope; no grade/credit calculation included",
+    "Prepare separate atomic publication candidate using exact manifest, test local allocation with all four S1 combinations and complementary S2, missing rows and unsupported semesters; preserve history and RLS",
+    "Explicit hosted publication authorization after CI"
+  ],
+  "publication_sql": null
+}
