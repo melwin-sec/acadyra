@@ -295,6 +295,42 @@ ALTER TABLE public.attendance ADD CONSTRAINT attendance_request_snapshot CHECK(s
 -- Legacy rows with exact recorded times must not be duplicated.
 CREATE UNIQUE INDEX attendance_legacy_time_unique ON public.attendance(student_subject_id,attendance_date,start_time,end_time)
 WHERE voided_at IS NULL AND start_time IS NOT NULL;
+-- CAT-02: explicit administrator-maintained snapshot, never inferred from active rows.
+-- RLS hides inactive catalogue rows from the worker. No new table or public RPC.
+CREATE FUNCTION foundation_private.assert_semester_manifest(p_branch uuid,p_semester smallint)
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $manifest$
+DECLARE
+ expected jsonb;
+ actual jsonb;
+ visible_count integer;
+ distinct_count integer;
+BEGIN
+ IF p_semester IS NULL OR p_semester NOT BETWEEN 1 AND 5 THEN
+  RAISE EXCEPTION 'Semester not supported';
+ END IF;
+ SELECT catalogue_metadata->'approved_semesters'->p_semester::text INTO expected
+ FROM public.branches WHERE id=p_branch AND is_active AND catalogue_status='verified' AND source_verification='hash_matched';
+ IF jsonb_typeof(expected) IS DISTINCT FROM 'object' OR expected='{}'::jsonb THEN
+  RAISE EXCEPTION 'Semester not approved';
+ END IF;
+ SELECT jsonb_object_agg(t.code,jsonb_build_array(t.name,t.type,c.allocation_type,c.selection_slot,c.rotation_key,c.minimum_selections,c.maximum_selections,to_jsonb(c.required_companion_ids))),
+        count(*)::integer,count(DISTINCT t.code)::integer
+ INTO actual,visible_count,distinct_count
+ FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
+ WHERE c.branch_id=p_branch AND c.semester=p_semester AND c.is_active AND t.is_active;
+ IF actual IS DISTINCT FROM expected OR visible_count<>distinct_count
+ OR visible_count<>(SELECT count(*) FROM public.curriculum c WHERE c.branch_id=p_branch AND c.semester=p_semester AND c.is_active)
+ THEN RAISE EXCEPTION 'Incomplete or changed semester catalogue'; END IF;
+ IF EXISTS(SELECT 1 FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
+  WHERE c.branch_id=p_branch AND c.semester=p_semester AND c.is_active
+  AND (c.source_status<>'source_verified' OR t.type='unverified' OR c.minimum_selections<>1 OR c.maximum_selections<>1))
+ OR EXISTS(SELECT 1 FROM public.curriculum c WHERE c.branch_id=p_branch AND c.semester=p_semester AND c.is_active AND c.selection_slot IS NOT NULL
+  GROUP BY c.selection_slot HAVING count(DISTINCT c.allocation_type)<>1 OR count(DISTINCT coalesce(c.rotation_key,''))<>1)
+ THEN RAISE EXCEPTION 'Invalid approved semester rules'; END IF;
+END
+$manifest$;
+REVOKE ALL ON FUNCTION foundation_private.assert_semester_manifest(uuid,smallint) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION foundation_private.assert_semester_manifest(uuid,smallint) TO foundation_writer;
 CREATE FUNCTION foundation_private.mutate(p_action text,p_args jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
@@ -305,7 +341,7 @@ DECLARE
  bl public.attendance_baselines%ROWTYPE; oldbl public.attendance_baselines%ROWTYPE;
  v_id uuid; v_subject uuid; v_date date; v_start smallint; v_end smallint; v_units integer;
  v_status text; v_type text; v_reason text; v_request uuid; v_item jsonb; v_result jsonb := '[]'::jsonb;
- v_branch uuid; v_sem smallint; v_choices uuid[]; v_target numeric; v_expected integer; v_existing boolean;
+ v_branch uuid; v_sem smallint; v_choices uuid[]; v_target numeric; v_expected integer; v_existing boolean; v_expected_ids uuid[];
  v_today date := (statement_timestamp() AT TIME ZONE 'Asia/Kolkata')::date;
 BEGIN
  IF u IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=u) THEN
@@ -317,7 +353,8 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(u::text, 52705));
  IF p_action='start_semester' THEN
   v_branch := (p_args->>'branch_id')::uuid; v_sem := (p_args->>'semester')::smallint;
-  IF v_sem IS NULL OR v_sem NOT BETWEEN 1 AND 8 OR NOT EXISTS(SELECT 1 FROM public.branches WHERE id=v_branch AND is_active AND catalogue_status='verified' AND source_verification='hash_matched') THEN RAISE EXCEPTION 'Invalid branch or semester'; END IF;
+  IF v_sem IS NULL OR v_sem NOT BETWEEN 1 AND 5 THEN RAISE EXCEPTION 'Semester not supported'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.branches WHERE id=v_branch AND is_active AND catalogue_status='verified' AND source_verification='hash_matched') THEN RAISE EXCEPTION 'Invalid branch or semester'; END IF;
   IF EXISTS(
    SELECT 1 FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
    WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active AND t.type='unverified'
@@ -326,7 +363,9 @@ BEGIN
    SELECT 1 FROM public.curriculum c
    WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND c.source_status<>'source_verified'
   ) THEN RAISE EXCEPTION 'Catalogue source row is not verified'; END IF;
+  PERFORM foundation_private.assert_semester_manifest(v_branch,v_sem);
   IF jsonb_typeof(p_args->'choices') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Explicit choices array required'; END IF;
+  IF jsonb_array_length(p_args->'choices')>32 OR EXISTS(SELECT 1 FROM jsonb_array_elements(p_args->'choices') x WHERE jsonb_typeof(x)<>'string') THEN RAISE EXCEPTION 'Invalid choices array'; END IF;
   SELECT coalesce(array_agg(x::uuid),ARRAY[]::uuid[]) INTO v_choices FROM jsonb_array_elements_text(p_args->'choices') AS x;
   IF cardinality(v_choices)<>(SELECT count(DISTINCT x) FROM unnest(v_choices) x) THEN RAISE EXCEPTION 'Duplicate choices'; END IF;
   IF NOT EXISTS(SELECT 1 FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active) THEN RAISE EXCEPTION 'Catalogue unavailable'; END IF;
@@ -334,6 +373,7 @@ BEGIN
   IF EXISTS(SELECT 1 FROM public.curriculum c WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND c.selection_slot IS NOT NULL GROUP BY c.selection_slot HAVING min(c.minimum_selections)<>max(c.minimum_selections) OR min(c.maximum_selections)<>max(c.maximum_selections) OR count(*) FILTER(WHERE c.id=ANY(v_choices)) NOT BETWEEN max(c.minimum_selections) AND min(c.maximum_selections)) THEN RAISE EXCEPTION 'Invalid selection cardinality'; END IF;
   IF EXISTS(SELECT 1 FROM public.curriculum c WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND (c.allocation_type='fixed' OR c.id=ANY(v_choices)) GROUP BY c.subject_id HAVING count(*)>1) THEN RAISE EXCEPTION 'Duplicate subject allocation'; END IF;
   IF EXISTS(SELECT 1 FROM public.curriculum c WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND c.allocation_type='fixed' AND NOT EXISTS(SELECT 1 FROM public.subjects t WHERE t.id=c.subject_id AND t.is_active)) THEN RAISE EXCEPTION 'Incomplete catalogue'; END IF;
+  SELECT array_agg(c.id ORDER BY c.id) INTO v_expected_ids FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active AND (c.allocation_type='fixed' OR c.id=ANY(v_choices));
   SELECT * INTO s FROM public.student_semesters WHERE user_id=u AND status='active';
   IF FOUND THEN
    IF (p_args->>'archive_semester_id')::uuid IS DISTINCT FROM s.id THEN RAISE EXCEPTION 'Explicit current semester archive confirmation required'; END IF;
@@ -345,6 +385,8 @@ BEGIN
    SELECT s.id,u,v_branch,v_sem,c.id,t.name,t.code,t.short_name,t.type,'official',v_target FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
    WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active AND (c.allocation_type='fixed' OR c.id=ANY(v_choices));
   IF EXISTS(SELECT 1 FROM public.student_subjects ss JOIN public.curriculum c ON c.id=ss.curriculum_id CROSS JOIN LATERAL unnest(c.required_companion_ids) AS req(required_id) WHERE ss.student_semester_id=s.id AND ss.status='active' AND NOT EXISTS(SELECT 1 FROM public.student_subjects companion WHERE companion.student_semester_id=s.id AND companion.status='active' AND companion.curriculum_id=req.required_id)) THEN RAISE EXCEPTION 'Required companion subject missing'; END IF;
+  PERFORM foundation_private.assert_semester_manifest(v_branch,v_sem);
+  IF (SELECT array_agg(curriculum_id ORDER BY curriculum_id) FROM public.student_subjects WHERE student_semester_id=s.id AND source='official' AND status='active') IS DISTINCT FROM v_expected_ids THEN RAISE EXCEPTION 'Semester allocation changed'; END IF;
   RETURN jsonb_build_object('semester_id',s.id);
  END IF;
  SELECT * INTO s FROM public.student_semesters WHERE id=(p_args->>'semester_id')::uuid AND user_id=u AND status='active';
@@ -359,6 +401,7 @@ BEGIN
   RETURN jsonb_build_object('subject_id',v_id);
  ELSIF p_action='replace_choice' THEN
   -- Replace one approved choice by another in the same slot; never move attendance.
+  PERFORM foundation_private.assert_semester_manifest(s.branch_id,s.semester);
   SELECT * INTO sub FROM public.student_subjects WHERE id=(p_args->>'subject_id')::uuid AND student_semester_id=s.id AND user_id=u AND status='active' AND source='official';
   IF NOT FOUND THEN RAISE EXCEPTION 'Active official subject not found'; END IF;
   v_id:=(p_args->>'curriculum_id')::uuid;
@@ -372,6 +415,8 @@ BEGIN
   INSERT INTO public.student_subjects(student_semester_id,user_id,branch_id,semester,curriculum_id,name,code,short_name,type,source,attendance_target)
   SELECT s.id,u,s.branch_id,s.semester,c.id,t.name,t.code,t.short_name,t.type,'official',v_target FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id WHERE c.id=v_id RETURNING id INTO v_id;
   IF EXISTS(SELECT 1 FROM public.student_subjects ss JOIN public.curriculum c ON c.id=ss.curriculum_id CROSS JOIN LATERAL unnest(c.required_companion_ids) AS req(required_id) WHERE ss.student_semester_id=s.id AND ss.status='active' AND NOT EXISTS(SELECT 1 FROM public.student_subjects companion WHERE companion.student_semester_id=s.id AND companion.status='active' AND companion.curriculum_id=req.required_id)) THEN RAISE EXCEPTION 'Required companion subject missing'; END IF;
+  PERFORM foundation_private.assert_semester_manifest(s.branch_id,s.semester);
+  IF v_id IS NULL THEN RAISE EXCEPTION 'Choice allocation changed'; END IF;
   RETURN jsonb_build_object('subject_id',v_id,'archived_subject_id',sub.id);
  ELSIF p_action='set_period_timings' THEN
   -- Preview supplies the observed snapshot; check under the existing user lock.

@@ -1,0 +1,256 @@
+{
+  "status": "review_only_not_approved_not_executable",
+  "base_commit": "42c03cfe8a5dea64f81de640b02f48488bc96e5b",
+  "source": {
+    "candidate_blob": "c3aee5579094c54979b963d8145a5942acbe36b9",
+    "enriched_blob": "ca7f7ff1a7a6d62ce75fa41a5cc2c5252a16ed7d",
+    "pinned_pdf_sha256": "3b2873db3c34b60955857bf679e74e1e3a424d5fb50d2715e79674a9d43f8b25",
+    "original_pdf_reopened": false,
+    "latest_official_revision_verified": false,
+    "college_rules_confirmed": false
+  },
+  "proposed_scope": {
+    "branch": "CSE",
+    "semesters": [
+      1,
+      2
+    ],
+    "mapping_count": 19,
+    "distinct_subject_count": 15,
+    "expected_allocations": {
+      "S1": 7,
+      "S2": 8
+    },
+    "reason": "Earliest complete attendance-oriented candidate semesters without the two unresolved course-title conflicts; owner may instead choose a different complete verified semester. No semester approved."
+  },
+  "rows": [
+    {
+      "semester": 1,
+      "code": "GAMAT101",
+      "name": "Mathematics for Information Science-1",
+      "type": "theory",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "GAPHT121",
+      "name": "Physics for Information Science",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "science",
+      "rotationKey": "first-year-science",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "GXCYT122",
+      "name": "Chemistry for Information Science",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "science",
+      "rotationKey": "first-year-science",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "GMEST103",
+      "name": "Engineering Graphics and Computer Aided Drawing",
+      "type": "combined",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "GXEST104",
+      "name": "Introduction to Electrical & Electronics Engineering",
+      "type": "theory",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "UCEST105",
+      "name": "Algorithmic Thinking with Python",
+      "type": "combined",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "UCHUT128",
+      "name": "Life Skills and Professional Communication",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "wellness",
+      "rotationKey": "first-year-wellness",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "UCHWT127",
+      "name": "Health and Wellness",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "wellness",
+      "rotationKey": "first-year-wellness",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 1,
+      "code": "GXESL106",
+      "name": "Basic Electrical and Electronics Engineering Workshop",
+      "type": "practical",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "GAMAT201",
+      "name": "Mathematics for Information Science-2",
+      "type": "theory",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "GAPHT121",
+      "name": "Physics for Information Science",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "science",
+      "rotationKey": "first-year-science",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "GXCYT122",
+      "name": "Chemistry for Information Science",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "science",
+      "rotationKey": "first-year-science",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "GXEST203",
+      "name": "Foundations of Computing: From Hardware Essentials to Web Design",
+      "type": "theory",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "GXEST204",
+      "name": "Programming in C",
+      "type": "combined",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "PCCST205",
+      "name": "Discrete Mathematics",
+      "type": "theory",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "UCEST206",
+      "name": "Engineering Entrepreneurship & IPR",
+      "type": "theory",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "UCHUT128",
+      "name": "Life Skills and Professional Communication",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "wellness",
+      "rotationKey": "first-year-wellness",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "UCHWT127",
+      "name": "Health and Wellness",
+      "type": "combined",
+      "allocation": "rotational",
+      "slot": "wellness",
+      "rotationKey": "first-year-wellness",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "semester": 2,
+      "code": "GXESL208",
+      "name": "IT Workshop",
+      "type": "practical",
+      "allocation": "fixed",
+      "slot": null,
+      "rotationKey": null,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "expected_unchanged": {
+    "users": 1,
+    "profiles": 1,
+    "enabled_allowlist": 0,
+    "active_mappings": 0,
+    "student_semesters": 0,
+    "attendance_records": 0,
+    "rls_tables": 12
+  },
+  "publication_gates": [
+    "Retrieve exact pinned source PDF or reviewed current official revision and compare every proposed code/title and attendance rule",
+    "Confirm Mangalam actual offering/registration, paired rotation rules, laboratory attendance units, completion-only exclusion and any compulsory companions",
+    "Verify explicit complete semester scope at backend RPC, not just UI; regression tests reject incomplete fixed sets/missing choice groups/unsupported semesters",
+    "Approve exact subject/semester manifest and independent native CI with negative tests",
+    "Review separate atomic recorded publication migration with preconditions and postconditions, preserve existing account and RLS",
+    "Explicit owner authorization before any hosted write"
+  ],
+  "approved": false,
+  "publication_sql": null
+}
