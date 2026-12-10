@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath, previewConfig } from "@/lib/foundation-preview/config";
 import { googleAuthEnabled } from "@/lib/foundation-preview/lifecycle";
-import { groupCourses } from "@/lib/foundation-preview/input";
+import { approvedSemesters, groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword, previewGoogleSignIn } from "./actions";
 
 const button = "rounded-lg bg-brand-indigo px-4 py-2 text-white font-medium";
@@ -30,7 +30,6 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   const client = await previewClient();
   const query = await searchParams;
   const user = await verifiedPreviewUser(client);
-  const semester = typeof query.semester === "string" && /^[1-5]$/.test(query.semester) ? Number(query.semester) : 1;
   let content;
   if (user && query.mode === "password") {
     content = <form action={previewUpdatePassword} className="space-y-4">
@@ -76,19 +75,22 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       else if (active.data) {
         content = <StudentDashboard client={client} userId={user.id} semesterId={active.data.id} semester={active.data.semester} fullName={profile.data.full_name}/>;
       } else {
-        const branch = await client.from("branches").select("id,name").eq("code","CSE").eq("is_active",true).maybeSingle();
+        const branch = await client.from("branches").select("id,name,catalogue_metadata").eq("code","CSE").eq("is_active",true).maybeSingle();
         if (branch.error || !branch.data) content = <p role="alert">CSE catalogue is unavailable. No semester has been created.</p>;
         else {
-          const rows = await client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",branch.data.id).eq("semester",semester).eq("is_active",true).order("selection_slot").order("id");
-          const plan = rows.error ? null : groupCourses(rows.data);
+          const available = approvedSemesters(branch.data.catalogue_metadata);
+          const requested = query.semester === undefined ? available[0] : typeof query.semester === "string" && /^[1-5]$/.test(query.semester) ? Number(query.semester) : undefined;
+          const semester = requested !== undefined && available.includes(requested) ? requested : available[0];
+          const rows = semester === undefined || (query.semester !== undefined && requested !== semester) ? null : await client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",branch.data.id).eq("semester",semester).eq("is_active",true).order("selection_slot").order("id");
+          const plan = !rows || rows.error ? null : groupCourses(rows.data);
           content = <section className="space-y-4">
             <h2 className="text-xl font-semibold">Academic setup</h2>
             <p>{branch.data.name} — KTU 2024 catalogue</p>
             <form action={previewPath} method="get" className="flex flex-wrap items-end gap-3">
-              <label>Semester<select name="semester" defaultValue={semester} className={field}>{[1,2,3,4,5].map(n => <option key={n} value={n}>S{n}</option>)}</select></label>
-              <button className={button}>Load subjects</button>
+              <label>Semester<select name="semester" defaultValue={semester} className={field}>{available.map(n => <option key={n} value={n}>S{n}</option>)}</select></label>
+              <button className={button} disabled={!available.length}>Load subjects</button>
             </form>
-            <p className="text-sm">S6–S8 are unavailable until catalogue verification is complete.</p>
+            <p className="text-sm">Only approved semesters are available. Other semesters remain closed until catalogue verification is complete.</p>
             {!plan ? <p role="alert">Subject choices are unavailable. Nothing has been saved.</p> : <form action={previewStartSemester} className="space-y-5">
               <input type="hidden" name="branch" value={branch.data.id}/>
               <input type="hidden" name="semester" value={semester}/>
