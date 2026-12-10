@@ -126,6 +126,26 @@ with tempfile.TemporaryFile() as log:
             pa,pb = a.new_page(),b.new_page()
             pa.set_default_timeout(20000)
             pb.set_default_timeout(20000)
+            # Public notices must work before authentication and at mobile width.
+            public_pages = {"/privacy": "Privacy Policy", "/terms": "Terms of Service",
+                            "/help": "Help Center", "/contact": "Contact and Support"}
+            for path in ["/", *public_pages]:
+                response = pa.goto(ORIGIN+path)
+                assert response and response.status == 200, "Public information route unavailable"
+                footer = pa.get_by_role("navigation", name="Footer navigation")
+                for href, title in public_pages.items():
+                    expect(footer.get_by_role("link", name=title, exact=True)).to_have_attribute("href", href)
+                if path != "/":
+                    expect(pa.get_by_role("heading", name=public_pages[path], exact=True)).to_be_visible()
+                assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public page exceeds mobile viewport"
+            pa.goto(ORIGIN+"/contact")
+            expect(pa.get_by_role("link", name="acadyra.support@gmail.com", exact=True)).to_have_attribute("href","mailto:acadyra.support@gmail.com")
+            pa.evaluate("localStorage.setItem('acadyra-theme','dark')")
+            pa.reload()
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
+            pa.evaluate("localStorage.removeItem('acadyra-theme')")
+            pa.goto(ORIGIN+PATH)
+            expect(pa.get_by_role("navigation",name="Footer navigation").get_by_role("link",name="Privacy Policy",exact=True)).to_be_visible()
             callback_response = pa.request.get(ORIGIN+PATH+"/callback?intent=confirm&code=invalid",max_redirects=0)
             # Diagnostic metadata only; never print callback URL, headers, body or tokens.
             assert callback_response.status == 303, f"Invalid PKCE callback returned HTTP {callback_response.status}, expected 303"
@@ -137,6 +157,7 @@ with tempfile.TemporaryFile() as log:
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
+            expect(pa.get_by_role("navigation",name="Footer navigation").get_by_role("link",name="Terms of Service",exact=True)).to_be_visible()
             pa.get_by_role("link",name="Settings",exact=True).click()
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             pa.get_by_label("College (optional)").fill("Synthetic College")
