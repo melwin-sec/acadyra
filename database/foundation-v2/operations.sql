@@ -115,7 +115,8 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(u::text, 52705));
  IF p_action='start_semester' THEN
   v_branch := (p_args->>'branch_id')::uuid; v_sem := (p_args->>'semester')::smallint;
-  IF v_sem IS NULL OR v_sem NOT BETWEEN 1 AND 8 OR NOT EXISTS(SELECT 1 FROM public.branches WHERE id=v_branch AND is_active AND catalogue_status='verified' AND source_verification='hash_matched') THEN RAISE EXCEPTION 'Invalid branch or semester'; END IF;
+  IF v_sem IS NULL OR v_sem NOT BETWEEN 1 AND 5 THEN RAISE EXCEPTION 'Semester not supported'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM public.branches WHERE id=v_branch AND is_active AND catalogue_status='verified' AND source_verification='hash_matched') THEN RAISE EXCEPTION 'Invalid branch or semester'; END IF;
   IF EXISTS(
    SELECT 1 FROM public.curriculum c JOIN public.subjects t ON t.id=c.subject_id
    WHERE c.branch_id=v_branch AND c.semester=v_sem AND c.is_active AND t.is_active AND t.type='unverified'
