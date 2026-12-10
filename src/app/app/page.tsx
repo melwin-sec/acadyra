@@ -3,7 +3,7 @@ import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath, previewConfig } from "@/lib/foundation-preview/config";
-import { googleAuthEnabled } from "@/lib/foundation-preview/lifecycle";
+import { emailAuthEnabled, googleAuthEnabled } from "@/lib/foundation-preview/lifecycle";
 import { approvedSemesters, groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword, previewGoogleSignIn } from "./actions";
 
@@ -11,11 +11,13 @@ const button = "rounded-lg bg-brand-indigo px-4 py-2 text-white font-medium";
 const field = "w-full rounded-lg border border-current/20 bg-transparent p-2";
 const messages: Record<string, string> = {
   login: "Sign-in failed. Use a confirmed account.",
-  google: "Google sign-in could not be completed. Try again in the same browser.",
+  google: "Google sign-in could not be completed. Try again in the same browser. If access is restricted, contact the project owner.",
+  google_only: "ACADYRA currently uses Google sign-in. Continue with your authorized Google account.",
   profile: "Enter a name between 2 and 100 characters.",
   selection: "Subject setup could not be completed. Check the selections and try again.",
   retry: "The student workspace is temporarily unavailable. Try again.",
   callback: "This email link is invalid, expired, or was opened in another browser. Request a new link.",
+  hosted_callback: "This authentication link is invalid, expired, or was opened in another browser. Start sign-in again.",
   signout: "Sign out of the current account before starting another authentication flow.",
   credentials: "Enter a valid email and, where required, matching passwords of 12–128 characters.",
   confirmation_config: "Email confirmation is required. Contact support.",
@@ -30,15 +32,27 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   const client = await previewClient();
   const query = await searchParams;
   const user = await verifiedPreviewUser(client);
+  const config = previewConfig(process.env);
+  const emailEnabled = emailAuthEnabled(config);
+  const googleEnabled = googleAuthEnabled(config, process.env);
   let content;
-  if (user && query.mode === "password") {
+  if (!user && !emailEnabled) {
+    content = <section aria-label="Google authentication" className="mx-auto max-w-md space-y-4 rounded-xl border border-current/20 p-5 sm:p-6">
+      <h2 className="text-xl font-semibold">Welcome to ACADYRA</h2>
+      <p>Sign in or create your student account with Google. Use the same Google account each time to keep your academic records together.</p>
+      {googleEnabled ? <form action={previewGoogleSignIn}>
+        <button className="w-full rounded-lg border border-current/30 px-4 py-3 font-medium" type="submit">Continue with Google</button>
+      </form> : <p role="alert">Google sign-in is temporarily unavailable. Contact the project owner.</p>}
+      <p className="text-sm text-muted">New accounts are subject to the current registration access policy. If you previously used email and password, contact the project owner before creating another account.</p>
+    </section>;
+  } else if (emailEnabled && user && query.mode === "password") {
     content = <form action={previewUpdatePassword} className="space-y-4">
       <h2 className="text-xl font-semibold">Set a new password</h2>
       <label className="block">New password<input className={field} name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
       <label className="block">Confirm new password<input className={field} name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
       <button className={button}>Save password and sign out</button>
     </form>;
-  } else if (!user && query.mode === "register") {
+  } else if (emailEnabled && !user && query.mode === "register") {
     content = <form action={previewRegister} className="space-y-4">
       <h2 className="text-xl font-semibold">Create an account</h2>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
@@ -46,7 +60,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       <label className="block">Confirm password<input className={field} name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
       <button className={button}>Request confirmation email</button>
     </form>;
-  } else if (!user && query.mode === "recover") {
+  } else if (emailEnabled && !user && query.mode === "recover") {
     content = <form action={previewRecover} className="space-y-4">
       <h2 className="text-xl font-semibold">Reset your password</h2>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
@@ -110,7 +124,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       }
     }
   }
-  const message = typeof query.error === "string" && Object.hasOwn(messages,query.error) ? messages[query.error] : null;
+  const message = typeof query.error === "string" && Object.hasOwn(messages,query.error) ? messages[!emailEnabled && query.error === "callback" ? "hosted_callback" : query.error] : null;
   const notices: Record<string,string> = {
     register: "If registration can proceed, you will receive a confirmation email. Open it in this browser.",
     recover: "If the account is eligible, you will receive a recovery email. Open it in this browser.",
@@ -118,23 +132,19 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     google: "Signed in with Google. Continue your academic setup.",
     password: "Password saved. Sign in with your new password.",
   };
-  const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) ? notices[query.notice] : null;
+  const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) && (emailEnabled || query.notice === "google") ? notices[query.notice] : null;
   return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-10">
     <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
     <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "hosted-dev" ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database." : previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
     {message && <p role="alert" className="rounded-lg border border-danger p-3">{message}</p>}
     {notice && <p role="status" className="rounded-lg border border-current/20 p-3">{notice}</p>}
     {content}
-    {!user && query.mode !== "recover" && googleAuthEnabled(previewConfig(process.env), process.env) && <form action={previewGoogleSignIn} className="space-y-2">
-      <button className="w-full rounded-lg border border-current/30 px-4 py-3 font-medium" type="submit">Continue with Google</button>
-      <p className="text-sm text-muted">Use your Google account to register or sign in.</p>
-    </form>}
-    {!user && <nav aria-label="Authentication" className="flex flex-wrap gap-4 text-sm">
+    {emailEnabled && !user && <nav aria-label="Authentication" className="flex flex-wrap gap-4 text-sm">
       <a className="underline" href={previewPath}>Sign in</a>
       <a className="underline" href={previewPath+"?mode=register"}>Register</a>
       <a className="underline" href={previewPath+"?mode=recover"}>Forgot password?</a>
     </nav>}
-    {user && query.mode !== "password" && <a className="underline text-sm" href={previewPath+"?mode=password"}>Change password</a>}
+    {emailEnabled && user && query.mode !== "password" && <a className="underline text-sm" href={previewPath+"?mode=password"}>Change password</a>}
     {user && <form action={previewSignOut}><button className={button}>Sign out</button></form>}
   </main>;
 }

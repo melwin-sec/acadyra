@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callbackUrl, googleAuthEnabled, googleAuthorizeUrl, readCallback, readEmail, readNewPassword } from "./lifecycle";
+import { callbackUrl, emailAuthEnabled, authIntentEnabled, googleAuthEnabled, googleAuthorizeUrl, readCallback, readEmail, readNewPassword } from "./lifecycle";
 import { hasPreviewSessionCookie, previewConfig } from "./config";
 describe("preview auth lifecycle", () => {
   it("accepts a single PKCE code and known intent only", () => {
@@ -37,6 +37,20 @@ describe("hosted Google OAuth", () => {
     expect(googleAuthEnabled(cfg,{ACADYRA_GOOGLE_AUTH:"0"})).toBe(false);
     expect(googleAuthEnabled(null,opt)).toBe(false);
     expect(googleAuthEnabled({...cfg,mode:"local"},opt)).toBe(false);
+  });
+  it("permits email actions and callbacks only in disposable local mode", () => {
+    for(const config of [cfg,{...cfg,mode:"hosted" as const},null]) {
+      expect(emailAuthEnabled(config)).toBe(false);
+      expect(authIntentEnabled("confirm",config,opt)).toBe(false);
+      expect(authIntentEnabled("recovery",config,opt)).toBe(false);
+    }
+    const local={...cfg,mode:"local" as const};
+    expect(emailAuthEnabled(local)).toBe(true);
+    expect(authIntentEnabled("confirm",local,opt)).toBe(true);
+    expect(authIntentEnabled("recovery",local,opt)).toBe(true);
+    expect(authIntentEnabled("google",local,opt)).toBe(false);
+    expect(authIntentEnabled("google",cfg,opt)).toBe(true);
+    expect(authIntentEnabled("google",cfg,{})).toBe(false);
   });
   it("constructs an exact Google callback and rejects malformed callbacks", () => {
     expect(callbackUrl(cfg.origin,"google")).toBe("http://127.0.0.1:3000/app/callback?intent=google");

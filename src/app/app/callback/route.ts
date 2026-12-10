@@ -1,6 +1,6 @@
 import { connection, NextResponse, type NextRequest } from "next/server";
 import { previewConfig, previewPath, hasPreviewSessionCookie } from "@/lib/foundation-preview/config";
-import { googleAuthEnabled, readCallback } from "@/lib/foundation-preview/lifecycle";
+import { authIntentEnabled, readCallback } from "@/lib/foundation-preview/lifecycle";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 
 export async function GET(request: NextRequest) {
@@ -15,8 +15,11 @@ export async function GET(request: NextRequest) {
     return response;
   };
   const parsed = readCallback(request.nextUrl.searchParams);
-  if (!parsed) return target("?error=callback");
-  if (parsed.intent === "google" && !googleAuthEnabled(config, process.env)) return target("?error=google");
+  if (!parsed) {
+    const intents = request.nextUrl.searchParams.getAll("intent");
+    return target(intents.length === 1 && intents[0] === "google" ? "?error=google" : "?error=callback");
+  }
+  if (!authIntentEnabled(parsed.intent, config, process.env)) return target(parsed.intent === "google" ? "?error=google" : "?error=google_only");
   // Don't call getUser before exchanging the code: an absent session may
   // cause the SDK to clear the pending PKCE verifier. Reject existing session
   // cookies without treating them as proof of identity.
