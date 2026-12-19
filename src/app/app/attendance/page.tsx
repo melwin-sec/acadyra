@@ -7,7 +7,7 @@ import {redirect} from "next/navigation";
 import {previewClient,verifiedPreviewUser} from "@/lib/foundation-preview/server";
 import {previewPath} from "@/lib/foundation-preview/config";
 import {todayIndia,validDate,effectiveSchedule} from "@/lib/foundation-preview/timetable";
-import {countsFor,subjectIntelligence,attendanceLevelLabels} from "@/lib/foundation-preview/attendance";
+import {countsFor,subjectIntelligence,attendanceLevelLabels,formatAttendancePercentage} from "@/lib/foundation-preview/attendance";
 import type {Database,Json} from "@/lib/foundation-preview/database.types";
 import MarkEditor from "./mark-editor";
 import Prediction from "./prediction";
@@ -130,7 +130,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
    return <article key={s.id} aria-label={s.name+" attendance summary"} className={panel}>
     <h3 className="font-semibold">{s.name} {s.code&&<small>({s.code})</small>}</h3>
     {s.status==="archived"&&<p>Archived replacement subject — read only</p>}
-    <p className="attendance-percentage">{info.percentage===null?"Not started":info.percentage.toFixed(2)+"%"}</p>
+    <p className="attendance-percentage">{info.percentage===null?"Not started":formatAttendancePercentage(c)}</p>
     {info.percentage!==null&&<progress className="attendance-progress" value={info.percentage} max={100} aria-label={s.name+" attendance percentage"}/>}
     {info.percentage===null?<p>No attendance recorded.</p>:<p>{attendanceLevelLabels[info.level]}</p>}
     <p>{c.attended} attended / {c.total} counted units · {info.missed} missed</p>
