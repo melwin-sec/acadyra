@@ -9,12 +9,12 @@ export default function Prediction({counts,target,countingMode}:{counts:Counts;t
  const field="attendance-field";
  const unit=countingMode==="per_session"?"sessions":"periods";
  return <section className="attendance-prediction space-y-3" aria-label="Attendance prediction">
-  <h4 className="font-semibold">Future attendance simulation</h4>
+  <h3 className="font-semibold">Future attendance simulation</h3>
   <p className="text-sm">Scenario only — saved attendance stays unchanged. Enter future counted {unit}, not calendar days. Planned timetable entries are not automatically counted.</p>
   <p className="text-sm">Current: {formatAttendancePercentage(counts)} ({counts.attended}/{counts.total} counted {unit}) · Target: {target}%</p>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-   <label className="space-y-1">Future attended {unit}<input className={field} type="number" inputMode="numeric" min="0" max="10000" step="1" value={present} onChange={e=>setPresent(e.target.value)}/></label>
-   <label className="space-y-1">Future missed {unit}<input className={field} type="number" inputMode="numeric" min="0" max="10000" step="1" value={absent} onChange={e=>setAbsent(e.target.value)}/></label>
+   <label className="space-y-1">Future attended {unit}<input className={field} type="number" inputMode="numeric" min="0" max="10000" step="1" aria-invalid={!result} value={present} onChange={e=>setPresent(e.target.value)}/></label>
+   <label className="space-y-1">Future missed {unit}<input className={field} type="number" inputMode="numeric" min="0" max="10000" step="1" aria-invalid={!result} value={absent} onChange={e=>setAbsent(e.target.value)}/></label>
   </div>
   <button type="button" className="underline text-sm" onClick={()=>{setPresent("0");setAbsent("0");}}>Reset scenario</button>
   {result?<div className="attendance-prediction-result space-y-2 text-sm" role="status" aria-live="polite">

@@ -13,7 +13,7 @@ export default function LeavePlanner({counts,target,countingMode}:{counts:Counts
   <div className="space-y-3 pt-3 text-sm">
    <p>Check the attendance impact of missing future counted {unit}. This does not submit leave, change attendance or account for approved leave exemptions.</p>
    <label className="block space-y-1">Planned missed {unit}
-    <input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" value={missed} onChange={e=>setMissed(e.target.value)}/>
+    <input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" aria-invalid={!valid} value={missed} onChange={e=>setMissed(e.target.value)}/>
    </label>
    <button type="button" className="underline" onClick={()=>setMissed("0")}>Reset leave plan</button>
    {plan?<div role="status" aria-live="polite" className="space-y-2">

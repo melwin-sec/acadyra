@@ -13,7 +13,7 @@ export default function RecoveryPlanner({counts,target,countingMode}:{counts:Cou
   <div className="space-y-3 pt-3 text-sm">
    <p>Estimate recovery by attending every remaining counted {unit}. Enter an estimate of future available {unit}; timetable entries are not automatically counted.</p>
    <label className="block space-y-1">Remaining available {unit}
-    <input className="attendance-field" type="number" inputMode="numeric" min="0" max="10000" step="1" value={available} onChange={e=>setAvailable(e.target.value)}/>
+    <input className="attendance-field" type="number" inputMode="numeric" min="0" max="10000" step="1" aria-invalid={!valid} value={available} onChange={e=>setAvailable(e.target.value)}/>
    </label>
    <button type="button" className="underline" onClick={()=>setAvailable("0")}>Reset recovery plan</button>
    {plan?<div role="status" aria-live="polite" className="space-y-2">
