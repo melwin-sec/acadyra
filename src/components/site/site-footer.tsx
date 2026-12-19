@@ -19,8 +19,8 @@ export function SiteFooter() {
             <AcadyraLogo variant="compact" showTagline />
             <p className="mt-2 text-sm">Academic Intelligence Platform</p>
           </div>
-          <nav aria-label="Footer navigation" className="flex max-w-xl flex-wrap gap-x-5 gap-y-3 text-sm">
-            {links.map(link => <Link key={link.href} href={link.href} className="underline underline-offset-4 hover:text-brand-indigo">{link.label}</Link>)}
+          <nav aria-label="Footer navigation" className="flex max-w-xl flex-wrap gap-x-5 gap-y-1 text-sm">
+            {links.map(link => <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-brand-indigo">{link.label}</Link>)}
           </nav>
         </div>
         <p className="text-xs leading-6">© 2026 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.</p>
