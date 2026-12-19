@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {attendanceRiskOverview,type RiskInput} from "@/lib/foundation-preview/risk-overview";
 import {formatAttendancePercentage} from "@/lib/foundation-preview/attendance";
 
