@@ -14,6 +14,7 @@ import Prediction from "./prediction";
 import LeavePlanner from "./leave-planner";
 import RecoveryPlanner from "./recovery-planner";
 import RiskOverview from "./risk-overview";
+import GoalSimulator from "./goal-simulator";
 import {saveBaseline,correctMark,voidMark} from "./actions";
 
 const path=previewPath+"/attendance";
@@ -160,6 +161,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
     {canEdit&&<Prediction counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
     {canEdit&&<LeavePlanner counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
     {canEdit&&<RecoveryPlanner counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
+    {canEdit&&<GoalSimulator counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
    </article>;
   })}</section>
   <section className={panel}><h2 className="text-xl font-semibold">Correction and baseline audit history</h2>
