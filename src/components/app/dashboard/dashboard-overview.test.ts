@@ -32,7 +32,7 @@ function markup(rows: DashboardRow[] = [], planned = week, baselines: DashboardB
 describe("UI-03 dashboard presentation", () => {
   it("renders the existing daily marking count, not an overall attendance percentage", () => {
     const html = markup();
-    expect(html).toContain("0 / 2");
+    expect(html).toContain('value="0" max="2"');
     expect(html).toContain("3 without counted attendance");
     expect(html).toContain("Not started — no attendance recorded");
     expect(html).toContain("No counted attendance yet");
@@ -43,7 +43,7 @@ describe("UI-03 dashboard presentation", () => {
   it("uses real subject figures, target and recovery from the existing engine", () => {
     const absent: DashboardRow = { ...present, student_subject_id:"lab", status:"absent", start_period:2, end_period:4 };
     const html = markup([present, absent]);
-    expect(html).toContain("2 / 2");
+    expect(html).toContain('value="2" max="2"');
     expect(html).toContain("1 without counted attendance");
     expect(html).toContain("Mathematics");
     expect(html).toContain("100.00%");
