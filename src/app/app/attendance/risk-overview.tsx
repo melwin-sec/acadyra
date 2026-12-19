@@ -1,10 +1,10 @@
-import {attendanceRiskOverview,type RiskInput} from "@/lib/foundation-preview/risk-overview";
+import {attendanceRiskOverview,type RiskInput,type RiskPriority} from "@/lib/foundation-preview/risk-overview";
 import {formatAttendancePercentage} from "@/lib/foundation-preview/attendance";
 
 export default function RiskOverview({subjects}:{subjects:RiskInput[]}){
  const ordered=attendanceRiskOverview(subjects);
  if(ordered.length===0)return null;
- const label={unreachable:"Cannot reach target by attending more classes alone",needs_recovery:"Below configured target",not_started:"Not assessed yet",on_target:"Target met"};
+ const label:Record<RiskPriority,string>={unreachable:"Cannot reach target by attending more classes alone",needs_recovery:"Below configured target",not_started:"Not assessed yet",on_target:"Target met"};
  return <section className="attendance-panel space-y-3" aria-label="Attendance risk overview">
   <h2 className="text-xl font-semibold">Attendance priorities</h2>
   <p className="text-sm">Active subjects, ordered by attention needed. Calculated from recorded attendance only; not an examination eligibility decision.</p>
