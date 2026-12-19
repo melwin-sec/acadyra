@@ -14,8 +14,8 @@ export default function GoalSimulator({counts,target,countingMode}:{counts:Count
   <div className="space-y-3 pt-3 text-sm">
    <p>Compare three possible outcomes over the same number of future counted {unit}. These are hypothetical scenarios, not a timetable forecast or a leave request.</p>
    <div className="grid gap-3 sm:grid-cols-2">
-    <label className="block space-y-1">Future counted {unit}<input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" value={future} onChange={e=>setFuture(e.target.value)}/></label>
-    <label className="block space-y-1">Planned missed {unit}<input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" value={missed} onChange={e=>setMissed(e.target.value)}/></label>
+    <label className="block space-y-1">Future counted {unit}<input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" aria-invalid={!scenarios} value={future} onChange={e=>setFuture(e.target.value)}/></label>
+    <label className="block space-y-1">Planned missed {unit}<input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" aria-invalid={!scenarios} value={missed} onChange={e=>setMissed(e.target.value)}/></label>
    </div>
    <button type="button" className="underline" onClick={()=>{setFuture("4");setMissed("1");}}>Reset comparison</button>
    {scenarios?<div role="status" aria-live="polite" className="space-y-3">
