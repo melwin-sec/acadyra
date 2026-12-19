@@ -195,3 +195,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* UI-10: native controls follow the selected theme; preserve visible touch feedback. */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:where(button, input, select, textarea, a) { -webkit-tap-highlight-color: rgb(99 102 241 / .18); }
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
