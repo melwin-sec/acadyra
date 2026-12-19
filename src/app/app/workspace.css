@@ -31,3 +31,107 @@
 .foundation-metric dd{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;margin:.35rem 0}
 .foundation-dashboard-columns{display:grid;gap:1rem}
 @media(min-width:768px){.foundation-dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.foundation-dashboard-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* UI-01 premium workspace foundation — UI-only; existing nav and form contracts stay intact. */
+.foundation-workspace {
+  min-height: 100dvh;
+  min-width: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+.foundation-header {
+  position: relative;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.foundation-header-inner {
+  max-width: 76rem;
+  padding: .875rem var(--page-inline);
+  min-height: 72px;
+}
+.foundation-brand {
+  color: var(--brand-indigo);
+  font-size: clamp(1.1rem, 3vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: .085em;
+}
+.foundation-header p {
+  letter-spacing: .025em;
+}
+.foundation-banner {
+  max-width: 76rem;
+  padding-inline: var(--page-inline);
+  margin-block: .65rem 0;
+}
+.foundation-workspace main {
+  width: 100%;
+  max-width: 76rem;
+  min-width: 0;
+  padding-inline: var(--page-inline);
+}
+.foundation-workspace main h1,
+.foundation-workspace main h2 {
+  color: var(--foreground);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.foundation-workspace main :is(section, article).rounded-xl {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.foundation-workspace main :is(input:not([type=checkbox]):not([type=hidden]),select,textarea) {
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  color: var(--foreground);
+}
+.foundation-workspace :is(button,select,input:not([type=checkbox]):not([type=hidden])) {
+  min-height: var(--tap-min);
+}
+.foundation-workspace :is(button,a,select,input,textarea):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.foundation-nav {
+  gap: .5rem;
+}
+.foundation-nav :is(a,button,.foundation-current) {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-button);
+  padding: .65rem .85rem;
+  font-weight: 600;
+}
+.foundation-nav .foundation-current {
+  border-color: transparent;
+}
+.foundation-metric {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: clamp(.875rem, 2.8vw, 1.25rem);
+  box-shadow: var(--shadow-card);
+}
+.foundation-metric dd {
+  font-size: clamp(1.6rem, 4.8vw, 2.15rem);
+  letter-spacing: -.04em;
+  line-height: 1.2;
+}
+.foundation-dashboard-grid { gap: .75rem; }
+.foundation-dashboard-columns { gap: 1rem; }
+.foundation-footer { max-width: 76rem; padding-inline: var(--page-inline); }
+@media (max-width: 479px) {
+  .foundation-header-inner { align-items: flex-start; gap: .625rem; }
+  .foundation-theme { margin-left: auto; }
+  .foundation-banner { line-height: 1.5; }
+  .foundation-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .foundation-nav :is(a,button,.foundation-current) { width: 100%; justify-content: center; text-align: center; }
+  .foundation-nav form { min-width: 0; }
+  .foundation-dashboard-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+  .foundation-nav { gap: .4rem; }
+  .foundation-nav :is(a,button,.foundation-current) { padding-inline: .65rem; }
+}
+@media (min-width: 1024px) {
+  .foundation-dashboard-columns { gap: 1.25rem; }
+  .foundation-dashboard-grid { gap: 1rem; }
+}
