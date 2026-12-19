@@ -2,7 +2,9 @@ name: Foundation v2 isolated SQL
 on:
   pull_request:
     branches: [develop, main, 'feat/fr-*', 'feat/db*']
-    paths: ['database/foundation-v2/**', 'supabase/**', '.github/workflows/foundation-v2.yml', 'src/app/app/**', 'src/app/foundation-preview/**', 'src/lib/foundation-preview/**', 'src/proxy.ts', 'package-lock.json']
+    paths: ['database/foundation-v2/**', 'supabase/**', '.github/workflows/foundation-v2.yml', 'src/app/app/**', 'src/app/foundation-preview/**', 'src/lib/foundation-preview/**', 'src/proxy.ts', 'package-lock.json', 'docs/ui/UI-11-regression-security-audit.md', '.github/workflows/ui-preservation.yml']
+  push:
+    branches: [develop, main]
   workflow_dispatch:
 permissions:
   contents: read
