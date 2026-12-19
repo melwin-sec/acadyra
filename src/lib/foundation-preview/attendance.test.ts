@@ -90,3 +90,29 @@ describe("AI-01 exact attendance boundaries",()=>{
   }
  });
 });
+
+describe("AI-02 read-only future scenarios",()=>{
+ it("uses counted units for both attendance modes without modifying the source",()=>{
+  const source={attended:14,total:20};
+  expect(periodUnits({start_period:2,end_period:4},"per_period")).toBe(3);
+  expect(periodUnits({start_period:2,end_period:4},"per_session")).toBe(1);
+  const period=simulate(source,3,0,75);
+  const session=simulate(source,1,0,75);
+  expect(period).toMatchObject({attended:17,total:23,meets:false,recovery:1});
+  expect(session).toMatchObject({attended:15,total:21,meets:false,recovery:3});
+  expect(source).toEqual({attended:14,total:20});
+ });
+ it("keeps unassessed zero, unreachable 100%, and exact threshold distinct",()=>{
+  expect(simulate({attended:0,total:0},0,0,75)).toMatchObject({percentage:null,meets:null});
+  expect(simulate({attended:9,total:10},0,0,100)).toMatchObject({meets:false,recovery:null});
+  expect(simulate({attended:3,total:4},0,0,75)).toMatchObject({meets:true,safe:0});
+  expect(simulate({attended:3,total:4},0,1,75)).toMatchObject({meets:false,recovery:3});
+ });
+ it("rejects invalid or excessive simulation input",()=>{
+  const counts={attended:3,total:4};
+  for(const n of [-1,1.5,NaN,Infinity,10001]){
+   expect(simulate(counts,n,0,75)).toBeNull();
+   expect(simulate(counts,0,n,75)).toBeNull();
+  }
+ });
+});
