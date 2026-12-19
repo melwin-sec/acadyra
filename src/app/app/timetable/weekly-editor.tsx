@@ -3,8 +3,8 @@ import { useState } from "react";
 import { DAYS, PERIODS, overlaps, sortedEntries, type Entry } from "@/lib/foundation-preview/timetable";
 import { saveWeek } from "./actions";
 
-const field="w-full rounded-lg border border-current/30 bg-transparent p-2";
-const button="rounded-lg border border-current/40 px-3 py-2 font-medium disabled:opacity-50";
+const field="tt-field";
+const button="tt-button";
 type Subject={id:string;name:string;code:string|null};
 export default function WeeklyEditor({semesterId,initial,expectedIds,subjects,date}:{semesterId:string;initial:Entry[];expectedIds:string[];subjects:Subject[];date:string}) {
   const [entries,setEntries]=useState(initial);
@@ -19,14 +19,15 @@ export default function WeeklyEditor({semesterId,initial,expectedIds,subjects,da
   const dirty=JSON.stringify(entries)!==JSON.stringify(initial);
   function resetEdit(){setEditing(null);setSubject("");}
   function apply(){if(!subject||conflict)return;setEntries(old=>sortedEntries([...old.filter((_,i)=>i!==editing),candidate]));resetEdit();setEmptyConfirmed(false);}
-  return <section aria-label="Weekly timetable editor" className="space-y-4 rounded-xl border border-current/20 p-4">
+  return <section aria-label="Weekly timetable editor" className="tt-panel space-y-4">
     <h2 className="text-xl font-semibold">Weekly timetable</h2>
     <p className="text-sm">Choose any day, including weekends. A lab can span several consecutive periods. Blank periods stay free.</p>
-    <div className="grid gap-3 sm:grid-cols-2">
-      {DAYS.map((name,i)=><section key={name} aria-label={name} className="min-w-0 rounded-lg border border-current/20 p-3">
+    <nav className="tt-day-links" aria-label="Jump to weekday">{DAYS.map((name,i)=><a key={name} href={"#tt-day-"+i}>{name.slice(0,3)}</a>)}</nav>
+    <div className="tt-days">
+      {DAYS.map((name,i)=><section key={name} id={"tt-day-"+i} aria-label={name} className="tt-day">
         <h3 className="font-semibold">{name}</h3>
-        {entries.every(e=>e.day!==i+1)?<p className="text-sm">No classes</p>:<ul className="space-y-2">{entries.map((e,index)=>e.day===i+1&&<li key={e.start_period} className="rounded-md bg-current/5 p-2">
-          <p className="break-words text-sm"><strong>P{e.start_period}{e.end_period!==e.start_period?"–P"+e.end_period:""}</strong> {subjects.find(s=>s.id===e.subject_id)?.name??"Unavailable subject"}</p>
+        {entries.every(e=>e.day!==i+1)?<p className="text-sm">No classes</p>:<ul className="space-y-2">{entries.map((e,index)=>e.day===i+1&&<li key={e.start_period} className="tt-class">
+          <p className="break-words text-sm"><strong className="tt-period">P{e.start_period}{e.end_period!==e.start_period?"–P"+e.end_period:""}</strong> {subjects.find(s=>s.id===e.subject_id)?.name??"Unavailable subject"}</p>
           <div className="flex flex-wrap gap-2"><button type="button" className="underline text-sm" onClick={()=>{setEditing(index);setDay(e.day);setStart(e.start_period);setEnd(e.end_period);setSubject(e.subject_id);}}>Edit class</button><button type="button" className="underline text-sm" onClick={()=>{setEntries(old=>old.filter((_,j)=>j!==index));resetEdit();setEmptyConfirmed(false);}}>Remove class</button></div>
         </li>)}</ul>}
       </section>)}
@@ -47,7 +48,7 @@ export default function WeeklyEditor({semesterId,initial,expectedIds,subjects,da
       <input type="hidden" name="entries" value={JSON.stringify(entries)}/><input type="hidden" name="expected_ids" value={JSON.stringify(expectedIds)}/>
       <p role="status">{dirty?"Unsaved weekly changes.":"Weekly schedule is saved."}</p>
       {dirty&&entries.length===0&&<label className="flex gap-2"><input type="checkbox" name="confirm_empty" value="yes" checked={emptyConfirmed} onChange={e=>setEmptyConfirmed(e.target.checked)}/>Confirm removal of all recurring classes.</label>}
-      <div className="flex flex-wrap gap-2"><button className={button} disabled={!dirty||editing!==null||(entries.length===0&&!emptyConfirmed)}>Save weekly timetable</button><button type="button" className={button} disabled={!dirty&&editing===null} onClick={()=>{setEntries(initial);resetEdit();setEmptyConfirmed(false);}}>Discard draft</button></div>
+      <div className="flex flex-wrap gap-2"><button className={button+" tt-primary"} disabled={!dirty||editing!==null||(entries.length===0&&!emptyConfirmed)}>Save weekly timetable</button><button type="button" className={button} disabled={!dirty&&editing===null} onClick={()=>{setEntries(initial);resetEdit();setEmptyConfirmed(false);}}>Discard draft</button></div>
     </form>
   </section>;
 }

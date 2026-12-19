@@ -1,0 +1,24 @@
+/* UI-05: presentation only, scoped to timetable. */
+.timetable-workspace { min-width:0; }
+.timetable-workspace .tt-heading { font-size:clamp(1.5rem,4vw,2.2rem); font-weight:800; letter-spacing:-.04em; }
+.timetable-workspace .tt-panel { min-width:0; padding:clamp(.9rem,3vw,1.5rem); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-panel); box-shadow:var(--shadow-card); }
+.timetable-workspace .tt-field { width:100%; min-width:0; min-height:44px; padding:.65rem; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); color:var(--foreground); }
+.timetable-workspace .tt-button { min-height:44px; padding:.6rem .85rem; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); color:var(--foreground); font-weight:650; }
+.timetable-workspace .tt-button:disabled { opacity:.55; }
+.timetable-workspace .tt-primary { background:var(--brand-indigo); color:var(--on-brand); }
+.timetable-workspace .tt-day,.timetable-workspace .tt-card { min-width:0; padding:.85rem; border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); overflow-wrap:anywhere; }
+.timetable-workspace .tt-day h3 { color:var(--brand-indigo); margin-bottom:.65rem; }
+.timetable-workspace .tt-class { min-width:0; padding:.75rem; border-radius:10px; border-inline-start:3px solid var(--brand-indigo); background:var(--surface); overflow-wrap:anywhere; }
+.timetable-workspace .tt-class button { min-height:44px; padding-inline:.4rem; }
+.timetable-workspace .tt-period { display:block; color:var(--foreground-muted); font-size:.75rem; font-weight:700; }
+.timetable-workspace .tt-cancelled { border-inline-start:3px solid var(--danger); }
+.timetable-workspace .tt-extra { border-inline-start:3px solid var(--success); }
+.timetable-workspace .tt-date { display:grid; gap:.65rem; align-items:end; }
+.timetable-workspace .tt-days { display:grid; gap:.75rem; grid-template-columns:minmax(0,1fr); }
+.timetable-workspace .tt-day-links { display:flex; flex-wrap:wrap; gap:.35rem; }
+.timetable-workspace .tt-day-links a,.timetable-workspace nav[aria-label="Timetable history"] a { display:inline-flex; align-items:center; min-height:44px; padding:.45rem .65rem; border:1px solid var(--border); border-radius:10px; color:var(--brand-indigo); }
+.timetable-workspace .tt-day { scroll-margin-top:6rem; }
+.timetable-workspace label,.timetable-workspace h1,.timetable-workspace h2,.timetable-workspace h3 { min-width:0; overflow-wrap:anywhere; }
+.timetable-workspace [role=alert] { color:var(--danger); }
+@media(min-width:600px){.timetable-workspace .tt-days{grid-template-columns:repeat(2,minmax(0,1fr));}.timetable-workspace .tt-date{grid-template-columns:minmax(0,1fr) auto;}}
+@media(prefers-reduced-motion:reduce){.timetable-workspace *{animation:none!important;transition:none!important;}}

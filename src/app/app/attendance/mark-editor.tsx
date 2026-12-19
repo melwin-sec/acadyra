@@ -8,8 +8,8 @@ type Subject={id:string;name:string;code:string|null;counting_mode:string};
 type Planned={subject_id:string;start_period:number;end_period:number};
 type Draft=Omit<MarkEntry,"status">&{status:MarkStatus|""};
 type Occupied={start_period:number|null;end_period:number|null};
-const field="min-w-0 w-full rounded-lg border border-current/30 bg-transparent p-2";
-const button="rounded-lg border border-current/40 px-3 py-2 font-medium disabled:opacity-50";
+const field="attendance-field";
+const button="attendance-button";
 const statuses=["present","absent","cancelled"] as const;
 function intersects(a:{start_period:number;end_period:number},b:Occupied){return b.start_period===null||b.end_period===null||a.start_period<=b.end_period&&b.start_period<=a.end_period;}
 export default function MarkEditor({semesterId,date,subjects,planned,occupied,cutoffs}:{semesterId:string;date:string;subjects:Subject[];planned:Planned[];occupied:Occupied[];cutoffs:Record<string,string>}){
@@ -42,7 +42,7 @@ export default function MarkEditor({semesterId,date,subjects,planned,occupied,cu
   const next=draft.map(e=>e.status===""?{...e,status,request_key:e.request_key||crypto.randomUUID()}:e);
   setDraft(next);setConfirmed(false);
  }
- return <section className="space-y-4 rounded-xl border border-current/20 p-4" aria-label="Attendance recording">
+ return <section className="attendance-panel space-y-4" aria-label="Attendance recording">
    <h2 className="text-xl font-semibold">Record attendance</h2>
    <p className="text-sm">Your scheduled classes are loaded automatically. Choose actual outcomes and save the marked classes. Unmarked scheduled classes remain pending.</p>
    {planned.length===0?<p>No effective classes in the timetable. You can add an actual class manually below.</p>:planned.some(e=>!available(e))&&<p className="text-sm">Some planned classes are already recorded, covered by a baseline or overlap recorded periods. Review the recorded attendance below before adding a replacement.</p>}
@@ -53,16 +53,17 @@ export default function MarkEditor({semesterId,date,subjects,planned,occupied,cu
       <div className="flex flex-wrap gap-2">
        {statuses.map(status=><button key={status} className={button} type="button" disabled={selected.length===draft.length} onClick={()=>markRemaining(status)}>Mark remaining {status}</button>)}
       </div>
-      <p>{selected.length} of {draft.length} available classes marked for saving.</p>
-      {draft.map(e=><fieldset key={e.start_period} className="space-y-2 rounded-lg border border-current/20 p-3">
+      <p role="status">{selected.length} of {draft.length} available classes marked for saving.</p><progress className="attendance-progress" aria-label="Classes marked for saving" value={selected.length} max={draft.length}/>
+      {draft.map(e=><fieldset key={e.start_period} className="attendance-record space-y-2">
        <legend className="font-medium">{name(e.subject_id)} · P{e.start_period}–P{e.end_period}</legend>
        <p className="text-sm">{e.source==="manual"?"Manual":"Timetable"} · {e.status==="cancelled"?0:periodUnits(e,subjects.find(s=>s.id===e.subject_id)?.counting_mode??"per_period")} counted units</p>
+       <div className="attendance-outcomes" role="group" aria-label={"Quick outcome P"+e.start_period}>{statuses.map(status=><button key={status} type="button" data-outcome={status} aria-pressed={e.status===status} onClick={()=>chooseOutcome(e.start_period,status)}>{status[0].toUpperCase()+status.slice(1)}</button>)}</div>
        <label className="block">Actual outcome<select aria-label={"Outcome P"+e.start_period} className={field} value={e.status} onChange={v=>chooseOutcome(e.start_period,v.target.value as Draft["status"])}><option value="">Unmarked</option>{statuses.map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select></label>
        {e.source==="manual"&&<button type="button" className="text-sm underline" onClick={()=>{setDraft(old=>old.filter(x=>x.start_period!==e.start_period));setConfirmed(false);}}>Remove additional class</button>}
       </fieldset>)}
       <label className="flex gap-2"><input type="checkbox" name="confirm_marks" value="yes" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} required/>I confirm these are the actual attendance outcomes.</label>
     </>}
-    <button className={button} disabled={selected.length===0||!confirmed}>Save attendance</button>
+    <button className={button+" attendance-primary"} disabled={selected.length===0||!confirmed}>Save attendance</button>
    </form>
    <div className="space-y-2 border-t border-current/20 pt-3">
     <h3 className="font-semibold">Add additional class</h3>

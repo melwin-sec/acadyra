@@ -1,0 +1,21 @@
+.settings-workspace { max-width: 56rem; margin-inline: auto; padding: 1.5rem var(--page-inline, 1rem) 2rem; display: grid; gap: 1rem; min-width: 0; }
+.settings-hero, .settings-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel, 18px); padding: clamp(1rem, 3vw, 1.5rem); box-shadow: var(--shadow-card); min-width: 0; overflow-wrap: anywhere; }
+.settings-hero { background: linear-gradient(135deg,var(--surface),var(--surface-muted)); }
+.settings-eyebrow { color: var(--foreground-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.settings-hero h1 { font-size: 1.75rem; font-weight: 700; margin-block: .35rem; }
+.settings-hero > p:last-child, .settings-muted { color: var(--foreground-muted); font-size: .875rem; line-height: 1.6; }
+.settings-panel h2 { font-size: 1.125rem; font-weight: 650; margin-bottom: .75rem; }
+.settings-email { font-weight: 600; margin-block: .25rem .75rem; }
+.settings-form, .settings-fields, .settings-academic { display: grid; gap: 1rem; min-width: 0; }
+.settings-form h2 { margin-bottom: 0; }
+.settings-form label { font-size: .875rem; font-weight: 600; min-width: 0; }
+.settings-field { display: block; width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border); border-radius: 12px; padding: .65rem .75rem; background: var(--surface-muted); color: var(--foreground); font-size: 1rem; margin-top: .4rem; font-weight: 400; }
+.settings-academic { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+.settings-primary, .settings-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; padding: .65rem 1rem; font-weight: 600; max-width: 100%; }
+.settings-primary { background: var(--brand-indigo); color: var(--on-brand); justify-self: start; }
+.settings-secondary { border: 1px solid var(--border); color: var(--foreground); }
+.settings-workspace :is(button,input,a):focus-visible { outline: 2px solid var(--brand-indigo); outline-offset: 3px; }
+.settings-feedback { padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-inline-start: 4px solid var(--success); border-radius: 12px; overflow-wrap: anywhere; }
+.settings-error { border-inline-start-color: var(--danger); }
+@media (min-width: 768px) { .settings-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } .settings-fields > label:first-child { grid-column: 1 / -1; } }
+@media (max-width: 767px) { .settings-primary, .settings-secondary { width: 100%; } }
