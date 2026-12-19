@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
-import { attendanceLevelLabels } from "@/lib/foundation-preview/attendance";
+import { attendanceLevelLabels ,formatAttendancePercentage} from "@/lib/foundation-preview/attendance";
 import type { summarizeDashboard } from "@/lib/foundation-preview/dashboard";
 
 // Pure, server-rendered UI. The canonical attendance engine and all DB reads
@@ -165,7 +165,7 @@ function AttendancePriorities({ view }: { view: DashboardView }) {
             <li className="dashboard-priority-item" key={s.id}>
               <div className="dashboard-item-top">
                 <span className="dashboard-item-name">{s.name}</span>
-                <span className="dashboard-priority-percent">{s.percentage?.toFixed(2)}%</span>
+                <span className="dashboard-priority-percent">{formatAttendancePercentage(s)}</span>
               </div>
               <div className="dashboard-item-meta">Target {s.attendance_target}%</div>
               <p className="dashboard-recovery">Recovery: {s.recovery === null ? "Unattainable" : s.recovery + " attended units"}</p>
@@ -185,19 +185,19 @@ function SubjectCard({ subject }: { subject: SubjectSummary }) {
       <div className="dashboard-item-top">
         <span className="dashboard-item-name">{subject.name}</span>
         <span className={"dashboard-subject-value " + (subject.meets === false ? "dashboard-subject-low" : "")}>
-          {hasAttendance ? subject.percentage?.toFixed(2) + "%" : "Not started"}
+          {hasAttendance ? formatAttendancePercentage(subject) : "Not started"}
         </span>
       </div>
       {subject.code ? <p className="dashboard-item-code">{subject.code}</p> : null}
       {hasAttendance ? (
         <progress className={"dashboard-subject-progress " + (subject.meets === false ? "dashboard-progress-low" : "")} value={subject.percentage ?? 0} max={100} aria-label={subject.name + " attendance percentage"}>
-          {subject.percentage?.toFixed(2)}%
+          {formatAttendancePercentage(subject)}
         </progress>
       ) : (
         <div className="dashboard-placeholder-track" aria-hidden="true" />
       )}
       <div className="dashboard-subject-footer">
-        <span>{hasAttendance ? subject.percentage?.toFixed(2) + "% · " + attendanceLevelLabels[subject.level] : "Not started — no attendance recorded"}</span>
+        <span>{hasAttendance ? formatAttendancePercentage(subject) + " · " + attendanceLevelLabels[subject.level] : "Not started — no attendance recorded"}</span>
         <span>Target {subject.attendance_target}%</span>
       </div>
     </li>

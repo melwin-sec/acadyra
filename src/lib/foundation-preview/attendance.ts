@@ -82,3 +82,11 @@ export function simulate(c:Counts,present:number,absent:number,target:number){
  return {...projected,...intelligence(projected,target)};
 }
 export function periodUnits(entry:Pick<Entry,"start_period"|"end_period">,mode:string){return mode==="per_session"?1:entry.end_period-entry.start_period+1;}
+
+// Display a conservative two-decimal percentage without rounding across a target.
+// Use counted integers, not the floating-point percentage used for progress bars.
+export function formatAttendancePercentage({attended,total}:Counts):string {
+ if(total===0)return "Not started";
+ const hundredths=Number(BigInt(attended)*BigInt(10000)/BigInt(total));
+ return (hundredths/100).toFixed(2)+"%";
+}
