@@ -15,6 +15,7 @@ import LeavePlanner from "./leave-planner";
 import RecoveryPlanner from "./recovery-planner";
 import RiskOverview from "./risk-overview";
 import AttendanceInsights from "./attendance-insights";
+import AttendanceProvenance from "./attendance-provenance";
 import GoalSimulator from "./goal-simulator";
 import {saveBaseline,correctMark,voidMark} from "./actions";
 
@@ -161,6 +162,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
       </form>
     </details>}
     {canEdit&&<p className="text-sm text-muted-foreground">Planning tools: simulate a future result, estimate leave impact, calculate recovery, or compare goal scenarios. Expand each planner for its inputs. All estimates are read-only.</p>}
+    <AttendanceProvenance rows={own} baseline={baseline} unit={s.counting_mode==="per_session"?"sessions":"periods"}/>
     {canEdit&&<Prediction counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
     {canEdit&&<LeavePlanner counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
     {canEdit&&<RecoveryPlanner counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
