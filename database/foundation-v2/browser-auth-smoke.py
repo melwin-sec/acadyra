@@ -184,6 +184,17 @@ with tempfile.TemporaryFile() as log:
             expect(appearance).to_have_value("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Dashboard mobile dark theme overflow"
+            # UI-03: verify the real authenticated server-rendered dashboard
+            # with synthetic records at all required responsive breakpoints.
+            for width in (320, 360, 375, 390, 430, 768, 1024, 1440):
+                pa.set_viewport_size({"width":width,"height":844})
+                expect(pa.get_by_role("region",name="Attendance dashboard")).to_be_visible()
+                expect(pa.get_by_role("region",name="Today's marking progress")).to_be_visible()
+                expect(pa.get_by_role("navigation",name="Student workspace")).to_be_visible()
+                assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (
+                    "UI-03 dashboard horizontal overflow at "+str(width)+"px"
+                )
+            pa.set_viewport_size({"width":390,"height":844})
             appearance.select_option("light")
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
 
