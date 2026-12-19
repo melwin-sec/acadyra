@@ -55,7 +55,7 @@ function MarkingHero({ view, date }: { view: DashboardView; date: string }) {
     <section className="dashboard-hero" aria-label="Today's marking progress">
       <div className="dashboard-hero-content">
         <div className="dashboard-hero-copy">
-          <p className="dashboard-eyebrow">TODAY'S ATTENDANCE</p>
+          <p className="dashboard-eyebrow">TODAY&apos;S ATTENDANCE</p>
           {view.holiday ? (
             <>
               <p className="dashboard-hero-number dashboard-hero-empty">Timetable holiday</p>
