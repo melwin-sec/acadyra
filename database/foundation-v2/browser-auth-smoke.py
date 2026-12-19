@@ -129,6 +129,18 @@ with tempfile.TemporaryFile() as log:
             # Public notices must work before authentication and at mobile width.
             public_pages = {"/privacy": "Privacy Policy", "/terms": "Terms of Service",
                             "/help": "Help Center", "/contact": "Contact and Support"}
+
+            # UI-10: exercise responsive reflow in both color schemes without changing data.
+            def check_reflow(page, label):
+                original = page.viewport_size
+                try:
+                    for width in (320, 360, 375, 390, 430, 768, 1024, 1440):
+                        page.set_viewport_size({"width": width, "height": 844})
+                        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"{label}: horizontal overflow at {width}px"
+                    page.set_viewport_size({"width": 844, "height": 390})
+                    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"{label}: landscape overflow"
+                finally:
+                    page.set_viewport_size(original)
             for path in ["/", *public_pages]:
                 response = pa.goto(ORIGIN+path)
                 assert response and response.status == 200, "Public information route unavailable"
@@ -138,6 +150,7 @@ with tempfile.TemporaryFile() as log:
                 if path != "/":
                     expect(pa.get_by_role("heading", name=public_pages[path], exact=True)).to_be_visible()
                 assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public page exceeds mobile viewport"
+                check_reflow(pa, "Public page exceeds mobile viewport")
             pa.goto(ORIGIN+"/contact")
             expect(pa.get_by_role("link", name="acadyra.support@gmail.com", exact=True)).to_have_attribute("href","mailto:acadyra.support@gmail.com")
             pa.evaluate("localStorage.setItem('acadyra-theme','dark')")
@@ -203,6 +216,7 @@ with tempfile.TemporaryFile() as log:
             cookies = [x for x in a.cookies(ORIGIN+PATH) if x["name"].startswith("acadyra-foundation-preview") and "code-verifier" not in x["name"]]
             assert cookies and all(x["httpOnly"] and x["path"] == PATH for x in cookies)
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Mobile horizontal overflow"
+            check_reflow(pa, "Mobile horizontal overflow")
             # CI uses 180-second JWTs to exceed the SDK's early-refresh margin.
             # Wait beyond the expiry; do not weaken the refresh assertion.
             time.sleep(185)
@@ -235,6 +249,7 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Subject page mobile overflow"
+            check_reflow(pa, "Subject page mobile overflow")
             pa.get_by_label("Subject name",exact=True).fill("Synthetic Personal Lab")
             pa.get_by_label("Optional subject code").fill("PRIVATE-LAB")
             pa.get_by_label("Subject type",exact=True).select_option("practical")
@@ -379,6 +394,7 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_role("button",name="Discard draft").click()
             expect(sunday_card).to_contain_text("P2–P4")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Timetable mobile overflow"
+            check_reflow(pa, "Timetable mobile overflow")
             pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
             expect(pb.get_by_role("heading",name="My timetable — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
@@ -456,6 +472,7 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_text("Synthetic outcome correction",exact=True)).to_be_visible()
             expect(pa.get_by_text("Synthetic invalid record",exact=True)).to_be_visible()
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Attendance mobile overflow"
+            check_reflow(pa, "Attendance mobile overflow")
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
             expect(overview).not_to_contain_text("Overall attendance")

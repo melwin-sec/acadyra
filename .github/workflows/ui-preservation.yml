@@ -1,0 +1,20 @@
+name: UI backend preservation
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preservation:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'feat/ui-11') || startsWith(github.head_ref, 'feat/ui-12') || (github.head_ref == 'develop' && github.base_ref == 'main')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare protected source against pre-UI baseline
+        run: |
+          git diff --exit-code 2641b382a72c15e76f38b29fcc59f8aade81622a HEAD -- src/lib src/app/api supabase prisma database ':!database/foundation-v2/browser-auth-smoke.py' data
+          echo 'Protected source parity passed'
