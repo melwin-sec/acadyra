@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import ThemeControl from "./theme-control";
 import { SiteFooter } from "@/components/site/site-footer";
 import "./workspace.css";
+import "./dashboard.css";
 
 // Presentation-only shell. Authentication and student navigation remain inside
 // the existing protected pages, not in this shared layout.
