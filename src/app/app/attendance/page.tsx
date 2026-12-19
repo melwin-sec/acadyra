@@ -1,3 +1,4 @@
+import "./attendance.css";
 import {WorkspaceNav} from "../workspace-nav";
 import {Suspense} from "react";
 import Link from "next/link";
@@ -13,9 +14,9 @@ import Prediction from "./prediction";
 import {saveBaseline,correctMark,voidMark} from "./actions";
 
 const path=previewPath+"/attendance";
-const field="min-w-0 w-full rounded-lg border border-current/30 bg-transparent p-2";
-const button="rounded-lg border border-current/40 px-3 py-2 font-medium disabled:opacity-50";
-const panel="space-y-3 rounded-xl border border-current/20 p-4";
+const field="attendance-field";
+const button="attendance-button";
+const panel="attendance-panel space-y-3";
 const notices:Record<string,string>={marked:"Attendance batch saved.",baseline:"Attendance baseline saved.",corrected:"Attendance corrected.",voided:"Attendance record voided."};
 const errors:Record<string,string>={invalid:"Check dates, numbers, outcomes and confirmations.",overlap:"One or more periods overlap existing attendance. The batch was rejected.",conflict:"The change conflicts with a baseline, existing record, effective schedule or semester dates. Review your records before retrying.",stale:"The record changed. Reload and review before editing.",save:"The save could not be confirmed. Reload and verify recorded attendance before retrying."};
 type Params=Promise<{date?:string;history?:string;notice?:string;error?:string}>;
@@ -96,15 +97,15 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  const error=typeof q.error==="string"&&Object.hasOwn(errors,q.error)?errors[q.error]:null;
  const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
  const markingAllowed=!readonly&&inBounds&&date<=today;
- return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+ return <main id="foundation-main" tabIndex={-1} className="attendance-workspace mx-auto max-w-3xl space-y-6 px-4 py-8">
   <WorkspaceNav current="attendance" history={readonly?viewing.id:undefined}/>
-  <h1 className="text-2xl font-semibold">My attendance — S{viewing.semester}</h1>
+  <h1 className="attendance-heading">My attendance — S{viewing.semester}</h1>
   <p>{readonly?"Archived semester — read only.":"Recorded outcomes only. Planned classes are not attendance."}</p>
   {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
   {archives.length>0&&<nav className="flex flex-wrap gap-3" aria-label="Attendance history"><Link href={path} className="underline">Active attendance</Link>{archives.map(s=><Link key={s.id} href={path+"?history="+s.id} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}</nav>}
   <section className={panel}>
    <h2 className="text-xl font-semibold">Choose attendance date</h2>
-   <form action={path} method="get" className="space-y-2">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
+   <form action={path} method="get" className="attendance-date-form">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
    <p>{date}{date>today?" — Future recording is unavailable.":!inBounds?" — Outside semester dates.":plan.holiday?" — Timetable holiday; manual recording remains available.":""}</p>
   </section>
   {markingAllowed&&<p className="text-sm">Class replaced or a special working day? <Link className="underline" href={previewPath+"/timetable?date="+date}>Adjust this date’s timetable</Link> before marking. If the original class was already recorded, correct or void it first.</p>}
@@ -112,7 +113,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
   <section className={panel}><h2 className="text-xl font-semibold">Recorded attendance for {date}</h2>
    {dayRows.length===0?<p>No attendance recorded for this date.</p>:dayRows.map(e=>{
     const mutable=markingAllowed&&!e.voided_at&&eligible.some(s=>s.id===e.student_subject_id);
-    return <article key={e.id} aria-label={name(e.student_subject_id)+" P"+(e.start_period??"unknown")} className="space-y-2 rounded-lg border border-current/20 p-3">
+    return <article key={e.id} aria-label={name(e.student_subject_id)+" P"+(e.start_period??"unknown")} className="attendance-record space-y-2">
       <h3 className="font-semibold">{name(e.student_subject_id)} · {e.start_period===null?"Unknown historical periods":"P"+e.start_period+"–P"+e.end_period}</h3>
       <p>{e.voided_at?"Voided":e.status} · {e.units} stored units · {e.source}</p>
       {e.void_reason&&<p>Void reason: {e.void_reason}</p>}
@@ -129,13 +130,14 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
    return <article key={s.id} aria-label={s.name+" attendance summary"} className={panel}>
     <h3 className="font-semibold">{s.name} {s.code&&<small>({s.code})</small>}</h3>
     {s.status==="archived"&&<p>Archived replacement subject — read only</p>}
-    <p className="text-2xl font-semibold">{info.percentage===null?"Not started":info.percentage.toFixed(2)+"%"}</p>
+    <p className="attendance-percentage">{info.percentage===null?"Not started":info.percentage.toFixed(2)+"%"}</p>
+    {info.percentage!==null&&<progress className="attendance-progress" value={info.percentage} max={100} aria-label={s.name+" attendance percentage"}/>}
     {info.percentage===null?<p>No attendance recorded.</p>:<p>{attendanceLevelLabels[info.level]}</p>}
     <p>{c.attended} attended / {c.total} counted units · {info.missed} missed</p>
-    <div className="space-y-2" aria-label="Attendance targets">
-     {info.targets.map(t=><div key={t.target} className="rounded-lg border border-current/20 p-2">
+    <div className="attendance-target-grid" aria-label="Attendance targets">
+     {info.targets.map(t=><div key={t.target} className="attendance-target">
       <p className="font-medium">{t.target}% {t.target===75||t.target===85?"reference target":"configured target"}{t.target===s.attendance_target&&(t.target===75||t.target===85)?" (configured)":""}</p>
-      {t.meets===null?<p className="text-sm">Not assessed — no counted attendance.</p>:<p className="text-sm">{t.meets?"Target met":"Below target"} · Allowable absences: {t.safe} · Recovery units: {t.recovery===null?"Unattainable":t.recovery}</p>}
+      {t.meets===null?<p className="text-sm">Not assessed — no counted attendance.</p>:<p className="text-sm">{t.meets?"Target met":"Below target"}</p>}{t.meets!==null&&<div className="attendance-target-values"><span>Allowable absences: <strong>{t.safe}</strong></span><span>Recovery units: <strong>{t.recovery===null?"Unattainable":t.recovery}</strong></span></div>}
      </div>)}
     </div>
     <p className="text-sm">Targets are assessed before rounding. Attendance status is not an examination eligibility decision.</p>
