@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {countsFor,intelligence,subjectIntelligence,attendanceLevel,simulate,periodUnits,parseMarks,readMarks,readBaseline,readCorrection} from "./attendance";
+import {formatAttendancePercentage,countsFor,intelligence,subjectIntelligence,attendanceLevel,simulate,periodUnits,parseMarks,readMarks,readBaseline,readCorrection} from "./attendance";
 const sem="10000000-0000-0000-0000-000000000001",subject="10000000-0000-0000-0000-000000000002",key="10000000-0000-0000-0000-000000000003",other="10000000-0000-0000-0000-000000000004";
 const entry={subject_id:subject,request_key:key,start_period:2,end_period:4,status:"present",source:"manual"};
 function form(values:Record<string,string>){const f=new FormData();for(const [k,v] of Object.entries(values))f.set(k,v);return f;}
@@ -59,5 +59,34 @@ describe("foundation attendance",()=>{
   expect(readBaseline(f,"2026-12-09")?.attended).toBe(3);f.set("attended","5");expect(readBaseline(f,"2026-12-09")).toBeNull();
   const q=form({semester_id:sem,subject_id:subject,attendance_id:key,status:"absent",reason:"  Wrong outcome  ",confirm_correction:"yes"});
   expect(readCorrection(q,false)?.reason).toBe("Wrong outcome");q.set("reason"," ");expect(readCorrection(q,true)).toBeNull();
+ });
+});
+
+describe("AI-01 exact attendance boundaries",()=>{
+ it("never displays a rounded-up threshold",()=>{
+  expect(formatAttendancePercentage({attended:74999,total:100000})).toBe("74.99%");
+  expect(formatAttendancePercentage({attended:84999,total:100000})).toBe("84.99%");
+  expect(formatAttendancePercentage({attended:99999,total:100000})).toBe("99.99%");
+  expect(formatAttendancePercentage({attended:3,total:4})).toBe("75.00%");
+  expect(formatAttendancePercentage({attended:0,total:0})).toBe("Not started");
+ });
+ it("checks maximal safe absences and minimal recovery across integer and decimal targets",()=>{
+  for(const target of [75,75.25,80,85,99.99,100]){
+   const bps=Math.round(target*100);
+   for(let total=1;total<=40;total++)for(let attended=0;attended<=total;attended++){
+    const result=intelligence({attended,total},target);
+    const meets=(a:number,t:number)=>a*10000>=t*bps;
+    if(result.meets){
+     if(!meets(attended,total+result.safe)||meets(attended,total+result.safe+1))throw new Error("Safe absence boundary incorrect");
+    }else{
+     if(result.safe!==0)throw new Error("Unsafe absence allowance");
+     if(target===100){if(result.recovery!==null)throw new Error("Impossible recovery");}
+     else{
+      const n=result.recovery!;
+      if(n<1||!meets(attended+n,total+n)||meets(attended+n-1,total+n-1))throw new Error("Recovery boundary incorrect");
+     }
+    }
+   }
+  }
  });
 });
