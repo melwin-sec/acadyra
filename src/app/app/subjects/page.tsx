@@ -1,4 +1,5 @@
 import {WorkspaceNav} from "../workspace-nav";
+import "./subjects.css";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -10,9 +11,9 @@ import { nextAvailableSemester } from "@/lib/foundation-preview/subject-input";
 import { addSubject, savePreferences, replaceSubject, advanceSemester } from "./actions";
 
 const path = previewPath+"/subjects";
-const field = "w-full rounded-lg border border-current/30 bg-transparent p-2";
-const button = "rounded-lg border border-current/40 px-4 py-2 font-medium hover:bg-current/5 focus-visible:outline-2";
-const panel = "space-y-3 rounded-xl border border-current/20 p-4";
+const field = "subject-field";
+const button = "subject-button";
+const panel = "subject-panel space-y-3";
 const notices: Record<string,string> = {added:"Custom subject added.",preferences:"Subject preferences saved.",replaced:"Choice replaced. Previous attendance remains with the archived subject.",advanced:"Next semester activated. Previous semester archived."};
 const errors: Record<string,string> = {invalid:"Check the fields and confirm the operation.",save:"The save could not be confirmed. Reload and verify the current subjects before retrying.",stale:"Your active semester has changed. Review it before retrying."};
 const labels: Record<string,string> = {science:"Science subject",wellness:"Wellness subject",hmc:"Humanities subject"};
@@ -45,23 +46,23 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   const suggestions = next===null ? null : await client.rpc("foundation_rotation_suggestions",{p_branch:active.branch_id,p_semester:next});
   const current = subjects.data.filter(s=>s.status==="active");
   const retired = subjects.data.filter(s=>s.status==="archived");
-  return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+  return <main id="foundation-main" tabIndex={-1} className="subject-workspace space-y-6">
     <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined}/>
-    <h1 className="text-2xl font-semibold">My subjects — S{viewing.semester}</h1>
-    <p className="text-sm">Published catalogue subjects. {readonly?"Archived semester — read only.":"Manage your active semester."}</p>
-    {message && <p role="status">{message}</p>}
-    {error && <p role="alert">{error}</p>}
-    {archives.length>0 && <nav aria-label="Semester history" className="flex flex-wrap gap-3">
+    <header className="subject-hero"><p className="subject-eyebrow">ACADEMIC WORKSPACE</p><h1 className="text-2xl font-semibold">My subjects — S{viewing.semester}</h1>
+    <p className="text-sm">Published catalogue subjects. {readonly?"Archived semester — read only.":"Manage your active semester."}</p><div className="subject-metrics"><div><strong>{current.length}</strong><span>{readonly?"Semester subjects":"Active subjects"}</span></div><div><strong>{retired.length}</strong><span>Archived subjects</span></div></div></header>
+    {message && <p className="subject-notice" role="status">{message}</p>}
+    {error && <p className="subject-notice subject-error" role="alert">{error}</p>}
+    {archives.length>0 && <nav aria-label="Semester history" className="subject-history">
       <Link href={path} className="underline">Active semester</Link>
       {archives.map(s=><Link key={s.id} href={path+"?history="+s.id} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}
     </nav>}
-    <section aria-label="Semester subjects" className="space-y-3">
+    <section aria-label="Semester subjects" className="subject-grid">
       {current.length===0 && <p>No subjects available.</p>}
       {current.map(s=>{
         const course = courses.find(c=>c.id===s.curriculum_id);
         const alternatives = course?.selection_slot && course.allocation_type!=="fixed" ? courses.filter(c=>c.id!==course.id && c.selection_slot===course.selection_slot && c.allocation_type===course.allocation_type && c.subjects && !current.some(other=>other.curriculum_id===c.id || other.code===c.subjects?.code)) : [];
         return <article key={s.id} aria-label={s.name} className={panel}>
-          <h2 className="font-semibold">{s.name} {s.code && <small>({s.code})</small>}</h2>
+          <div className="subject-card-heading"><span className="subject-eyebrow">{readonly?"READ ONLY":"ACTIVE SUBJECT"}</span><h2 className="font-semibold">{s.name} {s.code && <small>({s.code})</small>}</h2></div>
           <p className="text-sm">{s.source==="custom"?"Personal custom subject":course?.allocation_type==="fixed"?"Compulsory":course?.allocation_type==="rotational"?"Rotational":course?.allocation_type==="elective"?"Elective":"Official subject"} · {s.type}</p>
           {readonly ? <p>Target {s.attendance_target}% · {s.counting_mode==="per_session"?"Per session":"Per period"}</p> : <>
             <form action={savePreferences} className="space-y-2">
@@ -84,7 +85,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
         </article>;
       })}
     </section>
-    {retired.length>0 && <section className={panel}><h2 className="font-semibold">Archived subjects</h2><ul>{retired.map(s=><li key={s.id}>{s.name} {s.code && <small>({s.code})</small>} — target {s.attendance_target}% · read only</li>)}</ul></section>}
+    {retired.length>0 && <section className={panel+" subject-archive"}><h2 className="font-semibold">Archived subjects</h2><ul>{retired.map(s=><li key={s.id}>{s.name} {s.code && <small>({s.code})</small>} — target {s.attendance_target}% · read only</li>)}</ul></section>}
     {!readonly && <>
       <section className={panel}>
         <h2 className="font-semibold">Add personal subject</h2>
