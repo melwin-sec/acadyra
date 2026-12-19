@@ -1,3 +1,4 @@
+import "./entry.css";
 import { Suspense } from "react";
 import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
@@ -7,8 +8,8 @@ import { emailAuthEnabled, googleAuthEnabled } from "@/lib/foundation-preview/li
 import { approvedSemesters, groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword, previewGoogleSignIn } from "./actions";
 
-const button = "rounded-lg bg-brand-indigo px-4 py-2 text-white font-medium";
-const field = "w-full rounded-lg border border-current/20 bg-transparent p-2";
+const button = "entry-button";
+const field = "entry-field";
 const messages: Record<string, string> = {
   login: "Sign-in failed. Use a confirmed account.",
   google: "Google sign-in could not be completed. Try again in the same browser. If access is restricted, contact the project owner.",
@@ -37,23 +38,23 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   const googleEnabled = googleAuthEnabled(config, process.env);
   let content;
   if (!user && !emailEnabled) {
-    content = <section aria-label="Google authentication" className="mx-auto max-w-md space-y-4 rounded-xl border border-current/20 p-5 sm:p-6">
+    content = <section aria-label="Google authentication" className="entry-panel space-y-4">
       <h2 className="text-xl font-semibold">Welcome to ACADYRA</h2>
       <p>Sign in or create your student account with Google. Use the same Google account each time to keep your academic records together.</p>
       {googleEnabled ? <form action={previewGoogleSignIn}>
-        <button className="w-full rounded-lg border border-current/30 px-4 py-3 font-medium" type="submit">Continue with Google</button>
+        <button className="entry-google" type="submit">Continue with Google</button>
       </form> : <p role="alert">Google sign-in is temporarily unavailable. Contact the project owner.</p>}
       <p className="text-sm text-muted">New accounts are subject to the current registration access policy. If you previously used email and password, contact the project owner before creating another account.</p>
     </section>;
   } else if (emailEnabled && user && query.mode === "password") {
-    content = <form action={previewUpdatePassword} className="space-y-4">
+    content = <form action={previewUpdatePassword} className="entry-panel space-y-4">
       <h2 className="text-xl font-semibold">Set a new password</h2>
       <label className="block">New password<input className={field} name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
       <label className="block">Confirm new password<input className={field} name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
       <button className={button}>Save password and sign out</button>
     </form>;
   } else if (emailEnabled && !user && query.mode === "register") {
-    content = <form action={previewRegister} className="space-y-4">
+    content = <form action={previewRegister} className="entry-panel space-y-4">
       <h2 className="text-xl font-semibold">Create an account</h2>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
       <label className="block">Password<input className={field} name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128}/></label>
@@ -61,13 +62,13 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       <button className={button}>Request confirmation email</button>
     </form>;
   } else if (emailEnabled && !user && query.mode === "recover") {
-    content = <form action={previewRecover} className="space-y-4">
+    content = <form action={previewRecover} className="entry-panel space-y-4">
       <h2 className="text-xl font-semibold">Reset your password</h2>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
       <button className={button}>Request recovery email</button>
     </form>;
   } else if (!user) {
-    content = <form action={previewSignIn} className="space-y-4">
+    content = <form action={previewSignIn} className="entry-panel space-y-4">
       <h2 className="text-xl font-semibold">Sign in</h2>
       <p>Sign in with your confirmed student account.</p>
       <label className="block">Email<input className={field} name="email" type="email" autoComplete="email" required maxLength={254}/></label>
@@ -78,7 +79,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     const profile = await client.from("profiles").select("id,full_name").eq("id",user.id).maybeSingle();
     if (profile.error) content = <p role="alert">Unable to load your profile. Refresh and try again.</p>;
     else if (!profile.data) {
-      content = <form action={previewSaveProfile} className="space-y-4">
+      content = <form action={previewSaveProfile} className="entry-panel space-y-4">
         <h2 className="text-xl font-semibold">Create your student profile</h2>
         <label className="block">Full name<input className={field} name="name" autoComplete="name" minLength={2} maxLength={100} required/></label>
         <button className={button}>Continue</button>
@@ -97,7 +98,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
           const semester = requested !== undefined && available.includes(requested) ? requested : available[0];
           const rows = semester === undefined || (query.semester !== undefined && requested !== semester) ? null : await client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",branch.data.id).eq("semester",semester).eq("is_active",true).order("selection_slot").order("id");
           const plan = !rows || rows.error ? null : groupCourses(rows.data);
-          content = <section className="space-y-4">
+          content = <section className="entry-panel space-y-4">
             <h2 className="text-xl font-semibold">Academic setup</h2>
             <p>{branch.data.name} — KTU 2024 catalogue</p>
             <form action={previewPath} method="get" className="flex flex-wrap items-end gap-3">
@@ -109,8 +110,8 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
               <input type="hidden" name="branch" value={branch.data.id}/>
               <input type="hidden" name="semester" value={semester}/>
               <h3 className="font-semibold">Compulsory subjects</h3>
-              <ul className="space-y-1">{plan.fixed.map(row => <li key={row.id}>{row.subjects?.name} ({row.subjects?.code})</li>)}</ul>
-              {plan.groups.map(group => <fieldset key={group.slot} className="space-y-2 rounded-lg border border-current/20 p-3">
+              <ul className="entry-subjects space-y-1">{plan.fixed.map(row => <li key={row.id}>{row.subjects?.name} ({row.subjects?.code})</li>)}</ul>
+              {plan.groups.map(group => <fieldset key={group.slot} className="entry-choice space-y-2">
                 <legend className="font-semibold">{labels[group.slot] ?? group.slot} — select one</legend>
                 <select className={field} name="choice" aria-label={labels[group.slot] ?? group.slot} defaultValue="" required>
                   <option value="" disabled>Select your assigned subject</option>
@@ -136,10 +137,10 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   return <main id="foundation-main" tabIndex={-1} className="mx-auto max-w-3xl space-y-6 px-4 py-10">
     <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
     <p className="text-sm text-muted">{previewConfig(process.env)?.mode === "hosted-dev" ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database." : previewConfig(process.env)?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
-    {message && <p role="alert" className="rounded-lg border border-danger p-3">{message}</p>}
-    {notice && <p role="status" className="rounded-lg border border-current/20 p-3">{notice}</p>}
+    {message && <p role="alert" className="entry-feedback entry-error">{message}</p>}
+    {notice && <p role="status" className="entry-feedback">{notice}</p>}
     {content}
-    {emailEnabled && !user && <nav aria-label="Authentication" className="flex flex-wrap gap-4 text-sm">
+    {emailEnabled && !user && <nav aria-label="Authentication" className="entry-links">
       <a className="underline" href={previewPath}>Sign in</a>
       <a className="underline" href={previewPath+"?mode=register"}>Register</a>
       <a className="underline" href={previewPath+"?mode=recover"}>Forgot password?</a>
