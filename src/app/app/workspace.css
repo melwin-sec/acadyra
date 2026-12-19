@@ -353,3 +353,37 @@
   .foundation-nav-account form,
   .foundation-nav-account button { width: 100%; }
 }
+
+
+/* UI-02 shared header: compact on phone, contextual beside the sidebar. */
+.foundation-header-lockup {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  min-width: 0;
+}
+.foundation-header-trailing {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  margin-left: auto;
+}
+.foundation-header-context { display: none; }
+@media (min-width: 1024px) {
+  .foundation-workspace:has(.foundation-navigation) .foundation-header-lockup {
+    display: none;
+  }
+  .foundation-workspace:has(.foundation-navigation) .foundation-header-context {
+    display: inline;
+    color: var(--foreground);
+    font-weight: 700;
+    letter-spacing: -.015em;
+  }
+}
+@media (max-width: 374px) {
+  .foundation-header-inner { gap: .45rem; }
+  .foundation-header-trailing { gap: .35rem; }
+  .foundation-header p { font-size: .68rem; }
+  .foundation-theme { font-size: .75rem; gap: .25rem; }
+  .foundation-theme select { max-width: 6.25rem; }
+}
