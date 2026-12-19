@@ -67,3 +67,12 @@ jobs:
           sql -f - < "$candidate" > "$RUNNER_TEMP/cat03b-repeat.log" 2>&1 || status=$?
           test "$status" -eq 3
           grep -q 'CAT-03B unexpected migration history' "$RUNNER_TEMP/cat03b-repeat.log"
+          # Rehearse the exact recorded open-Google hook against the preceding
+          # synthetic private-hook setup; do not activate the managed hook in CI.
+          recorded="$GITHUB_WORKSPACE/supabase/migrations/20261210141657_acadyra_v1_open_google_registration.sql"
+          sql -1 -f - < "$recorded"
+          status=0
+          sql -1 -f - < "$recorded" > "$RUNNER_TEMP/v1-auth-repeat.log" 2>&1 || status=$?
+          test "$status" -eq 3
+          grep -q 'Unexpected existing auth hook or grants' "$RUNNER_TEMP/v1-auth-repeat.log"
+          echo 'Recorded Google-only hook and replay rejection passed on disposable Supabase.'

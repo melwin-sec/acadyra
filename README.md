@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ACADYRA
 
-## Getting Started
+**Academic Intelligence Platform — Beyond the Classroom.**
 
-First, run the development server:
+An independent BitGL product for personal academic attendance tracking under the KTU B.Tech 2024 scheme. Not affiliated with or endorsed by KTU.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+[Live application](https://acadyra.vercel.app) · [Help](https://acadyra.vercel.app/help) · [Privacy](https://acadyra.vercel.app/privacy) · [Terms](https://acadyra.vercel.app/terms) · [Support](https://acadyra.vercel.app/contact)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## V1
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The live initial release uses Google-only authentication, native Supabase PostgreSQL and Next.js. Current official catalogue coverage is CSE S1–S2 only. See [V1.0.0 release notes](docs/releases/v1.0.0.md), [current status](docs/STATUS.md) and the [backup and recovery runbook](docs/v1-backup-recovery.md).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+New academic features are frozen; prioritize data integrity, security and essential bug fixes. This is an early public-access release, not a claim of comprehensive security, academic or legal certification.
 
-## Learn More
+## Development
 
-To learn more about Next.js, take a look at the following resources:
+Use a disposable, unlinked local Supabase database for development and automated tests. Do not use the live student database for new feature development, synthetic fixtures, migration rehearsals or reset operations. See [development guidance](docs/DEVELOPMENT.md) and [native foundation](database/foundation-v2/README.md). The old hosted-dev instructions are historical and are not authorization to test against real student data after opening registration.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Install the locked dependencies using `npm ci`. Generate retained legacy client types with `npm run db:generate`; no database changes are made by generation. Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` in the appropriate disposable environment. Follow repository instructions in AGENTS.md and the native CI workflow for the isolated database setup.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Keep secrets and database exports outside Git. Production deployment, migrations, provider configuration and access changes require explicit owner approval. Only main has automatic Git deployments enabled; do not merge into main without release approval.
