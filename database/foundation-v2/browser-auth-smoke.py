@@ -158,19 +158,25 @@ with tempfile.TemporaryFile() as log:
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
             expect(pa.get_by_role("navigation",name="Footer navigation").get_by_role("link",name="Terms of Service",exact=True)).to_be_visible()
-            pa.get_by_role("link",name="Settings",exact=True).click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True).click()
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             pa.get_by_label("College (optional)").fill("Synthetic College")
-            pa.get_by_role("button",name="Save profile settings").click()
-            expect(pa.get_by_role("status")).to_contain_text("Profile settings saved")
+            # Regression: mobile navigation must remain stable when a focused
+            # field hands focus to its form submission button.
+            expect(pa.get_by_role("navigation",name="Student workspace")).to_be_visible()
+            with pa.expect_request(lambda request: request.method=="POST" and
+                                   urllib.parse.urlparse(request.url).path=="/app/settings",
+                                   timeout=20000):
+                pa.get_by_role("button",name="Save profile settings").click()
+            expect(pa.get_by_role("main").get_by_role("status")).to_contain_text("Profile settings saved")
             pa.reload()
             expect(pa.get_by_label("College (optional)")).to_have_value("Synthetic College")
-            pa.get_by_role("link",name="Back to dashboard").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
             overview = pa.get_by_role("region",name="Attendance dashboard")
             expect(overview).not_to_contain_text("Overall attendance")
             expect(pa.get_by_role("region",name="Active academic subjects")).to_contain_text("Not started")
             expect(overview).to_contain_text("7 without counted attendance")
-            expect(pa.get_by_role("navigation",name="Foundation navigation").locator('[aria-current="page"]')).to_have_text("Dashboard")
+            expect(pa.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_text("Home")
             appearance = pa.get_by_label("Appearance",exact=True)
             appearance.select_option("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
@@ -178,6 +184,17 @@ with tempfile.TemporaryFile() as log:
             expect(appearance).to_have_value("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Dashboard mobile dark theme overflow"
+            # UI-03: verify the real authenticated server-rendered dashboard
+            # with synthetic records at all required responsive breakpoints.
+            for width in (320, 360, 375, 390, 430, 768, 1024, 1440):
+                pa.set_viewport_size({"width":width,"height":844})
+                expect(pa.get_by_role("region",name="Attendance dashboard")).to_be_visible()
+                expect(pa.get_by_role("region",name="Today's marking progress")).to_be_visible()
+                expect(pa.get_by_role("navigation",name="Student workspace")).to_be_visible()
+                assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (
+                    "UI-03 dashboard horizontal overflow at "+str(width)+"px"
+                )
+            pa.set_viewport_size({"width":390,"height":844})
             appearance.select_option("light")
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
 
@@ -215,7 +232,7 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
             expect(pa.locator("li").filter(has_text="GAPHT121")).to_have_count(1)
             # FR-08: exercise the real subject management forms after auth recovery.
-            pa.get_by_role("link",name="Manage subjects").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Subject page mobile overflow"
             pa.get_by_label("Subject name",exact=True).fill("Synthetic Personal Lab")
@@ -250,7 +267,7 @@ with tempfile.TemporaryFile() as log:
             from zoneinfo import ZoneInfo
             today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
             sunday = (today + timedelta(days=(6-today.weekday()) % 7 + 7)).isoformat()
-            pa.get_by_role("link",name="Manage timetable").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
             expect(pa.get_by_role("heading",name="My timetable — S1")).to_be_visible()
             # Use a real document navigation to verify its HTTP policy, then
             # deliberately send a native form POST (no React/fetch interception).
@@ -362,17 +379,17 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_role("button",name="Discard draft").click()
             expect(sunday_card).to_contain_text("P2–P4")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Timetable mobile overflow"
-            pb.get_by_role("link",name="Manage timetable").click()
+            pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
             expect(pb.get_by_role("heading",name="My timetable — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
             expect(pb.get_by_role("region",name="Sunday",exact=True)).to_contain_text("No classes")
-            pb.get_by_role("link",name="Back to dashboard").click()
-            pa.get_by_role("link",name="Manage subjects").click()
+            pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             # FR-10: use the preceding Sunday, never a future attendance date.
             past_sunday = (today - timedelta(days=(today.weekday()+1)%7+7)).isoformat()
             cutoff = (datetime.fromisoformat(past_sunday).date()-timedelta(days=1)).isoformat()
-            pa.get_by_role("link",name="Manage attendance").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Attendance",exact=True).click()
             expect(pa.get_by_role("heading",name="My attendance — S1")).to_be_visible()
             pa.get_by_label("Attendance date",exact=True).fill(past_sunday)
             pa.get_by_role("button",name="View attendance date").click()
@@ -439,7 +456,7 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_text("Synthetic outcome correction",exact=True)).to_be_visible()
             expect(pa.get_by_text("Synthetic invalid record",exact=True)).to_be_visible()
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Attendance mobile overflow"
-            pa.get_by_role("link",name="Back to dashboard").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
             expect(overview).not_to_contain_text("Overall attendance")
             subject_list=pa.get_by_role("region",name="Active academic subjects")
@@ -448,16 +465,16 @@ with tempfile.TemporaryFile() as log:
             expect(subject_list).not_to_contain_text("60.00%")
             expect(pa.get_by_role("region",name="Attendance priorities")).to_contain_text("Synthetic Personal Lab")
             expect(pa.get_by_role("region",name="Attendance priorities")).to_contain_text("Recovery: 3 attended units")
-            pa.get_by_role("link",name="Manage attendance",exact=True).click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Attendance",exact=True).click()
             expect(pa.get_by_role("heading",name="My attendance — S1")).to_be_visible()
-            expect(pa.get_by_role("navigation",name="Foundation navigation").locator('[aria-current="page"]')).to_have_text("Manage attendance")
+            expect(pa.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_text("Attendance")
 
-            pb.get_by_role("link",name="Manage attendance").click()
+            pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Attendance",exact=True).click()
             expect(pb.get_by_role("heading",name="My attendance — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
             expect(pb.get_by_text("No corrections or baseline revisions.",exact=True)).to_be_visible()
-            pb.get_by_role("link",name="Back to dashboard").click()
-            pa.get_by_role("link",name="Manage subjects").click()
+            pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             for label,code in [("Science subject — S2","GAPHT121"),("Wellness subject — S2","UCHUT128")]:
                 select=pa.get_by_label(label,exact=True)
@@ -471,11 +488,11 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_text("Archived semester — read only.",exact=False)).to_be_visible()
             expect(pa.get_by_role("article",name="Synthetic Personal Lab",exact=True)).to_contain_text("85%")
             expect(pa.get_by_role("button",name="Save preferences")).to_have_count(0)
-            pa.get_by_role("link",name="Manage timetable").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
             expect(pa.get_by_role("heading",name="Archived weekly timetable")).to_be_visible()
             expect(pa.get_by_text("P2–P4 Synthetic Personal Lab",exact=True)).to_be_visible()
             expect(pa.get_by_role("button",name="Save weekly timetable")).to_have_count(0)
-            pa.get_by_role("link",name="Manage attendance").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Attendance",exact=True).click()
             expect(pa.get_by_role("heading",name="My attendance — S1")).to_be_visible()
             expect(pa.get_by_text("Archived semester — read only.",exact=True)).to_be_visible()
             expect(pa.get_by_role("button",name="Save attendance",exact=True)).to_have_count(0)
@@ -483,15 +500,15 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("article",name="Synthetic Personal Lab attendance summary",exact=True)).to_contain_text("3 attended / 4 counted units")
             expect(pa.get_by_text("Synthetic outcome correction",exact=True)).to_be_visible()
             print("Browser attendance: baseline, atomic mixed batch, stored units, simulation, correction, void, audit, archive and isolation passed.",flush=True)
-            pa.get_by_role("link",name="Manage subjects").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             print("Browser timetable: Sunday lab, overlap, persistence, timings, exceptions, restoration conflict, archive and isolation passed.")
 
-            pb.get_by_role("link",name="Manage subjects").click()
+            pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)
             expect(pb.get_by_role("link",name=re.compile("Archived S1"))).to_have_count(0)
-            pa.get_by_role("link",name="Back to dashboard").click()
-            pb.get_by_role("link",name="Back to dashboard").click()
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
+            pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
             expect(pa.get_by_text("Semester 2 is active.",exact=False)).to_be_visible()
             expect(pb.get_by_text("Semester 1 is active.",exact=False)).to_be_visible()
             expect(overview).not_to_contain_text("Overall attendance")
