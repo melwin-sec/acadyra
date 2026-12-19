@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { backupTarget } from "./native-backup-connection-check.mjs";
 test("accepts active direct and session endpoints", () => {
