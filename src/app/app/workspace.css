@@ -256,12 +256,13 @@
 @media (max-width: 1023px) and (max-height: 440px) {
   .foundation-nav .foundation-nav-item { min-height: 48px; gap: .1rem; }
 }
-/* Prevent a fixed tab bar from obscuring focused attendance / settings inputs
-   when the on-screen keyboard is active. It reappears on blur. */
+/* Keep the dock in a stable position during form interactions.
+   Hiding it on input focus made it reappear on input-to-button blur,
+   potentially intercepting the pointer used to submit a form.
+   Reserved bottom spacing keeps the final action reachable. */
 @media (max-width: 1023px) {
-  .foundation-workspace:has(main :is(input, textarea, select):focus) .foundation-nav {
-    visibility: hidden;
-    pointer-events: none;
+  .foundation-workspace:has(.foundation-navigation) {
+    scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (min-width: 1024px) {
