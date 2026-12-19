@@ -449,8 +449,12 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("article",name=re.compile("Chemistry for Information Science.* P5"))).to_contain_text("absent · 1 stored units · manual")
             pa.reload()
             expect(summary).to_contain_text("4 attended / 5 counted units")
-            summary.get_by_label("Future attended units").fill("2")
+            # The simulator labels inputs using the subject counting mode.
+            summary.get_by_label(re.compile(r"^Future attended (periods|sessions)$")).fill("2")
             expect(summary.get_by_role("status")).to_contain_text("85.71%")
+            summary.get_by_role("button",name="Reset scenario").click()
+            expect(summary.get_by_label(re.compile(r"^Future attended (periods|sessions)$"))).to_have_value("0")
+            expect(summary.get_by_role("status")).to_contain_text("80.00%")
             labmark.get_by_text("Correct or void record",exact=True).click()
             labmark.get_by_label("Corrected outcome",exact=True).select_option("absent")
             labmark.get_by_label("Correction reason").fill("Synthetic outcome correction")

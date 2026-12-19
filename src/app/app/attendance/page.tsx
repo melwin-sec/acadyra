@@ -153,7 +153,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
        <label className="flex gap-2"><input name="confirm_baseline" type="checkbox" value="yes" required/>Confirm totals and inclusive cutoff.</label><button className={button}>Save baseline</button>
       </form>
     </details>}
-    {canEdit&&<Prediction counts={c} target={s.attendance_target}/>}
+    {canEdit&&<Prediction counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
    </article>;
   })}</section>
   <section className={panel}><h2 className="text-xl font-semibold">Correction and baseline audit history</h2>
