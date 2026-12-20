@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "ACADYRA — Academic Intelligence Platform",
+  "short_name": "ACADYRA",
+  "description": "Personal academic attendance tracking for CSE students under the KTU 2024 scheme.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1225",
+  "theme_color": "#0B1225",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

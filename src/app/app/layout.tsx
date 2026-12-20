@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import ThemeControl from "./theme-control";
 import { SiteFooter } from "@/components/site/site-footer";
 import "./workspace.css";
@@ -13,7 +14,7 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
       <header className="foundation-header">
         <div className="foundation-header-inner">
           <div className="foundation-header-lockup">
-            <strong className="foundation-brand">ACADYRA</strong>
+            <BrandLogo className="foundation-brand-mark" width={146} height={30} />
             <p>Beyond the Classroom.</p>
           </div>
           <div className="foundation-header-trailing">
