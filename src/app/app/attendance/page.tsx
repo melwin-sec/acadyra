@@ -14,6 +14,9 @@ import Prediction from "./prediction";
 import LeavePlanner from "./leave-planner";
 import RecoveryPlanner from "./recovery-planner";
 import RiskOverview from "./risk-overview";
+import AttendanceInsights from "./attendance-insights";
+import AttendanceProvenance from "./attendance-provenance";
+import GoalSimulator from "./goal-simulator";
 import {saveBaseline,correctMark,voidMark} from "./actions";
 
 const path=previewPath+"/attendance";
@@ -128,6 +131,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
    })}
   </section>
   <RiskOverview subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target}))}/>
+  <AttendanceInsights subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target,countingMode:s.counting_mode==="per_session"?"per_session" as const:"per_period" as const}))}/>
   <section className="space-y-3" aria-label="Subject attendance summaries"><h2 className="text-xl font-semibold">Subject attendance</h2>
   {subjects.data.map(s=>{
    const baseline=baselinesBySubject.get(s.id)??null, own=rows.filter(e=>e.student_subject_id===s.id),c=countsFor(own,baseline),info=subjectIntelligence(c,s.attendance_target),canEdit=!readonly&&s.status==="active";
@@ -157,9 +161,12 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
        <label className="flex gap-2"><input name="confirm_baseline" type="checkbox" value="yes" required/>Confirm totals and inclusive cutoff.</label><button className={button}>Save baseline</button>
       </form>
     </details>}
+    {canEdit&&<p className="text-sm text-muted-foreground">Planning tools: simulate a future result, estimate leave impact, calculate recovery, or compare goal scenarios. Expand each planner for its inputs. All estimates are read-only.</p>}
+    <AttendanceProvenance rows={own} baseline={baseline} unit={s.counting_mode==="per_session"?"sessions":"periods"}/>
     {canEdit&&<Prediction counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
     {canEdit&&<LeavePlanner counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
     {canEdit&&<RecoveryPlanner counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
+    {canEdit&&<GoalSimulator counts={c} target={s.attendance_target} countingMode={s.counting_mode==="per_session"?"per_session":"per_period"}/>}
    </article>;
   })}</section>
   <section className={panel}><h2 className="text-xl font-semibold">Correction and baseline audit history</h2>
