@@ -11,7 +11,10 @@ export const metadata: Metadata = {
   applicationName: "ACADYRA",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icons/favicon.svg", type: "image/svg+xml", sizes: "any" }],
+    icon: [
+      { url: "/icons/favicon.ico", type: "image/x-icon" },
+      { url: "/icons/favicon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")) as {
@@ -23,7 +23,12 @@ describe("official digital identity", () => {
     }
   });
   it("preserves the approved favicon and sharing image sizes", () => {
-    expect(readFileSync("src/app/favicon.ico")).toEqual(readFileSync("public/icons/favicon.ico"));
+    expect(existsSync("src/app/favicon.ico")).toBe(false);
+    expect(readFileSync("public/icons/favicon.ico").subarray(0, 4).toString("hex")).toBe("00000100");
+    expect(readFileSync("public/icons/favicon.svg", "utf8")).toContain("<svg");
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
+    expect(layout).toContain('url: "/icons/favicon.ico"');
+    expect(layout).toContain('url: "/icons/favicon.svg"');
     for (const [path, width, height] of [
       ["public/icons/apple-touch-icon.png", 180, 180],
       ["public/brand/social-preview.png", 1200, 630],
