@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
 import { previewSignOut } from "./actions";
@@ -76,7 +77,7 @@ export function WorkspaceNav({
     <div className="foundation-navigation">
       <nav aria-label="Student workspace" className="foundation-nav">
         <div className="foundation-nav-brand" aria-hidden="true">
-          <strong>ACADYRA</strong>
+          <BrandLogo alt="" width={165} height={34} />
           <span>Beyond the Classroom.</span>
         </div>
         <div className="foundation-nav-items">

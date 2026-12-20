@@ -85,9 +85,9 @@
   --font-mono: "Courier New", monospace;
 }
 
-.brand-asset { display: inline-block; line-height: 0; }
+.brand-asset { display: inline-block; line-height: 0; max-width: 100%; min-width: 0; }
 .brand-asset img { display: block; height: auto; max-width: 100%; }
-.brand-logo-auto img, .brand-symbol-auto img { content: url('/brand/logo-primary.svg'); }
+.brand-logo-auto img { content: url('/brand/logo-primary.svg'); }
 .brand-symbol-auto img { content: url('/brand/symbol-primary.svg'); }
 @media (prefers-color-scheme: dark) {
   .brand-logo-auto img { content: url('/brand/logo-inverse.svg'); }
@@ -223,3 +223,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* BRAND-01C: preserve room for the workspace theme control on narrow screens. */
+.foundation-brand-mark { max-width: min(146px, 42vw); }
