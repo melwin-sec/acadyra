@@ -3,48 +3,36 @@ on:
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Reviewed baseline commit SHA
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
   preservation:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'feat/ui-11') || startsWith(github.head_ref, 'feat/ui-12') || (github.head_ref == 'develop' && github.base_ref == 'main')
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Compare protected source against pre-UI baseline
+      - name: Verify UI-only change scope
         shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
         run: |
           set -euo pipefail
-          baseline=2641b382a72c15e76f38b29fcc59f8aade81622a
-          # The UI release intentionally did not change backend implementation.
-          # AI-01 subsequently introduced an audited formatter and regression tests.
-          # Exclude those two files from the historical UI-only parity check,
-          # not from normal quality, unit, security or SQL CI checks.
-          git diff --exit-code "$baseline" HEAD -- \
-            src/lib src/app/api supabase prisma database data \
-            ':!database/foundation-v2/browser-auth-smoke.py' \
-            ':!src/lib/foundation-preview/attendance.ts' \
-            ':!src/lib/foundation-preview/attendance.test.ts'
-          # Guard the AI-01 exception: only the reviewed formatter may be added
-          # to the original attendance implementation, without modifying existing lines.
-          git show "$baseline:src/lib/foundation-preview/attendance.ts" > /tmp/attendance-baseline.ts
-          git show HEAD:src/lib/foundation-preview/attendance.ts > /tmp/attendance-current.ts
-          python3 - <<'PY'
-          from pathlib import Path
-          baseline = Path("/tmp/attendance-baseline.ts").read_text()
-          current = Path("/tmp/attendance-current.ts").read_text()
-          expected = """
-// Display a conservative two-decimal percentage without rounding across a target.
-// Use counted integers, not the floating-point percentage used for progress bars.
-export function formatAttendancePercentage({attended,total}:Counts):string {
- if(total===0)return "Not started";
- const hundredths=Number(BigInt(attended)*BigInt(10000)/BigInt(total));
- return (hundredths/100).toFixed(2)+"%";
-}
-"""
-          assert current == baseline + expected, "Attendance implementation differs from reviewed AI-01 formatter"
-          PY
-          echo 'Protected source parity and reviewed AI-01 exception passed'
+          if [[ "$EVENT" == pull_request && "$HEAD_REF" != feat/ui-* && "$HEAD_REF" != feat/ux-* && "$HEAD_REF" != feat/rem-08-* && "$HEAD_REF" != feat/rem-09-* ]]; then
+            echo 'Not a UI-only branch; normal quality, security and SQL checks apply.'
+            exit 0
+          fi
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$BASE_SHA^{commit}"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          git diff --exit-code "$BASE_SHA" HEAD -- src/lib src/app/api supabase prisma database data
+          echo 'UI-only protected source parity passed.'
