@@ -7,6 +7,8 @@
    ===================================== */
 
 :root {
+  --identity-navy: #0b1225;
+  --identity-white: #ffffff;
   /* Brand */
   --brand-navy: #14213d;
   --brand-indigo: #4f46e5;
@@ -58,6 +60,8 @@
 }
 
 @theme inline {
+  --color-identity-navy: var(--identity-navy);
+  --color-identity-white: var(--identity-white);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
@@ -80,6 +84,19 @@
   --font-sans: Arial, Helvetica, sans-serif;
   --font-mono: "Courier New", monospace;
 }
+
+.brand-asset { display: inline-block; line-height: 0; }
+.brand-asset img { display: block; height: auto; max-width: 100%; }
+.brand-logo-auto img, .brand-symbol-auto img { content: url('/brand/logo-primary.svg'); }
+.brand-symbol-auto img { content: url('/brand/symbol-primary.svg'); }
+@media (prefers-color-scheme: dark) {
+  .brand-logo-auto img { content: url('/brand/logo-inverse.svg'); }
+  .brand-symbol-auto img { content: url('/brand/symbol-inverse.svg'); }
+}
+:root[data-theme="light"] .brand-logo-auto img { content: url('/brand/logo-primary.svg'); }
+:root[data-theme="light"] .brand-symbol-auto img { content: url('/brand/symbol-primary.svg'); }
+:root[data-theme="dark"] .brand-logo-auto img { content: url('/brand/logo-inverse.svg'); }
+:root[data-theme="dark"] .brand-symbol-auto img { content: url('/brand/symbol-inverse.svg'); }
 
 * {
   box-sizing: border-box;
