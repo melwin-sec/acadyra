@@ -5,8 +5,8 @@ import { BrandSymbol } from "./brand-symbol";
 
 describe("brand components", () => {
   it("selects explicit logo variants and preserves accessible labels", () => {
-    expect(BrandLogo({ variant: "inverse", alt: "ACADYRA" }).props.children.props.src).toBe("/brand/logo-inverse.svg");
-    expect(BrandSymbol({ variant: "primary", alt: "" }).props.children.props["aria-hidden"]).toBe(true);
+    expect(renderToStaticMarkup(<BrandLogo variant="inverse" alt="ACADYRA" />)).toContain('src="/brand/logo-inverse.svg"');
+    expect(renderToStaticMarkup(<BrandSymbol variant="primary" alt="" />)).toContain('aria-hidden="true"');
   });
   it("reserves intrinsic dimensions and supports explicit overrides", () => {
     expect(renderToStaticMarkup(<BrandLogo />)).toContain('width="194"');
