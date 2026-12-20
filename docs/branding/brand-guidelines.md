@@ -24,3 +24,7 @@ Decorative marks must use `alt=""`; meaningful marks need a concise alternative.
 The alternative icon remains archived at `archive/originals/alternative-icon.webp` in the source kit and is not active runtime branding. Source and copied asset checksums are recorded in the BRAND-01B implementation review; copied files must remain byte-identical.
 
 BRAND-01C may apply these components across existing application surfaces. BRAND-01D may activate favicon, manifest, PWA, and metadata integration. Those changes are intentionally excluded here.
+
+## BRAND-01D — Digital identity
+
+The root layout links the approved SVG favicon, Apple touch icon, web manifest and social preview. The approved ICO and SVG are served unchanged from public/icons via explicit metadata. Do not duplicate the ICO under src/app: Turbopack rejects its embedded non-RGBA PNG encoding during build. Social image URLs resolve against the documented public application origin, https://acadyra.vercel.app. The manifest launches the public landing page and declares separate standard and maskable icons. Browser chrome follows OS color preference; the existing in-app theme preference is unchanged. No service worker, offline caching or push notifications are added. Installation availability depends on browser/platform criteria; verify actual metadata, icon cropping and installation on supported devices during BRAND-01E.
