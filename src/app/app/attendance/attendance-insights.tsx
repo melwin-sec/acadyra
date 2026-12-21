@@ -3,7 +3,7 @@ export default function AttendanceInsights({subjects}:{subjects:InsightInput[]})
  const insights=attendanceInsights(subjects);
  if(!insights.length)return null;
  return <section className="attendance-panel space-y-3" aria-label="Attendance insights and recommendations">
-  <h2 className="text-xl font-semibold">Attendance insights</h2>
+  <h3 className="text-xl font-semibold">Attendance recommendations</h3>
   <p className="text-sm">Recommendations based on recorded counted attendance and your configured subject targets.</p>
   <ul className="space-y-3">{insights.map(s=><li key={s.id} className="space-y-1 border-b pb-2 last:border-b-0">
    <p className="font-semibold">{s.name}</p>

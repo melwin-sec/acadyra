@@ -57,4 +57,4 @@ Automated browser evidence is scoped to the isolated primitive preview; it does 
 
 ## Review gate
 
-Local implementation and validation are complete. No UXP-01 PR was open when checked; the commit, push, PR checks and independent review remain required. Record the final candidate SHA and CI outcomes here and in the progress register. Human review and merge are required before UXP-02. No production deployment or production-data access occurred in this phase.
+Merged in [PR #129](https://github.com/melwin-sec/acadyra/pull/129) as `cef2593e084b094ce0d19028615f94a1eb93a86f`. All six required CI checks passed: quality and build, PostgreSQL invariants and catalogue, dependency and secret checks, schema, native local Supabase and types, and UI preservation. The isolated preview evidence above does not certify authenticated routes, real devices or screen readers. No production deployment or production-data access occurred in this phase.

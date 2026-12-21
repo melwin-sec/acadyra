@@ -388,3 +388,345 @@
   .foundation-theme { font-size: .75rem; gap: .25rem; }
   .foundation-theme select { max-width: 6.25rem; }
 }
+
+/* UXP-02: premium shell and a five-destination mobile dock. */
+.foundation-workspace {
+  color: var(--ux-text);
+  background: var(--ux-canvas);
+}
+.foundation-header {
+  background: var(--ux-surface);
+  border-color: var(--ux-rule);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.foundation-header-inner {
+  max-width: 76rem;
+  min-height: 4.5rem;
+  margin-inline: auto;
+  padding: calc(.75rem + env(safe-area-inset-top, 0px)) var(--ux-gutter) .75rem;
+}
+.foundation-header-lockup {
+  gap: .15rem;
+}
+.foundation-header-lockup p,
+.foundation-header-context,
+.foundation-banner,
+.foundation-footer {
+  color: var(--ux-muted);
+}
+.foundation-header-context {
+  font-size: .875rem;
+}
+.foundation-banner {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: var(--ux-gutter);
+}
+.foundation-workspace main {
+  max-width: 76rem;
+  padding-inline: var(--ux-gutter);
+  scroll-margin-block-start: calc(5rem + env(safe-area-inset-top, 0px));
+}
+.foundation-footer {
+  max-width: 76rem;
+  border-color: var(--ux-rule);
+}
+.foundation-workspace :is(a, button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ux-canvas);
+}
+.foundation-skip {
+  z-index: 60;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  color: var(--ux-text);
+}
+.foundation-skip:focus {
+  top: calc(.75rem + env(safe-area-inset-top, 0px));
+}
+
+.foundation-navigation {
+  min-width: 0;
+  margin-block-end: 1.25rem;
+}
+.foundation-nav {
+  color: var(--ux-text);
+}
+.foundation-nav-brand {
+  padding: .5rem .75rem 1.75rem;
+}
+.foundation-nav-brand strong {
+  color: var(--ux-accent);
+}
+.foundation-nav-brand span {
+  color: var(--ux-muted);
+}
+.foundation-nav-items {
+  min-width: 0;
+}
+.foundation-nav .foundation-nav-item {
+  color: var(--ux-muted);
+  border-color: transparent;
+  border-radius: var(--ux-radius-control);
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.foundation-nav .foundation-nav-item:hover {
+  background: var(--ux-raised);
+  color: var(--ux-text);
+  text-decoration: none;
+}
+.foundation-nav .foundation-current {
+  border-color: color-mix(in srgb, var(--ux-accent) 24%, var(--ux-surface));
+  background: color-mix(in srgb, var(--ux-accent) 12%, var(--ux-surface));
+  color: var(--ux-accent);
+  font-weight: 700;
+}
+.foundation-nav-account {
+  position: static;
+  inset: auto;
+  align-items: stretch;
+  gap: .5rem;
+  z-index: auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.foundation-nav-account form {
+  min-width: 0;
+}
+.foundation-nav-account-item {
+  color: var(--ux-text);
+  text-decoration: none;
+}
+.foundation-workspace .foundation-signout {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border-color: var(--ux-rule);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  color: var(--ux-muted);
+  font-size: .875rem;
+}
+.foundation-workspace .foundation-signout:hover {
+  border-color: var(--ux-accent);
+  background: var(--ux-raised);
+  color: var(--ux-text);
+}
+
+@media (max-width: 1023px) {
+  .foundation-workspace:has(.foundation-navigation) {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .foundation-workspace:has(.foundation-navigation) .foundation-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .foundation-nav {
+    position: fixed;
+    z-index: 50;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: .25rem;
+    width: 100%;
+    margin: 0;
+    padding: .25rem max(.25rem, env(safe-area-inset-left, 0px))
+      calc(.3rem + env(safe-area-inset-bottom, 0px))
+      max(.25rem, env(safe-area-inset-right, 0px));
+    border-top: 1px solid var(--ux-rule);
+    background: var(--ux-surface);
+    box-shadow: 0 -.5rem 1.5rem rgb(11 18 37 / 7%);
+  }
+  .foundation-nav-items {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .125rem;
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+  .foundation-nav .foundation-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    min-width: 0;
+    min-height: 62px;
+    width: 100%;
+    padding: .3rem .1rem;
+    text-align: center;
+    font-size: .75rem;
+  }
+  .foundation-nav .foundation-current {
+    border-color: transparent;
+  }
+  .foundation-nav-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .foundation-nav-account {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+  .foundation-nav-account .foundation-nav-item {
+    display: inline-flex;
+    flex-direction: row;
+    width: auto;
+    min-height: 44px;
+    padding: .35rem .7rem;
+  }
+  .foundation-nav-account form,
+  .foundation-nav-account button {
+    width: auto;
+  }
+}
+
+@media (max-width: 350px) {
+  .foundation-nav .foundation-nav-item {
+    min-height: 58px;
+    gap: .15rem;
+    font-size: .72rem;
+  }
+  .foundation-nav-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 1023px) and (max-height: 440px) {
+  .foundation-workspace:has(.foundation-navigation) {
+    padding-bottom: 0;
+    scroll-padding-bottom: 0;
+  }
+  .foundation-nav {
+    position: static;
+    flex-direction: column;
+    width: 100%;
+    padding: .35rem 0;
+    border: 1px solid var(--ux-rule);
+    border-radius: var(--ux-radius-panel);
+    box-shadow: none;
+  }
+  .foundation-nav-items {
+    max-width: none;
+  }
+  .foundation-nav .foundation-nav-item {
+    min-height: 48px;
+    padding-inline: .15rem;
+  }
+  .foundation-nav-account {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .foundation-workspace:has(.foundation-navigation) {
+    padding-left: 16rem;
+  }
+  .foundation-workspace:has(.foundation-navigation) .foundation-header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+  }
+  .foundation-workspace:has(.foundation-navigation) .foundation-header-lockup {
+    display: none;
+  }
+  .foundation-workspace:has(.foundation-navigation) .foundation-header-context {
+    display: inline;
+    color: var(--ux-text);
+    font-weight: 700;
+  }
+  .foundation-nav {
+    position: fixed;
+    z-index: 40;
+    inset-block: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: 16rem;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 1.25rem .85rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid var(--ux-rule);
+    background: var(--ux-surface);
+    box-shadow: .25rem 0 1.5rem rgb(11 18 37 / 3%);
+  }
+  .foundation-nav-brand {
+    display: flex;
+    padding: .5rem .75rem 1.75rem;
+  }
+  .foundation-nav-items {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+  }
+  .foundation-nav .foundation-nav-item {
+    justify-content: flex-start;
+    min-height: 48px;
+    gap: .75rem;
+    padding: .65rem .75rem;
+    text-align: left;
+  }
+  .foundation-nav-account {
+    display: grid;
+    gap: .5rem;
+    width: 100%;
+    margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid var(--ux-rule);
+  }
+  .foundation-nav-account .foundation-nav-item,
+  .foundation-nav-account form,
+  .foundation-nav-account button {
+    width: 100%;
+  }
+  .foundation-nav-account .foundation-nav-item {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foundation-nav,
+  .foundation-nav-item,
+  .foundation-signout {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .foundation-nav {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .foundation-nav .foundation-current {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+    border-color: Highlight;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .foundation-nav .foundation-nav-item:focus-visible,
+  .foundation-workspace .foundation-signout:focus-visible {
+    outline-color: Highlight;
+  }
+}

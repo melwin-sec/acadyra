@@ -2,20 +2,21 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
 import { previewSignOut } from "./actions";
+import { InsightsLink } from "./insights-link";
 
-// UI-02: presentation-only navigation. Keep the existing destinations and
-// history query behavior; no auth or data-access logic belongs in this file.
 const sections = [
   { id: "dashboard", label: "Home", fullLabel: "Dashboard", suffix: "" },
-  { id: "attendance", label: "Attendance", fullLabel: "Attendance", suffix: "/attendance" },
-  { id: "timetable", label: "Timetable", fullLabel: "Timetable", suffix: "/timetable" },
-  { id: "subjects", label: "Subjects", fullLabel: "Subjects", suffix: "/subjects" },
-  { id: "settings", label: "Settings", fullLabel: "Settings", suffix: "/settings" },
+  { id: "attendance", label: "Attendance", suffix: "/attendance" },
+  { id: "timetable", label: "Timetable", suffix: "/timetable" },
+  { id: "subjects", label: "Subjects", suffix: "/subjects" },
+  { id: "insights", label: "Insights", suffix: "/attendance#insights" },
 ] as const;
 
-type Section = (typeof sections)[number]["id"];
+type PrimarySection = (typeof sections)[number]["id"];
+type CurrentSection = Exclude<PrimarySection, "insights"> | "settings";
+type IconSection = PrimarySection | "settings";
 
-function NavIcon({ section }: { section: Section }) {
+function NavIcon({ section }: { section: IconSection }) {
   return (
     <svg
       className="foundation-nav-icon"
@@ -56,23 +57,64 @@ function NavIcon({ section }: { section: Section }) {
           <path d="M12 6.5v13" />
         </>
       )}
+      {section === "insights" && (
+        <>
+          <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+          <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+        </>
+      )}
       {section === "settings" && (
         <>
-          <path d="M10.5 2.8h3l.5 2.2 1.8.8 1.9-1.1 2.1 2.1-1.1 1.9.8 1.8 2.2.5v3l-2.2.5-.8 1.8 1.1 1.9-2.1 2.1-1.9-1.1-1.8.8-.5 2.2h-3l-.5-2.2-1.8-.8-1.9 1.1-2.1-2.1 1.1-1.9-.8-1.8-2.2-.5v-3l2.2-.5.8-1.8-1.1-1.9 2.1-2.1 1.9 1.1 1.8-.8.5-2.2Z" />
-          <circle cx="12" cy="12" r="3" />
+          <circle cx="12" cy="8" r="3.25" />
+          <path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" />
         </>
       )}
     </svg>
   );
 }
 
+function sectionHref(
+  section: (typeof sections)[number],
+  current: CurrentSection,
+  history?: string,
+) {
+  if (section.id === "insights") {
+    if (current === "attendance") return "#insights";
+    return `${previewPath}/attendance${history ? `?history=${encodeURIComponent(history)}` : ""}#insights`;
+  }
+
+  const archive = history && section.id !== "dashboard"
+    ? `?history=${encodeURIComponent(history)}`
+    : "";
+  return `${previewPath}${section.suffix}${archive}`;
+}
+
 export function WorkspaceNav({
   current,
   history,
 }: {
-  current: Section;
+  current: CurrentSection;
   history?: string;
 }) {
+  const settings = current === "settings" ? (
+    <span
+      aria-current="page"
+      className="foundation-nav-item foundation-current"
+      aria-label="Settings"
+    >
+      <NavIcon section="settings" />
+      <span className="foundation-nav-label">Settings</span>
+    </span>
+  ) : (
+    <Link
+      href={`${previewPath}/settings`}
+      className="foundation-nav-item foundation-nav-account-item"
+    >
+      <NavIcon section="settings" />
+      <span className="foundation-nav-label">Settings</span>
+    </Link>
+  );
+
   return (
     <div className="foundation-navigation">
       <nav aria-label="Student workspace" className="foundation-nav">
@@ -88,39 +130,45 @@ export function WorkspaceNav({
                 <span className="foundation-nav-label">{section.label}</span>
               </>
             );
-            const classes = `foundation-nav-item${section.id === current ? " foundation-current" : ""}`;
-            return section.id === current ? (
-              <span key={section.id} aria-current="page" className={classes} aria-label={section.fullLabel}>
-                {content}
-              </span>
+            const isCurrent = current === section.id;
+            const classes = `foundation-nav-item${isCurrent ? " foundation-current" : ""}`;
+            if (isCurrent) {
+              return (
+                <span
+                  key={section.id}
+                  aria-current="page"
+                  className={classes}
+                  aria-label={section.id === "dashboard" ? section.fullLabel : undefined}
+                >
+                  {content}
+                </span>
+              );
+            }
+
+            const href = sectionHref(section, current, history);
+            const props = {
+              className: classes,
+              href,
+              "aria-label": section.id === "dashboard" ? section.fullLabel : undefined,
+            };
+            return section.id === "insights" ? (
+              <InsightsLink key={section.id} {...props}>{content}</InsightsLink>
             ) : (
-              <Link
-                key={section.id}
-                className={classes}
-                href={
-                  previewPath +
-                  section.suffix +
-                  (history && section.id !== "dashboard" && section.id !== "settings"
-                    ? "?history=" + encodeURIComponent(history)
-                    : "")
-                }
-                aria-label={section.fullLabel}
-              >
-                {content}
-              </Link>
+              <Link key={section.id} {...props}>{content}</Link>
             );
           })}
         </div>
-      </nav>
-      {current !== "dashboard" && (
         <div className="foundation-nav-account">
-          <form action={previewSignOut}>
-            <button type="submit" className="foundation-signout">
-              Sign out
-            </button>
-          </form>
+          {settings}
+          {current !== "dashboard" && (
+            <form action={previewSignOut}>
+              <button type="submit" className="foundation-signout">
+                Sign out
+              </button>
+            </form>
+          )}
         </div>
-      )}
+      </nav>
     </div>
   );
 }
