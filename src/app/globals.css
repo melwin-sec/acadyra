@@ -1,5 +1,6 @@
 
 @import "tailwindcss" source(none);
+@import "./premium.css";
 @source "../";
 
 /* =====================================
@@ -226,3 +227,83 @@ body {
 
 /* BRAND-01C: preserve room for the workspace theme control on narrow screens. */
 .foundation-brand-mark { max-width: min(146px, 42vw); }
+
+/* UXP-01: optional roles. Legacy UI-01 and identity tokens remain independent. */
+:root {
+  --ux-canvas: #F7F9FE;
+  --ux-surface: #FFFFFF;
+  --ux-raised: #EEF2FB;
+  --ux-text: #111B30;
+  --ux-muted: #52617A;
+  --ux-rule: #DCE4F1;
+  --ux-control-edge: #655C80;
+  --ux-accent: #5832C1;
+  --ux-accent-hover: #4724A5;
+  --ux-on-accent: #FFFFFF;
+  --ux-focus: #4724A5;
+  --ux-success: #166534;
+  --ux-warning: #854D0E;
+  --ux-danger: #B91C1C;
+  --ux-info: #1D4ED8;
+  --ux-shadow: 0 .5rem 1.5rem rgb(11 18 37 / 7%);
+  --ux-gutter: 1rem;
+  --ux-section-gap: clamp(1.5rem, 4vw, 2.5rem);
+  --ux-padding: clamp(1rem, 3vw, 1.5rem);
+  --ux-radius-control: .75rem;
+  --ux-radius-card: 1.125rem;
+  --ux-radius-panel: 1.375rem;
+  --ux-radius-hero: 1.5rem;
+}
+
+:root[data-theme="dark"] {
+  --ux-canvas: #0B1225;
+  --ux-surface: #151F32;
+  --ux-raised: #202D44;
+  --ux-text: #F6F8FF;
+  --ux-muted: #BDC9DB;
+  --ux-rule: #33445F;
+  --ux-control-edge: #958CAE;
+  --ux-accent: #B6A1FF;
+  --ux-accent-hover: #C9BAFF;
+  --ux-on-accent: #0B1225;
+  --ux-focus: #C9BAFF;
+  --ux-success: #86EFAC;
+  --ux-warning: #FCD34D;
+  --ux-danger: #FDA4AF;
+  --ux-info: #93C5FD;
+  --ux-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 18%);
+}
+
+@media (min-width: 48rem) {
+  :root { --ux-gutter: 1.5rem; }
+}
+
+@media (min-width: 64rem) {
+  :root { --ux-gutter: 2rem; }
+}
+
+@theme inline {
+  --color-ux-canvas: var(--ux-canvas);
+  --color-ux-surface: var(--ux-surface);
+  --color-ux-raised: var(--ux-raised);
+  --color-ux-text: var(--ux-text);
+  --color-ux-muted: var(--ux-muted);
+  --color-ux-rule: var(--ux-rule);
+  --color-ux-control-edge: var(--ux-control-edge);
+  --color-ux-accent: var(--ux-accent);
+  --color-ux-accent-hover: var(--ux-accent-hover);
+  --color-ux-on-accent: var(--ux-on-accent);
+  --color-ux-focus: var(--ux-focus);
+  --color-ux-success: var(--ux-success);
+  --color-ux-warning: var(--ux-warning);
+  --color-ux-danger: var(--ux-danger);
+  --color-ux-info: var(--ux-info);
+  --spacing-ux-gutter: var(--ux-gutter);
+  --spacing-ux-section: var(--ux-section-gap);
+  --spacing-ux-card: var(--ux-padding);
+  --radius-ux-control: var(--ux-radius-control);
+  --radius-ux-card: var(--ux-radius-card);
+  --radius-ux-panel: var(--ux-radius-panel);
+  --radius-ux-hero: var(--ux-radius-hero);
+  --shadow-ux-panel: var(--ux-shadow);
+}

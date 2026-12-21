@@ -4,6 +4,7 @@ export type BadgeVariant = "neutral" | "success" | "warning" | "danger" | "info"
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
+  premium?: boolean;
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
@@ -16,14 +17,17 @@ const variantClasses: Record<BadgeVariant, string> = {
 
 export function Badge({
   className,
+  premium = false,
   variant = "neutral",
   ...props
 }: BadgeProps) {
+  const classes = premium
+    ? `ux-badge ux-badge-${variant}`
+    : `inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5 ${variantClasses[variant]}`;
+
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5 ${variantClasses[variant]} ${
-        className ?? ""
-      }`.trim()}
+      className={`${classes} ${className ?? ""}`.trim()}
       {...props}
     />
   );
