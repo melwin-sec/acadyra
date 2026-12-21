@@ -6,7 +6,7 @@ export default function RiskOverview({subjects}:{subjects:RiskInput[]}){
  if(ordered.length===0)return null;
  const label:Record<RiskPriority,string>={unreachable:"Cannot reach target by attending more classes alone",needs_recovery:"Below configured target",not_started:"Not assessed yet",on_target:"Target met"};
  return <section className="attendance-panel space-y-3" aria-label="Attendance risk overview">
-  <h2 className="text-xl font-semibold">Attendance priorities</h2>
+  <h3 className="text-xl font-semibold">Attendance priorities</h3>
   <p className="text-sm">Active subjects, ordered by attention needed. Calculated from recorded attendance only; not an examination eligibility decision.</p>
   <ol className="space-y-3">{ordered.map(s=><li key={s.id} className="space-y-1 border-b pb-2 last:border-b-0">
    <p className="font-semibold">{s.name}</p>
