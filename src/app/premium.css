@@ -1,0 +1,282 @@
+/* All presentation rules require an explicit ux-* class. */
+:root .ux-container,
+:root .ux-reading {
+  width: 100%;
+  min-width: 0;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--ux-gutter);
+  color: var(--ux-text);
+  overflow-wrap: anywhere;
+}
+
+:root .ux-reading { max-width: 46rem; }
+.ux-section { margin-block-start: var(--ux-section-gap); }
+
+.ux-display,
+.ux-page-title,
+.ux-section-title,
+.ux-card-title,
+.ux-body,
+.ux-description,
+.ux-label,
+.ux-caption,
+.ux-stat,
+.ux-percentage,
+.ux-unit,
+.ux-status {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ux-text);
+}
+
+.ux-display,
+.ux-page-title,
+.ux-section-title,
+.ux-card-title {
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+/* Override the existing workspace heading line height only on these roles. */
+:root .ux-display { font-size: clamp(2.25rem, 1.75rem + 3vw, 3.5rem); line-height: 1.08; }
+:root .ux-page-title { font-size: clamp(1.75rem, 1.5rem + 2vw, 2.5rem); line-height: 1.15; }
+:root .ux-section-title { font-size: 1.375rem; line-height: 1.36; }
+:root .ux-card-title { font-size: 1.125rem; line-height: 1.45; }
+.ux-body { max-width: 65ch; font-size: 1rem; line-height: 1.5; }
+.ux-description, .ux-help { max-width: 65ch; color: var(--ux-muted); font-size: .875rem; line-height: 1.5; }
+.ux-label, .ux-status { font-size: .875rem; font-weight: 600; line-height: 1.43; }
+.ux-caption { font-size: .8125rem; line-height: 1.5; color: var(--ux-muted); }
+
+.ux-stat,
+.ux-percentage,
+.ux-unit {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.ux-stat { font-size: clamp(1.5rem, 1.125rem + 2vw, 2.25rem); }
+.ux-percentage { font-size: clamp(2.25rem, 1.875rem + 2vw, 3.25rem); }
+.ux-unit { font-size: 1rem; font-weight: 600; }
+.ux-statistic { display: grid; gap: .25rem; min-width: 0; }
+
+.ux-card {
+  min-width: 0;
+  width: 100%;
+  padding: var(--ux-padding);
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  color: var(--ux-text);
+  background: var(--ux-surface);
+  overflow-wrap: anywhere;
+}
+.ux-card-raised {
+  background: var(--ux-raised);
+  box-shadow: var(--ux-shadow);
+  border-radius: var(--ux-radius-panel);
+}
+.ux-card-highlighted {
+  border-color: var(--ux-accent);
+  border-radius: var(--ux-radius-hero);
+  background-image: radial-gradient(ellipse at top right, color-mix(in srgb, var(--ux-accent) 12%, transparent), transparent 65%);
+}
+.ux-card-metric { border-block-start: .25rem solid var(--ux-accent); }
+.ux-card-advisory {
+  border-inline-start: .25rem solid var(--ux-info);
+  background: color-mix(in srgb, var(--ux-info) 5%, var(--ux-surface));
+}
+.ux-card > [data-card-slot] { min-width: 0; padding: 0; border-color: var(--ux-rule); }
+.ux-card > [data-card-slot="header"] { padding-block-end: 1rem; margin-block-end: 1rem; }
+.ux-card > [data-card-slot="footer"] { padding-block-start: 1rem; margin-block-start: 1rem; }
+
+.ux-badge {
+  --badge-ink: var(--ux-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  max-width: 100%;
+  padding: .1875rem .625rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--badge-ink) 35%, var(--ux-surface));
+  background: color-mix(in srgb, var(--badge-ink) 7%, var(--ux-surface));
+  color: var(--badge-ink);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.43;
+  overflow-wrap: anywhere;
+}
+.ux-badge-success { --badge-ink: var(--ux-success); }
+.ux-badge-warning { --badge-ink: var(--ux-warning); }
+.ux-badge-danger { --badge-ink: var(--ux-danger); }
+.ux-badge-info { --badge-ink: var(--ux-info); }
+
+/* Keep native controls usable under the workspace's element-level defaults. */
+.ux-button,
+html:root .foundation-workspace button.ux-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: max(2.75rem, var(--tap-min));
+  max-width: 100%;
+  min-height: max(var(--action-height, 2.75rem), var(--tap-min));
+  padding: .625rem 1rem;
+  border-radius: var(--ux-radius-control);
+  border: 1px var(--action-line, solid) var(--action-edge, var(--ux-control-edge));
+  background: var(--action-fill, var(--ux-surface));
+  color: var(--action-ink, var(--ux-text));
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: background-color var(--motion-fast) ease-out, border-color var(--motion-fast) ease-out;
+}
+.ux-premium-primary {
+  --action-height: 3rem;
+  --action-fill: var(--ux-accent);
+  --action-ink: var(--ux-on-accent);
+  --action-edge: var(--ux-accent);
+}
+.ux-premium-secondary { --action-fill: var(--ux-raised); }
+.ux-premium-outline { --action-ink: var(--ux-accent); --action-edge: var(--ux-accent); }
+.ux-premium-danger { --action-ink: var(--ux-danger); --action-edge: var(--ux-danger); }
+.ux-link { color: var(--ux-accent); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+
+@media (hover: hover) {
+  .ux-link:hover { color: var(--ux-accent-hover); }
+  .ux-button:enabled:hover {
+    --action-fill: color-mix(in srgb, var(--ux-accent) 10%, var(--ux-surface));
+    --action-edge: var(--ux-accent);
+  }
+  .ux-premium-primary:enabled:hover { --action-fill: var(--ux-accent-hover); }
+  .ux-premium-danger:enabled:hover {
+    --action-fill: color-mix(in srgb, var(--ux-danger) 10%, var(--ux-surface));
+    --action-edge: var(--ux-danger);
+  }
+}
+.ux-button:enabled:active,
+.ux-button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+  text-decoration: underline;
+}
+.ux-button:disabled {
+  --action-ink: var(--ux-muted);
+  --action-fill: var(--ux-raised);
+  --action-edge: var(--ux-control-edge);
+  --action-line: dashed;
+  cursor: not-allowed;
+}
+.ux-button[aria-busy="true"],
+.foundation-workspace button.ux-button[aria-busy="true"] {
+  cursor: progress;
+  text-decoration: underline dotted;
+  text-underline-offset: .25em;
+}
+
+.ux-field { display: grid; gap: .375rem; min-width: 0; overflow-wrap: anywhere; }
+.ux-control,
+.foundation-workspace :is(input:not([type=checkbox]):not([type=hidden]), select, textarea).ux-control {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: max(2.75rem, var(--tap-min));
+  padding: .625rem .75rem;
+  border: 1px solid var(--field-edge, var(--ux-control-edge));
+  border-radius: var(--ux-radius-control);
+  background: var(--field-fill, var(--ux-surface));
+  color: var(--field-ink, var(--ux-text));
+  font-size: 1rem;
+  line-height: 1.5;
+  accent-color: var(--ux-accent);
+  transition: border-color var(--motion-fast) ease-out;
+}
+textarea.ux-control { resize: vertical; }
+.ux-control::placeholder { color: var(--ux-muted); opacity: 1; }
+.ux-control[readonly] { --field-fill: var(--ux-raised); }
+.ux-control:disabled {
+  --field-fill: var(--ux-raised);
+  --field-ink: var(--ux-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.ux-control[aria-invalid="true"] { --field-edge: var(--ux-danger); }
+.ux-error { color: var(--ux-danger); font-size: .875rem; line-height: 1.5; font-weight: 600; }
+
+.ux-message {
+  min-width: 0;
+  padding: var(--ux-padding);
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-surface);
+  color: var(--ux-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ux-message-loading {
+  border-color: var(--ux-info);
+  background: color-mix(in srgb, var(--ux-info) 5%, var(--ux-surface));
+}
+.ux-message-empty {
+  border-style: dashed;
+  background: var(--ux-raised);
+}
+.ux-message-error {
+  border-color: var(--ux-danger);
+  background: color-mix(in srgb, var(--ux-danger) 5%, var(--ux-surface));
+}
+.ux-message-success {
+  border-color: var(--ux-success);
+  background: color-mix(in srgb, var(--ux-success) 5%, var(--ux-surface));
+}
+
+:root :is(.ux-button, .ux-link, .ux-control):focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ux-canvas);
+}
+
+.ux-progress { display: grid; min-width: 0; gap: .5rem; align-items: center; }
+.ux-progress-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  min-width: 0;
+}
+.ux-track {
+  width: 100%;
+  height: .5rem;
+  appearance: none;
+  background: var(--ux-rule);
+  color: var(--ux-accent);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.ux-track::-webkit-progress-bar { background: var(--ux-rule); }
+.ux-track::-webkit-progress-value { background: var(--ux-accent); }
+.ux-track::-moz-progress-bar { background: var(--ux-accent); }
+.ux-progress-ring { grid-template-columns: minmax(0, 1fr) min(40%, 5rem); }
+.ux-progress-ring svg { width: 100%; height: auto; fill: none; stroke: var(--ux-rule); stroke-width: 8; }
+.ux-progress-ring circle:last-child { stroke: var(--ux-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ux-button, .ux-control { transition-property: none !important; }
+}
+@media (forced-colors: active) {
+  .ux-card { border-color: CanvasText; box-shadow: none; background-image: none; }
+  .ux-card-highlighted { border-color: Highlight; }
+  .ux-message { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .ux-message-error { border-color: Mark; }
+  .ux-badge { border-color: CanvasText; }
+  .ux-button[aria-pressed="true"] { --action-line: double; }
+  :root :is(.ux-button, .ux-link, .ux-control):focus-visible { outline-color: Highlight; }
+  .ux-track { appearance: auto; }
+  .ux-progress-ring svg { stroke: GrayText; }
+  .ux-progress-ring circle:last-child { stroke: CanvasText; }
+}

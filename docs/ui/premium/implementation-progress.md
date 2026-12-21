@@ -2,12 +2,14 @@
 
 **Baseline** · 21 December 2026 · `origin/develop` · `f8c71041634e18b0cbe00168cb6312670fa881c7`
 
-UXP-00 is the only active phase. The [roadmap](master-implementation-roadmap.md) defines dependencies, branches and completion evidence. Open the [audit](UXP-00-baseline-audit.md) for source mapping and [verification record](verification-and-acceptance-criteria.md) for measured results. Live checks and human review belong to the PR for `docs/uxp-00-design-audit`.
+The [roadmap](master-implementation-roadmap.md) defines dependencies, branches and completion evidence. The [audit](UXP-00-baseline-audit.md) and [verification record](verification-and-acceptance-criteria.md) preserve the original UXP-00 baseline and measurements.
+
+**UXP-01** · `feat/ux-01-design-system` · `origin/develop` at `c12cb9f6dcf6fa92ab356f41526b2d7f1868681e`. See the [component guide and validation evidence](UXP-01-design-system.md). Local implementation and validation are complete; record the final commit, PR checks and reviewer disposition after publishing. Record the merge SHA after approval and merge.
 
 | Phase | State | Evidence or next gate |
 | --- | --- | --- |
-| 00 · Analysis | Prepared for review | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. Confirm PR checks and review findings. |
-| 01 · Design system | Not started | Await 00 review and merge, then review opt-in tokens and primitive samples. |
+| 00 · Analysis | Merged in [#127](https://github.com/melwin-sec/acadyra/pull/127) | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. |
+| 01 · Design system | Locally validated; awaiting PR | Publish the verified branch, confirm required PR CI, and track independent review and outstanding device checks. |
 | 02 · Shell | Not started | Dock, Settings locator, anchor, archive and focus parity |
 | 03 · Public | Not started | Five public pages, logo label and footer |
 | 04 · Entry | Not started | Provider and onboarding scenarios |
