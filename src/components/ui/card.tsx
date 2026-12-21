@@ -1,12 +1,20 @@
 import type { HTMLAttributes } from "react";
 
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  surface?: "standard" | "raised" | "highlighted" | "metric" | "advisory";
+}
+
 export function Card({
   className,
+  surface,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: CardProps) {
+  const classes = surface
+    ? `ux-card ux-card-${surface}`
+    : "w-full rounded-[var(--radius-card)] border border-border bg-surface";
   return (
     <div
-      className={`w-full rounded-[var(--radius-card)] border border-border bg-surface ${className ?? ""}`.trim()}
+      className={`${classes} ${className ?? ""}`.trim()}
       {...props}
     />
   );
@@ -18,6 +26,7 @@ export function CardHeader({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-card-slot="header"
       className={`border-b border-border p-5 sm:p-6 ${className ?? ""}`.trim()}
       {...props}
     />
@@ -28,7 +37,13 @@ export function CardContent({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`p-5 sm:p-6 ${className ?? ""}`.trim()} {...props} />;
+  return (
+    <div
+      data-card-slot="content"
+      className={`p-5 sm:p-6 ${className ?? ""}`.trim()}
+      {...props}
+    />
+  );
 }
 
 export function CardFooter({
@@ -37,6 +52,7 @@ export function CardFooter({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-card-slot="footer"
       className={`border-t border-border p-5 sm:p-6 ${className ?? ""}`.trim()}
       {...props}
     />
