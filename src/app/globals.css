@@ -307,3 +307,19 @@ body {
   --radius-ux-hero: var(--ux-radius-hero);
   --shadow-ux-panel: var(--ux-shadow);
 }
+
+/* UXP-11: opt-in static loading and recovery surfaces. */
+.ux-state-shell { width: 100%; max-width: 48rem; min-width: 0; margin-inline: auto; padding: clamp(1rem, 4vw, 2.5rem) var(--ux-gutter); color: var(--ux-text); }
+.ux-state-panel { display: grid; gap: 1rem; min-width: 0; padding: var(--ux-padding); border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-panel); background: var(--ux-surface); box-shadow: var(--ux-shadow); overflow-wrap: anywhere; }
+.ux-state-kicker { color: var(--ux-accent); font-size: .8125rem; font-weight: 700; }
+.ux-state-heading { color: var(--ux-text); font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.ux-state-placeholder { display: grid; gap: .75rem; padding: 1rem; min-width: 0; background: var(--ux-raised); border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); }
+.ux-state-placeholder span { height: .75rem; width: 100%; border-radius: .375rem; background: var(--ux-rule); }
+.ux-state-placeholder span:nth-child(2) { width: 75%; }
+.ux-state-placeholder span:nth-child(3) { width: 50%; }
+.ux-state-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-width: 0; }
+.ux-state-link { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; max-width: 100%; padding: .65rem 1rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); color: var(--ux-accent); background: var(--ux-surface); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.ux-state-primary { color: var(--ux-on-accent); background: var(--ux-accent); border-color: var(--ux-accent); }
+.ux-state-link:focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; }
+@media (max-width: 480px) { .ux-state-actions > * { width: 100%; } }
+@media (forced-colors: active) { .ux-state-panel, .ux-state-placeholder, .ux-state-link { border-color: CanvasText; box-shadow: none; } .ux-state-placeholder span { border: 1px solid GrayText; } .ux-state-link:focus-visible { outline-color: Highlight; } }

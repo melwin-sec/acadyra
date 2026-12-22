@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-10-settings`
 **Base:** `fa58fd8afd45bb115d17a2cb7394ffd7f7d602de`
-**Status:** implementation candidate; CI and human review pending.
+**Status:** merged in [PR #145](https://github.com/melwin-sec/acadyra/pull/145) at `f88e956251951b09c9f31cea08ecc50a0ac1f540`. All six checks independently verified successful on final head `7ef0f71395b5e9b2f855c3e8a87bd0aefebdfc68`.
 
 ## Presentation and decisions
 

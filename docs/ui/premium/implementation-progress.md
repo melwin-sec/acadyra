@@ -28,8 +28,8 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | 07 · Timetable | Merged in [PR #141](https://github.com/melwin-sec/acadyra/pull/141) · `7e2581e489ae13e1ef45374862843c22c90df6ec` | All six checks reported passed on final head `610764c303ba26c45da48560525d37006edddbb0`; all three workflow groups independently verified successful. See [UXP-07 timetable record](UXP-07-timetable.md). |
 | 08 · Subjects | Merged in [PR #143](https://github.com/melwin-sec/acadyra/pull/143) · `b443292d87dd7c115dce73ed698a58facdd90ef9` | All six checks passed on final head `efcc04f6c4dc44b2f6abd5c100605da911ccbf63`. See [UXP-08 subjects record](UXP-08-subjects.md). |
 | 09 · Insights | Merged in [PR #144](https://github.com/melwin-sec/acadyra/pull/144) · `fa58fd8afd45bb115d17a2cb7394ffd7f7d602de` | All six required checks passed on final head `dd38a3fb7f53448da0cbcf46f2ac9b4969ca7861`. See [UXP-09 insights record](UXP-09-insights.md). |
-| 10 · Settings | Implementation candidate · `feat/ux-10-settings` | Scoped profile, account and appearance presentation; CI and human review pending. See [UXP-10 settings record](UXP-10-settings.md). |
-| 11 · States | Not started | Recovery, feedback and 404 |
+| 10 · Settings | Merged in [PR #145](https://github.com/melwin-sec/acadyra/pull/145) · `f88e956251951b09c9f31cea08ecc50a0ac1f540` | All six checks passed on final head `7ef0f71395b5e9b2f855c3e8a87bd0aefebdfc68`. See [UXP-10 settings record](UXP-10-settings.md). |
+| 11 · States | Implementation candidate · `feat/ux-11-states` | Static loading, safe recovery and branded 404. CI and human review pending. See [UXP-11 states record](UXP-11-states.md). |
 | 12 · Refinement | Not started | Real devices, themes, accessibility and zoom |
 | 13 · Regression | Not started | Functional, performance and security evidence |
 | 14 · Readiness | Not started | Final independent review and release decision |

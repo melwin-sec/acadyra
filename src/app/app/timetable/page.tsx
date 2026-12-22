@@ -1,3 +1,4 @@
+import { WorkspaceLoading } from "../workspace-loading";
 import "./timetable.css";
 import {WorkspaceNav} from "../workspace-nav";
 import { Suspense } from "react";
@@ -101,4 +102,4 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
     </section>
   </main>;
 }
-export default function TimetablePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading timetable…</p></main>}><TimetableContent searchParams={searchParams}/></Suspense>;}
+export default function TimetablePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<WorkspaceLoading message="Loading timetable…"/>}><TimetableContent searchParams={searchParams}/></Suspense>;}
