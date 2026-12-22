@@ -43,10 +43,9 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
   const entries:Entry[]=sortedEntries(week.data.map(e=>({subject_id:e.student_subject_id,day:e.day_of_week,start_period:e.start_period,end_period:e.end_period})));
   const ids=week.data.map(e=>e.id).sort();
   const eligible=subjects.data.filter(s=>s.status==="active");
-  const subject=(id:string|null)=>{
-    const item=subjects.data.find(s=>s.id===id);
-    return <><span>{item?.name??"Unavailable subject"}</span>{item?.code&&<small className="tt-subject-code">{item.code}</small>}</>;
-  };
+  const subjectName=(id:string|null)=>subjects.data.find(s=>s.id===id)?.name??"Unavailable subject";
+  const subjectCode=(id:string|null)=>subjects.data.find(s=>s.id===id)?.code;
+  const subject=(id:string|null)=><><span>{subjectName(id)}</span>{subjectCode(id)&&<small className="tt-subject-code">{subjectCode(id)}</small>}</>;
   const timings=parseTimings(viewing.period_timings??{})??{};
   const schedule=effectiveSchedule(entries,exceptions.data,date);
   const inBounds=(!viewing.start_date||date>=viewing.start_date)&&(!viewing.end_date||date<=viewing.end_date);
@@ -69,7 +68,7 @@ async function TimetableContent({searchParams}:{searchParams:Params}) {
     {notice&&<p className="tt-notice tt-notice-success" role="status">{notice}</p>}
     {error&&<p className="tt-notice tt-notice-error" role="alert">{error}</p>}
     {archives.length>0&&<nav aria-label="Timetable history" className="tt-history flex flex-wrap gap-3"><Link href={path} className="underline">Active timetable</Link>{archives.map(s=><Link key={s.id} href={path+"?history="+s.id} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}</nav>}
-    {readonly?<section className={panel+" tt-archive-panel"}><div><p className="tt-eyebrow">Read-only record</p><h2 className="text-xl font-semibold">Archived weekly timetable</h2></div><div className="tt-days">{DAYS.map((d,i)=><section key={d} className="tt-day"><h3 className="font-semibold">{d}</h3>{entries.filter(e=>e.day===i+1).length===0?<p className="tt-empty-day">No classes</p>:<ul className="tt-class-list">{entries.filter(e=>e.day===i+1).map(e=><li key={e.start_period} className="tt-class"><span className="tt-class-title"><strong className="tt-period">{range(e.start_period,e.end_period)}</strong>{" "}<span className="tt-class-subject">{subject(e.subject_id)}</span></span><span className="tt-class-time">{timeLabel(e.start_period,e.end_period)}</span></li>)}</ul>}</section>)}</div></section>:<WeeklyEditor key={viewing.id+":"+ids.join(",")} semesterId={viewing.id} initial={entries} expectedIds={ids} subjects={eligible} date={date} timings={timings}/>}
+    {readonly?<section className={panel+" tt-archive-panel"}><div><p className="tt-eyebrow">Read-only record</p><h2 className="text-xl font-semibold">Archived weekly timetable</h2></div><div className="tt-days">{DAYS.map((d,i)=><section key={d} className="tt-day"><h3 className="font-semibold">{d}</h3>{entries.filter(e=>e.day===i+1).length===0?<p className="tt-empty-day">No classes</p>:<ul className="tt-class-list">{entries.filter(e=>e.day===i+1).map(e=><li key={e.start_period} className="tt-class"><span className="tt-class-title"><strong className="tt-period">{range(e.start_period,e.end_period)}</strong>{" "}<span className="tt-class-subject"><span>{subjectName(e.subject_id)}</span></span></span>{subjectCode(e.subject_id)&&<small className="tt-subject-code">{subjectCode(e.subject_id)}</small>}<span className="tt-class-time">{timeLabel(e.start_period,e.end_period)}</span></li>)}</ul>}</section>)}</div></section>:<WeeklyEditor key={viewing.id+":"+ids.join(",")} semesterId={viewing.id} initial={entries} expectedIds={ids} subjects={eligible} date={date} timings={timings}/>}
     <section className={panel}>
       <div><p className="tt-eyebrow">Saved schedule details</p><h2 className="text-xl font-semibold">Optional period timings</h2></div>
       <p className="text-sm">Leave both fields blank for an unspecified period. Times are local (India). Periods must be in order without overlap.</p>
