@@ -1,7 +1,7 @@
 # UXP-05 · Premium home dashboard
 
-**Branch:** `feat/ux-05-home`  
-**Base:** `develop` at `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`  
+**Branch:** `feat/ux-05-home`
+**Base:** `develop` at `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`
 **Scope:** presentation-only refinement of the existing authenticated student dashboard. No query, calculation, route, schedule rule, academic data or dependency was changed.
 
 ## Design and implementation
