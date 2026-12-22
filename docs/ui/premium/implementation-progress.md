@@ -13,7 +13,7 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | 00 · Analysis | Merged in [#127](https://github.com/melwin-sec/acadyra/pull/127) | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. |
 | 01 · Design system | Merged in [#129](https://github.com/melwin-sec/acadyra/pull/129) · `cef2593e084b094ce0d19028615f94a1eb93a86f` | Six required CI checks passed. Isolated preview passed; authenticated routes, real devices and screen readers remain uncertified. |
 | 02 · Shell | PR [#131](https://github.com/melwin-sec/acadyra/pull/131) open · six required CI checks passed | Implementation commit `0f60255fb4cee160a3ea6c88e5e91041ab02ef43`. Existing disposable-auth browser smoke passed in CI. The UXP-02-specific fragment and full visual/accessibility matrix remain outstanding; see [UXP-02 evidence](UXP-02-application-shell.md). |
-| 03 · Public | Not started | Five public pages, logo label and footer |
+| 03 · Public | Pending review and merge | Premium landing, shared header, grouped footer and reading surfaces. See [UXP-03 evidence](UXP-03-public-landing.md). |
 | 04 · Entry | Not started | Provider and onboarding scenarios |
 | 05 · Home | Not started | Daily progress, schedule and incomplete data |
 | 06 · Attendance | Not started | Confirmed outcomes, corrections, baselines and archive |
@@ -27,6 +27,8 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | 14 · Readiness | Not started | Final independent review and release decision |
 
 ## Findings to carry forward
+
+UXP-02 merged in PR #131 at `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794`, the UXP-03 baseline. The earlier open-PR entry above records its original review state. UXP-03 public checks leave the recorded authenticated workspace limitations outstanding.
 
 | Review point | Follow-up and evidence required |
 | --- | --- |
