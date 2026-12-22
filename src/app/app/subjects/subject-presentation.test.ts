@@ -11,8 +11,8 @@ describe("subject management presentation", () => {
   it("preserves the existing named native submit controls", () => {
     for (const label of ["Save preferences", "Replace subject", "Add custom subject", "Start next semester"]) {
       const html = renderToStaticMarkup(createElement(SubjectSubmitButton, {
-        children: label, pendingLabel: "Saving…", className: "subject-button",
-      }));
+        pendingLabel: "Saving…", className: "subject-button",
+      }, label));
       expect(html).toContain('type="submit"');
       expect(html).toContain('aria-live="polite"');
       expect(html).toContain(label);
