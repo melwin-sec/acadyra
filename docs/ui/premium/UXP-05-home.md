@@ -70,4 +70,4 @@ PR #138 is open against `develop`: <https://github.com/melwin-sec/acadyra/pull/1
 | Schema | Passed. |
 | UI preservation | Passed. |
 
-The documentation-only evidence update triggers a fresh check run; verify the final PR head before recommending merge. Do not merge this PR automatically. CI does not certify the full visual, zoom, axe, assistive-technology or real-device matrix.
+The documentation-only evidence update triggered a fresh check run; all six checks passed again on evidence-update head `1657733a2cce6b05aa19df605c87665964f780bc`. Do not merge this PR automatically. CI does not certify the full visual, zoom, axe, assistive-technology or real-device matrix.
