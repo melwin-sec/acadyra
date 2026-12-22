@@ -2,9 +2,9 @@ import {attendanceProvenance} from "@/lib/foundation-preview/attendance-provenan
 import type {AttendanceRow,Baseline} from "@/lib/foundation-preview/attendance";
 export default function AttendanceProvenance({rows,baseline,unit}:{rows:AttendanceRow[];baseline:Baseline|null;unit:"periods"|"sessions"}){
  const data=attendanceProvenance(rows,baseline);
- return <details className="attendance-panel space-y-2" aria-label="Attendance calculation sources">
+ return <details className="attendance-panel attendance-evidence space-y-2" aria-label="Attendance calculation sources">
   <summary className="cursor-pointer font-semibold">How this attendance is counted</summary>
-  <div className="space-y-2 pt-3 text-sm">
+  <div className="attendance-evidence-body space-y-2 pt-3 text-sm">
    <p>Recorded attendance: {data.recordedPresent} attended and {data.recordedAbsent} missed counted {unit} after the baseline cutoff.</p>
    <p>{data.hasBaseline?`Starting baseline: ${data.baselineAttended} attended of ${data.baselineTotal} counted ${unit}.`:"No starting attendance baseline is configured for this subject."}</p>
    <p>Total used for predictions: <strong>{data.counts.attended} attended / {data.counts.total} counted {unit}</strong>.</p>

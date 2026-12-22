@@ -489,3 +489,27 @@
     outline-color: Highlight;
   }
 }
+
+/* UXP-09: read-only academic evidence and hypothetical scenarios. */
+.attendance-workspace .attendance-advisory-list { display: grid; gap: .75rem; min-width: 0; list-style: none; padding: 0; }
+.attendance-workspace .attendance-advisory-card { display: grid; gap: .375rem; min-width: 0; padding: .85rem; border: 1px solid var(--ux-rule); border-inline-start: .25rem solid var(--ux-info); border-radius: var(--ux-radius-card); background: var(--ux-raised); overflow-wrap: anywhere; }
+.attendance-workspace .attendance-advisory-card:is([data-priority="unreachable"],[data-kind="unreachable"]) { border-inline-start-color: var(--ux-danger); }
+.attendance-workspace .attendance-advisory-card:is([data-priority="needs_recovery"],[data-kind="recover"],[data-kind="caution"]) { border-inline-start-color: var(--ux-warning); }
+.attendance-workspace .attendance-advisory-card:is([data-priority="on_target"],[data-kind="stable"]) { border-inline-start-color: var(--ux-success); }
+.attendance-workspace .attendance-advisory-card:is([data-priority="not_started"],[data-kind="unassessed"]) { border-inline-start-color: var(--ux-muted); }
+.attendance-workspace .attendance-advisory-evidence { font-size: .9375rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.attendance-workspace .attendance-advisory-evidence strong { font-size: 1.125rem; }
+.attendance-workspace .attendance-advisory-note { color: var(--ux-muted); font-size: .875rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.attendance-workspace :is(.attendance-scenario,.attendance-evidence) { min-width: 0; overflow-wrap: anywhere; }
+.attendance-workspace :is(.attendance-scenario,.attendance-evidence) summary { color: var(--ux-accent); }
+.attendance-workspace .attendance-evidence-body { border-block-start: 1px solid var(--ux-rule); line-height: 1.55; }
+.attendance-workspace .attendance-scenario .attendance-field { min-height: 48px; }
+.attendance-workspace .attendance-scenario [aria-invalid="true"] { border-color: var(--ux-danger); }
+.attendance-workspace button.attendance-scenario-reset { min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); color: var(--ux-accent); background: var(--ux-surface); text-underline-offset: .18em; overflow-wrap: anywhere; }
+.attendance-workspace .attendance-scenario-result { min-width: 0; padding: .85rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); background: var(--ux-raised); font-variant-numeric: tabular-nums; }
+.attendance-workspace .attendance-scenario-comparison { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .75rem; padding: 0; list-style: none; }
+.attendance-workspace .attendance-scenario-option { min-width: 0; display: grid; gap: .375rem; padding: .8rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); background: var(--ux-surface); overflow-wrap: anywhere; }
+.attendance-workspace .attendance-scenario-option > p:first-of-type { font-size: 1.25rem; font-weight: 700; }
+@media (forced-colors: active) {
+  .attendance-workspace :is(.attendance-advisory-card,.attendance-scenario-result,.attendance-scenario-option,.attendance-scenario-reset) { border-color: CanvasText; background: Canvas; color: CanvasText; }
+}

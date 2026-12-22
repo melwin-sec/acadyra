@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-08-subjects`
 **Base:** `develop` at `7e2581e489ae13e1ef45374862843c22c90df6ec`
-**Status:** implementation candidate; CI and human review pending.
+**Status:** merged in [PR #143](https://github.com/melwin-sec/acadyra/pull/143) at `b443292d87dd7c115dce73ed698a58facdd90ef9`. All six required checks independently verified successful on final head `efcc04f6c4dc44b2f6abd5c100605da911ccbf63` after the test lint correction.
 
 ## Scope and design
 

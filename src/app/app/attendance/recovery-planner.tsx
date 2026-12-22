@@ -8,15 +8,15 @@ export default function RecoveryPlanner({counts,target,countingMode}:{counts:Cou
  const unit=countingMode==="per_session"?"sessions":"periods";
  const valid=/^\d{1,5}$/.test(available)&&Number(available)<=10000;
  const plan=valid?recoveryForecast(counts,target,Number(available)):null;
- return <details className="attendance-panel space-y-2" aria-label="Attendance recovery planner">
+ return <details className="attendance-panel attendance-scenario space-y-2" aria-label="Attendance recovery planner">
   <summary className="cursor-pointer font-semibold">Attendance recovery planner</summary>
   <div className="space-y-3 pt-3 text-sm">
    <p>Estimate recovery by attending every remaining counted {unit}. Enter an estimate of future available {unit}; timetable entries are not automatically counted.</p>
    <label className="block space-y-1">Remaining available {unit}
     <input className="attendance-field" type="number" inputMode="numeric" min="0" max="10000" step="1" aria-invalid={!valid} value={available} onChange={e=>setAvailable(e.target.value)}/>
    </label>
-   <button type="button" className="underline" onClick={()=>setAvailable("0")}>Reset recovery plan</button>
-   {plan?<div role="status" aria-live="polite" className="space-y-2">
+   <button type="button" className="attendance-scenario-reset underline" onClick={()=>setAvailable("0")}>Reset recovery plan</button>
+   {plan?<div role="status" aria-live="polite" className="attendance-scenario-result space-y-2">
     <p>Configured target: <strong>{target}%</strong></p>
     <p>Minimum uninterrupted attendance needed: <strong>{plan.required===null?"Unattainable":plan.required+" counted "+unit}</strong></p>
     <p>Best-case projected attendance: <strong>{formatAttendancePercentage(plan.best)}</strong> ({plan.best.attended}/{plan.best.total})</p>
