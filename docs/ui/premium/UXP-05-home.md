@@ -51,7 +51,7 @@ No changes were made to `student-dashboard.tsx`, `src/lib/foundation-preview`, A
 
 ## Responsive, accessibility and performance evidence
 
-The existing authenticated CI smoke checks horizontal overflow at 320, 360, 375, 390, 430, 768, 1024 and 1440px, plus landscape, with synthetic accounts. UXP-05 CI results will be recorded here after PR checks complete. In particular, the 1024px dashboard overflow regression from the UXP-04 handover is covered by this existing route-level check.
+The authenticated CI smoke passed with synthetic accounts on PR #138. It checked the dashboard at 320, 360, 375, 390, 430, 768, 1024 and 1440px, verified no horizontal overflow, and switched the dashboard between dark and light themes. The 1024px dashboard overflow regression from the UXP-04 handover is included. This is browser evidence from CI, not a local manual visual review or screenshot comparison.
 
 No local `.env`/`.env.local`, Docker or Supabase CLI is available, so no authenticated local dashboard could be rendered. No before/after screenshots, local viewport measurements, axe scan, 200% zoom run, real-device or screen-reader result is claimed. The approved image kit is outside the repository; its files could be listed but direct image reads were denied by the host policy. The committed reference analysis and page-gap specification were used for the design decisions, and the repository’s approved brand assets were left unchanged.
 
@@ -59,4 +59,15 @@ The component remains server-rendered and adds no client JavaScript, network req
 
 ## CI and review
 
-PR and six required CI results will be recorded here after push. Do not merge this PR automatically. CI does not certify the full visual, theme, zoom, accessibility or real-device matrix.
+PR #138 is open against `develop`: <https://github.com/melwin-sec/acadyra/pull/138>. On initial pushed head `4124e3435f0f0810d91b3ba5240581810c98cddc`, all six required checks passed:
+
+| Required check | Result |
+| --- | --- |
+| Quality and build | Passed. |
+| Dependency and secret checks | Passed. |
+| PostgreSQL invariants and catalogue | Passed. |
+| Native local Supabase and types | Passed, including authenticated browser smoke with disposable synthetic data. |
+| Schema | Passed. |
+| UI preservation | Passed. |
+
+The documentation-only evidence update triggers a fresh check run; verify the final PR head before recommending merge. Do not merge this PR automatically. CI does not certify the full visual, zoom, axe, assistive-technology or real-device matrix.
