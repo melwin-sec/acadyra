@@ -104,33 +104,46 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
  const error=typeof q.error==="string"&&Object.hasOwn(errors,q.error)?errors[q.error]:null;
  const context=<><input type="hidden" name="semester_id" value={viewing.id}/><input type="hidden" name="view_date" value={date}/></>;
  const markingAllowed=!readonly&&inBounds&&date<=today;
- return <main id="foundation-main" tabIndex={-1} className="attendance-workspace mx-auto max-w-3xl space-y-6 px-4 py-8">
+ const dateState=readonly?"archived":date===today?"today":date<today?"historical":"future";
+ const dateLabel=readonly?"Archived record":dateState==="today"?"Today":dateState==="historical"?"Historical date":"Future date";
+ return <main id="foundation-main" tabIndex={-1} className="attendance-workspace mx-auto max-w-6xl space-y-6 px-4 py-8">
   <WorkspaceNav current="attendance" history={readonly?viewing.id:undefined}/>
-  <h1 className="attendance-heading">My attendance — S{viewing.semester}</h1>
-  <p>{readonly?"Archived semester — read only.":"Recorded outcomes only. Planned classes are not attendance."}</p>
-  {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
+  <header className="attendance-page-header">
+   <p className="attendance-eyebrow">Daily attendance and records</p>
+   <h1 className="attendance-heading">My attendance — S{viewing.semester}</h1>
+   <p className="attendance-page-description">{readonly?"Archived semester — read only.":"Recorded outcomes only. Planned classes are not attendance."}</p>
+  </header>
+  {notice&&<p className="attendance-notice attendance-notice-success" role="status">{notice}</p>}
+  {error&&<p className="attendance-notice attendance-notice-error" role="alert">{error}</p>}
   {archives.length>0&&<nav className="flex flex-wrap gap-3" aria-label="Attendance history"><Link href={path} className="underline">Active attendance</Link>{archives.map(s=><Link key={s.id} href={path+"?history="+s.id} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}</nav>}
-  <section className={panel}>
-   <h2 className="text-xl font-semibold">Choose attendance date</h2>
-   <form action={path} method="get" className="attendance-date-form">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
-   <p>{date}{date>today?" — Future recording is unavailable.":!inBounds?" — Outside semester dates.":plan.holiday?" — Timetable holiday; manual recording remains available.":""}</p>
-  </section>
-  {markingAllowed&&<p className="text-sm">Class replaced or a special working day? <Link className="underline" href={previewPath+"/timetable?date="+date}>Adjust this date’s timetable</Link> before marking. If the original class was already recorded, correct or void it first.</p>}
-  {markingAllowed&&<MarkEditor key={viewing.id+":"+date+":"+occupied.map(e=>e.id+":"+e.updated_at).join(",")+":"+JSON.stringify(cutoffs)} semesterId={viewing.id} date={date} subjects={eligible} planned={plan.planned.map(e=>({subject_id:e.subject_id,start_period:e.start_period,end_period:e.end_period}))} occupied={occupied.map(e=>({start_period:e.start_period,end_period:e.end_period}))} cutoffs={cutoffs}/>}
-  <section className={panel}><h2 className="text-xl font-semibold">Recorded attendance for {date}</h2>
+  <div className="attendance-current-layout">
+   <div className="attendance-current-work">
+    <section className={panel+" attendance-date-panel"}>
+     <div className="attendance-date-heading">
+      <div><p className="attendance-eyebrow">Selected academic day</p><h2 className="text-xl font-semibold">Choose attendance date</h2></div>
+      <span className="attendance-date-state" data-date-state={dateState}>{dateLabel}</span>
+     </div>
+     <form action={path} method="get" className="attendance-date-form">{readonly&&<input name="history" type="hidden" value={viewing.id}/>}<label className="block">Attendance date<input className={field} aria-label="Attendance date" name="date" type="date" defaultValue={date} max={today} required/></label><button className={button}>View attendance date</button></form>
+     <p className="attendance-date-context">{date}{date>today?" — Future recording is unavailable.":!inBounds?" — Outside semester dates.":plan.holiday?" — Timetable holiday; manual recording remains available.":""}</p>
+    </section>
+    {markingAllowed&&<p className="attendance-timetable-note">Class replaced or a special working day? <Link className="underline" href={previewPath+"/timetable?date="+date}>Adjust this date’s timetable</Link> before marking. If the original class was already recorded, correct or void it first.</p>}
+    {markingAllowed&&<MarkEditor key={viewing.id+":"+date+":"+occupied.map(e=>e.id+":"+e.updated_at).join(",")+":"+JSON.stringify(cutoffs)} semesterId={viewing.id} date={date} subjects={eligible} planned={plan.planned.map(e=>({subject_id:e.subject_id,start_period:e.start_period,end_period:e.end_period}))} occupied={occupied.map(e=>({start_period:e.start_period,end_period:e.end_period}))} cutoffs={cutoffs}/>}
+   </div>
+   <section className={panel+" attendance-saved-records"}><h2 className="text-xl font-semibold">Recorded attendance for {date}</h2>
    {dayRows.length===0?<p>No attendance recorded for this date.</p>:dayRows.map(e=>{
     const mutable=markingAllowed&&!e.voided_at&&eligible.some(s=>s.id===e.student_subject_id);
     return <article key={e.id} aria-label={name(e.student_subject_id)+" P"+(e.start_period??"unknown")} className="attendance-record space-y-2">
       <h3 className="font-semibold">{name(e.student_subject_id)} · {e.start_period===null?"Unknown historical periods":"P"+e.start_period+"–P"+e.end_period}</h3>
-      <p>{e.voided_at?"Voided":e.status} · {e.units} stored units · {e.source}</p>
+      <p className="attendance-record-details"><span className="attendance-record-outcome" data-attendance-status={e.voided_at?"voided":e.status}>{e.voided_at?"Voided":e.status}</span>{" · "}{e.units} stored units{" · "}{e.source}</p>
       {e.void_reason&&<p>Void reason: {e.void_reason}</p>}
       {mutable&&<details><summary className="cursor-pointer font-medium">Correct or void record</summary>
-       {e.source!=="legacy"&&<form action={correctMark} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={e.student_subject_id}/><input type="hidden" name="attendance_id" value={e.id}/><label className="block">Corrected outcome<select aria-label="Corrected outcome" name="status" defaultValue={e.status} className={field}><option value="present">Present</option><option value="absent">Absent</option><option value="cancelled">Cancelled</option></select></label><label className="block">Correction reason<input className={field} name="reason" required maxLength={300}/></label><label className="flex gap-2"><input name="confirm_correction" type="checkbox" value="yes" required/>Confirm correction.</label><button className={button}>Save correction</button></form>}
-       <form action={voidMark} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={e.student_subject_id}/><input type="hidden" name="attendance_id" value={e.id}/><label className="block">Void reason<input className={field} name="reason" required maxLength={300}/></label><label className="flex gap-2"><input name="confirm_correction" type="checkbox" value="yes" required/>Confirm voiding; the audit record remains.</label><button className={button}>Void attendance record</button></form>
+       {e.source!=="legacy"&&<form action={correctMark} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={e.student_subject_id}/><input type="hidden" name="attendance_id" value={e.id}/><label className="block">Corrected outcome<select aria-label="Corrected outcome" name="status" defaultValue={e.status} className={field}><option value="present">Present</option><option value="absent">Absent</option><option value="cancelled">Cancelled</option></select></label><label className="block">Correction reason<input className={field} name="reason" required maxLength={300}/></label><label className="attendance-confirmation flex gap-2"><input name="confirm_correction" type="checkbox" value="yes" required/>Confirm correction.</label><button className={button}>Save correction</button></form>}
+       <form action={voidMark} className="space-y-2 py-2">{context}<input type="hidden" name="subject_id" value={e.student_subject_id}/><input type="hidden" name="attendance_id" value={e.id}/><label className="block">Void reason<input className={field} name="reason" required maxLength={300}/></label><label className="attendance-confirmation flex gap-2"><input name="confirm_correction" type="checkbox" value="yes" required/>Confirm voiding; the audit record remains.</label><button className={button}>Void attendance record</button></form>
       </details>}
     </article>;
    })}
-  </section>
+   </section>
+  </div>
   <InsightsTarget>
    {eligible.length===0
     ?<p>No active subjects are available for attendance insights.</p>
@@ -165,7 +178,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
        <label className="block">Baseline cutoff date<input type="date" name="cutoff_date" className={field} defaultValue={baseline?.cutoff_date??date} max={today} required/></label>
        <div className="grid grid-cols-2 gap-2"><label>Total counted units<input className={field} name="total" type="number" min="0" max="1000000" step="1" required defaultValue={baseline?.total_classes??""}/></label><label>Attended units<input className={field} name="attended" type="number" min="0" max="1000000" step="1" required defaultValue={baseline?.attended_classes??""}/></label></div>
        <label className="block">Baseline reason{baseline?" (required)":" (optional)"}<input className={field} name="reason" required={!!baseline} maxLength={300}/></label>
-       <label className="flex gap-2"><input name="confirm_baseline" type="checkbox" value="yes" required/>Confirm totals and inclusive cutoff.</label><button className={button}>Save baseline</button>
+       <label className="attendance-confirmation flex gap-2"><input name="confirm_baseline" type="checkbox" value="yes" required/>Confirm totals and inclusive cutoff.</label><button className={button}>Save baseline</button>
       </form>
     </details>}
     {canEdit&&<p className="text-sm text-muted-foreground">Planning tools: simulate a future result, estimate leave impact, calculate recovery, or compare goal scenarios. Expand each planner for its inputs. All estimates are read-only.</p>}
