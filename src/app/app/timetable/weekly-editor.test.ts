@@ -31,7 +31,7 @@ describe("weekly timetable presentation", () => {
 
     expect(html.match(/aria-label="Jump to [A-Za-z]+ weekly schedule"/g)).toHaveLength(7);
     expect(html).toContain('href="#tt-day-6"');
-    expect(html).toContain('id="tt-day-6" aria-label="Sunday weekly schedule"');
+    expect(html).toContain('id="tt-day-6" aria-label="Sunday"');
     expect(html).toContain("No classes");
     expect(html).toContain("Weekly schedule");
   });

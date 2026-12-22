@@ -45,7 +45,7 @@ export default function WeeklyEditor({semesterId,initial,expectedIds,subjects,da
     <p className="tt-panel-description">Choose any day, including weekends. A class can span consecutive periods. Blank periods stay free; timings are shown only when they have been saved.</p>
     <nav className="tt-day-links" aria-label="Jump to weekday">{DAYS.map((name,i)=><a key={name} aria-label={"Jump to "+name+" weekly schedule"} href={"#tt-day-"+i}>{name.slice(0,3)}</a>)}</nav>
     <div className="tt-days">
-      {DAYS.map((name,i)=><section key={name} id={"tt-day-"+i} aria-label={name+" weekly schedule"} className="tt-day">
+      {DAYS.map((name,i)=><section key={name} id={"tt-day-"+i} aria-label={name} className="tt-day">
         <h3 className="font-semibold">{name}</h3>
         {entries.every(e=>e.day!==i+1)?<p className="tt-empty-day">No classes</p>:<ul className="tt-class-list">{entries.map((e,index)=>e.day===i+1&&<li key={e.start_period} className="tt-class">
           <strong className="tt-period">P{e.start_period}{e.end_period!==e.start_period?"–P"+e.end_period:""}</strong>
