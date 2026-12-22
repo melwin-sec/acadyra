@@ -6,14 +6,16 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 
 **UXP-01** · `feat/ux-01-design-system` · merged as `cef2593e084b094ce0d19028615f94a1eb93a86f`. See the [component guide and validation evidence](UXP-01-design-system.md).
 
-**UXP-02** · `feat/ux-02-shell` · implementation commit `0f60255fb4cee160a3ea6c88e5e91041ab02ef43`, based on the UXP-01 merge above. Open [PR #131](https://github.com/melwin-sec/acadyra/pull/131). See the [application-shell implementation and verification record](UXP-02-application-shell.md). All six required CI checks passed. The existing disposable-auth browser smoke passed in CI; UXP-02-specific fragment, visual, zoom and assistive-technology checks remain outstanding.
+**UXP-02** · `feat/ux-02-shell` · merged in [PR #131](https://github.com/melwin-sec/acadyra/pull/131) as `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794`. See the [application-shell implementation and verification record](UXP-02-application-shell.md). All six required CI checks passed. UXP-02-specific fragment, visual, zoom and assistive-technology limitations remain documented.
+
+**UXP-03** · `feat/ux-03-public` · implementation commit `6223f18bde11d062147261683a159df24dc8f449` in open [PR #132](https://github.com/melwin-sec/acadyra/pull/132). See the [public landing evidence](UXP-03-public-landing.md). Five required CI checks passed; the dependency audit failed on a transitive Prisma/mysql2 advisory. Dependency manifests and lockfile are unchanged from `develop`; resolve the dependency finding in a separate reviewed change before merging.
 
 | Phase | State | Evidence or next gate |
 | --- | --- | --- |
 | 00 · Analysis | Merged in [#127](https://github.com/melwin-sec/acadyra/pull/127) | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. |
 | 01 · Design system | Merged in [#129](https://github.com/melwin-sec/acadyra/pull/129) · `cef2593e084b094ce0d19028615f94a1eb93a86f` | Six required CI checks passed. Isolated preview passed; authenticated routes, real devices and screen readers remain uncertified. |
 | 02 · Shell | PR [#131](https://github.com/melwin-sec/acadyra/pull/131) open · six required CI checks passed | Implementation commit `0f60255fb4cee160a3ea6c88e5e91041ab02ef43`. Existing disposable-auth browser smoke passed in CI. The UXP-02-specific fragment and full visual/accessibility matrix remain outstanding; see [UXP-02 evidence](UXP-02-application-shell.md). |
-| 03 · Public | Pending review and merge | Premium landing, shared header, grouped footer and reading surfaces. See [UXP-03 evidence](UXP-03-public-landing.md). |
+| 03 · Public | PR [#132](https://github.com/melwin-sec/acadyra/pull/132) open; merge blocked by dependency audit | Premium landing, shared header, grouped footer and reading surfaces. Five of six required CI checks passed. Review the transitive Prisma/mysql2 advisory separately; do not weaken the scanner. See [UXP-03 evidence](UXP-03-public-landing.md). |
 | 04 · Entry | Not started | Provider and onboarding scenarios |
 | 05 · Home | Not started | Daily progress, schedule and incomplete data |
 | 06 · Attendance | Not started | Confirmed outcomes, corrections, baselines and archive |
@@ -28,7 +30,7 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 
 ## Findings to carry forward
 
-UXP-02 merged in PR #131 at `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794`, the UXP-03 baseline. The earlier open-PR entry above records its original review state. UXP-03 public checks leave the recorded authenticated workspace limitations outstanding.
+UXP-02 merged in PR #131 at `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794`, the UXP-03 baseline. UXP-03 public checks leave the recorded authenticated workspace limitations outstanding; its security audit failure is unrelated to the UI diff and needs an approved dependency remediation before merge.
 
 | Review point | Follow-up and evidence required |
 | --- | --- |
