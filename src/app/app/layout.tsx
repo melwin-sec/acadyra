@@ -1,32 +1,30 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
-import ThemeControl from "./theme-control";
-import { SiteFooter } from "@/components/site/site-footer";
+import { ThemeSync } from "./theme-control";
 import "./workspace.css";
 import "./dashboard.css";
 
-// Presentation-only shell. Authentication and student navigation remain inside
-// the existing protected pages, not in this shared layout.
+// The existing verified pages own authentication and navigation. The account
+// shortcut carries no private data and is exposed only when they render navigation.
 export default function FoundationLayout({ children }: { children: ReactNode }) {
   return (
     <div className="foundation-workspace">
+      <ThemeSync />
       <a className="foundation-skip" href="#foundation-main">Skip to content</a>
       <header className="foundation-header">
         <div className="foundation-header-inner">
           <div className="foundation-header-lockup">
             <BrandLogo className="foundation-brand-mark" width={146} height={30} />
-            
           </div>
-          <div className="foundation-header-trailing">
-            
-            <ThemeControl />
-          </div>
+          <Link href="/app/settings" className="foundation-profile-link" aria-label="Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5"/></svg>
+          </Link>
         </div>
       </header>
       {children}
-      <div className="foundation-entry-footer"><SiteFooter /></div>
-      <nav className="foundation-legal-links" aria-label="Footer navigation">
-        <a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/help">Help Center</a>
+      <nav className="foundation-entry-links" aria-label="Footer navigation">
+        <Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/help">Help Center</Link><Link href="/contact">Contact and Support</Link>
       </nav>
     </div>
   );

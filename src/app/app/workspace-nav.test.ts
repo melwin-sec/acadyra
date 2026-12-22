@@ -1,8 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("./actions", () => ({ previewSignOut: vi.fn() }));
+import { describe, expect, it } from "vitest";
 
 import { WorkspaceNav } from "./workspace-nav";
 
@@ -11,15 +9,15 @@ function markup(current: "dashboard" | "attendance" | "timetable" | "subjects" |
 }
 
 describe("protected workspace navigation", () => {
-  it("keeps the approved five-item order and account Settings link", () => {
+  it("keeps exactly the approved five primary destinations", () => {
     const html = markup("dashboard");
     const labels = [...html.matchAll(/class="foundation-nav-label">([^<]+)<\/span>/g)]
       .map((match) => match[1]);
 
-    expect(labels).toEqual(["Home", "Attendance", "Timetable", "Subjects", "Insights", "Settings"]);
+    expect(labels).toEqual(["Home", "Attendance", "Timetable", "Subjects", "Insights"]);
     expect(html).toContain('<nav aria-label="Student workspace"');
     expect(html).toContain('aria-label="Dashboard"');
-    expect(html).toContain('href="/app/settings"');
+    expect(html).not.toContain('href="/app/settings"');
     expect(html).toContain('href="/app/attendance#insights"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
@@ -29,7 +27,6 @@ describe("protected workspace navigation", () => {
     ["attendance", "Attendance"],
     ["timetable", "Timetable"],
     ["subjects", "Subjects"],
-    ["settings", "Settings"],
   ] as const)("marks only %s as the current page", (current, label) => {
     const html = markup(current);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
@@ -38,7 +35,6 @@ describe("protected workspace navigation", () => {
     )?.[1];
     expect(currentLabel).toBe(label);
     if (current === "dashboard") expect(html).toContain('aria-label="Dashboard"');
-    if (current === "settings") expect(html).toContain('href="/app/attendance#insights"');
   });
 
   it("uses a same-document Insights fragment from Attendance", () => {
@@ -55,8 +51,12 @@ describe("protected workspace navigation", () => {
     expect(html).not.toContain('href="/app/settings?history=');
   });
 
-  it("keeps the separate sign-out form on non-dashboard workspace pages", () => {
-    expect(markup("attendance")).toContain("Sign out");
-    expect(markup("dashboard")).not.toContain("Sign out");
+  it("keeps account controls out of primary navigation, including Settings", () => {
+    for (const current of ["attendance", "dashboard", "settings"] as const) {
+      expect(markup(current)).not.toContain("Sign out");
+      expect(markup(current)).not.toContain('href="/app/settings"');
+    }
+    expect(markup("settings")).not.toContain('aria-current="page"');
+    expect(markup("settings")).toContain('href="/app/attendance#insights"');
   });
 });

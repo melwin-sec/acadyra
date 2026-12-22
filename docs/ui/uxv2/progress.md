@@ -4,7 +4,7 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 |---|---|
 | UXV2-00 | [PR #151](https://github.com/melwin-sec/acadyra/pull/151) merged at 48e7bc1b35c8f4534e001f5f81e8363e324260c4; all six checks passed on f16634b4d78581a95a43797affbe0379d55fa4e4 |
 | UXV2-01 | PR #152 merged at 1979723750f14699b3cf2076a802431f685b3ffa; six checks passed on 2f06c0188b4ecf80d3f8acfffaf22bd4b5eec135; actual visual evidence not supplied |
-| UXV2-02 | Partial shell candidate; protected smoke locator migration and owner visual review outstanding |
+| UXV2-02 | PR #154 merged at e793881a9a84da6b1aa61aa18f290f0758375f4e (all six checks passed on 7639af40f366009aa6f8c0caede0abefed925f8e); 02B account relocation candidate; CI and actual visual review pending |
 | UXV2-03 | Not started |
 | UXV2-04 | Not started |
 | UXV2-05 | Not started |
@@ -22,4 +22,4 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 | UXV2-17 | Not started |
 | UXV2-18 | Not started |
 | UXV2-19 | Not started |
-Next after merge and required review: UXV2-02. Record actual head, CI, visual acceptance, blockers and merge SHA for each phase. No release approval.
+Next after 02B merge and required review: UXV2-03. Record actual head, CI, visual acceptance, blockers and merge SHA for each phase. No release approval.

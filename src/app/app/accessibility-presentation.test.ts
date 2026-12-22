@@ -29,8 +29,8 @@ describe("application-wide accessibility presentation contracts", () => {
     expect(shell).toBeDefined();
     const hiddenRules = [...shell.matchAll(/([^{}]+)\{[^{}]*display:\s*none\b[^{}]*\}/g)].map(match => match[1].trim());
     expect(hiddenRules).toEqual([
-      ".foundation-legal-links",
-      ".foundation-workspace:has(.foundation-navigation) .foundation-entry-footer",
+      ".foundation-profile-link",
+      ".foundation-workspace:has(.foundation-navigation) .foundation-entry-links",
     ]);
   });
   it("provides focus and wrapping for public surfaces including not-found", () => {
