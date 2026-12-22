@@ -2,6 +2,7 @@
 
 **Branch:** `feat/ux-07-timetable`
 **Base:** `develop` at `2cf07196547263621def10f2a0aa684e43b29e6c`
+**Pull request:** [#141](https://github.com/melwin-sec/acadyra/pull/141) · open against `develop`.
 **Scope:** presentation-only timetable updates. No scheduling rules, server actions, database objects, query behavior, action payloads or dependencies are intentionally changed.
 
 ## Approved reference
@@ -51,8 +52,19 @@ Local results from Node 26.15.1 on Windows:
 
 The focused tests verify all seven day-jump targets, weekends, empty days, multi-period labels, supplied and unspecified times, subject codes, the saved-versus-draft message, and existing form fields. Existing scheduling unit tests also pass.
 
-No authenticated local timetable session, disposable local Supabase account, browser captures, screenshot comparison, axe run, manual keyboard/zoom check or real-device evidence was available locally. Those checks are not claimed as passed. The six required PR checks and their final-head status will be recorded after a PR is available.
+All six required GitHub checks passed on implementation head `0c50648`:
+
+| Required check | Result |
+| --- | --- |
+| Quality and build | Passed. |
+| Dependency and secret checks | Passed. |
+| PostgreSQL invariants and catalogue | Passed. |
+| Native local Supabase and types | Passed, including authenticated timetable save/edit/discard, timing, exceptions, archive and student-isolation smoke. |
+| Schema | Passed. |
+| UI preservation | Passed; protected-path parity is unchanged. |
+
+No authenticated local timetable session, disposable local Supabase account, browser captures, screenshot comparison, axe run, manual keyboard/zoom check or real-device evidence was available locally. CI authenticated smoke confirmed the existing timetable workflows and mobile reflow assertion, but does not cover the full requested viewport/theme/zoom/accessibility matrix. Those checks are not claimed as passed.
 
 ## Known limitations
 
-Full viewport/theme screenshot review, real-device checks, manual keyboard and zoom checks, axe and assistive-technology review require an authenticated test environment and are not certified by the focused SSR tests. Scheduling parity is supported by leaving the protected calculation and action modules unchanged; this is not a substitute for an end-to-end account-based comparison. Local Node 26.15.1 differs from CI's configured Node 22; the CI run remains necessary for the supported runtime and authenticated environment evidence.
+Full viewport/theme screenshot review, real-device checks, manual keyboard and zoom checks, axe and assistive-technology review require an authenticated test environment and are not certified by the focused SSR tests. Scheduling parity is supported by leaving the protected calculation and action modules unchanged and CI exercises existing workflows with synthetic accounts; this is not a substitute for exhaustive timetable cases. Local Node 26.15.1 differs from CI's configured Node 22.
