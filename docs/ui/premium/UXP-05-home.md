@@ -2,6 +2,7 @@
 
 **Branch:** `feat/ux-05-home`
 **Base:** `develop` at `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`
+**Pull request:** [#138](https://github.com/melwin-sec/acadyra/pull/138) · merged into `develop` as `19a26e961f1807560b0ff2ec0a1bf9bd15acfdae`. All six required checks passed.
 **Scope:** presentation-only refinement of the existing authenticated student dashboard. No query, calculation, route, schedule rule, academic data or dependency was changed.
 
 ## Design and implementation
@@ -70,4 +71,4 @@ PR #138 is open against `develop`: <https://github.com/melwin-sec/acadyra/pull/1
 | Schema | Passed. |
 | UI preservation | Passed. |
 
-The documentation-only evidence update triggered a fresh check run; all six checks passed again on evidence-update head `1657733a2cce6b05aa19df605c87665964f780bc`. Do not merge this PR automatically. CI does not certify the full visual, zoom, axe, assistive-technology or real-device matrix.
+The final pushed PR head `ec79e43fa89a7c70db0b6e9e69cf36f8848ba35a` passed all six checks, and PR #138 was subsequently merged at `19a26e961f1807560b0ff2ec0a1bf9bd15acfdae`. CI does not certify the full visual, zoom, axe, assistive-technology or real-device matrix.
