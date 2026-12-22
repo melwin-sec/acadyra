@@ -99,6 +99,9 @@ def login(page,email,password,success=True):
         expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("Sign-in failed")
 
 def signout(page):
+    page.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+    expect(page).to_have_url(ORIGIN+PATH+"/settings")
+    expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
     page.get_by_role("button",name="Sign out",exact=True).click()
     expect(page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
 
@@ -170,9 +173,12 @@ with tempfile.TemporaryFile() as log:
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
-            expect(pa.get_by_role("navigation",name="Footer navigation").get_by_role("link",name="Terms of Service",exact=True)).to_be_visible()
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True).click()
+            expect(pa.get_by_role("navigation",name="Footer navigation")).to_have_count(0)
+            expect(pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+            expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Terms of Service",exact=True)).to_have_attribute("href","/terms")
+            expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Privacy Policy",exact=True)).to_have_attribute("href","/privacy")
             pa.get_by_label("College (optional)").fill("Synthetic College")
             # Regression: mobile navigation must remain stable when a focused
             # field hands focus to its form submission button.
@@ -190,11 +196,21 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("region",name="Active academic subjects")).to_contain_text("Not started")
             expect(overview).to_contain_text("7 without counted attendance")
             expect(pa.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_text("Home")
-            appearance = pa.get_by_label("Appearance",exact=True)
+            # Cached routes can retain hidden DOM; assert the accessible current-page UI.
+            expect(pa.get_by_role("banner").get_by_label("Appearance",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
+            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+            appearance = pa.get_by_role("combobox",name="Appearance",exact=True)
+            expect(appearance).to_be_visible()
             appearance.select_option("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             pa.reload()
             expect(appearance).to_have_value("dark")
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
+            expect(pa.get_by_role("region",name="Attendance dashboard")).to_be_visible()
+            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Dashboard mobile dark theme overflow"
             # UI-03: verify the real authenticated server-rendered dashboard
@@ -208,11 +224,24 @@ with tempfile.TemporaryFile() as log:
                     "UI-03 dashboard horizontal overflow at "+str(width)+"px"
                 )
             pa.set_viewport_size({"width":390,"height":844})
+            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/settings")
+            expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             appearance.select_option("light")
+            expect(appearance).to_have_value("light")
+            expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
+            # The theme is already light before navigation completes. Wait for
+            # the actual destination and visible content before reloading.
+            expect(pa).to_have_url(ORIGIN+PATH)
+            expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
+            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
 
             pa.reload()
+            expect(pa).to_have_url(ORIGIN+PATH)
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
+            expect(pa.locator("html")).to_have_attribute("data-theme","light")
             cookies = [x for x in a.cookies(ORIGIN+PATH) if x["name"].startswith("acadyra-foundation-preview") and "code-verifier" not in x["name"]]
             assert cookies and all(x["httpOnly"] and x["path"] == PATH for x in cookies)
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Mobile horizontal overflow"

@@ -7,7 +7,10 @@ describe("compact workspace shell", () => {
   it("removes duplicate banner and keeps legal access without the full private footer", () => {
     expect(layout).not.toContain("Academic workspace · CSE · KTU 2024");
     expect(layout).toContain('href="#foundation-main"');
-    expect(css).toContain(".foundation-workspace:has(.foundation-navigation) .foundation-entry-footer { display: none; }");
+    expect(css).toContain(".foundation-workspace:has(.foundation-navigation) .foundation-entry-links { display: none; }");
+    expect(layout).not.toContain("SiteFooter");
+    expect(layout).toContain('href="/app/settings"');
+    expect(layout).toContain("<ThemeSync />");
     expect(layout).toContain('href="/privacy"');
     expect(layout).toContain('href="/terms"');
   });
