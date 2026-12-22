@@ -10,14 +10,16 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 
 **UXP-03** · `feat/ux-03-public` · merged in [PR #132](https://github.com/melwin-sec/acadyra/pull/132) as `639939945aa9e644c5ee3063c1009fcc593cd70b`. See the [public landing evidence](UXP-03-public-landing.md). The separate Prisma/mysql2 security remediation merged in [PR #133](https://github.com/melwin-sec/acadyra/pull/133) as `2f117fe338b707f59c76ef91f456affb1008891f`.
 
+**UXP-04** · `feat/ux-04-entry` · merged in [PR #136](https://github.com/melwin-sec/acadyra/pull/136) as `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`. All six required CI checks passed, including the native authenticated browser smoke. See the [entry implementation record](UXP-04-entry.md).
+
 | Phase | State | Evidence or next gate |
 | --- | --- | --- |
 | 00 · Analysis | Merged in [#127](https://github.com/melwin-sec/acadyra/pull/127) | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. |
 | 01 · Design system | Merged in [#129](https://github.com/melwin-sec/acadyra/pull/129) · `cef2593e084b094ce0d19028615f94a1eb93a86f` | Six required CI checks passed. Isolated preview passed; authenticated routes, real devices and screen readers remain uncertified. |
 | 02 · Shell | Merged in [#131](https://github.com/melwin-sec/acadyra/pull/131) · `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794` | All six required CI checks passed. Existing disposable-auth browser smoke passed in CI. The UXP-02-specific fragment and full visual/accessibility matrix remain outstanding; see [UXP-02 evidence](UXP-02-application-shell.md). |
 | 03 · Public | Merged in [#132](https://github.com/melwin-sec/acadyra/pull/132) · `639939945aa9e644c5ee3063c1009fcc593cd70b` | Premium landing, shared header, grouped footer and reading surfaces. The separate Prisma/mysql2 advisory was remediated in [#133](https://github.com/melwin-sec/acadyra/pull/133), merged as `2f117fe338b707f59c76ef91f456affb1008891f`. See [UXP-03 evidence](UXP-03-public-landing.md). |
-| 04 · Entry | PR open · `feat/ux-04-entry` · [#136](https://github.com/melwin-sec/acadyra/pull/136) | All six required CI checks pass, including native authenticated browser smoke after fixing the active-dashboard 1024px overflow. Awaiting human review; not merged. See [UXP-04 entry record](UXP-04-entry.md). |
-| 05 · Home | Not started | Daily progress, schedule and incomplete data |
+| 04 · Entry | Merged in [#136](https://github.com/melwin-sec/acadyra/pull/136) · `d1932b0a0f17f2491b2e0d99d1acd9a428558b01` | All six required CI checks passed, including native authenticated browser smoke after fixing the active-dashboard 1024px overflow. See [UXP-04 entry record](UXP-04-entry.md). |
+| 05 · Home | In progress · `feat/ux-05-home` · base `d1932b0a0f17f2491b2e0d99d1acd9a428558b01` | Premium presentation for existing daily marking, schedule, subject priorities and academic history; no business logic or data-flow changes. See [UXP-05 home record](UXP-05-home.md). |
 | 06 · Attendance | Not started | Confirmed outcomes, corrections, baselines and archive |
 | 07 · Timetable | Not started | Weekly draft, daily exceptions and restore |
 | 08 · Subjects | Not started | Choices, counting preferences and transitions |
@@ -37,7 +39,7 @@ UXP-03 merged in PR #132 at `639939945aa9e644c5ee3063c1009fcc593cd70b`, after th
 | Baseline coverage | Default Vitest discovery omits TSX. Retain the separate brand run and review discovery in a separately authorized testing change. No test settings changed here. |
 | UXP-02 | Code and SSR regressions cover the direct Settings destination, Home/Dashboard naming, one current-page marker, archive encoding and the Insights fragment. Existing authenticated workspace smoke passed in CI with disposable synthetic accounts. UXP-02-specific fragment focus/Back/empty-state behavior, keyboard, screen-reader and full visual evidence remain outstanding. |
 | UXP-03 | The landing/tagline label correction is recorded as implemented. Discuss live system-theme updates on public pages before expanding the workspace subscription. |
-| UXP-04 | Existing provider gate, callback, redirects, form payloads and catalogue choices preserved. Isolated CI authenticated browser smoke passed with synthetic accounts; full visual/theme/axe/assistive-technology and real-device verification remains outstanding. Do not use production accounts or data. |
+| UXP-04 | Existing provider gate, callback, redirects, form payloads and catalogue choices preserved. PR #136 merged at `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`; isolated CI authenticated browser smoke passed with synthetic accounts. Full visual/theme/axe/assistive-technology and real-device verification remains outstanding. Do not use production accounts or data. |
 | UXP-05 through 09 | Use recorded evidence and real targets only. Defer overall scores, new trend data, date-wise leave planning and unsupported features to separate product decisions. |
 | UXP-10 | Review the password link against provider availability without changing auth policy. |
 | UXP-11 through 14 | Retest 404 semantics and theme. Obtain authorized authenticated captures, real-device and screen-reader evidence and repeated performance measurements. |

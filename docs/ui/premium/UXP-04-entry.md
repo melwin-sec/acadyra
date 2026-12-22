@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-04-entry`
 **Base:** `develop` at `639939945aa9e644c5ee3063c1009fcc593cd70b`
-**Pull request:** [#136](https://github.com/melwin-sec/acadyra/pull/136) · open, not merged
+**Pull request:** [#136](https://github.com/melwin-sec/acadyra/pull/136) · merged into `develop` as `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`
 **Scope:** presentation-only refinement of the existing `/app` entry, authentication and onboarding states. No new provider, route, data field, catalogue option or authentication workflow was introduced.
 
 ## Implementation
@@ -49,7 +49,7 @@ Local validation passed:
 | `npm audit --audit-level=high` | Passed; zero vulnerabilities. |
 | `git diff --check` | Passed. |
 
-The first PR run passed five of six required checks; the native local Supabase/auth smoke identified horizontal overflow in the authenticated dashboard at 1024px. The new entry grid had also been applied to the already-active student workspace. The follow-up confines that grid to sign-in and incomplete setup, restores the existing active-dashboard container, and scopes full-width button sizing to premium entry controls. The rerun passed all six required checks, including the native Supabase/auth browser smoke and the dashboard responsive check. GitHub reports the PR open and clean/mergeable; it remains subject to human review and has not been merged.
+The first PR run passed five of six required checks; the native local Supabase/auth smoke identified horizontal overflow in the authenticated dashboard at 1024px. The new entry grid had also been applied to the already-active student workspace. The follow-up confines that grid to sign-in and incomplete setup, restores the existing active-dashboard container, and scopes full-width button sizing to premium entry controls. The rerun passed all six required checks, including the native Supabase/auth browser smoke and the dashboard responsive check. PR #136 was merged into `develop` as `d1932b0a0f17f2491b2e0d99d1acd9a428558b01` on 22 December 2026.
 
 After the correction, local typecheck, lint, the full Vitest suite (389 passed, 2 skipped), production build, and `git diff --check` passed. The repository's native authenticated browser smoke runs in the isolated CI Supabase environment with synthetic accounts. No production account or database was accessed. The protected-source comparison remains limited to the eight files listed above; no protected backend, authentication, catalogue, dependency, infrastructure or CI files are changed.
 
