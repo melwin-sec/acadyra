@@ -15,17 +15,19 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
         <div className="foundation-header-inner">
           <div className="foundation-header-lockup">
             <BrandLogo className="foundation-brand-mark" width={146} height={30} />
-            <p>Beyond the Classroom.</p>
+            
           </div>
           <div className="foundation-header-trailing">
-            <span className="foundation-header-context">Student workspace</span>
+            
             <ThemeControl />
           </div>
         </div>
       </header>
-      <div className="foundation-banner">Academic workspace · CSE · KTU 2024</div>
       {children}
-      <SiteFooter />
+      <div className="foundation-entry-footer"><SiteFooter /></div>
+      <nav className="foundation-legal-links" aria-label="Footer navigation">
+        <a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/help">Help Center</a>
+      </nav>
     </div>
   );
 }

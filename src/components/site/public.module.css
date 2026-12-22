@@ -46,3 +46,14 @@
 @media(min-width:48rem) { .featureGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } .footerGrid { grid-template-columns:1fr 1.5fr; } }
 @media(min-width:64rem) { .hero { grid-template-columns:1.15fr 1fr; } }
 @media(forced-colors:active) { .visual { background-image:none; box-shadow:none; } .action,.step,.feature { border-color:ButtonText; } }
+
+/* UXP-12: public navigation, long text and focus on all public surfaces. */
+.brand, .nav, .actions, .footerGrid > *, .footerNav > *, .hero > *, .step > * { min-width: 0; }
+.brand, .nav, .actions, .footerNav { max-width: 100%; overflow-wrap: anywhere; }
+.action, .link { max-width: 100%; overflow-wrap: anywhere; }
+.footerNav { grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+.footerNav a { overflow-wrap: anywhere; }
+.header a:focus-visible, .skip:focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; }
+@media (forced-colors: active) {
+  .header a:focus-visible, .skip:focus-visible, .shell a:focus-visible, .footer a:focus-visible { outline-color: Highlight; }
+}

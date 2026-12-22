@@ -730,3 +730,56 @@
     outline-color: Highlight;
   }
 }
+
+/* UXP-12: keep focus clear of the persistent workspace chrome. */
+.foundation-workspace .foundation-header-trailing,
+.foundation-workspace .foundation-theme,
+.foundation-workspace .foundation-nav-label { min-width: 0; }
+.foundation-workspace .foundation-header-trailing { max-width: 100%; flex-wrap: wrap; }
+.foundation-workspace .foundation-theme { flex-wrap: wrap; }
+.foundation-workspace .foundation-nav-account { flex-wrap: wrap; }
+.foundation-workspace .foundation-nav-account button { max-width: 100%; overflow-wrap: anywhere; }
+.foundation-nav .foundation-current .foundation-nav-label { text-decoration: underline; text-underline-offset: .2em; }
+.foundation-workspace :is(main, summary):focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+.foundation-workspace .foundation-nav :is(a, button):focus-visible { outline-offset: -3px; }
+.foundation-workspace main :is(a, button, input, select, textarea, summary):focus {
+  scroll-margin-block-start: calc(6rem + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 1023px) and (min-height: 441px) {
+  .foundation-workspace:has(.foundation-navigation) main :is(a, button, input, select, textarea, summary):focus {
+    scroll-margin-block-end: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 1023px) and (max-height: 440px) {
+  .foundation-workspace:has(.foundation-navigation) .foundation-header { position: static; }
+  .foundation-workspace main :is(a, button, input, select, textarea, summary):focus { scroll-margin-block: 1rem; }
+}
+@media (forced-colors: active) {
+  .foundation-workspace :is(main, summary):focus-visible { outline-color: Highlight; }
+}
+
+/* UXV2-02: compact shell, preserve existing reachable account controls. */
+.foundation-header-inner { min-height: 3.5rem; padding-block: calc(.375rem + env(safe-area-inset-top, 0px)) .375rem; }
+.foundation-header-lockup { gap: 0; }
+.foundation-legal-links { display: none; }
+.foundation-workspace:has(.foundation-navigation) .foundation-entry-footer { display: none; }
+.foundation-workspace:has(.foundation-navigation) .foundation-legal-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem;
+  max-width: 76rem; margin-inline: auto; padding: .5rem var(--ux-gutter) 1rem;
+  color: var(--ux-muted); font-size: .8125rem;
+}
+.foundation-legal-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.foundation-navigation { margin-block-end: .5rem; }
+.foundation-nav-brand { padding-block-end: 1rem; }
+@media (max-width: 1023px) and (min-height: 441px) {
+  .foundation-workspace:has(.foundation-navigation) { padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)); }
+  .foundation-nav .foundation-nav-item { min-height: 52px; }
+  .foundation-nav-account .foundation-nav-item { min-height: 44px; }
+}
+@media (min-width: 1024px) {
+  .foundation-workspace:has(.foundation-navigation) { padding-left: 14rem; }
+  .foundation-nav { width: 14rem; padding-inline: .625rem; }
+}

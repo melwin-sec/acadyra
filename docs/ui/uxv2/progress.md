@@ -1,0 +1,25 @@
+# UXV2 progress
+Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owner planning approval recorded. Prior UXP history preserved.
+| Phase | State |
+|---|---|
+| UXV2-00 | [PR #151](https://github.com/melwin-sec/acadyra/pull/151) merged at 48e7bc1b35c8f4534e001f5f81e8363e324260c4; all six checks passed on f16634b4d78581a95a43797affbe0379d55fa4e4 |
+| UXV2-01 | PR #152 merged at 1979723750f14699b3cf2076a802431f685b3ffa; six checks passed on 2f06c0188b4ecf80d3f8acfffaf22bd4b5eec135; actual visual evidence not supplied |
+| UXV2-02 | Partial shell candidate; protected smoke locator migration and owner visual review outstanding |
+| UXV2-03 | Not started |
+| UXV2-04 | Not started |
+| UXV2-05 | Not started |
+| UXV2-06 | Not started |
+| UXV2-07 | Not started |
+| UXV2-08 | Not started |
+| UXV2-09 | Not started |
+| UXV2-10 | Not started |
+| UXV2-11 | Not started |
+| UXV2-12 | Not started |
+| UXV2-13 | Not started |
+| UXV2-14 | Not started |
+| UXV2-15 | Not started |
+| UXV2-16 | Not started |
+| UXV2-17 | Not started |
+| UXV2-18 | Not started |
+| UXV2-19 | Not started |
+Next after merge and required review: UXV2-02. Record actual head, CI, visual acceptance, blockers and merge SHA for each phase. No release approval.

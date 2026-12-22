@@ -120,7 +120,7 @@ export function WorkspaceNav({
       <nav aria-label="Student workspace" className="foundation-nav">
         <div className="foundation-nav-brand" aria-hidden="true">
           <BrandLogo alt="" width={165} height={34} />
-          <span>Beyond the Classroom.</span>
+          
         </div>
         <div className="foundation-nav-items">
           {sections.map((section) => {
