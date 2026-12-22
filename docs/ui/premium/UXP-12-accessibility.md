@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-12-accessibility`
 **Base:** `32123b915e5083466a5695c31821e235770fc82a`
-**Status:** scoped implementation candidate; CI and human review pending. Full manual acceptance gate remains open.
+**Status:** merged in [PR #148](https://github.com/melwin-sec/acadyra/pull/148) at `b3058bf6595e703d4acadf0034e26ec88e67e034`. All six checks independently verified successful on final head `cfc60d8ff8f87ee42ff93dc522cff2d67e7a6106`. Full manual acceptance gate remains open.
 
 ## Source inspection and decisions
 
