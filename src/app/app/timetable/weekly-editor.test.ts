@@ -43,6 +43,7 @@ describe("weekly timetable presentation", () => {
     });
 
     expect(html).toContain("P1–P3");
+    expect(html).toContain('<span class="tt-class-title"><strong class="tt-period">P1–P3</strong> <span class="tt-class-subject"><span>Applied Mathematics and Computing Systems</span>');
     expect(html).toContain("09:00–11:50");
     expect(html).toContain("MATH-CSE-01");
     expect(html).toContain("Time not specified");

@@ -209,6 +209,14 @@
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
+.timetable-workspace .tt-class-title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .5rem;
+  overflow-wrap: anywhere;
+}
 .timetable-workspace .tt-class-subject {
   display: flex;
   min-width: 0;

@@ -48,8 +48,7 @@ export default function WeeklyEditor({semesterId,initial,expectedIds,subjects,da
       {DAYS.map((name,i)=><section key={name} id={"tt-day-"+i} aria-label={name} className="tt-day">
         <h3 className="font-semibold">{name}</h3>
         {entries.every(e=>e.day!==i+1)?<p className="tt-empty-day">No classes</p>:<ul className="tt-class-list">{entries.map((e,index)=>e.day===i+1&&<li key={e.start_period} className="tt-class">
-          <strong className="tt-period">P{e.start_period}{e.end_period!==e.start_period?"–P"+e.end_period:""}</strong>
-          <span className="tt-class-subject">{displaySubject(e.subject_id)}</span>
+          <span className="tt-class-title"><strong className="tt-period">P{e.start_period}{e.end_period!==e.start_period?"–P"+e.end_period:""}</strong>{" "}<span className="tt-class-subject">{displaySubject(e.subject_id)}</span></span>
           <span className="tt-class-time">{timeLabel(e)}</span>
           <div className="tt-class-actions"><button type="button" className="tt-text-action" onClick={()=>{setEditing(index);setDay(e.day);setStart(e.start_period);setEnd(e.end_period);setSubject(e.subject_id);}}>Edit class</button><button type="button" className="tt-text-action" onClick={()=>{setEntries(old=>old.filter((_,j)=>j!==index));resetEdit();setEmptyConfirmed(false);}}>Remove class</button></div>
         </li>)}</ul>}
