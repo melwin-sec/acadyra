@@ -31,8 +31,8 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | 10 · Settings | Merged in [PR #145](https://github.com/melwin-sec/acadyra/pull/145) · `f88e956251951b09c9f31cea08ecc50a0ac1f540` | All six checks passed on final head `7ef0f71395b5e9b2f855c3e8a87bd0aefebdfc68`. See [UXP-10 settings record](UXP-10-settings.md). |
 | 11 · States | Merged in [PR #146](https://github.com/melwin-sec/acadyra/pull/146) · `32123b915e5083466a5695c31821e235770fc82a` | All six checks passed on final head `6306b62943920b9ef6fb85ab5eec57c99798a066`. See [UXP-11 states record](UXP-11-states.md). |
 | 12 · Refinement | Merged in [PR #148](https://github.com/melwin-sec/acadyra/pull/148) · `b3058bf6595e703d4acadf0034e26ec88e67e034` | All six checks passed on head `cfc60d8ff8f87ee42ff93dc522cff2d67e7a6106`; full manual accessibility and device gate remains open. See [UXP-12 accessibility record](UXP-12-accessibility.md). |
-| 13 · Regression | Evidence candidate · `feat/ux-13-regression` | Prior final-head CI logs reviewed; repeated browser performance and manual verification remain open. See [UXP-13 regression record](UXP-13-regression.md). |
-| 14 · Readiness | Not started | Final independent review and release decision |
+| 13 · Regression | Merged in [PR #149](https://github.com/melwin-sec/acadyra/pull/149) · `3bfded2a874761cf86657010341d7127b0b7e10c` | All six checks passed on `f77f41a2831ba5f477ddf99a6a2d49a1a253e761`; repeated performance and manual verification remain open. See [UXP-13 regression record](UXP-13-regression.md). |
+| 14 · Readiness | Final audit candidate · `feat/ux-14-readiness` | Source and automated evidence reviewed; recommend NO-GO for production pending manual acceptance and owner decision. See [UXP-14 readiness record](UXP-14-readiness.md). |
 
 ## Findings to carry forward
 

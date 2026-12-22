@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-13-regression`
 **Base:** `b3058bf6595e703d4acadf0034e26ec88e67e034`
-**Status:** evidence candidate. Automated prior-head regression evidence verified; performance acceptance remains open.
+**Status:** merged in [PR #149](https://github.com/melwin-sec/acadyra/pull/149) at `3bfded2a874761cf86657010341d7127b0b7e10c`. All six checks independently verified successful on final head `f77f41a2831ba5f477ddf99a6a2d49a1a253e761`. Performance acceptance remains open.
 
 ## Verified baseline after UXP-12
 
