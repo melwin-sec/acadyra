@@ -17,6 +17,7 @@ import RiskOverview from "./risk-overview";
 import AttendanceInsights from "./attendance-insights";
 import AttendanceProvenance from "./attendance-provenance";
 import GoalSimulator from "./goal-simulator";
+import {InsightsTarget} from "./insights-target";
 import {saveBaseline,correctMark,voidMark} from "./actions";
 
 const path=previewPath+"/attendance";
@@ -130,8 +131,14 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
     </article>;
    })}
   </section>
-  <RiskOverview subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target}))}/>
-  <AttendanceInsights subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target,countingMode:s.counting_mode==="per_session"?"per_session" as const:"per_period" as const}))}/>
+  <InsightsTarget>
+   {eligible.length===0
+    ?<p>No active subjects are available for attendance insights.</p>
+    :<>
+      <RiskOverview subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target}))}/>
+      <AttendanceInsights subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target,countingMode:s.counting_mode==="per_session"?"per_session" as const:"per_period" as const}))}/>
+     </>}
+  </InsightsTarget>
   <section className="space-y-3" aria-label="Subject attendance summaries"><h2 className="text-xl font-semibold">Subject attendance</h2>
   {subjects.data.map(s=>{
    const baseline=baselinesBySubject.get(s.id)??null, own=rows.filter(e=>e.student_subject_id===s.id),c=countsFor(own,baseline),info=subjectIntelligence(c,s.attendance_target),canEdit=!readonly&&s.status==="active";

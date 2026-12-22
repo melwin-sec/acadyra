@@ -4,13 +4,15 @@
 
 The [roadmap](master-implementation-roadmap.md) defines dependencies, branches and completion evidence. The [audit](UXP-00-baseline-audit.md) and [verification record](verification-and-acceptance-criteria.md) preserve the original UXP-00 baseline and measurements.
 
-**UXP-01** · `feat/ux-01-design-system` · `origin/develop` at `c12cb9f6dcf6fa92ab356f41526b2d7f1868681e`. See the [component guide and validation evidence](UXP-01-design-system.md). Local implementation and validation are complete; record the final commit, PR checks and reviewer disposition after publishing. Record the merge SHA after approval and merge.
+**UXP-01** · `feat/ux-01-design-system` · merged as `cef2593e084b094ce0d19028615f94a1eb93a86f`. See the [component guide and validation evidence](UXP-01-design-system.md).
+
+**UXP-02** · `feat/ux-02-shell` · implementation commit `0f60255fb4cee160a3ea6c88e5e91041ab02ef43`, based on the UXP-01 merge above. Open [PR #131](https://github.com/melwin-sec/acadyra/pull/131). See the [application-shell implementation and verification record](UXP-02-application-shell.md). All six required CI checks passed. The existing disposable-auth browser smoke passed in CI; UXP-02-specific fragment, visual, zoom and assistive-technology checks remain outstanding.
 
 | Phase | State | Evidence or next gate |
 | --- | --- | --- |
 | 00 · Analysis | Merged in [#127](https://github.com/melwin-sec/acadyra/pull/127) | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. |
-| 01 · Design system | Locally validated; awaiting PR | Publish the verified branch, confirm required PR CI, and track independent review and outstanding device checks. |
-| 02 · Shell | Not started | Dock, Settings locator, anchor, archive and focus parity |
+| 01 · Design system | Merged in [#129](https://github.com/melwin-sec/acadyra/pull/129) · `cef2593e084b094ce0d19028615f94a1eb93a86f` | Six required CI checks passed. Isolated preview passed; authenticated routes, real devices and screen readers remain uncertified. |
+| 02 · Shell | PR [#131](https://github.com/melwin-sec/acadyra/pull/131) open · six required CI checks passed | Implementation commit `0f60255fb4cee160a3ea6c88e5e91041ab02ef43`. Existing disposable-auth browser smoke passed in CI. The UXP-02-specific fragment and full visual/accessibility matrix remain outstanding; see [UXP-02 evidence](UXP-02-application-shell.md). |
 | 03 · Public | Not started | Five public pages, logo label and footer |
 | 04 · Entry | Not started | Provider and onboarding scenarios |
 | 05 · Home | Not started | Daily progress, schedule and incomplete data |
@@ -29,7 +31,7 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | Review point | Follow-up and evidence required |
 | --- | --- |
 | Baseline coverage | Default Vitest discovery omits TSX. Retain the separate brand run and review discovery in a separately authorized testing change. No test settings changed here. |
-| UXP-02 | Validate the direct Settings link and Home/Dashboard naming with existing smoke checks and assistive technology. Prove same-document navigation preserves an open draft. |
+| UXP-02 | Code and SSR regressions cover the direct Settings destination, Home/Dashboard naming, one current-page marker, archive encoding and the Insights fragment. Existing authenticated workspace smoke passed in CI with disposable synthetic accounts. UXP-02-specific fragment focus/Back/empty-state behavior, keyboard, screen-reader and full visual evidence remain outstanding. |
 | UXP-03 | Recheck the linked tagline on all four information pages. Discuss live system-theme updates on public pages before expanding the workspace subscription. |
 | UXP-05 through 09 | Use recorded evidence and real targets only. Defer overall scores, new trend data, date-wise leave planning and unsupported features to separate product decisions. |
 | UXP-10 | Review the password link against provider availability without changing auth policy. |
