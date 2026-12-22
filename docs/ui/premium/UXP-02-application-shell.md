@@ -6,7 +6,7 @@
 
 **Implementation commit:** `0f60255fb4cee160a3ea6c88e5e91041ab02ef43`
 
-**Pull request:** [#131](https://github.com/melwin-sec/acadyra/pull/131), open against `develop`.
+**Pull request:** [#131](https://github.com/melwin-sec/acadyra/pull/131), merged into `develop` as `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794`.
 
 **Scope:** responsive authenticated workspace navigation and the Attendance Insights fragment. No protected rendering, sign-out action, attendance calculation, API, database or authentication behavior was changed.
 
@@ -56,4 +56,4 @@ The production server reported ready on loopback, but both the shell probe and i
 
 ## Review gate
 
-The candidate is committed and pushed; all six required PR CI checks passed, including the existing disposable authenticated smoke. The PR remains open. UXP-02-specific browser verification, keyboard/screen-reader review, real-device measurements and human review remain outstanding. Do not merge or deploy as part of UXP-02.
+All six required PR CI checks passed, including the existing disposable authenticated smoke. PR #131 was merged into `develop` at `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794`. UXP-02-specific browser verification, keyboard/screen-reader review and real-device measurements remain outstanding; the merge does not certify those checks. No production deployment occurred as part of UXP-02.
