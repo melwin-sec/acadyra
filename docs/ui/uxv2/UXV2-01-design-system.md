@@ -6,3 +6,6 @@ Refine existing ux tokens rather than create a parallel system. Spacing: section
 For owner review on local candidate: compare existing Home, entry and subject cards at 390 and 1440px in light/dark, check reduced spacing, readable headings, visible focus and save targets. New row styles will be adopted by page phases. Do not claim all repetitive content removed: shell/footer changes belong to 02 and content restructuring to subsequent phases.
 ## Verification
 Two source contract tests added to existing premium tests; existing actual palette contrast and primitive SSR tests retained. Local Next installed docs, npm and browser unavailable through GitHub connector; CSS-only changes avoid new Next APIs. CI and actual owner visual review outstanding. No screenshots or measured improvement claimed. Prior UAT gates remain. No merge/deploy; stop before 02.
+
+## Merge record
+PR #152 merged at 1979723750f14699b3cf2076a802431f685b3ffa; all six checks verified on final head 2f06c0188b4ecf80d3f8acfffaf22bd4b5eec135. Visual evidence not supplied; owner requested continuation.

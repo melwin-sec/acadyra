@@ -18,12 +18,20 @@ describe("application-wide accessibility presentation contracts", () => {
     expect(workspace).toContain("text-decoration: underline");
   });
   it("reserves focus clearance without hiding navigation on input focus", () => {
-    const refinement = workspace.split("/* UXP-12:")[1];
+    const refinement = workspace.split("/* UXP-12:")[1].split("/* UXV2-02:")[0];
     expect(refinement).toContain("scroll-margin-block-start");
     expect(refinement).toContain("scroll-margin-block-end");
     expect(refinement).toContain("env(safe-area-inset-bottom, 0px)");
     expect(refinement).toContain("(max-height: 440px)");
     expect(refinement).not.toContain("display: none");
+    // Later shell rules may hide the obsolete footer, never the navigation.
+    const shell = workspace.split("/* UXV2-02:")[1];
+    expect(shell).toBeDefined();
+    const hiddenRules = [...shell.matchAll(/([^{}]+)\{[^{}]*display:\s*none\b[^{}]*\}/g)].map(match => match[1].trim());
+    expect(hiddenRules).toEqual([
+      ".foundation-legal-links",
+      ".foundation-workspace:has(.foundation-navigation) .foundation-entry-footer",
+    ]);
   });
   it("provides focus and wrapping for public surfaces including not-found", () => {
     const refinement = publicStyles.split("/* UXP-12:")[1];
