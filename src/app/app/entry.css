@@ -133,7 +133,18 @@
   font-size: 1rem;
 }
 
-.entry-button,
+.entry-button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: .75rem 1rem;
+  border-radius: 12px;
+  background: var(--brand-indigo);
+  color: var(--on-brand);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.entry-button.ux-button,
 .entry-google {
   width: 100%;
   min-height: 48px;
@@ -142,6 +153,7 @@
 
 .entry-button:disabled,
 .entry-google:disabled {
+  opacity: .55;
   cursor: not-allowed;
 }
 

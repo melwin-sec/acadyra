@@ -39,6 +39,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   const emailEnabled = emailAuthEnabled(config);
   const googleEnabled = googleAuthEnabled(config, process.env);
   let content;
+  let studentDashboardActive = false;
   if (!user && !emailEnabled) {
     content = <section aria-label="Google authentication" className={`${panel} space-y-4`}>
       <p className="entry-step">Account access</p>
@@ -100,6 +101,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       const active = await client.from("student_semesters").select("id,semester").eq("user_id",user.id).eq("status","active").maybeSingle();
       if (active.error) content = <p role="alert" className="entry-feedback ux-message ux-message-error">Unable to load your semester. Refresh and try again.</p>;
       else if (active.data) {
+        studentDashboardActive = true;
         content = <StudentDashboard client={client} userId={user.id} semesterId={active.data.id} semester={active.data.semester} fullName={profile.data.full_name}/>;
       } else {
         const branch = await client.from("branches").select("id,name,catalogue_metadata").eq("code","CSE").eq("is_active",true).maybeSingle();
@@ -150,13 +152,26 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     password: "Password saved. Sign in with your new password.",
   };
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) && (emailEnabled || query.notice === "google") ? notices[query.notice] : null;
-  return <main id="foundation-main" tabIndex={-1} className="entry-main">
-    <div className="entry-layout">
+  const environmentSummary = config?.mode === "hosted-dev"
+    ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database."
+    : config?.mode === "local"
+      ? "Local test environment — synthetic accounts only."
+      : "Manage your subjects, timetable and attendance.";
+  return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : "entry-main"}>
+    {studentDashboardActive ? <>
+      <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
+      <p className="text-sm text-muted">{environmentSummary}</p>
+      {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
+      {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
+      {content}
+      {emailEnabled && user && query.mode !== "password" && <a className="underline text-sm" href={previewPath+"?mode=password"}>Change password</a>}
+      {user && <form action={previewSignOut}><button className={button}>Sign out</button></form>}
+    </> : <div className="entry-layout">
       <header className="entry-intro">
         <p className="entry-kicker">Student workspace</p>
         <h1 className="entry-page-title">Your academic workspace</h1>
         <p className="entry-lede">Your student workspace and academic setup start here.</p>
-        <p className="entry-environment">{config?.mode === "hosted-dev" ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database." : config?.mode === "local" ? "Local test environment — synthetic accounts only." : "Manage your subjects, timetable and attendance."}</p>
+        <p className="entry-environment">{environmentSummary}</p>
       </header>
       <div className="entry-content">
         {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
@@ -170,7 +185,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
         {emailEnabled && user && query.mode !== "password" && <a className="entry-change-password ux-link" href={previewPath+"?mode=password"}>Change password</a>}
         {user && <form action={previewSignOut} className="entry-signout"><EntrySubmitButton className={button} variant="premium-outline" pendingLabel="Signing out…">Sign out</EntrySubmitButton></form>}
       </div>
-    </div>
+    </div>}
   </main>;
 }
 export default function PreviewPage({ searchParams }: { searchParams: Params }) {
