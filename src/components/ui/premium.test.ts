@@ -88,3 +88,20 @@ describe("premium colour contract", () => {
     }
   });
 });
+
+describe("UXV2 minimal composition", () => {
+  it("uses compact shared spacing and surfaces without changing the approved palette", () => {
+    expect(globals).toContain("--ux-section-gap: clamp(1rem, 2.5vw, 1.5rem);");
+    expect(globals).toContain("--ux-padding: clamp(.875rem, 2vw, 1.25rem);");
+    expect(globals).toContain("--ux-radius-card: .875rem;");
+    expect(styles).toContain("font-size: clamp(1.5rem, 1.25rem + 1.5vw, 2rem);");
+    expect(styles).toContain("background-image: none;");
+  });
+  it("keeps controls at least 44px and supports wrapping and system focus", () => {
+    expect(globals).toContain("--tap-min: 44px;");
+    expect(styles).toContain(".ux-icon-button { padding: .5rem; min-width: max(2.75rem, var(--tap-min)); min-height: max(2.75rem, var(--tap-min)); }");
+    expect(styles).toContain(".ux-row-content { flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }");
+    expect(styles).toContain("outline-color: Highlight");
+    expect(styles).toContain("prefers-reduced-motion: reduce");
+  });
+});
