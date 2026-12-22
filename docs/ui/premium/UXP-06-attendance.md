@@ -2,6 +2,7 @@
 
 **Branch:** `feat/ux-06-attendance`
 **Base:** `develop` at `19a26e961f1807560b0ff2ec0a1bf9bd15acfdae`
+**Pull request:** [#139](https://github.com/melwin-sec/acadyra/pull/139) · merged into `develop` as `2cf07196547263621def10f2a0aa684e43b29e6c`. All six required CI checks passed on final PR head `9aefc8228e8809c6fddf4d4fd319b9508aecfce9`.
 **Scope:** presentation-only improvements to attendance date context, unsaved marking, saved records and responsive layout. No attendance rules, submitted values, queries or server actions were changed.
 
 ## Approved reference
@@ -63,7 +64,7 @@ Presentation changes add no network requests or dependency and preserve the exis
 
 ## CI and review
 
-PR #139 is open against `develop`: <https://github.com/melwin-sec/acadyra/pull/139>. All six required checks passed on implementation head `dffee6026bd41ed999af93845638c513006f5427`:
+PR #139 merged into `develop` as `2cf07196547263621def10f2a0aa684e43b29e6c`. All six required checks passed on final PR head `9aefc8228e8809c6fddf4d4fd319b9508aecfce9`:
 
 | Required check | Result |
 | --- | --- |
@@ -74,4 +75,4 @@ PR #139 is open against `develop`: <https://github.com/melwin-sec/acadyra/pull/1
 | Schema | Passed. |
 | UI preservation | Passed. |
 
-The native browser log confirms attendance baseline, mixed batch marking, stored units, simulation, correction, void, audit, archive and isolation passed. The smoke also executes the responsive reflow assertions for the attendance route. A final CI run is required for the documentation-updated head before merge readiness is assessed. Do not merge automatically. CI does not certify the complete visual, theme, zoom, axe, assistive-technology or real-device matrix.
+The native browser log confirms attendance baseline, mixed batch marking, stored units, simulation, correction, void, audit, archive and isolation passed. The smoke also executes the responsive reflow assertions for the attendance route. CI does not certify the complete visual, theme, zoom, axe, assistive-technology or real-device matrix.
