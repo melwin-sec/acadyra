@@ -12,6 +12,8 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 
 **UXP-04** · `feat/ux-04-entry` · merged in [PR #136](https://github.com/melwin-sec/acadyra/pull/136) as `d1932b0a0f17f2491b2e0d99d1acd9a428558b01`. All six required CI checks passed, including the native authenticated browser smoke. See the [entry implementation record](UXP-04-entry.md).
 
+**UXP-05** · `feat/ux-05-home` · merged in [PR #138](https://github.com/melwin-sec/acadyra/pull/138) as `19a26e961f1807560b0ff2ec0a1bf9bd15acfdae`. All six required CI checks passed. See the [home dashboard implementation and verification record](UXP-05-home.md).
+
 | Phase | State | Evidence or next gate |
 | --- | --- | --- |
 | 00 · Analysis | Merged in [#127](https://github.com/melwin-sec/acadyra/pull/127) | Ten reference images reviewed, seven documents, 70 local captures, 24 axe scans. |
@@ -19,8 +21,8 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | 02 · Shell | Merged in [#131](https://github.com/melwin-sec/acadyra/pull/131) · `4e9ae5cb9d310e6e10f6f8eca078e86aca86a794` | All six required CI checks passed. Existing disposable-auth browser smoke passed in CI. The UXP-02-specific fragment and full visual/accessibility matrix remain outstanding; see [UXP-02 evidence](UXP-02-application-shell.md). |
 | 03 · Public | Merged in [#132](https://github.com/melwin-sec/acadyra/pull/132) · `639939945aa9e644c5ee3063c1009fcc593cd70b` | Premium landing, shared header, grouped footer and reading surfaces. The separate Prisma/mysql2 advisory was remediated in [#133](https://github.com/melwin-sec/acadyra/pull/133), merged as `2f117fe338b707f59c76ef91f456affb1008891f`. See [UXP-03 evidence](UXP-03-public-landing.md). |
 | 04 · Entry | Merged in [#136](https://github.com/melwin-sec/acadyra/pull/136) · `d1932b0a0f17f2491b2e0d99d1acd9a428558b01` | All six required CI checks passed, including native authenticated browser smoke after fixing the active-dashboard 1024px overflow. See [UXP-04 entry record](UXP-04-entry.md). |
-| 05 · Home | PR [#138](https://github.com/melwin-sec/acadyra/pull/138) open · `feat/ux-05-home` · base `d1932b0a0f17f2491b2e0d99d1acd9a428558b01` | Presentation-only dashboard refinement; all six required checks passed, including authenticated synthetic-data responsive browser smoke. The post-evidence-update head `1657733a2cce6b05aa19df605c87665964f780bc` also passed all six checks. See [UXP-05 home record](UXP-05-home.md). |
-| 06 · Attendance | Not started | Confirmed outcomes, corrections, baselines and archive |
+| 05 · Home | Merged in [PR #138](https://github.com/melwin-sec/acadyra/pull/138) · `19a26e961f1807560b0ff2ec0a1bf9bd15acfdae` | Presentation-only dashboard refinement; all six required checks passed, including authenticated synthetic-data responsive browser smoke. See [UXP-05 home record](UXP-05-home.md). |
+| 06 · Attendance | PR [#139](https://github.com/melwin-sec/acadyra/pull/139) open · `feat/ux-06-attendance` · base `19a26e961f1807560b0ff2ec0a1bf9bd15acfdae` | Presentation-only date, draft/save, daily marking and record refinements. All six required checks passed on implementation head `dffee6026bd41ed999af93845638c513006f5427`, including disposable-account browser smoke. Final doc-updated head requires a confirming CI run. See [UXP-06 attendance record](UXP-06-attendance.md). |
 | 07 · Timetable | Not started | Weekly draft, daily exceptions and restore |
 | 08 · Subjects | Not started | Choices, counting preferences and transitions |
 | 09 · Insights | Not started | Threshold, recovery and advisory parity |
