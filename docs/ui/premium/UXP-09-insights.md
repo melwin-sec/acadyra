@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-09-insights`
 **Base:** `b443292d87dd7c115dce73ed698a58facdd90ef9`
-**Status:** implementation candidate; CI and human review pending.
+**Status:** merged in [PR #144](https://github.com/melwin-sec/acadyra/pull/144) at `fa58fd8afd45bb115d17a2cb7394ffd7f7d602de`. All six checks independently verified successful on final head `dd38a3fb7f53448da0cbcf46f2ac9b4969ca7861`.
 
 ## Presentation
 

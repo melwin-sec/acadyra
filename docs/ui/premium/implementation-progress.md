@@ -27,8 +27,8 @@ The [roadmap](master-implementation-roadmap.md) defines dependencies, branches a
 | 06 · Attendance | Merged in [PR #139](https://github.com/melwin-sec/acadyra/pull/139) · `2cf07196547263621def10f2a0aa684e43b29e6c` | All six required checks passed, including disposable-account attendance browser smoke. See [UXP-06 attendance record](UXP-06-attendance.md). |
 | 07 · Timetable | Merged in [PR #141](https://github.com/melwin-sec/acadyra/pull/141) · `7e2581e489ae13e1ef45374862843c22c90df6ec` | All six checks reported passed on final head `610764c303ba26c45da48560525d37006edddbb0`; all three workflow groups independently verified successful. See [UXP-07 timetable record](UXP-07-timetable.md). |
 | 08 · Subjects | Merged in [PR #143](https://github.com/melwin-sec/acadyra/pull/143) · `b443292d87dd7c115dce73ed698a58facdd90ef9` | All six checks passed on final head `efcc04f6c4dc44b2f6abd5c100605da911ccbf63`. See [UXP-08 subjects record](UXP-08-subjects.md). |
-| 09 · Insights | Implementation candidate · `feat/ux-09-insights` | Presentation-only risk, recommendations, evidence and hypothetical planners. CI and human review pending. See [UXP-09 insights record](UXP-09-insights.md). |
-| 10 · Settings | Not started | Account save and preference persistence |
+| 09 · Insights | Merged in [PR #144](https://github.com/melwin-sec/acadyra/pull/144) · `fa58fd8afd45bb115d17a2cb7394ffd7f7d602de` | All six required checks passed on final head `dd38a3fb7f53448da0cbcf46f2ac9b4969ca7861`. See [UXP-09 insights record](UXP-09-insights.md). |
+| 10 · Settings | Implementation candidate · `feat/ux-10-settings` | Scoped profile, account and appearance presentation; CI and human review pending. See [UXP-10 settings record](UXP-10-settings.md). |
 | 11 · States | Not started | Recovery, feedback and 404 |
 | 12 · Refinement | Not started | Real devices, themes, accessibility and zoom |
 | 13 · Regression | Not started | Functional, performance and security evidence |
