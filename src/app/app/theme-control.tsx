@@ -16,5 +16,5 @@ function subscribe(notify:()=>void){
 }
 export default function ThemeControl(){
  const theme=useSyncExternalStore(subscribe,readTheme,()=>"system" as Theme);
- return <label className="foundation-theme">Appearance<select aria-label="Appearance" value={theme} onChange={e=>{const next=e.target.value as Theme;try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>;
+ return <label className="foundation-theme">Appearance<select id="workspace-appearance" aria-label="Appearance" value={theme} onChange={e=>{const next=e.target.value as Theme;try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>;
 }
