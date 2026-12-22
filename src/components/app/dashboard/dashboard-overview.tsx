@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
-import { attendanceLevelLabels ,formatAttendancePercentage} from "@/lib/foundation-preview/attendance";
+import { attendanceLevelLabels, formatAttendancePercentage } from "@/lib/foundation-preview/attendance";
 import type { summarizeDashboard } from "@/lib/foundation-preview/dashboard";
 
 // Pure, server-rendered UI. The canonical attendance engine and all DB reads
@@ -74,7 +74,7 @@ function MarkingHero({ view, date }: { view: DashboardView; date: string }) {
           )}
         </div>
         {total > 0 && !view.holiday ? (
-          <div className="dashboard-progress-ring" aria-hidden="true" style={{background: "conic-gradient(var(--brand-indigo) " + progressPercent + "%, var(--surface-muted) 0)"}}>
+          <div className="dashboard-progress-ring" aria-hidden="true" style={{background: "conic-gradient(var(--ux-accent) " + progressPercent + "%, var(--ux-raised) 0)"}}>
             <div className="dashboard-progress-ring-inner">
               <span>{view.markedPlanned}/{total}</span>
               <small>marked</small>
@@ -104,7 +104,7 @@ function MarkingHero({ view, date }: { view: DashboardView; date: string }) {
 
 function SummaryMetrics({ view }: { view: DashboardView }) {
   return (
-    <div className="dashboard-metrics" aria-label="Attendance summary metrics">
+    <div className="dashboard-metrics" role="group" aria-label="Attendance summary metrics">
       <div className="dashboard-metric-card">
         <span className="dashboard-metric-icon dashboard-metric-attention" aria-hidden="true">!</span>
         <dl><dt>Below target</dt><dd>{view.below}</dd></dl>
@@ -115,7 +115,7 @@ function SummaryMetrics({ view }: { view: DashboardView }) {
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6.5c-2-1.5-4.7-1.7-8-1v13c3.3-.7 6-.5 8 1 2-1.5 4.7-1.7 8-1v-13c-3.3-.7-6-.5-8 1Z"/><path d="M12 6.5v13"/></svg>
         </span>
         <dl><dt>Active subjects</dt><dd>{view.summaries.length}</dd></dl>
-        <p>{view.unmeasured} without counted attendance</p>
+        <p>{view.summaries.length === 0 ? "Set up subjects to see attendance here." : `${view.unmeasured} without counted attendance`}</p>
       </div>
     </div>
   );
@@ -125,7 +125,7 @@ function TodaySchedule({ view, date }: { view: DashboardView; date: string }) {
   return (
     <section className="dashboard-panel" aria-label="Today's schedule">
       <SectionHeading title="Today’s schedule" action={{href: previewPath + "/timetable",label:"Timetable"}} />
-      <p className="dashboard-panel-caption">{date}</p>
+      <p className="dashboard-panel-caption"><time dateTime={date}>{date}</time></p>
       {view.holiday ? (
         <div className="dashboard-empty"><p>Timetable holiday.</p><span>Any manually recorded attendance remains available in Attendance.</span></div>
       ) : view.planned.length === 0 ? (
@@ -143,7 +143,6 @@ function TodaySchedule({ view, date }: { view: DashboardView; date: string }) {
           ))}
         </ol>
       )}
-      <Link className="dashboard-secondary-action" href={previewPath + "/attendance?date=" + date}>Record today’s attendance <DirectionIcon /></Link>
     </section>
   );
 }
@@ -157,7 +156,13 @@ function AttendancePriorities({ view }: { view: DashboardView }) {
       <SectionHeading title="Attendance priorities" action={{href:previewPath + "/attendance",label:"View details"}} />
       {priorities.length === 0 ? (
         <div className="dashboard-empty">
-          <p>{view.unmeasured === view.summaries.length ? "No counted attendance yet. Enter a baseline or record classes to assess targets." : "No measured subject is below its target."}</p>
+          <p>
+            {view.summaries.length === 0
+              ? "No active subjects to assess yet."
+              : view.unmeasured === view.summaries.length
+                ? "No counted attendance yet. Enter a baseline or record classes to assess targets."
+                : "No measured subject is below its target."}
+          </p>
         </div>
       ) : (
         <ul className="dashboard-priority-list">
@@ -167,7 +172,10 @@ function AttendancePriorities({ view }: { view: DashboardView }) {
                 <span className="dashboard-item-name">{s.name}</span>
                 <span className="dashboard-priority-percent">{formatAttendancePercentage(s)}</span>
               </div>
-              <div className="dashboard-item-meta">Target {s.attendance_target}%</div>
+              <div className="dashboard-priority-meta">
+                <span className="dashboard-priority-status">Below target</span>
+                <span className="dashboard-item-meta">Target {s.attendance_target}%</span>
+              </div>
               <p className="dashboard-recovery">Recovery: {s.recovery === null ? "Unattainable" : s.recovery + " attended units"}</p>
             </li>
           ))}
@@ -197,7 +205,14 @@ function SubjectCard({ subject }: { subject: SubjectSummary }) {
         <div className="dashboard-placeholder-track" aria-hidden="true" />
       )}
       <div className="dashboard-subject-footer">
-        <span>{hasAttendance ? formatAttendancePercentage(subject) + " · " + attendanceLevelLabels[subject.level] : "Not started — no attendance recorded"}</span>
+        <span>
+          {hasAttendance ? (
+            <>
+              {subject.meets === false ? <span className="dashboard-subject-status">Below target · </span> : null}
+              {formatAttendancePercentage(subject)} · {attendanceLevelLabels[subject.level]}
+            </>
+          ) : "Not started — no attendance recorded"}
+        </span>
         <span>Target {subject.attendance_target}%</span>
       </div>
     </li>
@@ -260,7 +275,7 @@ export function DashboardWelcome({fullName,semester}:{fullName:string;semester:n
   return (
     <header className="dashboard-welcome">
       <p className="dashboard-eyebrow">YOUR ACADEMIC WORKSPACE</p>
-      <h2>Welcome, {fullName}</h2>
+      <h2>Welcome, <span className="dashboard-welcome-name">{fullName}</span></h2>
       <p>Semester {semester} is active. Your profile and subject list are saved.</p>
     </header>
   );
