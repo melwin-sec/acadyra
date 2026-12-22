@@ -1,21 +1,31 @@
-.settings-workspace { max-width: 56rem; margin-inline: auto; padding: 1.5rem var(--page-inline, 1rem) 2rem; display: grid; gap: 1rem; min-width: 0; }
-.settings-hero, .settings-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel, 18px); padding: clamp(1rem, 3vw, 1.5rem); box-shadow: var(--shadow-card); min-width: 0; overflow-wrap: anywhere; }
-.settings-hero { background: linear-gradient(135deg,var(--surface),var(--surface-muted)); }
-.settings-eyebrow { color: var(--foreground-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
-.settings-hero h1 { font-size: 1.75rem; font-weight: 700; margin-block: .35rem; }
-.settings-hero > p:last-child, .settings-muted { color: var(--foreground-muted); font-size: .875rem; line-height: 1.6; }
-.settings-panel h2 { font-size: 1.125rem; font-weight: 650; margin-bottom: .75rem; }
-.settings-email { font-weight: 600; margin-block: .25rem .75rem; }
-.settings-form, .settings-fields, .settings-academic { display: grid; gap: 1rem; min-width: 0; }
+/* UXP-10 — scoped account and profile presentation. */
+.settings-workspace { max-width: 56rem; margin-inline: auto; padding: 1.5rem var(--ux-gutter) 2rem; display: grid; gap: 1rem; min-width: 0; color: var(--ux-text); }
+.settings-hero, .settings-panel { background: var(--ux-surface); border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-panel); padding: var(--ux-padding); box-shadow: var(--ux-shadow); min-width: 0; overflow-wrap: anywhere; }
+.settings-hero { border-radius: var(--ux-radius-hero); border-color: color-mix(in srgb, var(--ux-accent) 30%, var(--ux-rule)); }
+.settings-eyebrow { color: var(--ux-accent); font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.settings-hero h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; font-weight: 700; margin-block: .35rem; }
+.settings-hero > p:last-child, .settings-muted { color: var(--ux-muted); font-size: .875rem; line-height: 1.6; }
+.settings-panel h2 { font-size: 1.125rem; font-weight: 700; margin-bottom: .75rem; }
+.settings-email { font-weight: 650; margin-block: .25rem .75rem; overflow-wrap: anywhere; }
+.settings-form, .settings-fields, .settings-academic, .settings-save { display: grid; gap: 1rem; min-width: 0; }
 .settings-form h2 { margin-bottom: 0; }
-.settings-form label { font-size: .875rem; font-weight: 600; min-width: 0; }
-.settings-field { display: block; width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border); border-radius: 12px; padding: .65rem .75rem; background: var(--surface-muted); color: var(--foreground); font-size: 1rem; margin-top: .4rem; font-weight: 400; }
-.settings-academic { border-top: 1px solid var(--border); padding-top: 1.25rem; }
-.settings-primary, .settings-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; padding: .65rem 1rem; font-weight: 600; max-width: 100%; }
-.settings-primary { background: var(--brand-indigo); color: var(--on-brand); justify-self: start; }
-.settings-secondary { border: 1px solid var(--border); color: var(--foreground); }
-.settings-workspace :is(button,input,a):focus-visible { outline: 2px solid var(--brand-indigo); outline-offset: 3px; }
-.settings-feedback { padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-inline-start: 4px solid var(--success); border-radius: 12px; overflow-wrap: anywhere; }
-.settings-error { border-inline-start-color: var(--danger); }
+.settings-form label { font-size: .9375rem; font-weight: 600; min-width: 0; line-height: 1.5; }
+.foundation-workspace .settings-workspace input.settings-field { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 48px; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); padding: .65rem .75rem; background: var(--ux-surface); color: var(--ux-text); font-size: 1rem; margin-top: .4rem; font-weight: 400; }
+.settings-academic, .settings-save { border-top: 1px solid var(--ux-rule); padding-top: 1.25rem; }
+.settings-primary, .settings-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--ux-radius-control); padding: .65rem 1rem; font-weight: 600; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+.foundation-workspace .settings-workspace button.settings-primary { background: var(--ux-accent); color: var(--ux-on-accent); border: 1px solid var(--ux-accent); justify-self: start; }
+.foundation-workspace .settings-workspace button.settings-primary:enabled:hover { background: var(--ux-accent-hover); }
+.foundation-workspace .settings-workspace button.settings-primary:disabled { background: var(--ux-raised); color: var(--ux-muted); border: 1px dashed var(--ux-control-edge); cursor: progress; }
+.settings-secondary { border: 1px solid var(--ux-control-edge); color: var(--ux-accent); }
+.settings-appearance .settings-secondary { margin-top: .75rem; }
+.settings-workspace :is(button,input,a):focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; box-shadow: 0 0 0 2px var(--ux-canvas); }
+.foundation-workspace #workspace-appearance { scroll-margin-block: 6rem; }
+.foundation-workspace #workspace-appearance:target { outline: 2px solid var(--ux-focus); outline-offset: 3px; }
+.foundation-workspace .settings-workspace > p.settings-feedback { padding: 1rem; background: var(--ux-surface); border: 1px solid var(--ux-rule); border-inline-start: 4px solid var(--ux-success); border-radius: var(--ux-radius-card); overflow-wrap: anywhere; }
+.foundation-workspace .settings-workspace > p.settings-error { border-inline-start-color: var(--ux-danger); color: var(--ux-danger); }
 @media (min-width: 768px) { .settings-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } .settings-fields > label:first-child { grid-column: 1 / -1; } }
 @media (max-width: 767px) { .settings-primary, .settings-secondary { width: 100%; } }
+@media (forced-colors: active) {
+  .settings-hero, .settings-panel, .settings-secondary, .settings-feedback { border-color: CanvasText; box-shadow: none; }
+  .settings-workspace :is(button,input,a):focus-visible, .foundation-workspace #workspace-appearance:target { outline-color: Highlight; box-shadow: none; }
+}

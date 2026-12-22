@@ -1,0 +1,52 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { SubjectSubmitButton } from "./subject-submit-button";
+
+const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("./subjects.css", import.meta.url), "utf8");
+
+describe("subject management presentation", () => {
+  it("preserves the existing named native submit controls", () => {
+    for (const label of ["Save preferences", "Replace subject", "Add custom subject", "Start next semester"]) {
+      const props: Parameters<typeof SubjectSubmitButton>[0] = {
+        children: label, pendingLabel: "Saving…", className: "subject-button",
+      };
+      const html = renderToStaticMarkup(createElement(SubjectSubmitButton, props));
+      expect(html).toContain('type="submit"');
+      expect(html).toContain('aria-live="polite"');
+      expect(html).toContain(label);
+      expect(html).not.toContain('disabled=""');
+      expect(page).toContain(">" + label + "</SubjectSubmitButton>");
+    }
+  });
+  it("keeps target precision, counting mode and explicit confirmations in the route source", () => {
+    expect(page).toContain('name="target" type="number" min={75} max={100} step="0.01" required defaultValue={s.attendance_target}');
+    expect(page).toContain('name="counting_mode" aria-label="Counting method" defaultValue={s.counting_mode}');
+    expect(page).toContain('name="curriculum_id" aria-label="Replacement subject" defaultValue="" required');
+    expect(page).toContain('name="confirm_archive" value="yes" required');
+    expect(page).toContain('name="confirm_rollover" value="yes" required');
+    expect(page).toContain('name="archive_semester_id" value={active.id}');
+    expect(page).toContain("Existing units are preserved.");
+    expect(page).toContain("Nothing is transferred.");
+    expect(page).toContain("Existing subjects and attendance stay in the previous semester.");
+  });
+  it("retains read-only history, subject identity and established browser labels", () => {
+    expect(page).toContain('aria-label={s.name}');
+    expect(page).toContain('My subjects — S{viewing.semester}');
+    expect(page).toContain('Archived semester — read only.');
+    expect(page).toContain('Correct subject choice');
+    expect(page).toContain('aria-label="Semester history"');
+    expect(page).toContain('Saved attendance target');
+    expect(page).toContain('No other eligible alternatives');
+    expect(page).not.toContain('Overall attendance');
+  });
+  it("includes scoped wrapping, focus, touch sizing and system preferences", () => {
+    expect(css).toContain("overflow-wrap: anywhere");
+    expect(css).toContain("min-height: 48px");
+    expect(css).toContain("outline: 2px solid var(--ux-focus)");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain("@media (forced-colors: active)");
+  });
+});

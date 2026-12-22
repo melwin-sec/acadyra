@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-07-timetable`
 **Base:** `develop` at `2cf07196547263621def10f2a0aa684e43b29e6c`
-**Pull request:** [#141](https://github.com/melwin-sec/acadyra/pull/141) · open against `develop`.
+**Pull request:** [#141](https://github.com/melwin-sec/acadyra/pull/141) · merged into `develop` at `7e2581e489ae13e1ef45374862843c22c90df6ec`. Final head `610764c303ba26c45da48560525d37006edddbb0`; six checks reported passed, three workflow groups independently verified successful.
 **Scope:** presentation-only timetable updates. No scheduling rules, server actions, database objects, query behavior, action payloads or dependencies are intentionally changed.
 
 ## Approved reference

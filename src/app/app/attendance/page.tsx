@@ -1,3 +1,4 @@
+import { WorkspaceLoading } from "../workspace-loading";
 import "./attendance.css";
 import {WorkspaceNav} from "../workspace-nav";
 import {Suspense} from "react";
@@ -130,7 +131,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
     {markingAllowed&&<MarkEditor key={viewing.id+":"+date+":"+occupied.map(e=>e.id+":"+e.updated_at).join(",")+":"+JSON.stringify(cutoffs)} semesterId={viewing.id} date={date} subjects={eligible} planned={plan.planned.map(e=>({subject_id:e.subject_id,start_period:e.start_period,end_period:e.end_period}))} occupied={occupied.map(e=>({start_period:e.start_period,end_period:e.end_period}))} cutoffs={cutoffs}/>}
    </div>
    <section className={panel+" attendance-saved-records"}><h2 className="text-xl font-semibold">Recorded attendance for {date}</h2>
-   {dayRows.length===0?<p>No attendance recorded for this date.</p>:dayRows.map(e=>{
+   {dayRows.length===0?<p className="ux-message ux-message-empty">No attendance recorded for this date.</p>:dayRows.map(e=>{
     const mutable=markingAllowed&&!e.voided_at&&eligible.some(s=>s.id===e.student_subject_id);
     return <article key={e.id} aria-label={name(e.student_subject_id)+" P"+(e.start_period??"unknown")} className="attendance-record space-y-2">
       <h3 className="font-semibold">{name(e.student_subject_id)} · {e.start_period===null?"Unknown historical periods":"P"+e.start_period+"–P"+e.end_period}</h3>
@@ -146,7 +147,7 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
   </div>
   <InsightsTarget>
    {eligible.length===0
-    ?<p>No active subjects are available for attendance insights.</p>
+    ?<p className="ux-message ux-message-empty">No active subjects are available for attendance insights.</p>
     :<>
       <RiskOverview subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target}))}/>
       <AttendanceInsights subjects={eligible.map(s=>({id:s.id,name:s.name,counts:countsFor(rows.filter(e=>e.student_subject_id===s.id),baselinesBySubject.get(s.id)??null),target:s.attendance_target,countingMode:s.counting_mode==="per_session"?"per_session" as const:"per_period" as const}))}/>
@@ -194,4 +195,4 @@ async function AttendanceContent({searchParams}:{searchParams:Params}){
   </section>
  </main>;
 }
-export default function AttendancePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading attendance…</p></main>}><AttendanceContent searchParams={searchParams}/></Suspense>;}
+export default function AttendancePage({searchParams}:{searchParams:Params}){return <Suspense fallback={<WorkspaceLoading message="Loading attendance…"/>}><AttendanceContent searchParams={searchParams}/></Suspense>;}
