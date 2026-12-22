@@ -2,7 +2,7 @@
 
 **Branch:** `feat/ux-11-states`
 **Base:** `f88e956251951b09c9f31cea08ecc50a0ac1f540`
-**Status:** implementation candidate; CI and human review pending.
+**Status:** merged in [PR #146](https://github.com/melwin-sec/acadyra/pull/146) at `32123b915e5083466a5695c31821e235770fc82a`. All six checks independently verified successful on final head `6306b62943920b9ef6fb85ab5eec57c99798a066`.
 
 ## Scope
 
