@@ -9,7 +9,7 @@ export default function GoalSimulator({counts,target,countingMode}:{counts:Count
  const unit=countingMode==="per_session"?"sessions":"periods";
  const valid=/^\d{1,5}$/.test(future)&&/^\d{1,5}$/.test(missed);
  const scenarios=valid?compareAttendanceGoals(counts,target,Number(future),Number(missed)):null;
- return <details className="attendance-panel space-y-2" aria-label="Attendance goal simulator">
+ return <details className="attendance-panel attendance-scenario space-y-2" aria-label="Attendance goal simulator">
   <summary className="cursor-pointer font-semibold">Attendance goal simulator</summary>
   <div className="space-y-3 pt-3 text-sm">
    <p>Compare three possible outcomes over the same number of future counted {unit}. These are hypothetical scenarios, not a timetable forecast or a leave request.</p>
@@ -17,10 +17,10 @@ export default function GoalSimulator({counts,target,countingMode}:{counts:Count
     <label className="block space-y-1">Future counted {unit}<input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" aria-invalid={!scenarios} value={future} onChange={e=>setFuture(e.target.value)}/></label>
     <label className="block space-y-1">Planned missed {unit}<input className="attendance-field" type="number" min="0" max="10000" step="1" inputMode="numeric" aria-invalid={!scenarios} value={missed} onChange={e=>setMissed(e.target.value)}/></label>
    </div>
-   <button type="button" className="underline" onClick={()=>{setFuture("4");setMissed("1");}}>Reset comparison</button>
-   {scenarios?<div role="status" aria-live="polite" className="space-y-3">
+   <button type="button" className="attendance-scenario-reset underline" onClick={()=>{setFuture("4");setMissed("1");}}>Reset comparison</button>
+   {scenarios?<div role="status" aria-live="polite" className="attendance-scenario-result space-y-3">
     <p>Configured attendance target: <strong>{target}%</strong></p>
-    <ul className="grid gap-3 sm:grid-cols-3">{scenarios.map(s=><li key={s.id} className="space-y-1 rounded-lg border p-3">
+    <ul className="attendance-scenario-comparison">{scenarios.map(s=><li key={s.id} className="attendance-scenario-option">
      <strong>{s.label}</strong>
      <p>{formatAttendancePercentage(s.result)}</p>
      <p>{s.result.attended}/{s.result.total} counted {unit}</p>
