@@ -195,15 +195,21 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("region",name="Active academic subjects")).to_contain_text("Not started")
             expect(overview).to_contain_text("7 without counted attendance")
             expect(pa.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_text("Home")
-            expect(pa.get_by_label("Appearance",exact=True)).to_have_count(0)
+            # Cached routes can retain hidden DOM; assert the accessible current-page UI.
+            expect(pa.get_by_role("banner").get_by_label("Appearance",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
             pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
-            appearance = pa.get_by_label("Appearance",exact=True)
+            expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+            appearance = pa.get_by_role("combobox",name="Appearance",exact=True)
+            expect(appearance).to_be_visible()
             appearance.select_option("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             pa.reload()
             expect(appearance).to_have_value("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Dashboard",exact=True).click()
+            expect(pa.get_by_role("region",name="Attendance dashboard")).to_be_visible()
+            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Dashboard mobile dark theme overflow"
             # UI-03: verify the real authenticated server-rendered dashboard
