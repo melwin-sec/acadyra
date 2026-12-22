@@ -3,8 +3,8 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 | Phase | State |
 |---|---|
 | UXV2-00 | [PR #151](https://github.com/melwin-sec/acadyra/pull/151) merged at 48e7bc1b35c8f4534e001f5f81e8363e324260c4; all six checks passed on f16634b4d78581a95a43797affbe0379d55fa4e4 |
-| UXV2-01 | Minimal design system candidate; CI and owner visual sample review pending |
-| UXV2-02 | Not started |
+| UXV2-01 | PR #152 merged at 1979723750f14699b3cf2076a802431f685b3ffa; six checks passed on 2f06c0188b4ecf80d3f8acfffaf22bd4b5eec135; actual visual evidence not supplied |
+| UXV2-02 | Partial shell candidate; protected smoke locator migration and owner visual review outstanding |
 | UXV2-03 | Not started |
 | UXV2-04 | Not started |
 | UXV2-05 | Not started |
