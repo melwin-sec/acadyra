@@ -323,3 +323,9 @@ body {
 .ux-state-link:focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; }
 @media (max-width: 480px) { .ux-state-actions > * { width: 100%; } }
 @media (forced-colors: active) { .ux-state-panel, .ux-state-placeholder, .ux-state-link { border-color: CanvasText; box-shadow: none; } .ux-state-placeholder span { border: 1px solid GrayText; } .ux-state-link:focus-visible { outline-color: Highlight; } }
+
+/* UXP-12: preserve keyboard focus on public skip-link destinations. */
+#public-main:focus-visible { outline: 2px solid var(--ux-focus); outline-offset: -2px; }
+@media (forced-colors: active) {
+  #public-main:focus-visible { outline-color: Highlight; }
+}
