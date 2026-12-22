@@ -1,3 +1,4 @@
+import { WorkspaceLoading } from "../workspace-loading";
 import "./settings.css";
 import {Suspense} from "react";
 import {connection} from "next/server";
@@ -38,5 +39,5 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  </main>;
 }
 export default function SettingsPage({searchParams}:{searchParams:Params}){
- return <Suspense fallback={<main id="foundation-main" tabIndex={-1} aria-busy="true" className="p-6"><p role="status">Loading settings…</p></main>}><SettingsContent searchParams={searchParams}/></Suspense>;
+ return <Suspense fallback={<WorkspaceLoading message="Loading settings…"/>}><SettingsContent searchParams={searchParams}/></Suspense>;
 }

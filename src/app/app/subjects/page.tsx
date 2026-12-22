@@ -1,3 +1,4 @@
+import { WorkspaceLoading } from "../workspace-loading";
 import {WorkspaceNav} from "../workspace-nav";
 import "./subjects.css";
 import { Suspense } from "react";
@@ -119,5 +120,5 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   </main>;
 }
 export default function SubjectsPage({searchParams}:{searchParams:Params}) {
-  return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="p-6" aria-busy="true"><p role="status">Loading subjects…</p></main>}><SubjectsContent searchParams={searchParams}/></Suspense>;
+  return <Suspense fallback={<WorkspaceLoading message="Loading subjects…"/>}><SubjectsContent searchParams={searchParams}/></Suspense>;
 }

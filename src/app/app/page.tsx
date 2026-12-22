@@ -1,3 +1,4 @@
+import { WorkspaceLoading } from "./workspace-loading";
 import "./entry.css";
 import { Suspense } from "react";
 import StudentDashboard from "./student-dashboard";
@@ -189,5 +190,5 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   </main>;
 }
 export default function PreviewPage({ searchParams }: { searchParams: Params }) {
-  return <Suspense fallback={<main id="foundation-main" tabIndex={-1} className="entry-main" aria-busy="true"><div className="entry-loading ux-message ux-message-loading"><p role="status">Loading your workspace…</p></div></main>}><PreviewContent searchParams={searchParams}/></Suspense>;
+  return <Suspense fallback={<WorkspaceLoading message="Loading your workspace…"/>}><PreviewContent searchParams={searchParams}/></Suspense>;
 }
