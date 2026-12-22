@@ -57,3 +57,28 @@
 @media (forced-colors: active) {
   .header a:focus-visible, .skip:focus-visible, .shell a:focus-visible, .footer a:focus-visible { outline-color: Highlight; }
 }
+
+/* UXV2-03: one focused hero, one honest product preview, compact public footer. */
+.headerInner { padding-block: .75rem; gap: .5rem 1rem; }
+.hero { gap: clamp(1.5rem,4vw,3.5rem); padding-block: clamp(2rem,6vw,5rem); }
+.title { margin-top: .75rem; max-width: 14ch; font-size: clamp(2.25rem,6vw,4.5rem); line-height: 1.08; overflow-wrap: anywhere; }
+.description { margin-top: 1rem; font-size: 1rem; line-height: 1.65; }
+.actions { margin-top: 1.25rem; }
+.disclaimer { margin-top: .75rem; }
+.productPreview { min-width: 0; margin: 0; padding: clamp(1rem,3vw,1.5rem); border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-hero); background: var(--ux-surface); box-shadow: var(--ux-shadow); overflow-wrap: anywhere; }
+.previewTop { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; }
+.previewDot { width: .625rem; height: .625rem; border-radius: 50%; background: var(--ux-accent); flex: none; }
+.previewCaption { margin-top: .75rem; color: var(--ux-muted); font-size: .8125rem; }
+.previewHeading { font-size: 1.375rem; line-height: 1.3; font-weight: 700; margin-block: .25rem .75rem; }
+.previewList { margin: 0; padding: 0; list-style: none; }
+.previewRow { display: flex; align-items: center; gap: .875rem; min-width: 0; padding-block: .875rem; border-top: 1px solid var(--ux-rule); }
+.previewRow > div { min-width: 0; }
+.previewIcon { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: var(--ux-radius-control); color: var(--ux-accent); background: color-mix(in srgb,var(--ux-accent) 12%,var(--ux-surface)); }
+.previewRow h2 { font-size: 1rem; line-height: 1.4; font-weight: 650; }
+.previewRow p { color: var(--ux-muted); font-size: .875rem; line-height: 1.5; }
+.compactFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: .875rem; min-width: 0; }
+.compactFooterNav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-width: 0; max-width: 100%; }
+.compactFooterNav a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--ux-muted); font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.legal { padding-block: .75rem; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .hero .action { width: 100%; } .compactFooterNav { column-gap: .75rem; } }
+@media (forced-colors: active) { .productPreview, .previewRow { border-color: CanvasText; box-shadow: none; } .previewIcon { border: 1px solid CanvasText; color: CanvasText; background: Canvas; } .previewDot { background: CanvasText; } }

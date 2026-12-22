@@ -1,14 +1,25 @@
 import Link from "next/link";
-import { AcadyraLogo } from "@/components/brand/acadyra-logo";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import styles from "@/components/site/public.module.css";
 
 const features = [
-  ["Attendance", "Record class outcomes and review subject-wise attendance."],
-  ["Timetable", "Organize weekly classes, period timings and schedule exceptions."],
-  ["Subjects", "Manage your assigned subjects and attendance preferences."],
-];
+  ["Attendance", "Mark classes and review your records."],
+  ["Timetable", "Plan your week and manage schedule changes."],
+  ["Subjects", "Organize your semester and attendance targets."],
+  ["Insights", "Explore safe absences and recovery plans."],
+] as const;
+
+type Feature = (typeof features)[number][0];
+
+function FeatureIcon({ feature }: { feature: Feature }) {
+  return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {feature === "Attendance" && <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m5 5 3 3 5-5"/></>}
+    {feature === "Timetable" && <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h3M15 14h2M15 17h2"/></>}
+    {feature === "Subjects" && <><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/><path d="M12 6v14"/></>}
+    {feature === "Insights" && <><path d="M4 3v17h17M8 15l4-4 3 2 5-7M16 6h4v4"/></>}
+  </svg>;
+}
 
 export default function Home() {
   return (
@@ -17,41 +28,29 @@ export default function Home() {
       <main id="public-main" tabIndex={-1} className={styles.container}>
         <div className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>Academic intelligence · KTU attendance tracker</p>
-            <h1 className={styles.title}>Keep attendance <span>simple.</span></h1>
-            <p className={styles.description}>
-              Mark each class, then see a clear record of your attendance by
-              subject. ACADYRA only counts classes you have recorded.
-            </p>
+            <p className={styles.eyebrow}>Academic intelligence for KTU CSE</p>
+            <h1 className={styles.title}>Stay on track. <span>Study smarter.</span></h1>
+            <p className={styles.description}>Your attendance, timetable and subjects in one place. Plan ahead with attendance intelligence.</p>
             <div className={styles.actions}>
-              <Link href="/app" className={styles.action}>Open ACADYRA <span aria-hidden="true">→</span></Link>
-              <Link href="/help" className={`${styles.action} ${styles.secondary}`}>Explore the Help Center</Link>
+              <Link href="/app" className={styles.action}>Get started <span aria-hidden="true">→</span></Link>
             </div>
-            <p className={styles.disclaimer}>
-              ACADYRA is an independent product and is not affiliated with or
-              endorsed by KTU.
-            </p>
+            <p className={styles.disclaimer}>Only recorded classes count toward attendance.</p>
           </div>
-          <div className={styles.visual} aria-hidden="true">
-            <AcadyraLogo />
-            <p className={styles.visualTitle}>Your academic workspace</p>
-            <div className={styles.steps}>
-              {features.map(([title], index) => <div key={title} className={styles.step}>
-                <span className={styles.number}>0{index + 1}</span><span>{title}</span>
-              </div>)}
+          <figure className={styles.productPreview} aria-labelledby="preview-caption">
+            <div className={styles.previewTop}>
+              <span>ACADYRA</span>
+              <span className={styles.previewDot} aria-hidden="true" />
             </div>
-          </div>
+            <figcaption id="preview-caption" className={styles.previewCaption}>Workspace preview</figcaption>
+            <div className={styles.previewHeading}>Your academic day</div>
+            <ul className={styles.previewList}>
+              {features.map(([title, description]) => <li key={title} className={styles.previewRow}>
+                <span className={styles.previewIcon}><FeatureIcon feature={title}/></span>
+                <div><h2>{title}</h2><p>{description}</p></div>
+              </li>)}
+            </ul>
+          </figure>
         </div>
-        <section aria-labelledby="features-title" className={styles.features}>
-          <p className={styles.eyebrow}>YOUR ACADEMIC WORKSPACE</p>
-          <h2 id="features-title" className="ux-section-title mt-3">Attendance, timetable and subjects</h2>
-          <div className={styles.featureGrid}>
-            {features.map(([title, description], index) => <div key={title} className={styles.feature}>
-              <span aria-hidden="true" className={styles.number}>0{index + 1}</span>
-              <h3>{title}</h3><p>{description}</p>
-            </div>)}
-          </div>
-        </section>
       </main>
       <SiteFooter />
     </div>
