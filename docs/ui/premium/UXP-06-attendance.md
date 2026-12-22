@@ -63,4 +63,15 @@ Presentation changes add no network requests or dependency and preserve the exis
 
 ## CI and review
 
-PR and final-head CI results will be recorded after the required checks complete. The existing CI native authenticated browser smoke is the available evidence for disposable-account marking, records, baseline, correction, void, archive, isolation and responsive overflow flows; it is not evidence that local browser checks ran. Do not merge automatically. CI does not certify the complete visual, theme, zoom, accessibility or real-device matrix.
+PR #139 is open against `develop`: <https://github.com/melwin-sec/acadyra/pull/139>. All six required checks passed on implementation head `dffee6026bd41ed999af93845638c513006f5427`:
+
+| Required check | Result |
+| --- | --- |
+| Quality and build | Passed. |
+| Dependency and secret checks | Passed. |
+| PostgreSQL invariants and catalogue | Passed. |
+| Native local Supabase and types | Passed, including the authenticated browser smoke with disposable synthetic accounts. |
+| Schema | Passed. |
+| UI preservation | Passed. |
+
+The native browser log confirms attendance baseline, mixed batch marking, stored units, simulation, correction, void, audit, archive and isolation passed. The smoke also executes the responsive reflow assertions for the attendance route. A final CI run is required for the documentation-updated head before merge readiness is assessed. Do not merge automatically. CI does not certify the complete visual, theme, zoom, axe, assistive-technology or real-device matrix.
