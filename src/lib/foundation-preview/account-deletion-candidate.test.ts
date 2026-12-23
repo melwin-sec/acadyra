@@ -17,13 +17,18 @@ describe("staged account deletion SQL contracts (not execution tests)", () => {
     expect(sql).toContain("SECURITY INVOKER");
     expect(sql).toContain("SET search_path = pg_catalog");
     expect(sql).toContain("FROM PUBLIC, anon, authenticated, service_role, foundation_writer;");
-    expect(sql).not.toMatch(/SECURITY DEFINER|GRANT EXECUTE|ON DELETE CASCADE/i);
+    expect(sql).not.toMatch(/GRANT EXECUTE|ON DELETE CASCADE/i);
+    expect(sql).toMatch(/purge_personal_records\(p_user uuid\)\s*RETURNS void\s*LANGUAGE plpgsql SECURITY INVOKER/);
+    expect(sql).toContain("REVOKE ALL ON FUNCTION foundation_private.guard_deletion_write()");
     expect(sql).toContain("IF p_user IS NULL");
   });
   it("retains transaction and write locking safeguards", () => {
     expect(sql).toContain("BEGIN;");
     expect(sql).toContain("COMMIT;");
     expect(sql).toContain("pg_advisory_xact_lock(hashtextextended(p_user::text, 52705))");
-    expect(sql).toContain("IN SHARE ROW EXCLUSIVE MODE");
+    expect(sql).not.toContain("LOCK TABLE");
+    expect(sql).toContain("Deletion fence required");
+    expect(sql.match(/CREATE TRIGGER account_deletion_guard BEFORE INSERT OR UPDATE/g)).toHaveLength(8);
+    expect(sql).toContain("pg_advisory_xact_lock(hashtextextended(u::text, 52705))");
   });
 });
