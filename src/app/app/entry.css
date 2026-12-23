@@ -7,6 +7,22 @@
   overflow-wrap: anywhere;
 }
 
+.onboarding-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ux-muted);
+  font-size: .875rem;
+}
+
+.onboarding-progress [aria-current="step"] {
+  color: var(--ux-text);
+  font-weight: 700;
+  border-block-end: 2px solid currentColor;
+}
+
 .entry-layout {
   display: grid;
   min-width: 0;
