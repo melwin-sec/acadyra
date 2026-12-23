@@ -32,7 +32,7 @@ type DraftContextValue = {
 const noop = () => {};
 
 const fallbackContext: DraftContextValue = {
-  view: "all",
+  view: "edit",
   setView: noop,
   weekDirty: false,
   setWeekDirty: noop,
@@ -276,14 +276,16 @@ export function TimetableToolbar({ readonly }: { readonly: boolean }) {
 
 export function TimetableSlot({
   mode,
+  readonly = false,
   children,
 }: {
   mode: "daily" | "weekly" | "timings";
+  readonly?: boolean;
   children: ReactNode;
 }) {
   const { view } = useTimetableView();
   const visible =
-    (view === "all" && mode !== "timings") ||
+    (view === "all" && (mode !== "timings" || readonly)) ||
     (mode === "daily" && view === "daily") ||
     (mode === "weekly" && (view === "weekly" || view === "edit")) ||
     (mode === "timings" && view === "timings");
@@ -315,7 +317,7 @@ export function TimetableTimingsForm({
       action={action}
       className={className}
       onChange={() => setTimingsDirty(true)}
-      onSubmit={() => setTimingsDirty(false)}
+      
     >
       {children}
     </form>
