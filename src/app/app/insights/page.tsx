@@ -13,6 +13,8 @@ import "./insights.css";
 import RiskOverview from "../attendance/risk-overview";
 import AttendanceInsights from "../attendance/attendance-insights";
 import { InsightsTarget } from "../attendance/insights-target";
+import HistoricalTrends, { type HistoricalSubject } from "./historical-trends";
+import { attendanceTrends } from "@/lib/foundation-preview/attendance-trends";
 import DateLeavePlanner from "./date-leave-planner";
 import { todayIndia } from "@/lib/foundation-preview/timetable";
 import { addDays, LEAVE_HORIZON } from "@/lib/foundation-preview/timetable-leave";
@@ -76,6 +78,19 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
     };
   });
 
+  const historicalSubjects: HistoricalSubject[] = subjects.map(s => {
+    const records = rows.filter(row => row.student_subject_id === s.id);
+    const baseline = baselinesBySubject.get(s.id) ?? null;
+    return {
+      id: s.id, name: s.name, code: s.code, status: s.status, target: s.attendance_target,
+      baseline: baseline ? { cutoff_date: baseline.cutoff_date, attended_classes: baseline.attended_classes, total_classes: baseline.total_classes } : null,
+      trends: {
+        daily: attendanceTrends(records, baseline, "daily"),
+        weekly: attendanceTrends(records, baseline, "weekly"),
+        monthly: attendanceTrends(records, baseline, "monthly"),
+      },
+    };
+  });
   const today = todayIndia();
   const schedule = readonly || !eligible.length ? null : await Promise.all([
     client.from("timetable").select("student_subject_id,day_of_week,start_period,end_period", { count: "exact" })
@@ -163,6 +178,8 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
           </>
         )}
       </InsightsTarget>
+
+      <HistoricalTrends key={viewing.id} subjects={historicalSubjects} />
 
       {readonly ? (
         <p className="insights-archive-note">
