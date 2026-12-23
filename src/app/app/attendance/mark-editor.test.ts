@@ -63,4 +63,40 @@ describe("attendance marking presentation", () => {
     expect(html).toContain("Add manual class");
     expect(html).not.toContain("Mark remaining present");
   });
+
+  it("shows multi-period vs single-period metadata and excludes baseline-covered classes", () => {
+    const html = renderToStaticMarkup(createElement(MarkEditor, {
+      semesterId: "semester-id",
+      date: "2026-12-22",
+      subjects,
+      planned: [
+        { subject_id: "subject-one", start_period: 1, end_period: 3 },
+        { subject_id: "subject-two", start_period: 4, end_period: 4 },
+      ],
+      occupied: [],
+      cutoffs: { "subject-one": "2026-12-22" },
+    }));
+
+    expect(html).not.toContain("Applied Mathematics · P1–P3");
+    expect(html).toContain("Laboratory · P4–P4");
+    expect(html).toContain("Single period");
+    expect(html).toContain("Some planned classes are already recorded, covered by a baseline or overlap recorded periods.");
+    expect(html).toContain("1 counted units");
+  });
+
+  it("keeps baseline-protected empty recording state accessible when all classes are occupied", () => {
+    const html = renderToStaticMarkup(createElement(MarkEditor, {
+      semesterId: "semester-id",
+      date: "2026-12-22",
+      subjects,
+      planned: [{ subject_id: "subject-one", start_period: 1, end_period: 2 }],
+      occupied: [{ start_period: 1, end_period: 2 }],
+      cutoffs: {},
+    }));
+
+    expect(html).toContain("No unrecorded classes available. Add an additional class if needed.");
+    expect(html).toContain('aria-label="Attendance recording"');
+    expect(html).toContain('type="submit" disabled="" aria-busy="false"');
+    expect(html).not.toContain("Clear draft");
+  });
 });
