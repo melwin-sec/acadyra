@@ -7,10 +7,31 @@
   overflow-wrap: anywhere;
 }
 
+.onboarding-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 0;
+  list-style: none;
+  color: var(--ux-muted);
+  font-size: .875rem;
+}
+
+.onboarding-progress [aria-current="step"] {
+  color: var(--ux-text);
+  font-weight: 700;
+  border-block-end: 2px solid currentColor;
+}
+
 .entry-layout {
   display: grid;
   min-width: 0;
   gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.entry-layout-auth {
+  width: min(100%, 34rem);
+  margin-inline: auto;
 }
 
 .entry-intro,
@@ -21,8 +42,12 @@
 .entry-intro {
   display: grid;
   align-content: start;
-  justify-items: start;
   gap: 1rem;
+}
+
+.entry-layout-auth .entry-intro {
+  justify-items: center;
+  text-align: center;
 }
 
 .entry-kicker,
@@ -37,7 +62,7 @@
 }
 
 .entry-page-title {
-  max-width: 15ch;
+  max-width: 18ch;
   margin: 0;
   color: var(--ux-text);
   font-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
@@ -49,7 +74,7 @@
 }
 
 .entry-lede {
-  max-width: 38ch;
+  max-width: 42ch;
   margin: 0;
   color: var(--ux-text);
   font-size: clamp(1rem, .95rem + .35vw, 1.1875rem);
@@ -264,15 +289,14 @@
 }
 
 @media (min-width: 52rem) {
-  .entry-layout {
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    align-items: start;
+  .entry-layout-auth .entry-intro,
+  .entry-layout-setup .entry-intro {
+    padding-block: 1rem;
   }
 
-  .entry-intro {
-    position: sticky;
-    top: 2rem;
-    padding-block: 1rem;
+  .entry-layout-setup {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    align-items: start;
   }
 
   .entry-semester-form {

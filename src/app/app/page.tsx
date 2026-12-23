@@ -9,6 +9,8 @@ import { emailAuthEnabled, googleAuthEnabled } from "@/lib/foundation-preview/li
 import { approvedSemesters, groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword, previewGoogleSignIn } from "./actions";
 import { EntrySubmitButton } from "./entry-submit-button";
+import { EntryIntro } from "./entry-presentation";
+import { OnboardingProgress } from "./onboarding-progress";
 
 const button = "entry-button";
 const field = "entry-field ux-control";
@@ -44,8 +46,8 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   if (!user && !emailEnabled) {
     content = <section aria-label="Google authentication" className={`${panel} space-y-4`}>
       <p className="entry-step">Account access</p>
-      <h2 id="entry-google-title" className="entry-panel-title">Welcome to ACADYRA</h2>
-      <p>Sign in or create your student account with Google. Use the same Google account each time to keep your academic records together.</p>
+      <h2 id="entry-google-title" className="entry-panel-title">Continue with Google</h2>
+      <p>Use the same Google account each time to keep your academic records together.</p>
       {googleEnabled ? <form action={previewGoogleSignIn}>
         <EntrySubmitButton className="entry-google" variant="premium-secondary" pendingLabel="Connecting to Google…">Continue with Google</EntrySubmitButton>
       </form> : <p role="alert" className="entry-feedback ux-message ux-message-error">Google sign-in is temporarily unavailable. Contact the project owner.</p>}
@@ -92,9 +94,9 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     if (profile.error) content = <p role="alert" className="entry-feedback ux-message ux-message-error">Unable to load your profile. Refresh and try again.</p>;
     else if (!profile.data) {
       content = <form action={previewSaveProfile} aria-labelledby="entry-profile-title" className={`${panel} space-y-4`}>
-        <p className="entry-step">Student setup · 1 of 2</p>
+        <OnboardingProgress stage="profile" />
         <h2 id="entry-profile-title" className="entry-panel-title">Create your student profile</h2>
-        <p className="entry-description">Add your name to continue to the approved academic setup for your programme.</p>
+        <p className="entry-description">Start with your name. Next, choose your semester and assigned subjects.</p>
         <label className="entry-field-label">Full name<input className={field} name="name" autoComplete="name" minLength={2} maxLength={100} required/></label>
         <EntrySubmitButton className={button} variant="premium-primary" pendingLabel="Saving profile…">Continue</EntrySubmitButton>
       </form>;
@@ -114,13 +116,14 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
           const rows = semester === undefined || (query.semester !== undefined && requested !== semester) ? null : await client.from("curriculum").select("id,semester,allocation_type,selection_slot,minimum_selections,maximum_selections,subjects(code,name)").eq("branch_id",branch.data.id).eq("semester",semester).eq("is_active",true).order("selection_slot").order("id");
           const plan = !rows || rows.error ? null : groupCourses(rows.data);
           content = <section aria-labelledby="entry-academic-title" className={`${panel} space-y-5`}>
-            <p className="entry-step">Student setup · 2 of 2</p>
+            <OnboardingProgress stage="academic" />
             <h2 id="entry-academic-title" className="entry-panel-title">Academic setup</h2>
             <p className="entry-description">{branch.data.name} — KTU 2024 catalogue. Review the required subjects and make each required choice before confirming your semester.</p>
-            <form action={previewPath} method="get" className="entry-semester-form">
+            <form action={previewPath} method="get" className="entry-semester-form" aria-describedby="semester-change-warning">
               <label className="entry-field-label">Semester<select name="semester" defaultValue={semester} className={field}>{available.map(n => <option key={n} value={n}>S{n}</option>)}</select></label>
               <button className={`${button} ux-button ux-premium-secondary`} type="submit" disabled={!available.length}>Load subjects</button>
             </form>
+            <p id="semester-change-warning" className="entry-note">Loading subjects clears any unsubmitted choices below. Your semester is saved only when you confirm your subjects.</p>
             <p className="entry-note">Only approved semesters are available. Other semesters remain closed until catalogue verification is complete.</p>
             {!plan ? <p role="alert" className="entry-feedback ux-message ux-message-error">Subject choices are unavailable. Nothing has been saved.</p> : <form action={previewStartSemester} className="entry-selection-form">
               <input type="hidden" name="branch" value={branch.data.id}/>
@@ -136,7 +139,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
                   {group.courses.map(row => <option key={row.id} value={row.id}>{row.subjects?.name} ({row.subjects?.code})</option>)}
                 </select>
               </fieldset>)}
-              <p className="entry-note">Your required choices are not selected in advance. Review them before continuing.</p>
+              <p className="entry-note">Review each required choice before confirming. You can set up your timetable from Home now or later.</p>
               <EntrySubmitButton className={button} variant="premium-primary" pendingLabel="Saving your choices…">Confirm subjects and start semester</EntrySubmitButton>
             </form>}
           </section>;
@@ -165,13 +168,8 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
       {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
       {content}
-    </> : <div className="entry-layout">
-      <header className="entry-intro">
-        <p className="entry-kicker">Student workspace</p>
-        <h1 className="entry-page-title">Your academic workspace</h1>
-        <p className="entry-lede">Your student workspace and academic setup start here.</p>
-        <p className="entry-environment">{environmentSummary}</p>
-      </header>
+    </> : <div className={`entry-layout ${user ? "entry-layout-setup" : "entry-layout-auth"}`}>
+      <EntryIntro authenticated={Boolean(user)} environmentSummary={environmentSummary} />
       <div className="entry-content">
         {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
         {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}

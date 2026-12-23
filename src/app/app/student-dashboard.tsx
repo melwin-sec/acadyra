@@ -45,5 +45,6 @@ export default async function StudentDashboard({client,userId,semesterId,semeste
   <DashboardWelcome fullName={fullName} semester={semester}/>
   <WorkspaceNav current="dashboard"/>
   {overview}
+  {!week.error && week.count === 0 && <p className="entry-note">Timetable setup is optional. <Link className="ux-link" href={previewPath+"/timetable"}>Set up your timetable</Link> now or return later.</p>}
  </section>;
 }
