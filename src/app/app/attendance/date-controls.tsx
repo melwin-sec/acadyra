@@ -193,7 +193,7 @@ export function AttendanceDateControls({
           className="attendance-day-step"
           disabled={!canGoPrevious}
           onClick={() => previousDate && performNavigation(previousDate)}
-          aria-label={previousDate ? `Previous day (${previousDate})` : "Previous day unavailable"}
+          aria-label={canGoPrevious ? `Previous day (${previousDate})` : "Previous day unavailable"}
         >
           <span aria-hidden="true">←</span> Prev
         </button>
@@ -215,7 +215,7 @@ export function AttendanceDateControls({
           className="attendance-day-step"
           disabled={!canGoNext}
           onClick={() => nextDate && performNavigation(nextDate)}
-          aria-label={nextDate ? `Next day (${nextDate})` : "Next day unavailable"}
+          aria-label={canGoNext ? `Next day (${nextDate})` : "Next day unavailable"}
         >
           Next <span aria-hidden="true">→</span>
         </button>
