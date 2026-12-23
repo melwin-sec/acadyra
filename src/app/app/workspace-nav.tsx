@@ -11,7 +11,7 @@ const sections = [
 ] as const;
 
 type PrimarySection = (typeof sections)[number]["id"];
-type CurrentSection = PrimarySection | "settings";
+type CurrentSection = PrimarySection | "settings" | "profile";
 type IconSection = PrimarySection;
 
 function NavIcon({ section }: { section: IconSection }) {
