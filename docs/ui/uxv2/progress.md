@@ -8,7 +8,7 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 | UXV2-03 | PR #156 merged at `7f48ff8f29d923ee22a569a84769ea01bf9779bc`; six CI checks passed; visual acceptance pending |
 | UXV2-04 | PR #159 merged at `eb3b2aa92458fd70b3295a1341619f9a5bcf2451`; six CI checks passed on `b12b3c91f8fb6ae5942f4459154f163dfd2e0022` |
 | UXV2-05 | PR #160 merged at `25950cd262efd3e2c18f0d041101d45845cc46b2`; six checks passed; interaction coverage and visual acceptance remain incomplete |
-| UXV2-06 | Approved mixed UI/browser-test scope on `feat/dashboard-v2-06-home`; local checks and CI in progress; visual acceptance pending |
+| UXV2-06 | PR #162 targets develop; local suite passed (427 tests, two skips, production build); native CI exposed a duplicate active-page navigation in the migrated test, corrected before revalidation; visual acceptance pending |
 | UXV2-07 | Not started |
 | UXV2-08 | Not started |
 | UXV2-09 | Not started |

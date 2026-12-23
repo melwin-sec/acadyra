@@ -287,6 +287,8 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pa.get_by_role("heading",level=2).filter(has_text="GAPHT121")).to_have_count(1)
             # FR-08: exercise the real subject management forms after auth recovery.
+            pa.goto(ORIGIN+PATH)
+            expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Subject page mobile overflow"
