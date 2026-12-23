@@ -13,6 +13,9 @@ import "./insights.css";
 import RiskOverview from "../attendance/risk-overview";
 import AttendanceInsights from "../attendance/attendance-insights";
 import { InsightsTarget } from "../attendance/insights-target";
+import DateLeavePlanner from "./date-leave-planner";
+import { todayIndia } from "@/lib/foundation-preview/timetable";
+import { addDays, LEAVE_HORIZON } from "@/lib/foundation-preview/timetable-leave";
 import SmartPlanner, { type PlannerSubject } from "./smart-planner";
 
 const path = previewPath + "/insights";
@@ -20,7 +23,8 @@ const path = previewPath + "/insights";
 async function InsightsContent({ searchParams }: { searchParams: Promise<{ history?: string }> }) {
   await connection();
   const q = await searchParams;
-  const data = await readAttendanceSemester(await previewClient(), q.history);
+  const client = await previewClient();
+  const data = await readAttendanceSemester(client, q.history);
   if (data.kind !== "ready") {
     return (
       <main id="foundation-main" tabIndex={-1} className="attendance-workspace insights-workspace p-6">
@@ -71,6 +75,20 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
       recovery: item.recovery,
     };
   });
+
+  const today = todayIndia();
+  const schedule = readonly || !eligible.length ? null : await Promise.all([
+    client.from("timetable").select("student_subject_id,day_of_week,start_period,end_period", { count: "exact" })
+      .eq("user_id", data.user.id).eq("student_semester_id", viewing.id),
+    client.from("timetable_exceptions").select("id,type,student_subject_id,start_period,end_period,reason,exception_date", { count: "exact" })
+      .eq("user_id", data.user.id).eq("student_semester_id", viewing.id)
+      .gte("exception_date", addDays(today, 1)).lte("exception_date", addDays(today, LEAVE_HORIZON)),
+  ]);
+  const leaveData = schedule && !schedule[0].error && !schedule[1].error &&
+    schedule[0].count === schedule[0].data.length && schedule[1].count === schedule[1].data.length
+    ? { entries: schedule[0].data.map(e => ({ subject_id: e.student_subject_id, day: e.day_of_week, start_period: e.start_period, end_period: e.end_period })),
+        exceptions: schedule[1].data.map(e => ({ ...e, reason: null })) }
+    : null;
 
   return (
     <main id="foundation-main" tabIndex={-1} className="attendance-workspace insights-workspace mx-auto max-w-6xl space-y-5 px-4 py-6">
@@ -151,7 +169,12 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
           Archived semesters are read only. Interactive future planning tools are available only for your active semester.
         </p>
       ) : (
-        <SmartPlanner subjects={plannerSubjects} />
+        <>
+          {eligible.length > 0 && (leaveData ? <DateLeavePlanner today={today} semesterStart={viewing.start_date} semesterEnd={viewing.end_date}
+            entries={leaveData.entries} exceptions={leaveData.exceptions} subjects={plannerSubjects} timetableHref={previewPath + "/timetable"} />
+            : <p role="alert">Unable to load complete timetable data for date-based leave planning. Manual planners remain available.</p>)}
+          <SmartPlanner subjects={plannerSubjects} />
+        </>
       )}
 
       <Link className="ux-link" href={previewPath + "/attendance" + (readonly ? "?history=" + viewing.id : "")}>
