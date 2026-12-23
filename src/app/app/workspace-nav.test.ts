@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { WorkspaceNav } from "./workspace-nav";
 
-function markup(current: "dashboard" | "attendance" | "timetable" | "subjects" | "insights" | "settings", history?: string) {
+function markup(current: "dashboard" | "attendance" | "timetable" | "subjects" | "insights" | "settings" | "profile", history?: string) {
   return renderToStaticMarkup(createElement(WorkspaceNav, { current, history }));
 }
 
@@ -55,10 +55,12 @@ describe("protected workspace navigation", () => {
   });
 
   it("keeps account controls out of primary navigation, including Settings", () => {
-    for (const current of ["attendance", "dashboard", "settings"] as const) {
+    for (const current of ["attendance", "dashboard", "settings", "profile"] as const) {
       expect(markup(current)).not.toContain("Sign out");
       expect(markup(current)).not.toContain('href="/app/settings"');
     }
+    expect(markup("profile")).not.toContain('aria-current="page"');
+    expect(markup("profile")).not.toContain('href="/app/profile"');
     expect(markup("settings")).not.toContain('aria-current="page"');
     expect(markup("settings")).toContain('href="/app/insights"');
   });

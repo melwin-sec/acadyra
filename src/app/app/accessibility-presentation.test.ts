@@ -31,6 +31,7 @@ describe("application-wide accessibility presentation contracts", () => {
     expect(hiddenRules).toEqual([
       ".foundation-profile-link",
       ".foundation-workspace:has(.foundation-navigation) .foundation-entry-links",
+      ".foundation-account-shortcuts",
     ]);
   });
   it("provides focus and wrapping for public surfaces including not-found", () => {
