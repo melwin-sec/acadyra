@@ -12,32 +12,23 @@ async function processJob(sql, admin) {
     if (!lock.acquired) return;
     try {
       const [job] = await connection`
-        select user_id, stage from foundation_private.account_deletion_fence
-        where stage <> 'complete' order by created_at, user_id limit 1`;
+        select * from foundation_private.next_deletion_job()`;
       if (!job) return;
       const u = job.user_id;
       let stage = job.stage;
       const advance = async (next) => {
-        await connection`select foundation_private.deletion_checkpoint(${u}::uuid,${stage},${next})`;
+        await connection`select foundation_private.worker_checkpoint(${u}::uuid,${stage},${next})`;
         stage = next;
       };
       if (stage === "fenced") {
         // Ban new sign-ins before revoking sessions. A ban alone is insufficient.
         const { error } = await admin.auth.admin.updateUserById(u, { ban_duration: "876000h" });
         if (error) throw new Error("Auth restriction failed");
-        await connection`begin`;
-        try {
-          await connection`delete from auth.sessions where user_id=${u}::uuid`;
-          await connection`select foundation_private.deletion_checkpoint(${u}::uuid,'fenced','sessions-revoked')`;
-          await connection`commit`;
-        } catch (error) {
-          await connection`rollback`;
-          throw error;
-        }
+        await connection`select foundation_private.worker_revoke_sessions(${u}::uuid)`;
         stage = "sessions-revoked";
       }
       if (stage === "sessions-revoked") {
-        await connection`select foundation_private.deletion_purge_step(${u}::uuid)`;
+        await connection`select foundation_private.worker_purge(${u}::uuid)`;
         stage = "records-purged";
       }
       if (stage === "records-purged") {
@@ -47,10 +38,7 @@ async function processJob(sql, admin) {
         await advance("auth-removed");
       }
       if (stage === "auth-removed") {
-        const [result] = await connection`select not exists(select 1 from auth.users where id=${u}::uuid)
-          and not exists(select 1 from auth.sessions where user_id=${u}::uuid) as removed`;
-        if (!result.removed) throw new Error("Auth removal not verified");
-        await advance("complete");
+        await connection`select foundation_private.worker_verify_complete(${u}::uuid)`;
       }
     } finally {
       await connection`select pg_advisory_unlock(52705,15)`;
