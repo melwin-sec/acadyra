@@ -25,12 +25,12 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  const p=result.data;
  const passwordAvailable=emailAuthEnabled(previewConfig(process.env));
  return <main id="foundation-main" tabIndex={-1} className="settings-workspace">
- <WorkspaceNav current="settings"/><header className="settings-hero"><p className="settings-eyebrow">YOUR WORKSPACE</p><h1>Settings</h1><p>Manage your profile and academic preferences.</p><p className="settings-muted">Your account, appearance and defaults, in one workspace.</p></header>
+ <WorkspaceNav current="settings"/><header className="settings-hero"><p className="settings-eyebrow">YOUR WORKSPACE</p><h1>Settings</h1><p>Manage your account, appearance and academic preferences.</p><p className="settings-muted">Changes to academic defaults apply to new subjects.</p><Link href="/app/profile" className="settings-secondary">View student profile</Link></header>
  {query.error&&<p className="settings-feedback settings-error" role="alert">{query.error==="invalid"?"Check your profile fields.":"Could not confirm saved settings. Reload before retrying."}</p>}
  {query.notice==="saved"&&<p className="settings-feedback" role="status">Profile settings saved.</p>}
  <section className="settings-panel" aria-labelledby="settings-account"><h2 id="settings-account">Account</h2><p className="settings-muted">Signed in as</p><p className="settings-email">{user.email}</p>{passwordAvailable ? <Link href="/app?mode=password" className="settings-secondary">Change password</Link> : <p className="settings-muted">Password changes are unavailable under the current sign-in policy.</p>}</section>
  <section className="settings-panel settings-appearance" aria-labelledby="settings-appearance"><h2 id="settings-appearance">Appearance preferences</h2><p className="settings-muted">This preference is stored in your browser.</p><ThemeControl/></section>
- <form action={saveSettings} className="settings-panel settings-form"><h2>Student profile</h2><p className="settings-muted">Review your details and save to apply edits.</p><div className="settings-fields">
+ <form action={saveSettings} className="settings-panel settings-form"><h2>Personal details</h2><p className="settings-muted">Review your details and save to apply edits.</p><div className="settings-fields">
  <label className="block">Full name<input name="name" defaultValue={p.full_name} required minLength={2} maxLength={100} className={field}/></label>
  <label className="block">College (optional)<input name="college" defaultValue={p.college_name??""} maxLength={150} className={field}/></label>
  <label className="block">Admission year (optional)<input name="admission_year" type="number" min={2000} max={new Date().getUTCFullYear()+1} defaultValue={p.admission_year??""} className={field}/></label>

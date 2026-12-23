@@ -29,3 +29,13 @@
   .settings-hero, .settings-panel, .settings-secondary, .settings-feedback { border-color: CanvasText; box-shadow: none; }
   .settings-workspace :is(button,input,a):focus-visible, .foundation-workspace #workspace-appearance:target { outline-color: Highlight; box-shadow: none; }
 }
+
+.profile-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.profile-avatar { display: grid; place-items: center; width: 4rem; height: 4rem; flex-shrink: 0; border-radius: 1.25rem; background: var(--ux-raised); color: var(--ux-accent); border: 1px solid var(--ux-rule); font-size: 1.75rem; font-weight: 700; }
+.profile-identity { flex: 1 1 12rem; min-width: 0; }
+.profile-facts { display: grid; gap: .75rem; margin-bottom: 1rem; }
+.profile-facts > div { background: var(--ux-raised); border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); padding: .875rem; min-width: 0; }
+.profile-facts dt { color: var(--ux-muted); font-size: .875rem; }
+.profile-facts dd { font-weight: 650; margin-top: .25rem; }
+.settings-panel > .settings-secondary { margin-top: .75rem; }
+@media (min-width: 640px) { .profile-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
