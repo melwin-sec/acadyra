@@ -853,3 +853,10 @@
     box-shadow: none;
   }
 }
+
+/* Hidden editing controls must remain hidden despite layout display rules. */
+.timetable-workspace .tt-class-actions[hidden],
+.timetable-workspace .tt-edit-form[hidden],
+.timetable-workspace .tt-save-form[hidden] {
+  display: none;
+}
