@@ -10,10 +10,14 @@ describe("public navigation contracts", () => {
     const html = renderToStaticMarkup(createElement(Home));
     expect(html).toContain('href="#public-main"');
     expect(html).toMatch(/id="public-main" tabindex="-1"/);
-    expect(html.match(/href="\/app"/g)).toHaveLength(3);
-    for (const text of ["Get started", "Open ACADYRA", "Explore the Help Center", "ACADYRA only counts classes you have recorded.", "Record class outcomes and review subject-wise attendance."]) {
+    expect(html.match(/href="\/app"/g)).toHaveLength(2);
+    expect(html.match(/>Get started /g)).toHaveLength(1);
+    for (const text of ["Stay on track.", "Study smarter.", "Beyond the Classroom.", "Only recorded classes count toward attendance.", "Workspace preview", "Attendance", "Timetable", "Subjects", "Insights"]) {
       expect(html).toContain(text);
     }
+    expect(html).not.toContain("Explore the Help Center");
+    expect(html).not.toContain("Your academic workspace");
+    expect(html).not.toContain("Open ACADYRA");
   });
   it("keeps the visible tagline outside the named home link", () => {
     const html = renderToStaticMarkup(createElement(PublicInfo, {title:"Help",intro:"Introduction"}, "Body"));
