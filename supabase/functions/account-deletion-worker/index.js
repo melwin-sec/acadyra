@@ -25,10 +25,15 @@ async function processJob(sql, admin) {
         // Ban new sign-ins before revoking sessions. A ban alone is insufficient.
         const { error } = await admin.auth.admin.updateUserById(u, { ban_duration: "876000h" });
         if (error) throw new Error("Auth restriction failed");
-        await connection.begin(async tx => {
-          await tx`delete from auth.sessions where user_id=${u}::uuid`;
-          await tx`select foundation_private.deletion_checkpoint(${u}::uuid,'fenced','sessions-revoked')`;
-        });
+        await connection`begin`;
+        try {
+          await connection`delete from auth.sessions where user_id=${u}::uuid`;
+          await connection`select foundation_private.deletion_checkpoint(${u}::uuid,'fenced','sessions-revoked')`;
+          await connection`commit`;
+        } catch (error) {
+          await connection`rollback`;
+          throw error;
+        }
         stage = "sessions-revoked";
       }
       if (stage === "sessions-revoked") {
