@@ -14,12 +14,11 @@ BEGIN
  PERFORM foundation_private.deletion_purge_step(u);
 END;
 $worker$;
+-- Auth-specific functions are installed only in a native Auth database.
 CREATE FUNCTION foundation_private.worker_checkpoint(u uuid, expected text, next_stage text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $worker$
 BEGIN
- IF NOT ((expected='fenced' AND next_stage='sessions-revoked') OR
- (expected='records-purged' AND next_stage='auth-removed') OR
- (expected='auth-removed' AND next_stage='complete')) THEN
+ IF NOT (expected='records-purged' AND next_stage='auth-removed') THEN
  RAISE EXCEPTION 'Worker transition forbidden';
  END IF;
  PERFORM foundation_private.deletion_checkpoint(u,expected,next_stage);
