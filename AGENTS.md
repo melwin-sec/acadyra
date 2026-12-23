@@ -27,11 +27,18 @@ Lifecycle: requirement → inspection → plan → isolated branch → changes �
 
 Responsibility: the ChatGPT Project owns strategy and independent review; Codex implements and validates; GitHub records authoritative source history; Actions runs automated checks; the product owner makes business, sensitive permission and release decisions.
 
-See [documentation index](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), [audit](docs/AUDIT.md), and [status](docs/STATUS.md).
+## Active runtime and authoritative context
+
+- **Active application runtime:** Native Supabase Auth/PostgreSQL under `/app` (`src/app/app/**`, `src/lib/foundation-preview/`, `database/foundation-v2/`). Legacy `/api/v1/[...legacy]` returns HTTP `410`, and `/foundation-preview/*` returns HTTP `410`.
+- **Retained legacy Prisma tooling:** `prisma/schema.prisma`, `src/lib/prisma.ts`, and `src/lib/{academic,attendance,auth,supabase}/` are retained for build-time client generation (`npm run build` runs `prisma generate && next build`) and legacy CI regression checks (`PostgreSQL invariants and catalogue`). No active `/app` route or `src/lib/foundation-preview/` module imports Prisma at runtime.
+- **Authoritative UXV2 documentation:** [requirements](docs/ui/uxv2/requirements.md), [architecture](docs/ui/uxv2/architecture.md), [functional design](docs/ui/uxv2/functional-design.md), [roadmap](docs/ui/uxv2/roadmap.md), [acceptance](docs/ui/uxv2/acceptance.md), and [progress](docs/ui/uxv2/progress.md).
+- **Engineering handover & audit continuity:** [AG-01 development handover](docs/operations/AG-01-development-handover.md).
+- **Operational references:** [AI-01 attendance accuracy](docs/operations/AI-01-attendance-accuracy.md), [PROD-02 security/monitoring](docs/operations/PROD-02-security-privacy-monitoring.md), [PROD-03 native backup](docs/operations/PROD-03-native-backup.md), [REM-01 release governance](docs/operations/REM-01-release-governance.md), [V1.0.0 release notes](docs/releases/v1.0.0.md), and [brand guidelines](docs/branding/brand-guidelines.md).
+- **Historical top-level snapshots (do not treat as active runtime truth):** [architecture](docs/ARCHITECTURE.md), [audit](docs/AUDIT.md), [gap analysis](docs/GAP-ANALYSIS.md), [roadmap](docs/ROADMAP.md), [status](docs/STATUS.md), and [development guide](docs/DEVELOPMENT.md) reflect earlier Prisma-era or early v1 release states. Keep [attendance contract](docs/ATTENDANCE-LOGIC.md) and [security principles](docs/SECURITY.md) for domain and security intent while verifying implementation against `src/lib/foundation-preview/` and `database/foundation-v2/`.
 
 ## Development workspace
 
-Use `C:\Development\acadyra` as the primary workspace. Switch branches in that
+Use `C:\Development\Projects\acadyra` as the primary workspace. Switch branches in that
 workspace instead of creating additional worktrees unless the user explicitly
 approves one. Preserve meaningful unfinished work with reviewed checkpoint
 commits and appropriate remote branches.
