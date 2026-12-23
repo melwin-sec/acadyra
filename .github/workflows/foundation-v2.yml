@@ -86,6 +86,10 @@ jobs:
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c "SET foundation.rehearsal = 'synthetic-ci-only';" -f - < database/foundation-v2/migration-rehearsal/rehearse.sql
           # Concurrency tests commit their own synthetic rows; run after rollback rehearsal.
           bash database/foundation-v2/concurrency-tests.sh
+          # Candidate only: execute after existing tests in the network-isolated database.
+          for file in account-deletion-candidate.sql account-deletion-candidate-tests.sql; do
+            docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
+          done
 
   native:
     name: Native local Supabase and types
