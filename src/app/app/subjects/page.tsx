@@ -59,26 +59,27 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
       {archives.map(s=><Link key={s.id} href={path+"?history="+s.id} aria-current={readonly&&s.id===viewing.id?"page":undefined} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}
     </nav>}
     <section aria-label="Semester subjects" className="subject-grid">
-      <div className="subject-section-heading"><p className="ux-section-title">{readonly?"Semester subjects":"Current subjects"}</p><p className="subject-context">{readonly?"Saved subject information is read only.":"Each subject has its own saved target and counting method."}</p></div>
+      <div className="subject-section-heading"><h2 className="ux-section-title">{readonly?"Semester subjects":"Current subjects"}</h2><p className="subject-context">{readonly?"Saved subject information is read only.":"Each subject has its own saved target and counting method."}</p></div>
       {current.length===0 && <p className="subject-empty">No subjects available.</p>}
       {current.map(s=>{
         const course = courses.find(c=>c.id===s.curriculum_id);
         const alternatives = course?.selection_slot && course.allocation_type!=="fixed" ? courses.filter(c=>c.id!==course.id && c.selection_slot===course.selection_slot && c.allocation_type===course.allocation_type && c.subjects && !current.some(other=>other.curriculum_id===c.id || other.code===c.subjects?.code)) : [];
-        return <article key={s.id} aria-label={s.name} className={panel}>
+        return <article key={s.id} aria-label={s.name} className={panel+" subject-card"}>
           <div className="subject-card-heading"><span className="subject-eyebrow">{readonly?"READ ONLY":"ACTIVE SUBJECT"}</span><h2 className="font-semibold">{s.name} {s.code && <small>({s.code})</small>}</h2></div>
           <p className="subject-category">{s.source==="custom"?"Personal custom subject":course?.allocation_type==="fixed"?"Compulsory":course?.allocation_type==="rotational"?"Rotational":course?.allocation_type==="elective"?"Elective":"Official subject"} · {s.type}</p>
           {!readonly && <dl className="subject-saved"><div><dt>Saved attendance target</dt><dd>{s.attendance_target}%</dd></div><div><dt>Saved counting method</dt><dd>{s.counting_mode==="per_session"?"Per session":"Per period"}</dd></div></dl>}
           {readonly ? <p className="subject-context">Target {s.attendance_target}% · {s.counting_mode==="per_session"?"Per session":"Per period"}</p> : <>
+            <details className="subject-disclosure"><summary>Attendance preferences</summary>
             <form action={savePreferences} className="subject-form space-y-2">
-              <h3 className="subject-form-title">Attendance preferences</h3>
+              <h3 className="subject-form-title">Edit saved preferences</h3>
               <p className="subject-context">Edits apply only after you save and the server confirms them.</p>
               <input type="hidden" name="semester_id" value={active.id}/><input type="hidden" name="subject_id" value={s.id}/>
               <label className="block">Attendance target (%)<input name="target" type="number" min={75} max={100} step="0.01" required defaultValue={s.attendance_target} className={field}/></label>
               <label className="block">Counting method<select name="counting_mode" aria-label="Counting method" defaultValue={s.counting_mode} className={field}><option value="per_period">Each period</option><option value="per_session">Entire session once</option></select></label>
               <p className="text-sm">Counting changes affect future attendance only. Existing units are preserved.</p>
               <SubjectSubmitButton className={button} pendingLabel="Saving preferences…">Save preferences</SubjectSubmitButton>
-            </form>
-            {alternatives.length>0 && <details className="space-y-2">
+            </form></details>
+            {alternatives.length>0 && <details className="subject-disclosure space-y-2">
               <summary className="cursor-pointer font-medium">Correct subject choice</summary>
               <form action={replaceSubject} className="subject-form space-y-2">
                 <input type="hidden" name="semester_id" value={active.id}/><input type="hidden" name="subject_id" value={s.id}/>
@@ -94,18 +95,18 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
     </section>
     {retired.length>0 && <section className={panel+" subject-archive"}><h2 className="font-semibold">Archived subjects</h2><ul>{retired.map(s=><li key={s.id}>{s.name} {s.code && <small>({s.code})</small>} — target {s.attendance_target}% · read only</li>)}</ul></section>}
     {!readonly && <>
-      <section className={panel}>
-        <h2 className="font-semibold">Add personal subject</h2><p className="subject-context">Add a subject that belongs to your personal academic workspace.</p>
+      <section className={panel+" subject-management"}>
+        <details className="subject-disclosure"><summary>Add personal subject</summary><p className="subject-context">Add a subject that belongs to your personal academic workspace.</p>
         <form action={addSubject} className="subject-form space-y-3">
           <input type="hidden" name="semester_id" value={active.id}/>
           <label className="block">Subject name<input name="name" required maxLength={100} className={field}/></label>
           <label className="block">Optional subject code<input name="code" maxLength={30} className={field}/></label>
           <label className="block">Subject type<select name="type" aria-label="Subject type" className={field}><option value="theory">Theory</option><option value="practical">Practical</option><option value="combined">Combined</option></select></label>
           <SubjectSubmitButton className={button} pendingLabel="Adding subject…">Add custom subject</SubjectSubmitButton>
-        </form>
+        </form></details>
       </section>
-      <section className={panel}>
-        <h2 className="font-semibold">Semester progression</h2>
+      <section className={panel+" subject-management"}>
+        <details className="subject-disclosure"><summary>Semester progression</summary>
         {next===null || !plan ? <p>Next semester unavailable in the verified test scope. Your current semester stays active.</p> : <form action={advanceSemester} className="subject-form space-y-3">
           <p>Start S{next} with these compulsory subjects and confirm your actual choices. The current semester will become read only.</p>
           <input type="hidden" name="branch" value={active.branch_id}/><input type="hidden" name="semester" value={next}/><input type="hidden" name="archive_semester_id" value={active.id}/>
@@ -115,7 +116,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
           <label className="flex items-start gap-2"><input type="checkbox" name="confirm_rollover" value="yes" required className="mt-1"/>Archive S{active.semester} and start S{next}. Existing subjects and attendance stay in the previous semester.</label>
           <SubjectSubmitButton className={button+" subject-consequence"} pendingLabel="Starting next semester…">Start next semester</SubjectSubmitButton>
         </form>}
-      </section>
+      </details></section>
     </>}
   </main>;
 }
