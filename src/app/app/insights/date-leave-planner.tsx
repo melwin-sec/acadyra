@@ -1,0 +1,42 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { formatAttendancePercentage } from "@/lib/foundation-preview/attendance";
+import { addDays, LEAVE_HORIZON, projectTimetableLeave, type LeaveSubject, type DatedException } from "@/lib/foundation-preview/timetable-leave";
+import type { Entry } from "@/lib/foundation-preview/timetable";
+
+export default function DateLeavePlanner({ today, semesterStart, semesterEnd, entries, exceptions, subjects, timetableHref }: {
+  today: string; semesterStart: string | null; semesterEnd: string | null;
+  entries: Entry[]; exceptions: DatedException[]; subjects: LeaveSubject[]; timetableHref: string;
+}) {
+  const min = semesterStart && semesterStart > today ? semesterStart : addDays(today, 1);
+  const horizon = addDays(today, LEAVE_HORIZON);
+  const max = semesterEnd && semesterEnd < horizon ? semesterEnd : horizon;
+  const [start, setStart] = useState(min);
+  const [end, setEnd] = useState(min);
+  const result = projectTimetableLeave({ today, start, end, semesterStart, semesterEnd, entries, exceptions, subjects });
+  return <section className="attendance-panel space-y-3" aria-label="Date-based leave projection">
+    <h2 className="attendance-section-title">Plan leave by date</h2>
+    <p>Estimate missed classes across all active subjects using your saved weekly timetable and known exceptions. Dates are inclusive, in India time.</p>
+    {!entries.length ? <p>No weekly timetable saved. <Link className="ux-link" href={timetableHref}>Set up timetable</Link> or use the manual planner below.</p> : min > max ? <p>No future dates within this semester and the 90-day planning horizon.</p> : <>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>First leave date<input className="attendance-field w-full" type="date" min={min} max={max} value={start} onChange={e => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }}/></label>
+        <label>Last leave date<input className="attendance-field w-full" type="date" min={start || min} max={max} value={end} onChange={e => setEnd(e.target.value)}/></label>
+      </div>
+      <div aria-live="polite" className="space-y-3">
+        {result.kind === "ready" ? <>
+          <p><strong>{result.sessions} scheduled sessions missed</strong> · {result.holidays} saved holidays</p>
+          {result.sessions === 0 && <p>No classes scheduled in this range. This is based on your saved timetable, not a verified academic calendar.</p>}
+          {result.results.map(({ subject, units, projected }) => <article key={subject.id} className="attendance-panel space-y-1">
+            <h3 className="font-semibold break-words">{subject.name}</h3>
+            <p>{formatAttendancePercentage(subject.counts)} recorded → <strong>{formatAttendancePercentage(projected)}</strong> projected</p>
+            <p>{units} missed {subject.countingMode === "per_session" ? "sessions" : "periods"} · Target {subject.target}%</p>
+            <p>{projected.meets === null ? "Not assessed" : projected.meets ? "Target met" : projected.recovery === null ? "Target cannot be recovered through attendance alone." : "Attend " + projected.recovery + " more counted units without misses to recover."}</p>
+          </article>)}
+        </> : <p role="alert">{result.kind === "conflict" ? "The saved schedule contains conflicting or inactive subject entries. Review your timetable before projecting." : "Choose a valid future date range within the semester and 90-day horizon."}</p>}
+      </div>
+    </>}
+    <p className="attendance-compact-note">Hypothetical only: adds missed units to recorded totals, assumes no other future attendance, and uses current counting preferences. Unscheduled days and saved holidays contribute no classes. Unknown holidays, future schedule changes and leave exemptions are not predicted. No attendance is saved or changed.</p>
+  </section>;
+}
