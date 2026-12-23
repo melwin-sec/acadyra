@@ -7,8 +7,8 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 | UXV2-02 | PR #154 merged at e793881a9a84da6b1aa61aa18f290f0758375f4e (all six checks passed on 7639af40f366009aa6f8c0caede0abefed925f8e); PR #155 merged at 4ee0c42261d4bcf1f89f07efac9c3332c81b8f33; six checks passed on a3b8c29f9495291945dff9e70b89b383d8831e21; actual visual evidence not supplied |
 | UXV2-03 | PR #156 merged at `7f48ff8f29d923ee22a569a84769ea01bf9779bc`; six CI checks passed; visual acceptance pending |
 | UXV2-04 | PR #159 merged at `eb3b2aa92458fd70b3295a1341619f9a5bcf2451`; six CI checks passed on `b12b3c91f8fb6ae5942f4459154f163dfd2e0022` |
-| UXV2-05 | Local onboarding presentation candidate; validation and PR pending |
-| UXV2-06 | Not started |
+| UXV2-05 | PR #160 merged at `25950cd262efd3e2c18f0d041101d45845cc46b2`; six checks passed; interaction coverage and visual acceptance remain incomplete |
+| UXV2-06 | Approved mixed UI/browser-test scope on `feat/dashboard-v2-06-home`; local checks and CI in progress; visual acceptance pending |
 | UXV2-07 | Not started |
 | UXV2-08 | Not started |
 | UXV2-09 | Not started |

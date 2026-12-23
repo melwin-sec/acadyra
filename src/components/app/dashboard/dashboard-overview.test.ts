@@ -29,7 +29,7 @@ function markup(rows: DashboardRow[] = [], planned = week, baselines: DashboardB
   return renderToStaticMarkup(createElement(DashboardOverview, { view, date, archives }));
 }
 
-describe("UXP-05 dashboard presentation", () => {
+describe("UXV2-06 dashboard presentation", () => {
   it("renders the existing daily marking count, not an overall attendance percentage", () => {
     const html = markup();
     expect(html).toContain('value="0" max="2"');
@@ -40,21 +40,19 @@ describe("UXP-05 dashboard presentation", () => {
     expect(html).not.toContain("NaN");
     expect(html).toContain('href="/app/attendance?date=' + date + '"');
     expect(html.split('href="/app/attendance?date=' + date + '"').length - 1).toBe(1);
-    expect(html).toContain('role="group" aria-label="Attendance summary metrics"');
+    expect(html.match(/data-home-overview=/g)).toHaveLength(3);
   });
-  it("uses real subject figures, target and recovery from the existing engine", () => {
+  it("summarizes target warnings while keeping individual outcomes", () => {
     const absent: DashboardRow = { ...present, student_subject_id:"lab", status:"absent", start_period:2, end_period:4 };
     const html = markup([present, absent]);
     expect(html).toContain('value="2" max="2"');
     expect(html).toContain("1 without counted attendance");
     expect(html).toContain("Mathematics");
-    expect(html).toContain("100.00%");
+
     expect(html).toContain("Laboratory");
-    expect(html).toContain("0.00%");
-    expect(html).toContain("Recovery: 6 attended units");
-    expect(html).toContain("Target 85%");
-    expect(html).toContain('<span class="dashboard-priority-status">Below target</span>');
-    expect(html).toContain('<span class="dashboard-subject-status">Below target · </span>');
+    expect(html).toContain("1 subjects below their configured targets");
+    expect(html).not.toContain("Recovery:");
+
     expect(html).toContain("Present");
     expect(html).toContain("Absent");
     expect(html).not.toContain("Overall attendance");
@@ -111,18 +109,24 @@ describe("UXP-05 dashboard presentation", () => {
     expect(html).toContain("Semester 8 is active.");
     expect(html).not.toContain("programme");
   });
-  it("renders a long subject name in both schedule and subject detail", () => {
+  it("renders a long subject name in the effective schedule", () => {
     const longName = "Applied Mathematics and Interdisciplinary Computing Foundations";
     const activeSubjects = [{ ...subjects[0], name:longName }, ...subjects.slice(1)];
     const html = markup([], week, [], [], [], activeSubjects);
     expect(html).toContain(`<span class="dashboard-schedule-name">${longName}</span>`);
-    expect(html).toContain(`<span class="dashboard-item-name">${longName}</span>`);
+
   });
   it("distinguishes no active subjects from subjects without counted records", () => {
     const html = markup([], [], [], [], [], []);
-    expect(html).toContain("No active subjects to assess yet.");
+
     expect(html).toContain("No active subjects configured.");
-    expect(html).toContain("Set up subjects to see attendance here.");
+
     expect(html).not.toContain("0 without counted attendance");
   });
 });
+ it("distinguishes optional setup from a normal empty day",()=>{
+ const view=summarizeDashboard(subjects,[],[],[],[],date);
+ const html=renderToStaticMarkup(createElement(DashboardOverview,{view,date,archives:[],emptyWeek:true,semester:2}));
+ expect(html).toContain("Set up your timetable"); expect(html).toContain("Semester 2");
+ expect(html).not.toContain("Open Timetable");
+ });

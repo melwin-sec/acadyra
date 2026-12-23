@@ -163,8 +163,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       : "Manage your subjects, timetable and attendance.";
   return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : "entry-main"}>
     {studentDashboardActive ? <>
-      <h1 className="text-2xl font-semibold sm:text-3xl">Your academic workspace</h1>
-      <p className="text-sm text-muted">{environmentSummary}</p>
+      {config && <p className="text-sm text-muted">{environmentSummary}</p>}
       {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
       {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
       {content}
