@@ -4,8 +4,7 @@ import { WorkspaceNav } from "../workspace-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
-import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
+import { previewClient } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
 import { todayIndia, validDate, effectiveSchedule } from "@/lib/foundation-preview/timetable";
 import {
@@ -70,8 +69,6 @@ function periodIntersects(
 async function AttendanceContent({ searchParams }: { searchParams: Params }) {
   await connection();
   const client = await previewClient();
-  const user = await verifiedPreviewUser(client);
-  if (!user) redirect(previewPath);
   const q = await searchParams;
   const today = todayIndia();
   const date = validDate(q.date) ? q.date : today;
@@ -99,7 +96,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       </main>
     );
   }
-  const { viewing, archives, readonly, rows, baselines, baselinesBySubject } = data;
+  const { user, viewing, archives, readonly, rows, baselines, baselinesBySubject } = data;
   const subjects = { data: data.subjects };
   const inBounds = (!viewing.start_date || date >= viewing.start_date) && (!viewing.end_date || date <= viewing.end_date);
   const [week, exceptions] = await Promise.all([
