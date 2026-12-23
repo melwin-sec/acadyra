@@ -583,7 +583,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
           )}
         </TimetableSlot>
 
-        <TimetableSlot mode="timings">
+        <TimetableSlot mode="timings" readonly={readonly}>
           <section id="tt-period-timings" className={panel + " tt-timings-panel"}>
             <div className="tt-section-heading">
               <div>
