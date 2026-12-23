@@ -159,7 +159,7 @@ export default function WeeklyEditor({
         </span>
       </div>
       <p className="tt-panel-description">
-        {isEditingView ? "Edit your recurring weekly schedule. The daily schedule uses the saved week until changes are saved." : "Your saved recurring weekly schedule."}
+        {isEditingView ? "This editor shows the recurring weekly schedule and its current draft. The effective daily schedule below continues to use the saved week and selected-date exceptions until changes are saved." : "Your saved recurring weekly schedule."}
       </p>
       <p className="tt-panel-description">
         Choose any day, including weekends. A class can span consecutive periods. Blank periods stay free; timings are shown only when they have been saved.
