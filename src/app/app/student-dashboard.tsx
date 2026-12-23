@@ -38,13 +38,12 @@ export default async function StudentDashboard({client,userId,semesterId,semeste
   }
   if(complete){
    const view=summarizeDashboard(subjects.data,rows,baselines,week.data.map(e=>({subject_id:e.student_subject_id,day:e.day_of_week,start_period:e.start_period,end_period:e.end_period})),exceptions.data,date);
-   overview=<DashboardOverview view={view} date={date} archives={archives.data}/>;
+   overview=<DashboardOverview view={view} date={date} archives={archives.data} semester={semester} emptyWeek={week.count===0}/>;
   }
  }
  return <section className="acadyra-dashboard" aria-label="Student dashboard">
-  <DashboardWelcome fullName={fullName} semester={semester}/>
+  <DashboardWelcome fullName={fullName} semester={semester} date={date}/>
   <WorkspaceNav current="dashboard"/>
   {overview}
-  {!week.error && week.count === 0 && <p className="entry-note">Timetable setup is optional. <Link className="ux-link" href={previewPath+"/timetable"}>Set up your timetable</Link> now or return later.</p>}
  </section>;
 }

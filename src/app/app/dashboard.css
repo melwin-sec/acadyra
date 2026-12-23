@@ -1,4 +1,15 @@
-/* UXP-05 — premium, server-rendered student dashboard. */
+/* UXV2-06 compact Home overview. */
+.dashboard-welcome h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.25; overflow-wrap: anywhere; }
+.dashboard-overview > .dashboard-panel { padding: 1rem; min-width: 0; }
+.dashboard-overview h2 { margin: 0; font-size: 1.125rem; }
+.dashboard-overview .dashboard-hero { border: 0; padding: 0; background: none; box-shadow: none; gap: .75rem; }
+.dashboard-overview .dashboard-hero-content { min-height: 0; }
+.dashboard-overview .dashboard-hero-number { font-size: 1.75rem; letter-spacing: -.02em; }
+.dashboard-overview .dashboard-primary-action { min-height: 44px; padding: .65rem 1rem; }
+.dashboard-marking-progress { width: 100%; accent-color: var(--ux-accent); }
+.dashboard-overview a, .dashboard-overview summary { min-height: 44px; display: inline-flex; align-items: center; }
+.dashboard-overview :is(a, summary):focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; }
+@media(min-width: 60rem) { .dashboard-overview { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; } .dashboard-overview > :last-child { grid-column: 1 / -1; } }
 .foundation-workspace main:has(.acadyra-dashboard) {
   max-width: 76rem;
 }
