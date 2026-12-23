@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type TimetableView = "all" | "daily" | "weekly";
+export type TimetableView = "all" | "daily" | "weekly" | "edit" | "timings";
 
 type DraftContextValue = {
   view: TimetableView;
@@ -32,7 +32,7 @@ type DraftContextValue = {
 const noop = () => {};
 
 const fallbackContext: DraftContextValue = {
-  view: "all",
+  view: "edit",
   setView: noop,
   weekDirty: false,
   setWeekDirty: noop,
@@ -104,8 +104,8 @@ export function TimetableViewProvider({ children }: { children: ReactNode }) {
         setPendingView(null);
         return;
       }
-      const hidingWeek = next === "daily" && weekDirty;
-      const hidingTimings = next !== "all" && timingsDirty;
+      const hidingWeek = next !== "edit" && weekDirty;
+      const hidingTimings = next !== "timings" && timingsDirty;
       if (hidingWeek || hidingTimings) {
         setPendingView(next);
         return;
@@ -126,17 +126,13 @@ export function TimetableViewProvider({ children }: { children: ReactNode }) {
     setPendingView(null);
   }, [pendingView]);
 
-  const focusEditor = useCallback(() => {
-    setPendingView(null);
-    setView((current) => (current === "daily" ? "weekly" : current));
-    scrollAndFocus("tt-editor-form", 'select[aria-label="Weekly subject"], select[aria-label="Weekly day"]');
-  }, []);
+  const focusEditor = useCallback(() => requestView("edit"), [requestView]);
+  const focusTimings = useCallback(() => requestView("timings"), [requestView]);
 
-  const focusTimings = useCallback(() => {
-    setPendingView(null);
-    setView("all");
-    scrollAndFocus("tt-period-timings", 'input[aria-label="Period 1 start"]');
-  }, []);
+  useEffect(() => {
+    if (view === "edit") scrollAndFocus("tt-editor-form", 'select[aria-label="Weekly subject"]');
+    if (view === "timings") scrollAndFocus("tt-period-timings", 'input[aria-label="Period 1 start"]');
+  }, [view]);
 
   const value = useMemo(
     () => ({
@@ -225,6 +221,7 @@ export function TimetableToolbar({ readonly }: { readonly: boolean }) {
               <button
                 type="button"
                 className="tt-button tt-primary tt-edit-trigger"
+                aria-expanded={view === "edit"}
                 onClick={focusEditor}
               >
                 Edit Timetable
@@ -232,6 +229,7 @@ export function TimetableToolbar({ readonly }: { readonly: boolean }) {
               <button
                 type="button"
                 className="tt-button tt-timings-trigger"
+                aria-expanded={view === "timings"}
                 onClick={focusTimings}
               >
                 Period timings
@@ -252,7 +250,7 @@ export function TimetableToolbar({ readonly }: { readonly: boolean }) {
             Unsaved timetable changes
           </p>
           <p id={dialogDescId} className="tt-draft-guard-copy">
-            Switching to {pendingView === "daily" ? "Daily" : "Weekly"} view will hide sections with unsaved edits. Your draft stays in this tab until saved or discarded.
+            Switching views will hide sections with unsaved edits. Your draft stays in this tab until saved or discarded.
           </p>
           <div className="tt-draft-guard-actions">
             <button
@@ -278,16 +276,19 @@ export function TimetableToolbar({ readonly }: { readonly: boolean }) {
 
 export function TimetableSlot({
   mode,
+  readonly = false,
   children,
 }: {
   mode: "daily" | "weekly" | "timings";
+  readonly?: boolean;
   children: ReactNode;
 }) {
   const { view } = useTimetableView();
   const visible =
-    view === "all" ||
+    (view === "all" && (mode !== "timings" || readonly)) ||
     (mode === "daily" && view === "daily") ||
-    (mode === "weekly" && view === "weekly");
+    (mode === "weekly" && (view === "weekly" || view === "edit")) ||
+    (mode === "timings" && view === "timings");
 
   return (
     <div className="tt-slot" hidden={!visible}>
@@ -316,7 +317,7 @@ export function TimetableTimingsForm({
       action={action}
       className={className}
       onChange={() => setTimingsDirty(true)}
-      onSubmit={() => setTimingsDirty(false)}
+      
     >
       {children}
     </form>
