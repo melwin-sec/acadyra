@@ -9,6 +9,7 @@ import { emailAuthEnabled, googleAuthEnabled } from "@/lib/foundation-preview/li
 import { approvedSemesters, groupCourses } from "@/lib/foundation-preview/input";
 import { previewSignIn, previewSignOut, previewSaveProfile, previewStartSemester, previewRegister, previewRecover, previewUpdatePassword, previewGoogleSignIn } from "./actions";
 import { EntrySubmitButton } from "./entry-submit-button";
+import { EntryIntro } from "./entry-presentation";
 
 const button = "entry-button";
 const field = "entry-field ux-control";
@@ -44,8 +45,8 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   if (!user && !emailEnabled) {
     content = <section aria-label="Google authentication" className={`${panel} space-y-4`}>
       <p className="entry-step">Account access</p>
-      <h2 id="entry-google-title" className="entry-panel-title">Welcome to ACADYRA</h2>
-      <p>Sign in or create your student account with Google. Use the same Google account each time to keep your academic records together.</p>
+      <h2 id="entry-google-title" className="entry-panel-title">Continue with Google</h2>
+      <p>Use the same Google account each time to keep your academic records together.</p>
       {googleEnabled ? <form action={previewGoogleSignIn}>
         <EntrySubmitButton className="entry-google" variant="premium-secondary" pendingLabel="Connecting to Google…">Continue with Google</EntrySubmitButton>
       </form> : <p role="alert" className="entry-feedback ux-message ux-message-error">Google sign-in is temporarily unavailable. Contact the project owner.</p>}
@@ -165,13 +166,8 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
       {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
       {content}
-    </> : <div className="entry-layout">
-      <header className="entry-intro">
-        <p className="entry-kicker">Student workspace</p>
-        <h1 className="entry-page-title">Your academic workspace</h1>
-        <p className="entry-lede">Your student workspace and academic setup start here.</p>
-        <p className="entry-environment">{environmentSummary}</p>
-      </header>
+    </> : <div className={`entry-layout ${user ? "entry-layout-setup" : "entry-layout-auth"}`}>
+      <EntryIntro authenticated={Boolean(user)} environmentSummary={environmentSummary} />
       <div className="entry-content">
         {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
         {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}

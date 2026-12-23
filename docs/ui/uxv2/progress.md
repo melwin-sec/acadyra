@@ -6,7 +6,7 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 | UXV2-01 | PR #152 merged at 1979723750f14699b3cf2076a802431f685b3ffa; six checks passed on 2f06c0188b4ecf80d3f8acfffaf22bd4b5eec135; actual visual evidence not supplied |
 | UXV2-02 | PR #154 merged at e793881a9a84da6b1aa61aa18f290f0758375f4e (all six checks passed on 7639af40f366009aa6f8c0caede0abefed925f8e); PR #155 merged at 4ee0c42261d4bcf1f89f07efac9c3332c81b8f33; six checks passed on a3b8c29f9495291945dff9e70b89b383d8831e21; actual visual evidence not supplied |
 | UXV2-03 | Landing page candidate; CI and actual visual review pending |
-| UXV2-04 | Not started |
+| UXV2-04 | Corrections pushed to PR #159 on `feat/ux-v2-04-authentication` from `7f48ff8f29d923ee22a569a84769ea01bf9779bc` |
 | UXV2-05 | Not started |
 | UXV2-06 | Not started |
 | UXV2-07 | Not started |
@@ -22,4 +22,4 @@ Reviewed baseline 316a291bc477a0a7683b1758a4730b7d9ff18ce1. UXV2-00 merged; owne
 | UXV2-17 | Not started |
 | UXV2-18 | Not started |
 | UXV2-19 | Not started |
-Next after UXV2-03 merge and required review: UXV2-04. Record actual head, CI, visual acceptance, blockers and merge SHA for each phase. No release approval.
+PR #156 is merged at `7f48ff8f29d923ee22a569a84769ea01bf9779bc`; all six CI checks passed. UXV2-04 corrections keep the compact centered presentation limited to authentication states, preserve the existing shared information navigation and keep authenticated onboarding copy separate. Local checks pass. Disposable authenticated browser verification, Google-provider verification and actual visual screenshots remain pending. Record the final head, CI, visual acceptance, blockers and merge SHA for each phase. No release approval.
