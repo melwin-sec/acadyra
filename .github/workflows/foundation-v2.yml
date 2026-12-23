@@ -88,7 +88,7 @@ jobs:
           bash database/foundation-v2/concurrency-tests.sh
           # Candidate only: execute after existing tests in the network-isolated database.
           docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 -c 'CREATE ROLE service_role NOLOGIN NOBYPASSRLS;'
-          for file in account-deletion-candidate.sql account-deletion-candidate-tests.sql; do
+          for file in account-deletion-candidate.sql account-deletion-candidate-tests.sql account-deletion-worker.sql account-deletion-worker-tests.sql account-deletion-security.sql account-deletion-security-tests.sql account-deletion-worker-role.sql account-deletion-worker-role-tests.sql; do
             docker exec -i foundation-v2-db psql -X -U postgres -d foundation_test -v ON_ERROR_STOP=1 < "database/foundation-v2/$file"
           done
 
