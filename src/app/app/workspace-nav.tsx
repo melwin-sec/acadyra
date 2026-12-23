@@ -1,18 +1,17 @@
 import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
-import { InsightsLink } from "./insights-link";
 
 const sections = [
   { id: "dashboard", label: "Home", fullLabel: "Dashboard", suffix: "" },
   { id: "attendance", label: "Attendance", suffix: "/attendance" },
   { id: "timetable", label: "Timetable", suffix: "/timetable" },
   { id: "subjects", label: "Subjects", suffix: "/subjects" },
-  { id: "insights", label: "Insights", suffix: "/attendance#insights" },
+  { id: "insights", label: "Insights", suffix: "/insights" },
 ] as const;
 
 type PrimarySection = (typeof sections)[number]["id"];
-type CurrentSection = Exclude<PrimarySection, "insights"> | "settings";
+type CurrentSection = PrimarySection | "settings";
 type IconSection = PrimarySection;
 
 function NavIcon({ section }: { section: IconSection }) {
@@ -68,13 +67,8 @@ function NavIcon({ section }: { section: IconSection }) {
 
 function sectionHref(
   section: (typeof sections)[number],
-  current: CurrentSection,
   history?: string,
 ) {
-  if (section.id === "insights") {
-    if (current === "attendance") return "#insights";
-    return `${previewPath}/attendance${history ? `?history=${encodeURIComponent(history)}` : ""}#insights`;
-  }
 
   const archive = history && section.id !== "dashboard"
     ? `?history=${encodeURIComponent(history)}`
@@ -119,17 +113,13 @@ export function WorkspaceNav({
               );
             }
 
-            const href = sectionHref(section, current, history);
+            const href = sectionHref(section, history);
             const props = {
               className: classes,
               href,
               "aria-label": section.id === "dashboard" ? section.fullLabel : undefined,
             };
-            return section.id === "insights" ? (
-              <InsightsLink key={section.id} {...props}>{content}</InsightsLink>
-            ) : (
-              <Link key={section.id} {...props}>{content}</Link>
-            );
+            return <Link key={section.id} {...props}>{content}</Link>;
           })}
         </div>
       </nav>

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { WorkspaceNav } from "./workspace-nav";
 
-function markup(current: "dashboard" | "attendance" | "timetable" | "subjects" | "settings", history?: string) {
+function markup(current: "dashboard" | "attendance" | "timetable" | "subjects" | "insights" | "settings", history?: string) {
   return renderToStaticMarkup(createElement(WorkspaceNav, { current, history }));
 }
 
@@ -18,7 +18,7 @@ describe("protected workspace navigation", () => {
     expect(html).toContain('<nav aria-label="Student workspace"');
     expect(html).toContain('aria-label="Dashboard"');
     expect(html).not.toContain('href="/app/settings"');
-    expect(html).toContain('href="/app/attendance#insights"');
+    expect(html).toContain('href="/app/insights"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
 
@@ -27,6 +27,7 @@ describe("protected workspace navigation", () => {
     ["attendance", "Attendance"],
     ["timetable", "Timetable"],
     ["subjects", "Subjects"],
+    ["insights", "Insights"],
   ] as const)("marks only %s as the current page", (current, label) => {
     const html = markup(current);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
@@ -37,15 +38,17 @@ describe("protected workspace navigation", () => {
     if (current === "dashboard") expect(html).toContain('aria-label="Dashboard"');
   });
 
-  it("uses a same-document Insights fragment from Attendance", () => {
+  it("links to dedicated Insights from Attendance", () => {
     const html = markup("attendance");
-    expect(html).toContain('href="#insights"');
+    expect(html).toContain('href="/app/insights"');
+    expect(html).not.toContain('href="#insights"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
 
-  it("encodes validated archive context before the Insights fragment", () => {
+  it("encodes validated archive context on the Insights route", () => {
     const html = markup("timetable", "archived semester/one");
-    expect(html).toContain('href="/app/attendance?history=archived%20semester%2Fone#insights"');
+    expect(html).toContain('href="/app/insights?history=archived%20semester%2Fone"');
+    expect(html).toContain('href="/app/attendance?history=archived%20semester%2Fone"');
     expect(html).toContain('href="/app/subjects?history=archived%20semester%2Fone"');
     expect(html).not.toContain('href="/app?history=');
     expect(html).not.toContain('href="/app/settings?history=');
@@ -57,6 +60,6 @@ describe("protected workspace navigation", () => {
       expect(markup(current)).not.toContain('href="/app/settings"');
     }
     expect(markup("settings")).not.toContain('aria-current="page"');
-    expect(markup("settings")).toContain('href="/app/attendance#insights"');
+    expect(markup("settings")).toContain('href="/app/insights"');
   });
 });

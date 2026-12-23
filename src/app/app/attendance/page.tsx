@@ -4,8 +4,7 @@ import { WorkspaceNav } from "../workspace-nav";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
-import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
+import { previewClient } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
 import { todayIndia, validDate, effectiveSchedule } from "@/lib/foundation-preview/timetable";
 import {
@@ -15,16 +14,11 @@ import {
   formatAttendancePercentage,
 } from "@/lib/foundation-preview/attendance";
 import type { Database, Json } from "@/lib/foundation-preview/database.types";
+import { readAttendanceSemester } from "@/lib/foundation-preview/attendance-read";
 import { AttendanceDraftProvider } from "./draft-guard";
 import { AttendanceDateControls } from "./date-controls";
 import MarkEditor from "./mark-editor";
-import Prediction from "./prediction";
-import LeavePlanner from "./leave-planner";
-import RecoveryPlanner from "./recovery-planner";
-import RiskOverview from "./risk-overview";
-import AttendanceInsights from "./attendance-insights";
 import AttendanceProvenance from "./attendance-provenance";
-import GoalSimulator from "./goal-simulator";
 import { InsightsTarget } from "./insights-target";
 import { saveBaseline, correctMark, voidMark } from "./actions";
 
@@ -48,7 +42,6 @@ const errors: Record<string, string> = {
     "The save could not be confirmed. Reload and verify recorded attendance before retrying — your draft outcomes are kept below so nothing is lost.",
 };
 type Params = Promise<{ date?: string; history?: string; notice?: string; error?: string }>;
-type Row = Database["public"]["Tables"]["attendance"]["Row"];
 type Audit = Database["public"]["Tables"]["attendance_changes"]["Row"];
 
 function auditValues(value: Json) {
@@ -76,16 +69,9 @@ function periodIntersects(
 async function AttendanceContent({ searchParams }: { searchParams: Params }) {
   await connection();
   const client = await previewClient();
-  const user = await verifiedPreviewUser(client);
-  if (!user) redirect(previewPath);
   const q = await searchParams;
   const today = todayIndia();
   const date = validDate(q.date) ? q.date : today;
-  const semesters = await client
-    .from("student_semesters")
-    .select("id,semester,status,start_date,end_date,created_at", { count: "exact" })
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
   const unavailable = (
     <main id="foundation-main" tabIndex={-1} className="attendance-workspace p-6">
       <p role="alert" className="attendance-notice attendance-notice-error">
@@ -96,12 +82,9 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       </Link>
     </main>
   );
-  if (semesters.error || semesters.count !== semesters.data.length) return unavailable;
-  const active = semesters.data.find((s) => s.status === "active");
-  if (!active) redirect(previewPath);
-  const archives = semesters.data.filter((s) => s.status === "archived");
-  const viewing = q.history ? archives.find((s) => s.id === q.history) : active;
-  if (!viewing) {
+  const data = await readAttendanceSemester(client, q.history);
+  if (data.kind === "unavailable") return unavailable;
+  if (data.kind === "missing") {
     return (
       <main id="foundation-main" tabIndex={-1} className="attendance-workspace p-6">
         <p role="alert" className="attendance-notice attendance-notice-error">
@@ -113,15 +96,10 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       </main>
     );
   }
-  const readonly = viewing.status === "archived";
+  const { user, viewing, archives, readonly, rows, baselines, baselinesBySubject } = data;
+  const subjects = { data: data.subjects };
   const inBounds = (!viewing.start_date || date >= viewing.start_date) && (!viewing.end_date || date <= viewing.end_date);
-  const [subjects, week, exceptions] = await Promise.all([
-    client
-      .from("student_subjects")
-      .select("id,name,code,status,attendance_target,counting_mode", { count: "exact" })
-      .eq("user_id", user.id)
-      .eq("student_semester_id", viewing.id)
-      .order("name"),
+  const [week, exceptions] = await Promise.all([
     client
       .from("timetable")
       .select("student_subject_id,day_of_week,start_period,end_period")
@@ -134,47 +112,9 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       .eq("student_semester_id", viewing.id)
       .eq("exception_date", date),
   ]);
-  if (subjects.error || subjects.count !== subjects.data.length || week.error || exceptions.error) {
+  if (week.error || exceptions.error) {
     return unavailable;
   }
-  // PostgREST may cap results at 1000. Fetch deterministic pages, never calculate
-  // from a silently truncated result. Count and page limits fail closed.
-  const rows: Row[] = [];
-  let expectedCount: number | null = null;
-  for (let offset = 0; ; offset += 500) {
-    const page = await client
-      .from("attendance")
-      .select("*", { count: "exact" })
-      .eq("user_id", user.id)
-      .eq("student_semester_id", viewing.id)
-      .order("id")
-      .range(offset, offset + 499);
-    if (page.error || page.count === null || page.count > 20000) return unavailable;
-    if (expectedCount !== null && page.count !== expectedCount) return unavailable;
-    expectedCount = page.count;
-    rows.push(...page.data);
-    if (rows.length >= page.count) {
-      if (rows.length !== page.count) return unavailable;
-      break;
-    }
-    if (page.data.length !== 500) return unavailable;
-  }
-  if (new Set(rows.map((e) => e.id)).size !== rows.length) return unavailable;
-  const ids = subjects.data.map((s) => s.id);
-  const baselines: Pick<
-    Database["public"]["Tables"]["attendance_baselines"]["Row"],
-    "id" | "student_subject_id" | "cutoff_date" | "total_classes" | "attended_classes"
-  >[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const result = await client
-      .from("attendance_baselines")
-      .select("id,student_subject_id,cutoff_date,total_classes,attended_classes", { count: "exact" })
-      .eq("user_id", user.id)
-      .in("student_subject_id", ids.slice(i, i + 100));
-    if (result.error || result.count !== result.data.length) return unavailable;
-    baselines.push(...result.data);
-  }
-  const baselinesBySubject = new Map(baselines.map((b) => [b.student_subject_id, b]));
   const cutoffs = Object.fromEntries(baselines.map((b) => [b.student_subject_id, b.cutoff_date]));
   const eligible = subjects.data.filter((s) => s.status === "active");
   const dayRows = rows
@@ -508,37 +448,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
         </div>
       </AttendanceDraftProvider>
 
-      <InsightsTarget>
-        {eligible.length === 0 ? (
-          <p className="ux-message ux-message-empty">No active subjects are available for attendance insights.</p>
-        ) : (
-          <>
-            <RiskOverview
-              subjects={eligible.map((s) => ({
-                id: s.id,
-                name: s.name,
-                counts: countsFor(
-                  rows.filter((e) => e.student_subject_id === s.id),
-                  baselinesBySubject.get(s.id) ?? null,
-                ),
-                target: s.attendance_target,
-              }))}
-            />
-            <AttendanceInsights
-              subjects={eligible.map((s) => ({
-                id: s.id,
-                name: s.name,
-                counts: countsFor(
-                  rows.filter((e) => e.student_subject_id === s.id),
-                  baselinesBySubject.get(s.id) ?? null,
-                ),
-                target: s.attendance_target,
-                countingMode: s.counting_mode === "per_session" ? ("per_session" as const) : ("per_period" as const),
-              }))}
-            />
-          </>
-        )}
-      </InsightsTarget>
+      <InsightsTarget><Link className="ux-link" href={previewPath+"/insights"+(readonly?"?history="+viewing.id:"")}>Open dedicated Insights</Link></InsightsTarget>
 
       <section className="space-y-3" aria-label="Subject attendance summaries">
         <div className="attendance-section-heading">
@@ -704,33 +614,6 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                   unit={s.counting_mode === "per_session" ? "sessions" : "periods"}
                 />
 
-                {canEdit && (
-                  <div className="attendance-planners">
-                    <p className="attendance-compact-note">
-                      Planning tools: simulate a future result, estimate leave impact, calculate recovery, or compare goal scenarios. Expand each planner for its inputs. All estimates are read-only.
-                    </p>
-                    <Prediction
-                      counts={c}
-                      target={s.attendance_target}
-                      countingMode={s.counting_mode === "per_session" ? "per_session" : "per_period"}
-                    />
-                    <LeavePlanner
-                      counts={c}
-                      target={s.attendance_target}
-                      countingMode={s.counting_mode === "per_session" ? "per_session" : "per_period"}
-                    />
-                    <RecoveryPlanner
-                      counts={c}
-                      target={s.attendance_target}
-                      countingMode={s.counting_mode === "per_session" ? "per_session" : "per_period"}
-                    />
-                    <GoalSimulator
-                      counts={c}
-                      target={s.attendance_target}
-                      countingMode={s.counting_mode === "per_session" ? "per_session" : "per_period"}
-                    />
-                  </div>
-                )}
               </article>
             );
           })}
