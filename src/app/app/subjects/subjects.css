@@ -53,3 +53,23 @@
   .subject-history a[aria-current=page] { border: 2px solid Highlight; }
   .subject-workspace :is(button,input,select,summary,a):focus-visible { outline-color: Highlight; box-shadow: none; }
 }
+
+/* UXV2-09: compact saved subject cards and native contextual editors. */
+.subject-workspace .subject-hero { padding: clamp(1rem, 3vw, 1.5rem); }
+.subject-workspace .subject-card { padding: clamp(.875rem, 2vw, 1.25rem); }
+.subject-card .subject-eyebrow { letter-spacing: .04em; }
+.subject-card .subject-saved { padding: .625rem .75rem; gap: .5rem; }
+.subject-workspace .subject-disclosure > summary {
+  cursor: pointer; font-weight: 650; min-height: 44px;
+  padding: .65rem .25rem; line-height: 1.5;
+}
+.subject-disclosure[open] > summary { margin-bottom: .5rem; }
+.subject-disclosure > .subject-form { padding: .75rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); background: var(--ux-raised); }
+.subject-workspace .subject-management > details { border-top: 0; padding-top: 0; }
+.subject-management .subject-context { margin-bottom: .75rem; }
+@media (min-width: 1100px) {
+  .subject-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (forced-colors: active) {
+  .subject-disclosure > .subject-form { border-color: CanvasText; background: Canvas; }
+}
