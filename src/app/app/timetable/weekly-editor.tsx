@@ -73,7 +73,8 @@ export default function WeeklyEditor({
   todayDay?: number;
   selectedDay?: number;
 }) {
-  const { setWeekDirty } = useTimetableView();
+  const { view, setWeekDirty } = useTimetableView();
+  const isEditingView = view === "edit";
   const [entries, setEntries] = useState(initial);
   const [day, setDay] = useState(selectedDay ?? 1);
   const [start, setStart] = useState(1);
@@ -144,28 +145,27 @@ export default function WeeklyEditor({
       return;
     }
     submitLockRef.current = true;
-    setWeekDirty(false);
   }
 
   return (
-    <section aria-label="Weekly timetable editor" className="tt-panel tt-weekly-panel space-y-4">
+    <section aria-label={isEditingView ? "Weekly timetable editor" : "Saved weekly timetable"} className="tt-panel tt-weekly-panel space-y-4">
       <div className="tt-section-heading">
         <div>
           <p className="tt-eyebrow">Recurring schedule</p>
           <h2 className="tt-section-title">Weekly timetable</h2>
         </div>
         <span className="tt-count-pill">
-          {entries.length} {entries.length === 1 ? "class" : "classes"}
+          {(isEditingView ? entries : initial).length} {(isEditingView ? entries : initial).length === 1 ? "class" : "classes"}
         </span>
       </div>
       <p className="tt-panel-description">
-        This editor shows the recurring weekly schedule and its current draft. The effective daily schedule below continues to use the saved week and selected-date exceptions until changes are saved.
+        {isEditingView ? "Edit your recurring weekly schedule. The daily schedule uses the saved week until changes are saved." : "Your saved recurring weekly schedule."}
       </p>
       <p className="tt-panel-description">
         Choose any day, including weekends. A class can span consecutive periods. Blank periods stay free; timings are shown only when they have been saved.
       </p>
 
-      {entries.length === 0 && (
+      {(isEditingView ? entries : initial).length === 0 && (
         <div className="tt-setup-empty">
           <p className="tt-setup-empty-title">No recurring classes saved yet</p>
           <p className="tt-muted-copy">
@@ -199,7 +199,7 @@ export default function WeeklyEditor({
           const dayNum = i + 1;
           const isToday = todayDay === dayNum;
           const isSelected = selectedDay === dayNum;
-          const dayEntries = entries
+          const dayEntries = (isEditingView ? entries : initial)
             .map((entry, index) => ({ entry, index }))
             .filter(({ entry }) => entry.day === dayNum);
 
@@ -243,7 +243,7 @@ export default function WeeklyEditor({
                             </span>
                           )}
                         </div>
-                        <div className="tt-class-actions">
+                        <div className="tt-class-actions" hidden={!isEditingView}>
                           <button
                             type="button"
                             className="tt-text-action"
@@ -280,7 +280,7 @@ export default function WeeklyEditor({
         })}
       </div>
 
-      <div id="tt-editor-form" className="tt-edit-form space-y-3">
+      <div id="tt-editor-form" className="tt-edit-form space-y-3" hidden={!isEditingView}>
         <div className="tt-section-heading">
           <h3 className="font-semibold">{editing === null ? "Add a class" : "Edit selected class"}</h3>
           {editing !== null && <span className="tt-count-pill">Editing draft</span>}
@@ -355,7 +355,7 @@ export default function WeeklyEditor({
         </div>
       </div>
 
-      <form action={saveWeek} onSubmit={handleSaveSubmit} className="tt-save-form space-y-3">
+      <form action={saveWeek} onSubmit={handleSaveSubmit} className="tt-save-form space-y-3" hidden={!isEditingView}>
         <input type="hidden" name="semester_id" value={semesterId} />
         <input type="hidden" name="view_date" value={date} />
         <input type="hidden" name="entries" value={JSON.stringify(entries)} />
