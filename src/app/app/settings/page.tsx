@@ -6,6 +6,8 @@ import {redirect} from "next/navigation";
 import {previewClient,verifiedPreviewUser} from "@/lib/foundation-preview/server";
 import {WorkspaceNav} from "../workspace-nav";
 import {saveSettings} from "./actions";
+import {previewSignOut} from "../actions";
+import ThemeControl from "../theme-control";
 import Link from "next/link";
 import { previewConfig } from "@/lib/foundation-preview/config";
 import { emailAuthEnabled } from "@/lib/foundation-preview/lifecycle";
@@ -27,7 +29,7 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  {query.error&&<p className="settings-feedback settings-error" role="alert">{query.error==="invalid"?"Check your profile fields.":"Could not confirm saved settings. Reload before retrying."}</p>}
  {query.notice==="saved"&&<p className="settings-feedback" role="status">Profile settings saved.</p>}
  <section className="settings-panel" aria-labelledby="settings-account"><h2 id="settings-account">Account</h2><p className="settings-muted">Signed in as</p><p className="settings-email">{user.email}</p>{passwordAvailable ? <Link href="/app?mode=password" className="settings-secondary">Change password</Link> : <p className="settings-muted">Password changes are unavailable under the current sign-in policy.</p>}</section>
- <section className="settings-panel settings-appearance" aria-labelledby="settings-appearance"><h2 id="settings-appearance">Appearance preferences</h2><p className="settings-muted">Choose System, Light or Dark using the Appearance control in the workspace header. This preference is stored in your browser, separately from your profile.</p><a href="#workspace-appearance" className="settings-secondary">Go to appearance control</a></section>
+ <section className="settings-panel settings-appearance" aria-labelledby="settings-appearance"><h2 id="settings-appearance">Appearance preferences</h2><p className="settings-muted">This preference is stored in your browser.</p><ThemeControl/></section>
  <form action={saveSettings} className="settings-panel settings-form"><h2>Student profile</h2><p className="settings-muted">Review your details and save to apply edits.</p><div className="settings-fields">
  <label className="block">Full name<input name="name" defaultValue={p.full_name} required minLength={2} maxLength={100} className={field}/></label>
  <label className="block">College (optional)<input name="college" defaultValue={p.college_name??""} maxLength={150} className={field}/></label>
@@ -36,6 +38,8 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  <p className="settings-muted">The default applies to new subjects. Existing subject targets and recorded attendance remain unchanged.</p>
  </div><div className="settings-save"><p className="settings-muted">Profile and academic preferences are saved together.</p><SettingsSubmitButton/></div>
  </form>
+ <section className="settings-panel" aria-labelledby="settings-support"><h2 id="settings-support">Help and information</h2><nav aria-label="Account information" className="ux-stack"><Link className="ux-link" href="/help">Help Center</Link><Link className="ux-link" href="/contact">Contact and Support</Link><Link className="ux-link" href="/privacy">Privacy Policy</Link><Link className="ux-link" href="/terms">Terms of Service</Link></nav></section>
+ <form action={previewSignOut}><button type="submit" className="foundation-signout">Sign out</button></form>
  </main>;
 }
 export default function SettingsPage({searchParams}:{searchParams:Params}){

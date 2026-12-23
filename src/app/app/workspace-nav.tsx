@@ -1,7 +1,6 @@
 import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
-import { previewSignOut } from "./actions";
 import { InsightsLink } from "./insights-link";
 
 const sections = [
@@ -14,7 +13,7 @@ const sections = [
 
 type PrimarySection = (typeof sections)[number]["id"];
 type CurrentSection = Exclude<PrimarySection, "insights"> | "settings";
-type IconSection = PrimarySection | "settings";
+type IconSection = PrimarySection;
 
 function NavIcon({ section }: { section: IconSection }) {
   return (
@@ -63,12 +62,6 @@ function NavIcon({ section }: { section: IconSection }) {
           <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
         </>
       )}
-      {section === "settings" && (
-        <>
-          <circle cx="12" cy="8" r="3.25" />
-          <path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" />
-        </>
-      )}
     </svg>
   );
 }
@@ -96,25 +89,6 @@ export function WorkspaceNav({
   current: CurrentSection;
   history?: string;
 }) {
-  const settings = current === "settings" ? (
-    <span
-      aria-current="page"
-      className="foundation-nav-item foundation-current"
-      aria-label="Settings"
-    >
-      <NavIcon section="settings" />
-      <span className="foundation-nav-label">Settings</span>
-    </span>
-  ) : (
-    <Link
-      href={`${previewPath}/settings`}
-      className="foundation-nav-item foundation-nav-account-item"
-    >
-      <NavIcon section="settings" />
-      <span className="foundation-nav-label">Settings</span>
-    </Link>
-  );
-
   return (
     <div className="foundation-navigation">
       <nav aria-label="Student workspace" className="foundation-nav">
@@ -157,16 +131,6 @@ export function WorkspaceNav({
               <Link key={section.id} {...props}>{content}</Link>
             );
           })}
-        </div>
-        <div className="foundation-nav-account">
-          {settings}
-          {current !== "dashboard" && (
-            <form action={previewSignOut}>
-              <button type="submit" className="foundation-signout">
-                Sign out
-              </button>
-            </form>
-          )}
         </div>
       </nav>
     </div>

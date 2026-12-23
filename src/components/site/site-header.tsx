@@ -13,7 +13,7 @@ export function SiteHeader({ landing = false }: { landing?: boolean }) {
         </div>
         <nav className={styles.nav} aria-label="Public navigation">
           <Link href="/help" className={styles.link}>Help Center</Link>
-          <Link href="/app" className={styles.action}>{landing ? "Get started" : "Open ACADYRA"}</Link>
+          {!landing && <Link href="/app" className={styles.action}>Open ACADYRA</Link>}
         </nav>
       </div>
     </header>

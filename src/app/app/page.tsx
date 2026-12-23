@@ -165,8 +165,6 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
       {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
       {content}
-      {emailEnabled && user && query.mode !== "password" && <a className="underline text-sm" href={previewPath+"?mode=password"}>Change password</a>}
-      {user && <form action={previewSignOut}><button className={button}>Sign out</button></form>}
     </> : <div className="entry-layout">
       <header className="entry-intro">
         <p className="entry-kicker">Student workspace</p>

@@ -1,5 +1,5 @@
 "use client";
-import {useSyncExternalStore} from "react";
+import {useEffect,useSyncExternalStore} from "react";
 type Theme="light"|"dark"|"system";
 function readTheme():Theme{
  try{const value=localStorage.getItem("acadyra-theme");return value==="dark"||value==="light"?value:"system";}catch{return "system";}
@@ -17,4 +17,10 @@ function subscribe(notify:()=>void){
 export default function ThemeControl(){
  const theme=useSyncExternalStore(subscribe,readTheme,()=>"system" as Theme);
  return <label className="foundation-theme">Appearance<select id="workspace-appearance" aria-label="Appearance" value={theme} onChange={e=>{const next=e.target.value as Theme;try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>;
+}
+
+// Keep system and cross-tab changes live even when Settings is not mounted.
+export function ThemeSync(){
+ useEffect(()=>{applyTheme(readTheme());return subscribe(()=>{});},[]);
+ return null;
 }

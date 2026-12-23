@@ -25,10 +25,13 @@ describe("settings presentation", () => {
     expect(page).toContain("Existing subject targets and recorded attendance remain unchanged.");
     expect(page).toContain("Profile settings saved.");
   });
-  it("uses the existing email-auth gate and links to the single appearance control", () => {
+  it("uses the existing email-auth gate and mounts the single appearance control", () => {
     expect(page).toContain("emailAuthEnabled(previewConfig(process.env))");
     expect(page).toContain('passwordAvailable ? <Link href="/app?mode=password"');
-    expect(page).toContain('href="#workspace-appearance"');
+    expect(page).toContain("<ThemeControl/>");
+    expect(page).toContain("action={previewSignOut}");
+    expect(page).toContain('href="/privacy"');
+    expect(page).toContain('href="/terms"');
     const html = renderToStaticMarkup(createElement(ThemeControl));
     expect(html).toContain('id="workspace-appearance"');
     expect(html).toContain('aria-label="Appearance"');
