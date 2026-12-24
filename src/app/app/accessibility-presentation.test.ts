@@ -13,7 +13,9 @@ describe("application-wide accessibility presentation contracts", () => {
     }
     expect(nav).toContain('aria-label="Student workspace"');
     expect(nav).toContain('aria-current="page"');
-    expect(nav).toContain('fullLabel: "Dashboard"');
+    expect(nav).toContain('aria-label={section.label}');
+    expect(nav).toContain('"aria-label": section.label');
+    expect(nav).not.toContain('fullLabel: "Dashboard"');
     expect(workspace).toContain(".foundation-current .foundation-nav-label");
     expect(workspace).toContain("text-decoration: underline");
   });
