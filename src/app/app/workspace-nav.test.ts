@@ -75,3 +75,12 @@ describe("route pending feedback", () => {
     expect(html).not.toContain("Opening page");
   });
 });
+
+describe("UXV2-18 stable link names", () => {
+  it("keeps explicit destination names independent of loading status text", () => {
+    const html = markup("profile");
+    for (const label of ["Dashboard", "Attendance", "Timetable", "Subjects", "Insights"]) {
+      expect(html).toMatch(new RegExp('<a[^>]*aria-label="' + label + '"'));
+    }
+  });
+});

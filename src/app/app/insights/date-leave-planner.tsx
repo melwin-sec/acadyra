@@ -20,7 +20,7 @@ export default function DateLeavePlanner({ today, semesterStart, semesterEnd, en
     <h2 className="attendance-section-title">Plan leave by date</h2>
     <p>Estimate missed classes across all active subjects using your saved weekly timetable and known exceptions. Dates are inclusive, in India time.</p>
     {!entries.length ? <p>No weekly timetable saved. <Link className="ux-link" href={timetableHref}>Set up timetable</Link> or use the manual planner below.</p> : min > max ? <p>No future dates within this semester and the 90-day planning horizon.</p> : <>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="insights-filter-grid grid gap-3 sm:grid-cols-2">
         <label>First leave date<input className="attendance-field w-full" type="date" min={min} max={max} value={start} onChange={e => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }}/></label>
         <label>Last leave date<input className="attendance-field w-full" type="date" min={start || min} max={max} value={end} onChange={e => setEnd(e.target.value)}/></label>
       </div>
