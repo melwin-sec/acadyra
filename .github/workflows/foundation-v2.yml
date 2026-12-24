@@ -177,6 +177,7 @@ jobs:
           for file in account-deletion-candidate.sql account-deletion-worker.sql account-deletion-security.sql account-deletion-worker-role.sql account-deletion-worker-native.sql account-deletion-authorization-native.sql; do
             docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
           done
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'GRANT foundation_deletion_authorizer, foundation_deletion_worker TO postgres;'
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/account-deletion-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           rm -f "$RUNNER_TEMP/foundation-native.env"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
