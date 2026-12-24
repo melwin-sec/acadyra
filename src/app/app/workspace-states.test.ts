@@ -14,6 +14,7 @@ describe("workspace recovery presentation", () => {
     expect(html).toContain('tabindex="-1"');
     expect(html.match(/role="status"/g)).toHaveLength(1);
     expect(html).toContain("Loading attendance…");
+    expect(html).toContain('role="status" class="sr-only"');
     expect(html).not.toContain("<progress");
   });
   it("keeps retry non-submitting and does not reveal internal error text", () => {
