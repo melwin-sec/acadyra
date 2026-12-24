@@ -1,6 +1,4 @@
-import { WorkspaceLoading } from "./workspace-loading";
 import "./entry.css";
-import { Suspense } from "react";
 import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
@@ -187,5 +185,5 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   </main>;
 }
 export default function PreviewPage({ searchParams }: { searchParams: Params }) {
-  return <Suspense fallback={<WorkspaceLoading message="Loading your workspace…"/>}><PreviewContent searchParams={searchParams}/></Suspense>;
+  return <PreviewContent searchParams={searchParams}/>;
 }
