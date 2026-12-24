@@ -65,3 +65,13 @@ describe("protected workspace navigation", () => {
     expect(markup("settings")).toContain('href="/app/insights"');
   });
 });
+
+describe("route pending feedback", () => {
+  it("starts idle on each navigable item and does not mark the current route pending", () => {
+    const html = markup("attendance");
+    expect(html.match(/class="foundation-link-status"/g)).toHaveLength(4);
+    expect(html.match(/data-pending="false"/g)).toHaveLength(4);
+    expect(html).not.toContain('data-pending="true"');
+    expect(html).not.toContain("Opening page");
+  });
+});
