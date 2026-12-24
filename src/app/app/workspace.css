@@ -825,3 +825,12 @@
   .foundation-nav-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foundation-workspace:has(.foundation-navigation) main :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus { scroll-margin-block: 1rem; }
 }
+
+/* Static, theme-aware cold navigation placeholder; no private data or motion. */
+.workspace-placeholder { display: grid; gap: 1rem; padding-block: 1rem; }
+.workspace-placeholder-heading, .workspace-placeholder-grid > div, .workspace-placeholder-panel { background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; }
+.workspace-placeholder-heading { width: min(60%, 16rem); height: 2rem; }
+.workspace-placeholder-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.workspace-placeholder-grid > div { min-height: 6rem; }
+.workspace-placeholder-panel { min-height: 12rem; }
+@media (max-width: 480px) { .workspace-placeholder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .workspace-placeholder-grid > div:last-child { grid-column: 1 / -1; } }
