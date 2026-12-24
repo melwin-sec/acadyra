@@ -68,9 +68,9 @@ describe("protected workspace navigation", () => {
 });
 
 describe("route pending feedback", () => {
-  it("requests full prefetch for verified workspace destinations", () => {
+  it("avoids speculative full requests for workspace destinations", () => {
     const source = readFileSync(new URL("./workspace-nav.tsx", import.meta.url), "utf8");
-    expect(source).toContain('<Link key={section.id} {...props} prefetch={true}>');
+    expect(source).toContain('<Link key={section.id} {...props} prefetch={false}>');
   });
   it("starts idle on each navigable item and does not mark the current route pending", () => {
     const html = markup("attendance");

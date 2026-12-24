@@ -120,7 +120,7 @@ export function WorkspaceNav({
               href,
               "aria-label": section.label,
             };
-            return <Link key={section.id} {...props} prefetch={true}>{content}<WorkspaceLinkStatus /></Link>;
+            return <Link key={section.id} {...props} prefetch={false}>{content}<WorkspaceLinkStatus /></Link>;
           })}
         </div>
       </nav>
