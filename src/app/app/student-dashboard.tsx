@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {previewPath} from "@/lib/foundation-preview/config";
 import {previewClient} from "@/lib/foundation-preview/server";
@@ -6,8 +7,23 @@ import {DashboardOverview,DashboardWelcome} from "@/components/app/dashboard/das
 import {summarizeDashboard,type DashboardRow,type DashboardBaseline} from "@/lib/foundation-preview/dashboard";
 import {WorkspaceNav} from "./workspace-nav";
 
-export default async function StudentDashboard({client,userId,semesterId,semester,fullName}:{client:Awaited<ReturnType<typeof previewClient>>;userId:string;semesterId:string;semester:number;fullName:string}){
+type DashboardProps = {client:Awaited<ReturnType<typeof previewClient>>;userId:string;semesterId:string;semester:number;fullName:string};
+type OverviewProps = Omit<DashboardProps,"fullName"> & {date:string};
+
+export default function StudentDashboard({client,userId,semesterId,semester,fullName}:DashboardProps){
  const date=todayIndia();
+ // This component is reached only after verified user/profile/active semester reads.
+ // Keep private data request-scoped; let the verified navigation render before totals.
+ return <section className="acadyra-dashboard" aria-label="Student dashboard">
+  <DashboardWelcome fullName={fullName} semester={semester} date={date}/>
+  <WorkspaceNav current="dashboard"/>
+  <Suspense fallback={<div className="dashboard-overview-placeholder"><p role="status" className="sr-only">Loading dashboard summaries…</p><div aria-hidden="true" className="workspace-placeholder-panel"/></div>}>
+   <StudentDashboardOverview client={client} userId={userId} semesterId={semesterId} semester={semester} date={date}/>
+  </Suspense>
+ </section>;
+}
+
+async function StudentDashboardOverview({client,userId,semesterId,semester,date}:OverviewProps){
  const unavailable=<section className="dashboard-unavailable"><p role="alert">Unable to load complete dashboard totals. Open attendance to review records or reload this page.</p><Link className="underline" href={previewPath}>Reload dashboard</Link></section>;
  const readRows=async()=>{
   const rows:DashboardRow[]=[];
@@ -46,9 +62,5 @@ export default async function StudentDashboard({client,userId,semesterId,semeste
    overview=<DashboardOverview view={view} date={date} archives={archives.data} semester={semester} emptyWeek={week.count===0}/>;
   }
  }
- return <section className="acadyra-dashboard" aria-label="Student dashboard">
-  <DashboardWelcome fullName={fullName} semester={semester} date={date}/>
-  <WorkspaceNav current="dashboard"/>
-  {overview}
- </section>;
+ return overview;
 }
