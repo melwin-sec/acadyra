@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { newestPage } from "./presentation-data";
 import { formatAttendancePercentage, intelligence, type Baseline } from "@/lib/foundation-preview/attendance";
 import type { TrendPeriod, TrendPoint } from "@/lib/foundation-preview/attendance-trends";
 
@@ -19,7 +20,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
   const pageSize = 12;
   const lastPage = Math.max(0, Math.ceil(points.length / pageSize) - 1);
   const currentPage = Math.min(page, lastPage);
-  const visible = [...points].reverse().slice(currentPage * pageSize, (currentPage + 1) * pageSize).reverse();
+  const visible = newestPage(points, currentPage, pageSize);
   const latest = points.at(-1);
   const previous = points.at(-2);
   const comparison = latest && previous ? latest.attended * previous.total - previous.attended * latest.total : null;
