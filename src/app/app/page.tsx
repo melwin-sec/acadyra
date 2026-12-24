@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./entry.css";
 import StudentDashboard from "./student-dashboard";
 import { connection } from "next/server";
@@ -174,11 +175,11 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
         {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
         {content}
         {emailEnabled && !user && <nav aria-label="Authentication" className="entry-links">
-          <a className="ux-link" href={previewPath}>Sign in</a>
-          <a className="ux-link" href={previewPath+"?mode=register"}>Register</a>
-          <a className="ux-link" href={previewPath+"?mode=recover"}>Forgot password?</a>
+          <Link className="ux-link" href={previewPath} prefetch={false}>Sign in</Link>
+          <Link className="ux-link" href={previewPath+"?mode=register"} prefetch={false}>Register</Link>
+          <Link className="ux-link" href={previewPath+"?mode=recover"} prefetch={false}>Forgot password?</Link>
         </nav>}
-        {emailEnabled && user && query.mode !== "password" && <a className="entry-change-password ux-link" href={previewPath+"?mode=password"}>Change password</a>}
+        {emailEnabled && user && query.mode !== "password" && <Link className="entry-change-password ux-link" href={previewPath+"?mode=password"} prefetch={false}>Change password</Link>}
         {user && <form action={previewSignOut} className="entry-signout"><EntrySubmitButton className={button} variant="premium-outline" pendingLabel="Signing out…">Sign out</EntrySubmitButton></form>}
       </div>
     </div>}

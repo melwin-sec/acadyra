@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div className={styles.compactFooter}>
         <BrandLogo width={146} height={30} />
         <nav aria-label="Footer navigation" className={styles.compactFooterNav}>
-          {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+          {links.map(([href, label]) => <Link key={href} href={href} prefetch={href === "/app" ? false : null}>{label}</Link>)}
         </nav>
       </div>
       <p className={styles.legal}>© 2026 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.</p>

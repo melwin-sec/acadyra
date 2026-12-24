@@ -69,6 +69,8 @@ def benchmark_navigation(page, origin):
                         expect(page).to_have_url(origin + path)
                         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
                         expect(nav).to_be_visible()
+                        if label == "Home":
+                            expect(page.get_by_role("region", name="Attendance dashboard")).to_be_visible()
                         if not account:
                             expect(nav.locator('[aria-current="page"]')).to_have_text(label)
                         expect(page.locator(".workspace-placeholder:visible")).to_have_count(0)
@@ -87,3 +89,54 @@ def benchmark_navigation(page, origin):
     emit({"summary": "navigation", "sample_count": len(samples),
           "max_ms": max(s["elapsed_ms"] for s in samples),
           "target_met_count": sum(s["target_met"] for s in samples)})
+
+
+def benchmark_public(page, origin, authenticated=False):
+    """Measure public links and both directions of the public/workspace boundary."""
+    assert origin == "http://localhost:3000"
+    original_viewport = page.viewport_size
+    routes = (
+        ("Help Center", "/help", "Help Center"),
+        ("Contact and Support", "/contact", "Contact and Support"),
+        ("Privacy Policy", "/privacy", "Privacy Policy"),
+        ("Terms of Service", "/terms", "Terms of Service"),
+        ("Home", "/", "Stay on track. Study smarter."),
+    )
+    def visit(link, path, heading):
+        link.click()
+        expect(page).to_have_url(origin + path)
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+    try:
+        for device, width, height in (("mobile", 390, 844), ("desktop", 1440, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            page.goto(origin + "/")
+            expect(page.get_by_role("heading", level=1)).to_contain_text("Stay on track.")
+            if not authenticated:
+                for label, path, heading in routes:
+                    link = page.get_by_role("navigation", name="Footer navigation").get_by_role("link", name=label, exact=True)
+                    measure_operation(f"{device}-public-{label}", lambda: visit(link, path, heading))
+            def enter_workspace():
+                cta = page.get_by_role("link", name="Get started", exact=True)
+                visit(cta, "/app", "Welcome, Synthetic Browser A" if authenticated else "Sign in")
+                if authenticated:
+                    expect(page.get_by_role("region", name="Attendance dashboard")).to_be_visible()
+                    expect(page.get_by_role("navigation", name="Student workspace")).to_be_visible()
+            measure_operation(f"{device}-landing-to-{'dashboard' if authenticated else 'signin'}", enter_workspace)
+            if authenticated:
+                def leave_workspace():
+                    visit(page.get_by_role("banner").get_by_role("link", name="Settings", exact=True), "/app/settings", "Settings")
+                    visit(page.get_by_role("navigation", name="Account information").get_by_role("link", name="Help Center", exact=True), "/help", "Help Center")
+                measure_operation(f"{device}-workspace-to-public-via-settings", leave_workspace)
+                page.get_by_role("navigation", name="Footer navigation").get_by_role("link", name="Home", exact=True).click()
+                expect(page.get_by_role("heading", level=1)).to_contain_text("Stay on track.")
+                enter_workspace()
+            else:
+                for label, path, heading in (
+                    ("Register", "/app?mode=register", "Create an account"),
+                    ("Forgot password?", "/app?mode=recover", "Reset your password"),
+                    ("Sign in", "/app", "Sign in"),
+                ):
+                    link = page.get_by_role("navigation", name="Authentication").get_by_role("link", name=label, exact=True)
+                    measure_operation(f"{device}-entry-{label}", lambda: visit(link, path, heading))
+    finally:
+        page.set_viewport_size(original_viewport)

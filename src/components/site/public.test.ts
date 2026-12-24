@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -70,5 +71,18 @@ describe("UXV2-16 public guidance", () => {
     expect(html).toContain("404");
     expect(html).toContain('id="public-main" tabindex="-1"');
     for (const path of ["/", "/app", "/help"]) expect(html).toContain('href="' + path + '"');
+  });
+});
+
+describe("public route prefetch policy", () => {
+  it("keeps the primary CTA shell-prefetched and avoids secondary private route fan-out", () => {
+    const landing = readFileSync(new URL("../../app/page.tsx", import.meta.url), "utf8");
+    const header = readFileSync(new URL("./site-header.tsx", import.meta.url), "utf8");
+    const footer = readFileSync(new URL("./site-footer.tsx", import.meta.url), "utf8");
+    const help = readFileSync(new URL("../../app/help/page.tsx", import.meta.url), "utf8");
+    expect(landing).toContain('href="/app" prefetch={null}');
+    expect(header).toContain('href="/app" prefetch={null}');
+    expect(footer).toContain('prefetch={href === "/app" ? false : null}');
+    expect(help.match(/href="\/app(?:\/[a-z]+)?" prefetch=\{false\}/g)).toHaveLength(7);
   });
 });
