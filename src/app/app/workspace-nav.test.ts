@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -67,6 +68,10 @@ describe("protected workspace navigation", () => {
 });
 
 describe("route pending feedback", () => {
+  it("requests full prefetch for verified workspace destinations", () => {
+    const source = readFileSync(new URL("./workspace-nav.tsx", import.meta.url), "utf8");
+    expect(source).toContain('<Link key={section.id} {...props} prefetch={true}>');
+  });
   it("starts idle on each navigable item and does not mark the current route pending", () => {
     const html = markup("attendance");
     expect(html.match(/class="foundation-link-status"/g)).toHaveLength(4);

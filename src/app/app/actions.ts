@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewConfig, previewPath } from "@/lib/foundation-preview/config";
@@ -54,6 +55,7 @@ export async function previewSaveProfile(form: FormData) {
     const result = await client.from("profiles").insert({ id: user.id, ...input });
     if (result.error && result.error.code !== "23505") fail("retry");
   }
+  revalidatePath(previewPath, "layout");
   redirect(previewPath);
 }
 export async function previewStartSemester(form: FormData) {
@@ -68,6 +70,7 @@ export async function previewStartSemester(form: FormData) {
   // including simultaneous submissions. Never accept a student id from the form.
   const result = await client.rpc("foundation_mutate", { p_action: "start_semester", p_args: input });
   if (result.error) fail("selection");
+  revalidatePath(previewPath, "layout");
   redirect(previewPath);
 }
 

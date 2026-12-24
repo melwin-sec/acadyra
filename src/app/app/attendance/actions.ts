@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
 import {previewClient,verifiedPreviewUser} from "@/lib/foundation-preview/server";
 import {previewPath} from "@/lib/foundation-preview/config";
@@ -17,6 +18,7 @@ async function mutate(action:string,input:Json|null,form:FormData,notice:string)
   const code=result.error.code==="23P01"?"overlap":result.error.code==="40001"?"stale":result.error.code==="P0001"?"conflict":"save";
   redirect(back+"error="+code);
  }
+ revalidatePath(previewPath, "layout");
  redirect(back+"notice="+notice);
 }
 export async function markDay(form:FormData){await mutate("mark_attendance",readMarks(form),form,"marked");}
