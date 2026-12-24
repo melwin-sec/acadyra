@@ -19,40 +19,44 @@ export async function readAttendanceSemester(client: Awaited<ReturnType<typeof p
   const viewing = history ? archives.find((s) => s.id === history) : active;
   if (!viewing) return { kind: "missing" } as const;
   const readonly = viewing.status === "archived";
-  const subjects = await (
+  const readRows = async () => {
+    // PostgREST may cap results at 1000. Fetch deterministic pages, never calculate
+    // from a silently truncated result. Count and page limits fail closed.
+    const rows: Row[] = [];
+    let expectedCount: number | null = null;
+    for (let offset = 0; ; offset += 500) {
+      const page = await client
+        .from("attendance")
+        .select("*", { count: "exact" })
+        .eq("user_id", user.id)
+        .eq("student_semester_id", viewing.id)
+        .order("id")
+        .range(offset, offset + 499);
+      if (page.error || page.count === null || page.count > 20000) return null;
+      if (expectedCount !== null && page.count !== expectedCount) return null;
+      expectedCount = page.count;
+      rows.push(...page.data);
+      if (rows.length >= page.count) {
+        if (rows.length !== page.count) return null;
+        break;
+      }
+      if (page.data.length !== 500) return null;
+    }
+    if (new Set(rows.map((e) => e.id)).size !== rows.length) return null;
+    return rows;
+  };
+  const [subjects, rows] = await Promise.all([
     client
       .from("student_subjects")
       .select("id,name,code,status,attendance_target,counting_mode", { count: "exact" })
       .eq("user_id", user.id)
       .eq("student_semester_id", viewing.id)
-      .order("name")
-  );
-  if (subjects.error || subjects.count !== subjects.data.length) {
+      .order("name"),
+    readRows(),
+  ]);
+  if (rows === null || subjects.error || subjects.count !== subjects.data.length) {
     return { kind: "unavailable" } as const;
   }
-  // PostgREST may cap results at 1000. Fetch deterministic pages, never calculate
-  // from a silently truncated result. Count and page limits fail closed.
-  const rows: Row[] = [];
-  let expectedCount: number | null = null;
-  for (let offset = 0; ; offset += 500) {
-    const page = await client
-      .from("attendance")
-      .select("*", { count: "exact" })
-      .eq("user_id", user.id)
-      .eq("student_semester_id", viewing.id)
-      .order("id")
-      .range(offset, offset + 499);
-    if (page.error || page.count === null || page.count > 20000) return { kind: "unavailable" } as const;
-    if (expectedCount !== null && page.count !== expectedCount) return { kind: "unavailable" } as const;
-    expectedCount = page.count;
-    rows.push(...page.data);
-    if (rows.length >= page.count) {
-      if (rows.length !== page.count) return { kind: "unavailable" } as const;
-      break;
-    }
-    if (page.data.length !== 500) return { kind: "unavailable" } as const;
-  }
-  if (new Set(rows.map((e) => e.id)).size !== rows.length) return { kind: "unavailable" } as const;
   const ids = subjects.data.map((s) => s.id);
   const baselines: Pick<
     Database["public"]["Tables"]["attendance_baselines"]["Row"],
