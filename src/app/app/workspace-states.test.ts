@@ -16,6 +16,8 @@ describe("workspace recovery presentation", () => {
     expect(html).toContain("Loading attendance…");
     expect(html).toContain('role="status" class="sr-only"');
     expect(html).not.toContain("<progress");
+    expect(html).toContain('class="workspace-placeholder" aria-hidden="true"');
+    expect(html).toContain("workspace-placeholder-panel");
   });
   it("keeps retry non-submitting and does not reveal internal error text", () => {
     const html = renderToStaticMarkup(createElement(FoundationError, { error: new Error("private detail"), reset: () => {} }));
