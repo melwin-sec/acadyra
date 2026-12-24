@@ -90,7 +90,10 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       <EntrySubmitButton className={button} variant="premium-primary" pendingLabel="Signing in…">Sign in</EntrySubmitButton>
     </form>;
   } else {
-    const profile = await client.from("profiles").select("id,full_name").eq("id",user.id).maybeSingle();
+    const [profile, active] = await Promise.all([
+      client.from("profiles").select("id,full_name").eq("id",user.id).maybeSingle(),
+      client.from("student_semesters").select("id,semester").eq("user_id",user.id).eq("status","active").maybeSingle(),
+    ]);
     if (profile.error) content = <p role="alert" className="entry-feedback ux-message ux-message-error">Unable to load your profile. Refresh and try again.</p>;
     else if (!profile.data) {
       content = <form action={previewSaveProfile} aria-labelledby="entry-profile-title" className={`${panel} space-y-4`}>
@@ -101,7 +104,6 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
         <EntrySubmitButton className={button} variant="premium-primary" pendingLabel="Saving profile…">Continue</EntrySubmitButton>
       </form>;
     } else {
-      const active = await client.from("student_semesters").select("id,semester").eq("user_id",user.id).eq("status","active").maybeSingle();
       if (active.error) content = <p role="alert" className="entry-feedback ux-message ux-message-error">Unable to load your semester. Refresh and try again.</p>;
       else if (active.data) {
         studentDashboardActive = true;
