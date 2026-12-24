@@ -118,7 +118,7 @@ export function WorkspaceNav({
             const props = {
               className: classes,
               href,
-              "aria-label": section.id === "dashboard" ? section.fullLabel : undefined,
+              "aria-label": section.id === "dashboard" ? section.fullLabel : section.label,
             };
             return <Link key={section.id} {...props}>{content}<WorkspaceLinkStatus /></Link>;
           })}
