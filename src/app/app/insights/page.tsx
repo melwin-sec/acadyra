@@ -15,6 +15,7 @@ import AttendanceInsights from "../attendance/attendance-insights";
 import { InsightsTarget } from "../attendance/insights-target";
 import HistoricalTrends, { type HistoricalSubject } from "./historical-trends";
 import { attendanceTrends } from "@/lib/foundation-preview/attendance-trends";
+import { rowsBySubject } from "./presentation-data";
 import DateLeavePlanner from "./date-leave-planner";
 import { todayIndia } from "@/lib/foundation-preview/timetable";
 import { addDays, LEAVE_HORIZON } from "@/lib/foundation-preview/timetable-leave";
@@ -41,12 +42,13 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
   }
   const { viewing, readonly, archives, subjects, rows, baselinesBySubject } = data;
   const eligible = subjects.filter((s) => s.status === "active");
+  const groupedRows = rowsBySubject(rows);
 
   const riskInputs = eligible.map((s) => ({
     id: s.id,
     name: s.name,
     counts: countsFor(
-      rows.filter((e) => e.student_subject_id === s.id),
+      groupedRows.get(s.id) ?? [],
       baselinesBySubject.get(s.id) ?? null,
     ),
     target: s.attendance_target,
@@ -79,7 +81,7 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
   });
 
   const historicalSubjects: HistoricalSubject[] = subjects.map(s => {
-    const records = rows.filter(row => row.student_subject_id === s.id);
+    const records = groupedRows.get(s.id) ?? [];
     const baseline = baselinesBySubject.get(s.id) ?? null;
     return {
       id: s.id, name: s.name, code: s.code, status: s.status, target: s.attendance_target,
@@ -168,7 +170,7 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
                 id: s.id,
                 name: s.name,
                 counts: countsFor(
-                  rows.filter((e) => e.student_subject_id === s.id),
+                  groupedRows.get(s.id) ?? [],
                   baselinesBySubject.get(s.id) ?? null,
                 ),
                 target: s.attendance_target,
