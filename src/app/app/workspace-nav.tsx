@@ -1,9 +1,10 @@
 import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
+import { WorkspaceLinkStatus } from "./workspace-link-status";
 import { previewPath } from "@/lib/foundation-preview/config";
 
 const sections = [
-  { id: "dashboard", label: "Home", fullLabel: "Dashboard", suffix: "" },
+  { id: "dashboard", label: "Home", suffix: "" },
   { id: "attendance", label: "Attendance", suffix: "/attendance" },
   { id: "timetable", label: "Timetable", suffix: "/timetable" },
   { id: "subjects", label: "Subjects", suffix: "/subjects" },
@@ -106,7 +107,7 @@ export function WorkspaceNav({
                   key={section.id}
                   aria-current="page"
                   className={classes}
-                  aria-label={section.id === "dashboard" ? section.fullLabel : undefined}
+                  aria-label={section.label}
                 >
                   {content}
                 </span>
@@ -117,9 +118,9 @@ export function WorkspaceNav({
             const props = {
               className: classes,
               href,
-              "aria-label": section.id === "dashboard" ? section.fullLabel : undefined,
+              "aria-label": section.label,
             };
-            return <Link key={section.id} {...props}>{content}</Link>;
+            return <Link key={section.id} {...props}>{content}<WorkspaceLinkStatus /></Link>;
           })}
         </div>
       </nav>

@@ -2,6 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Home from "../../app/page";
+import HelpPage from "../../app/help/page";
+import ContactPage from "../../app/contact/page";
+import PrivacyPage from "../../app/privacy/page";
+import TermsPage from "../../app/terms/page";
+import NotFound from "../../app/not-found";
 import { PublicInfo } from "./public-info";
 import { SiteFooter } from "./site-footer";
 
@@ -31,5 +36,39 @@ describe("public navigation contracts", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter));
     for (const href of ["/","/app","/help","/contact","/privacy","/terms"]) expect(html).toContain(`href="${href}"`);
     expect(html).toContain("© 2026 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.");
+  });
+});
+
+describe("UXV2-16 public guidance", () => {
+  it("provides working section links on all information pages", () => {
+    for (const Page of [HelpPage, ContactPage, PrivacyPage, TermsPage]) {
+      const html = renderToStaticMarkup(createElement(Page));
+      expect(html).toContain('aria-label="On this page"');
+      const ids = [...html.matchAll(/<h2 id="([^"]+)" tabindex="-1">/g)].map(match => match[1]);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(html).toContain('href="#' + id + '"');
+      expect(html).toContain('aria-label="Related information"');
+    }
+  });
+  it("explains current workspace destinations without promising self-service deletion", () => {
+    const help = renderToStaticMarkup(createElement(HelpPage));
+    for (const path of ["attendance", "timetable", "subjects", "insights", "settings"]) {
+      expect(help).toContain('href="/app/' + path + '"');
+    }
+    expect(help).toContain("90-day horizon");
+    expect(help).toContain("Self-service deletion is currently unavailable");
+    const privacy = renderToStaticMarkup(createElement(PrivacyPage));
+    expect(privacy).toContain("Self-service account deletion is disabled");
+    expect(privacy).toContain("we do not promise immediate removal from every copy");
+    const contact = renderToStaticMarkup(createElement(ContactPage));
+    expect(contact).toContain('href="mailto:acadyra.support@gmail.com"');
+    expect(contact).toContain("Sending an email does not automatically delete or export any information");
+  });
+  it("keeps public not-found recovery destinations and a skip target", () => {
+    const html = renderToStaticMarkup(createElement(NotFound));
+    expect(html).toContain("404");
+    expect(html).toContain('id="public-main" tabindex="-1"');
+    for (const path of ["/", "/app", "/help"]) expect(html).toContain('href="' + path + '"');
   });
 });

@@ -16,7 +16,7 @@ describe("protected workspace navigation", () => {
 
     expect(labels).toEqual(["Home", "Attendance", "Timetable", "Subjects", "Insights"]);
     expect(html).toContain('<nav aria-label="Student workspace"');
-    expect(html).toContain('aria-label="Dashboard"');
+    expect(html).toContain('aria-label="Home"');
     expect(html).not.toContain('href="/app/settings"');
     expect(html).toContain('href="/app/insights"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
@@ -35,7 +35,7 @@ describe("protected workspace navigation", () => {
       /<span[^>]*aria-current="page"[^>]*>[\s\S]*?<span class="foundation-nav-label">([^<]+)<\/span>/,
     )?.[1];
     expect(currentLabel).toBe(label);
-    if (current === "dashboard") expect(html).toContain('aria-label="Dashboard"');
+    expect(html).toContain('aria-label="' + label + '"');
   });
 
   it("links to dedicated Insights from Attendance", () => {
@@ -63,5 +63,25 @@ describe("protected workspace navigation", () => {
     expect(markup("profile")).not.toContain('href="/app/profile"');
     expect(markup("settings")).not.toContain('aria-current="page"');
     expect(markup("settings")).toContain('href="/app/insights"');
+  });
+});
+
+describe("route pending feedback", () => {
+  it("starts idle on each navigable item and does not mark the current route pending", () => {
+    const html = markup("attendance");
+    expect(html.match(/class="foundation-link-status"/g)).toHaveLength(4);
+    expect(html.match(/data-pending="false"/g)).toHaveLength(4);
+    expect(html).not.toContain('data-pending="true"');
+    expect(html).not.toContain("Opening page");
+    expect(html).not.toContain('role="status"');
+  });
+});
+
+describe("UXV2-18 stable link names", () => {
+  it("keeps explicit destination names independent of loading status text", () => {
+    const html = markup("profile");
+    for (const label of ["Home", "Attendance", "Timetable", "Subjects", "Insights"]) {
+      expect(html).toMatch(new RegExp('<a[^>]*aria-label="' + label + '"'));
+    }
   });
 });

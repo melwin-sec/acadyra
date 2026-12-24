@@ -795,3 +795,33 @@
 .foundation-account-shortcuts { display: none; }
 .foundation-workspace:has(.foundation-navigation) .foundation-account-shortcuts { display: flex; align-items: center; gap: .375rem; flex-shrink: 0; }
 .foundation-account-shortcuts .foundation-profile-link { min-width: 44px; min-height: 44px; }
+
+/* UXV2-17: actual Link pending state, without layout shifts or animation. */
+.foundation-nav a.foundation-nav-item, .foundation-profile-link { position: relative; }
+.foundation-link-status { position: absolute; inset-inline: .5rem; inset-block-end: .2rem; height: 2px; border-radius: 2px; background: currentColor; opacity: 0; pointer-events: none; }
+.foundation-link-status[data-pending="true"] { opacity: 1; }
+@media (forced-colors: active) { .foundation-link-status[data-pending="true"] { background: Highlight; } }
+
+/* UXV2-18: allow wrapped dock labels and reserve their full height. */
+.foundation-nav-label { max-width: 100%; overflow-wrap: anywhere; }
+.foundation-nav-icon { flex-shrink: 0; }
+.foundation-header-inner { flex-wrap: wrap; }
+.foundation-account-shortcuts { margin-inline-start: auto; }
+@media (max-width: 1023px) and (min-height: 441px) {
+  .foundation-workspace:has(.foundation-navigation) {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .foundation-nav .foundation-nav-item { min-height: 3.5rem; }
+  .foundation-workspace:has(.foundation-navigation) main :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus {
+    scroll-margin-block-end: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Extreme reflow: keep the five destinations reachable in normal flow. */
+@media (max-width: 300px) {
+  .foundation-workspace:has(.foundation-navigation) { padding-bottom: 1rem; scroll-padding-bottom: 1rem; }
+  .foundation-workspace:has(.foundation-navigation) .foundation-header { position: static; }
+  .foundation-nav { position: static; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-panel); box-shadow: none; }
+  .foundation-nav-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foundation-workspace:has(.foundation-navigation) main :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus { scroll-margin-block: 1rem; }
+}
