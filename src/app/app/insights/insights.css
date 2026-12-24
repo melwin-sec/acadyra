@@ -285,3 +285,22 @@
     border-color: Highlight;
   }
 }
+
+/* UXV2-18: long labels, touch targets and keyboard-scrollable data. */
+.insights-workspace .insights-filter-grid > label,
+.insights-workspace .insights-selector-label { min-width: 0; overflow-wrap: anywhere; }
+.insights-workspace .insights-filter-grid :is(select,input),
+.insights-workspace .insights-selector-label select { min-width: 0; max-width: 100%; width: 100%; font-size: 1rem; }
+.insights-workspace .insights-subject-chip,
+.insights-workspace .insights-page-control,
+.insights-workspace .insights-data-summary { min-height: 44px; }
+.insights-workspace .insights-page-control { padding: .5rem .65rem; }
+.insights-workspace .insights-page-control:disabled { color: var(--ux-muted); text-decoration: none; cursor: not-allowed; }
+.insights-workspace .insights-data-summary { padding-block: .65rem; }
+.insights-workspace .insights-table-scroll { min-width: 0; max-width: 100%; scroll-margin-block: 6rem; }
+.insights-workspace .insights-table-scroll :is(th, td) { padding: .5rem; overflow-wrap: anywhere; }
+.insights-workspace .insights-table-scroll:focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .insights-workspace .insights-table-scroll:focus-visible { outline-color: Highlight; }
+  .insights-workspace .insights-page-control:disabled { color: GrayText; }
+}
