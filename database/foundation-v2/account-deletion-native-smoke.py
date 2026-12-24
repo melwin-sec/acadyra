@@ -1,0 +1,80 @@
+"""Disposable native Auth and SQL deletion rehearsal; provider proof is synthetic."""
+import base64
+import concurrent.futures
+import json
+import pathlib
+import runpy
+import subprocess
+import uuid
+import secrets
+import urllib.request
+
+# Existing smoke validates the loopback API and creates two isolated students.
+g = runpy.run_path(str(pathlib.Path(__file__).with_name("native-auth-smoke.py")))
+call, anon, service = g["call"], g["anon"], g["service"]
+other_id, other_token = g["b_id"], g["b_token"]
+def sql(statement, success=True):
+    result = subprocess.run(["docker","exec","-i","supabase_db_foundation-native","psql","-X","-qAt","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1"], input=statement,text=True,capture_output=True,timeout=20)
+    if success and result.returncode:
+        raise RuntimeError("Disposable deletion SQL failed: "+result.stderr)
+    if not success:
+        assert result.returncode != 0
+    return result.stdout.strip()
+def session_id(token):
+    payload=token.split(".")[1]
+    return str(uuid.UUID(json.loads(base64.urlsafe_b64decode(payload+"="*(-len(payload)%4)))["session_id"]))
+email="deletion-"+secrets.token_hex(8)+"@example.com"
+password=secrets.token_urlsafe(24)
+call("/auth/v1/admin/users",service,payload={"email":email,"password":password,"email_confirm":True},expected=(200,201))
+def login():
+    return call("/auth/v1/token?grant_type=password",anon,payload={"email":email,"password":password})
+old=login()
+u=str(uuid.UUID(old["user"]["id"]))
+s=session_id(old["access_token"])
+call("/rest/v1/profiles",anon,old["access_token"],{"id":u,"full_name":"Synthetic deletion student"},expected=(201,))
+sql(f"SELECT foundation_private.start_google_deletion('{u}','{s}');",False)
+# Synthetic linked Google identity; no external provider account or token.
+sub=str(uuid.uuid4())
+sql(f"""INSERT INTO auth.identities(id,user_id,provider_id,provider,identity_data,created_at,updated_at)
+VALUES(gen_random_uuid(),'{u}','{sub}','google',jsonb_build_object('sub','{sub}'),now(),now());""")
+nonce=str(uuid.UUID(sql(f"SET ROLE foundation_deletion_authorizer; SELECT foundation_private.start_google_deletion('{u}','{s}');")))
+new=login()
+ns=session_id(new["access_token"])
+other_session=session_id(other_token)
+def authorize(session,subject,challenge):
+    return f"SET ROLE foundation_deletion_authorizer; SELECT foundation_private.authorize_google_deletion('{u}','{session}','{subject}','{challenge}',clock_timestamp());"
+sql(authorize(other_session,sub,nonce),False)
+sql(authorize(ns,str(uuid.uuid4()),nonce),False)
+sql(authorize(ns,sub,str(uuid.uuid4())),False)
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    futures=[pool.submit(sql,authorize(ns,sub,nonce)) for _ in range(2)]
+    outcomes=[]
+    for future in futures:
+        try:
+            future.result()
+            outcomes.append(True)
+        except RuntimeError:
+            outcomes.append(False)
+assert sorted(outcomes)==[False,True], "Concurrent authorization must consume exactly once"
+assert call("/rest/v1/profiles?select=id",anon,old["access_token"])==[]
+assert call("/rest/v1/profiles?select=id",anon,other_token)==[{"id":other_id}]
+def admin(method,body=None):
+    req=urllib.request.Request(g["url"]+"/auth/v1/admin/users/"+u,method=method,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"apikey":service,"Authorization":"Bearer "+service,"Content-Type":"application/json"})
+    with g["opener"].open(req,timeout=15) as response:
+        assert response.status in (200,204)
+admin("PUT",{"ban_duration":"876000h"})
+sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_revoke_sessions('{u}');")
+assert sql(f"SELECT count(*) FROM auth.sessions WHERE user_id='{u}';")=="0"
+call("/auth/v1/token?grant_type=refresh_token",anon,payload={"refresh_token":old["refresh_token"]},expected=(400,401,403))
+sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_purge('{u}');")
+# New connection simulates a worker restart after a durable checkpoint.
+assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="records-purged"
+admin("DELETE")
+sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_checkpoint('{u}','records-purged','auth-removed');")
+sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_verify_complete('{u}');")
+assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="complete"
+assert sql(f"SELECT count(*) FROM public.profiles WHERE id='{u}';")=="0"
+assert call("/rest/v1/profiles?select=id",anon,other_token)==[{"id":other_id}]
+print("Native deletion: concurrent authorization, residual JWT fence, session revocation and interrupted checkpoint recovery verified.")
