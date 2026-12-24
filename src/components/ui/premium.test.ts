@@ -4,21 +4,21 @@ import { describe, expect, it } from "vitest";
 const globals = readFileSync("src/app/globals.css", "utf8");
 const styles = readFileSync("src/app/premium.css", "utf8");
 const palette = {
-  "canvas": ["F7F9FE", "0B1225"],
-  "surface": ["FFFFFF", "151F32"],
-  "raised": ["EEF2FB", "202D44"],
-  "text": ["111B30", "F6F8FF"],
-  "muted": ["52617A", "BDC9DB"],
-  "rule": ["DCE4F1", "33445F"],
-  "control-edge": ["655C80", "958CAE"],
+  "canvas": ["FAFAFA", "000000"],
+  "surface": ["FFFFFF", "141414"],
+  "raised": ["F0F0F0", "202020"],
+  "text": ["111111", "FFFFFF"],
+  "muted": ["505050", "C4C4C4"],
+  "rule": ["D6D6D6", "363636"],
+  "control-edge": ["696969", "929292"],
   "accent": ["5832C1", "B6A1FF"],
   "accent-hover": ["4724A5", "C9BAFF"],
-  "on-accent": ["FFFFFF", "0B1225"],
+  "on-accent": ["FFFFFF", "000000"],
   "focus": ["4724A5", "C9BAFF"],
-  "success": ["166534", "86EFAC"],
-  "warning": ["854D0E", "FCD34D"],
-  "danger": ["B91C1C", "FDA4AF"],
-  "info": ["1D4ED8", "93C5FD"],
+  "success": ["303030", "F5F5F5"],
+  "warning": ["5832C1", "C9BAFF"],
+  "danger": ["4724A5", "D9CFFF"],
+  "info": ["5832C1", "B6A1FF"]
 };
 
 function rgb(hex: string) {
@@ -40,7 +40,7 @@ function contrast(a: number[], b: number[]) {
 }
 
 describe("premium colour contract", () => {
-  it("exposes both approved themes and Tailwind aliases without reassigning identity", () => {
+  it("exposes the monochrome/violet themes and Tailwind aliases without modifying artwork", () => {
     const light = globals.split("/* UXP-01:")[1];
     const [root, dark] = light.split(':root[data-theme="dark"]');
     for (const [key, [day, night]] of Object.entries(palette)) {
@@ -90,7 +90,7 @@ describe("premium colour contract", () => {
 });
 
 describe("UXV2 minimal composition", () => {
-  it("uses compact shared spacing and surfaces without changing the approved palette", () => {
+  it("uses compact shared spacing and surfaces", () => {
     expect(globals).toContain("--ux-section-gap: clamp(1rem, 2.5vw, 1.5rem);");
     expect(globals).toContain("--ux-padding: clamp(.875rem, 2vw, 1.25rem);");
     expect(globals).toContain("--ux-radius-card: .875rem;");
@@ -103,5 +103,30 @@ describe("UXV2 minimal composition", () => {
     expect(styles).toContain(".ux-row-content { flex: 1 1 0%; min-width: 0; overflow-wrap: anywhere; }");
     expect(styles).toContain("outline-color: Highlight");
     expect(styles).toContain("prefers-reduced-motion: reduce");
+  });
+});
+
+describe("black-first appearance", () => {
+  it("defaults new visits to dark while preserving explicit system and light choices", () => {
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
+    const theme = readFileSync("src/app/app/theme-control.tsx", "utf8");
+    const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+    expect(layout).toContain('localStorage.getItem("acadyra-theme")||"dark"');
+    expect(theme).toContain('value==="system"?value:"dark"');
+    expect(globals).toContain(':root[data-theme="dark"], :root:not([data-theme])');
+    expect(manifest.background_color).toBe("#000000");
+    expect(manifest.theme_color).toBe("#000000");
+  });
+  it("keeps palette roles in neutral or violet hues and aliases legacy presentation tokens", () => {
+    for (const colors of Object.values(palette)) {
+      for (const hex of colors) {
+        const [r,g,b] = rgb(hex);
+        expect((r===g && g===b) || (b>r && r>g), hex).toBe(true);
+      }
+    }
+    expect(globals).toContain("--background: var(--ux-canvas);");
+    expect(globals).toContain("--foreground: var(--ux-text);");
+    expect(globals).toContain("--brand-blue: var(--ux-accent);");
+    expect(globals).toContain("--success: var(--ux-success);");
   });
 });
