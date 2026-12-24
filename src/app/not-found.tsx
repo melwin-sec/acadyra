@@ -12,10 +12,11 @@ export default function NotFound() {
           <BrandSymbol alt="" />
           <p className="ux-state-kicker">404 · Page not found</p>
           <h1 className="ux-state-heading">This page is not available</h1>
-          <p className="ux-description">The address may be incorrect or the page may have moved. You can return home or open your student workspace.</p>
+          <p className="ux-description">The address may be incorrect or the page may have moved. Choose a destination below to continue.</p>
           <div className="ux-state-actions">
             <Link className="ux-state-link ux-state-primary" href="/">Return home</Link>
             <Link className="ux-state-link" href="/app">Open ACADYRA workspace</Link>
+            <Link className="ux-state-link" href="/help">Help Center</Link>
           </div>
         </div>
       </main>

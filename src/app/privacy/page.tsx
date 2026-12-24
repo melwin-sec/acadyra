@@ -4,7 +4,7 @@ import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-
 export const metadata: Metadata = { title: "Privacy Policy | ACADYRA", description: "How ACADYRA handles Google sign-in and student academic data." };
 
 export default function PrivacyPage() {
-  return <PublicInfo title="Privacy Policy" intro="How ACADYRA handles your information when you use our independent academic attendance tracker. Last updated: 10 December 2026.">
+  return <PublicInfo title="Privacy Policy" intro="How ACADYRA handles your information when you use our independent academic attendance tracker. Last updated: 24 December 2026.">
     <InfoSection title="Who operates ACADYRA">
       <p>ACADYRA is an independent BitGL product for students following the KTU B.Tech scheme. It is not operated by KTU or your college. For questions about this notice or your information, contact <SupportEmail />.</p>
     </InfoSection>
@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <p>Do not include medical records, passwords, verification codes or unnecessary personal information in notes or support requests.</p>
     </InfoSection>
     <InfoSection title="How we use information">
-      <p>We use information to authenticate you, manage your profile, store and display your academic records, calculate subject attendance, support corrections, restrict unauthorized access, troubleshoot problems and respond to support or privacy requests. Future attendance simulations are calculations rather than saved attendance records.</p>
+      <p>We use information to authenticate you, manage your profile, store and display your academic records, calculate subject attendance, support corrections, restrict unauthorized access, troubleshoot problems and respond to support or privacy requests. Future attendance simulations, date-based leave projections and historical trend views are calculations from your saved inputs, not new actual attendance records.</p>
       <p>Google identity information is used for sign-in and account management. ACADYRA does not request access to your Gmail messages, Drive files or Calendar. We do not sell your personal information or use Google account information for advertising.</p>
     </InfoSection>
     <InfoSection title="Cookies and browser storage">
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
     </InfoSection>
     <InfoSection title="Retention and your choices">
       <p>Saved academic records, archived semesters and correction history remain associated with your account so that you can review your records. Signing out or revoking Google access does not automatically delete those records. Logs and any backups may have separate provider retention settings.</p>
-      <p>You can edit supported profile and attendance fields in the workspace. To request access to, correction of, export of or deletion of your personal information, email <SupportEmail />. These requests are handled manually; we may verify account ownership and explain applicable retention, security or legal limitations. Self-service account deletion and a fixed deletion schedule are not currently available.</p>
+      <p>You can edit supported profile and attendance fields in the workspace. To request access to, correction of, export of or deletion of your personal information, email <SupportEmail />. These requests are handled manually; we may verify account ownership and explain applicable retention, security or legal limitations. Self-service account deletion is disabled, including the deletion control in Settings. Sending a request does not initiate automatic deletion. The proposed deletion feature is intended to remove personal academic records and the ACADYRA account without removing the shared academic catalogue or your Google account. It is not active. A fixed deletion schedule is not currently available. Retention of backups, technical logs and support correspondence may differ from active account records; we do not promise immediate removal from every copy.</p>
       <p>You can also manage ACADYRA access in your <a className="text-brand-blue underline" href="https://myaccount.google.com/connections">Google Account connections</a>.</p>
     </InfoSection>
     <InfoSection title="Students and changes to this notice">

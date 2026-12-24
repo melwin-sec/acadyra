@@ -82,3 +82,20 @@
 .legal { padding-block: .75rem; overflow-wrap: anywhere; }
 @media (max-width: 30rem) { .hero .action { width: 100%; } .compactFooterNav { column-gap: .75rem; } }
 @media (forced-colors: active) { .productPreview, .previewRow { border-color: CanvasText; box-shadow: none; } .previewIcon { border: 1px solid CanvasText; color: CanvasText; background: Canvas; } .previewDot { background: CanvasText; } }
+
+/* UXV2-16: readable, responsive public guides and legal navigation. */
+.reading { max-width: 62rem; padding-block: clamp(1.25rem,4vw,3rem); }
+.infoLayout, .article { min-width: 0; }
+.article { box-shadow: var(--ux-shadow); }
+.article header { max-width: 70ch; }
+.section { line-height: 1.7; }
+.section > p, .section > ul, .section > ol { max-width: 76ch; }
+.section h2 { scroll-margin-block: 1.5rem; }
+.section h2:target { outline: 2px solid var(--ux-focus); outline-offset: .3rem; border-radius: .2rem; }
+.contents { padding: 1rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); background: var(--ux-raised); }
+.contentsTitle { font-size: .875rem; font-weight: 700; margin-bottom: .5rem; }
+.contents ul { display: grid; gap: .125rem .875rem; padding: 0; list-style: none; }
+.contents a, .infoLinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ux-accent); text-decoration: underline; text-underline-offset: .2em; }
+.infoLinks { display: flex; flex-wrap: wrap; gap: .25rem 1rem; border-top: 1px solid var(--ux-rule); padding-top: 1rem; }
+@media (min-width: 48rem) { .contents ul { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (forced-colors: active) { .article, .contents { border-color: CanvasText; box-shadow: none; } .section h2:target { outline-color: Highlight; } }
