@@ -172,6 +172,12 @@ jobs:
           cmp "$RUNNER_TEMP/foundation-database.types.ts" "$GITHUB_WORKSPACE/src/lib/foundation-preview/database.types.ts"
           echo 'Generated database type parity passed.'
           PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/foundation-chromium" "$RUNNER_TEMP/foundation-browser/bin/python" "$GITHUB_WORKSPACE/database/foundation-v2/browser-auth-smoke.py" "$RUNNER_TEMP/foundation-native.env"
+          # Install deletion candidates only after all existing native checks.
+          docker exec -i "$container" psql -X -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c 'GRANT SELECT ON auth.users, auth.sessions, auth.identities TO postgres; GRANT DELETE ON auth.sessions TO postgres; GRANT INSERT ON auth.identities TO postgres;'
+          for file in account-deletion-candidate.sql account-deletion-worker.sql account-deletion-security.sql account-deletion-worker-role.sql account-deletion-worker-native.sql account-deletion-authorization-native.sql; do
+            docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/database/foundation-v2/$file"
+          done
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/account-deletion-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           rm -f "$RUNNER_TEMP/foundation-native.env"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
