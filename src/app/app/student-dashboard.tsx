@@ -28,7 +28,7 @@ async function StudentDashboardOverview({client,userId,semesterId,semester,date}
  const unavailable=<section className="dashboard-unavailable"><p role="alert">Unable to load complete dashboard totals. Open attendance to review records or reload this page.</p><Link className="underline" href={previewPath}>Reload dashboard</Link></section>;
  // Include archived replacement rows for occupied-period detection; totals
  // only use the current allocation. Keep every page owner/semester scoped.
- const readRows=()=>readDashboardPages<DashboardRow>(async offset=>{
+ const readRows=()=>readDashboardPages<DashboardRow & {id:string}>(async offset=>{
   const page=await client.from("attendance").select("id,student_subject_id,attendance_date,status,units,voided_at,start_period,end_period",{count:"exact"}).eq("user_id",userId).eq("student_semester_id",semesterId).order("id").range(offset,offset+499);
   return page.error?null:{data:page.data,count:page.count};
  });
