@@ -159,6 +159,8 @@ with tempfile.TemporaryFile() as log:
                     expect(pa.get_by_role("heading", name=public_pages[path], exact=True)).to_be_visible()
                 assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public page exceeds mobile viewport"
                 check_reflow(pa, "Public page exceeds mobile viewport")
+            from landing_viewport import verify_landing_viewport
+            verify_landing_viewport(pa, ORIGIN)
             benchmark_public(pa, ORIGIN)
             response = pa.goto(ORIGIN+"/uxv2-regression-page-not-found")
             assert response and response.status == 404, "Missing public route must return 404"

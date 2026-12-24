@@ -23,9 +23,9 @@ function FeatureIcon({ feature }: { feature: Feature }) {
 
 export default function Home() {
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${styles.landingShell}`} data-landing="single-screen">
       <SiteHeader landing />
-      <main id="public-main" tabIndex={-1} className={styles.container}>
+      <main id="public-main" tabIndex={-1} className={`${styles.container} ${styles.landingMain}`}>
         <div className={styles.hero}>
           <div>
             <p className={styles.eyebrow}>Academic intelligence for KTU CSE</p>

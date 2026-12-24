@@ -1,0 +1,60 @@
+"""Viewport regression checks for the static public landing page."""
+from playwright.sync_api import expect
+
+
+def verify_landing_viewport(page, origin):
+    assert origin == "http://localhost:3000"
+    original = page.viewport_size
+    standard = ((360, 640), (375, 667), (390, 844), (430, 932),
+                (768, 1024), (1024, 768), (1366, 768), (1440, 900), (844, 390))
+    try:
+        for theme in ("light", "dark"):
+            page.goto(origin + "/")
+            page.evaluate("(theme) => localStorage.setItem('acadyra-theme', theme)", theme)
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            expect(page.locator("[data-landing='single-screen']")).to_be_visible()
+            for width, height in standard:
+                page.set_viewport_size({"width": width, "height": height})
+                geometry = page.evaluate("""() => {
+                    const root = document.documentElement;
+                    const viewport = window.innerHeight;
+                    const landing = document.querySelector('[data-landing]');
+                    const footer = landing.querySelector('footer').getBoundingClientRect();
+                    const nodes = landing.querySelectorAll('header, main h1, main figure, main a, footer nav a, footer p');
+                    return {
+                        horizontal: root.scrollWidth <= window.innerWidth + 1,
+                        vertical: root.scrollHeight <= viewport + 1,
+                        footer: Math.abs(footer.bottom - viewport) <= 1,
+                        visible: Array.from(nodes).every(node => {
+                            const box = node.getBoundingClientRect();
+                            return box.width > 0 && box.height > 0 && box.top >= -1 &&
+                                box.bottom <= viewport + 1 && box.left >= -1 &&
+                                box.right <= window.innerWidth + 1;
+                        })
+                    };
+                }""")
+                assert all(geometry.values()), f"Landing {theme} {width}x{height}: {geometry}"
+                expect(page.get_by_role("link", name="Get started", exact=True)).to_be_in_viewport()
+                expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
+            # Small/short/large-text screens must remain accessible, even if
+            # their natural content needs vertical scrolling.
+            for width, height in ((320, 568), (320, 320)):
+                page.set_viewport_size({"width": width, "height": height})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+                terms = page.get_by_role("link", name="Terms of Service", exact=True)
+                terms.scroll_into_view_if_needed()
+                expect(terms).to_be_in_viewport()
+            page.set_viewport_size({"width": 320, "height": 568})
+            page.locator("html").evaluate("(node) => node.style.fontSize = '200%'")
+            terms = page.get_by_role("link", name="Terms of Service", exact=True)
+            terms.scroll_into_view_if_needed()
+            expect(terms).to_be_in_viewport()
+            page.locator("html").evaluate("(node) => node.style.removeProperty('font-size')")
+        page.goto(origin + "/help")
+        assert page.evaluate("document.documentElement.scrollHeight > window.innerHeight"), "Help must retain normal scrolling"
+        expect(page.locator("[data-landing]")).to_have_count(0)
+        print("Landing viewport: 18 normal-size light/dark checks; short and large-text fallback passed.", flush=True)
+    finally:
+        page.set_viewport_size(original)
+        page.evaluate("localStorage.removeItem('acadyra-theme')")

@@ -86,3 +86,18 @@ describe("public route prefetch policy", () => {
     expect(help.match(/href="\/app(?:\/[a-z]+)?" prefetch=\{false\}/g)).toHaveLength(7);
   });
 });
+
+describe("single-screen landing scope", () => {
+  it("opts only the landing page into viewport-sized presentation", () => {
+    expect(renderToStaticMarkup(createElement(Home))).toContain('data-landing="single-screen"');
+    for (const Page of [HelpPage, ContactPage, PrivacyPage, TermsPage, NotFound]) {
+      expect(renderToStaticMarkup(createElement(Page))).not.toContain("data-landing");
+    }
+    const css = readFileSync(new URL("./public.module.css", import.meta.url), "utf8");
+    const landing = css.slice(css.indexOf("/* Single-screen landing:"));
+    expect(landing).toContain("min-height: 100dvh");
+    expect(landing).toContain("env(safe-area-inset-bottom");
+    expect(landing).not.toMatch(/overflow\s*:\s*(hidden|clip)/);
+    expect(landing).not.toMatch(/position\s*:\s*fixed/);
+  });
+});
