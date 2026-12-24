@@ -12,6 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 from playwright.sync_api import sync_playwright, expect
+from navigation_benchmark import benchmark_navigation, measure_operation
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORIGIN = "http://localhost:3000"
@@ -180,6 +181,7 @@ with tempfile.TemporaryFile() as log:
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
+            benchmark_navigation(pa, ORIGIN)
             expect(pa.get_by_role("navigation",name="Footer navigation")).to_have_count(0)
             expect(pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True)).to_have_count(0)
             pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
@@ -197,13 +199,19 @@ with tempfile.TemporaryFile() as log:
             # Regression: mobile navigation must remain stable when a focused
             # field hands focus to its form submission button.
             expect(pa.get_by_role("navigation",name="Student workspace")).to_be_visible()
-            with pa.expect_request(lambda request: request.method=="POST" and
-                                   urllib.parse.urlparse(request.url).path=="/app/settings",
-                                   timeout=20000):
-                pa.get_by_role("button",name="Save profile settings").click()
-            expect(pa.get_by_role("main").get_by_role("status").filter(has_text="Profile settings saved")).to_contain_text("Profile settings saved")
-            pa.reload()
-            expect(pa.get_by_label("College (optional)")).to_have_value("Synthetic College")
+            def save_profile():
+                with pa.expect_request(lambda request: request.method=="POST" and
+                                       urllib.parse.urlparse(request.url).path=="/app/settings",
+                                       timeout=20000):
+                    pa.get_by_role("button",name="Save profile settings").click()
+                expect(pa.get_by_role("main").get_by_role("status").filter(has_text="Profile settings saved")).to_contain_text("Profile settings saved")
+
+            def reload_profile():
+                pa.reload()
+                expect(pa.get_by_label("College (optional)")).to_have_value("Synthetic College")
+
+            measure_operation("mobile-profile-save", save_profile)
+            measure_operation("mobile-profile-reload", reload_profile)
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
             overview = pa.get_by_role("region",name="Attendance dashboard")
             expect(overview).not_to_contain_text("Overall attendance")

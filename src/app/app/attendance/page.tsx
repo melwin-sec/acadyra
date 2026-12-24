@@ -1,7 +1,6 @@
-import { WorkspaceLoading } from "../workspace-loading";
 import "./attendance.css";
 import { WorkspaceNav } from "../workspace-nav";
-import { Suspense } from "react";
+import { readAuditBatches } from "./audit-batches";
 import Link from "next/link";
 import { connection } from "next/server";
 import { previewClient } from "@/lib/foundation-preview/server";
@@ -132,31 +131,20 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
     date,
   );
   const name = (id: string) => subjects.data.find((s) => s.id === id)?.name ?? "Unavailable subject";
-  // Only audit rows belonging to this selected semester. Partition ID filters
-  // into short requests and page each response; don't expose raw snapshots.
-  const audit: Audit[] = [];
-  for (const [column, values] of [
-    ["attendance_id", rows.map((e) => e.id)],
-    ["baseline_id", baselines.map((e) => e.id)],
-  ] as const) {
-    for (let i = 0; i < values.length; i += 100) {
-      for (let offset = 0; ; offset += 500) {
-        const result = await client
-          .from("attendance_changes")
-          .select("*", { count: "exact" })
-          .eq("user_id", user.id)
-          .in(column, values.slice(i, i + 100))
-          .order("id")
-          .range(offset, offset + 499);
-        if (result.error || result.count === null || audit.length + result.data.length > 20000) {
-          return unavailable;
-        }
-        audit.push(...result.data);
-        if (offset + result.data.length >= result.count) break;
-        if (result.data.length !== 500) return unavailable;
-      }
-    }
-  }
+  // Independent ID batches can overlap, but pages within a batch remain sequential.
+  // All reads remain scoped to the verified user and selected semester's IDs.
+  const audit = await readAuditBatches<Audit>(rows.map((e) => e.id), baselines.map((e) => e.id),
+    async (column, values, offset) => {
+      const result = await client
+        .from("attendance_changes")
+        .select("*", { count: "exact" })
+        .eq("user_id", user.id)
+        .in(column, values)
+        .order("id")
+        .range(offset, offset + 499);
+      return result.error ? null : { data: result.data, count: result.count };
+    });
+  if (audit === null) return unavailable;
   audit.sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
 
   const notice = typeof q.notice === "string" && Object.hasOwn(notices, q.notice) ? notices[q.notice] : null;
@@ -666,8 +654,6 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
 
 export default function AttendancePage({ searchParams }: { searchParams: Params }) {
   return (
-    <Suspense fallback={<WorkspaceLoading message="Loading attendance…" />}>
-      <AttendanceContent searchParams={searchParams} />
-    </Suspense>
+    <AttendanceContent searchParams={searchParams} />
   );
 }
