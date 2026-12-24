@@ -7,18 +7,18 @@ export const metadata: Metadata = { title: "Help Center | ACADYRA", description:
 export default function HelpPage() {
   return <PublicInfo title="Help Center" intro="Your student guide to ACADYRA: set up your workspace, record classes and plan ahead with confidence.">
     <InfoSection title="Sign in and set up your account">
-      <p>Open the <Link className="text-brand-blue underline" href="/app">student workspace</Link> and continue with your authorized Google account. New registration may be restricted. Use the same Google account each time to keep your academic records together.</p>
+      <p>Open the <Link className="text-brand-blue underline" href="/app" prefetch={false}>student workspace</Link> and continue with your authorized Google account. New registration may be restricted. Use the same Google account each time to keep your academic records together.</p>
       <p>Enter your name, select an available semester and choose the subjects assigned by your college. Only approved catalogue semesters appear. You can update profile details under Settings.</p>
     </InfoSection>
     <InfoSection title="Find your way around">
-      <p>The <Link className="ux-link" href="/app">Home</Link> workspace summarizes attendance, today&apos;s timetable and subjects. Use the five main navigation destinations for daily work.</p>
+      <p>The <Link className="ux-link" href="/app" prefetch={false}>Home</Link> workspace summarizes attendance, today&apos;s timetable and subjects. Use the five main navigation destinations for daily work.</p>
       <ul className="list-disc space-y-2 pl-5">
-        <li><Link className="ux-link" href="/app/attendance">Attendance</Link>: choose a date, mark classes and review saved records.</li>
-        <li><Link className="ux-link" href="/app/timetable">Timetable</Link>: see daily and weekly schedules, then open the editor or timings when needed.</li>
-        <li><Link className="ux-link" href="/app/subjects">Subjects</Link>: review your courses and open Attendance preferences to adjust individual targets and counting modes.</li>
-        <li><Link className="ux-link" href="/app/insights">Insights</Link>: review risks, trends and planning tools for your subjects.</li>
+        <li><Link className="ux-link" href="/app/attendance" prefetch={false}>Attendance</Link>: choose a date, mark classes and review saved records.</li>
+        <li><Link className="ux-link" href="/app/timetable" prefetch={false}>Timetable</Link>: see daily and weekly schedules, then open the editor or timings when needed.</li>
+        <li><Link className="ux-link" href="/app/subjects" prefetch={false}>Subjects</Link>: review your courses and open Attendance preferences to adjust individual targets and counting modes.</li>
+        <li><Link className="ux-link" href="/app/insights" prefetch={false}>Insights</Link>: review risks, trends and planning tools for your subjects.</li>
       </ul>
-      <p>Open the profile icon to review your identity or the settings icon for <Link className="ux-link" href="/app/settings">Settings</Link>, appearance, account assistance and sign out. You can skip timetable setup and return later.</p>
+      <p>Open the profile icon to review your identity or the settings icon for <Link className="ux-link" href="/app/settings" prefetch={false}>Settings</Link>, appearance, account assistance and sign out. You can skip timetable setup and return later.</p>
     </InfoSection>
     <InfoSection title="Configure your timetable">
       <p>In Timetable, enter your weekly classes and optional period timings. Check the subject counting mode against your college practice: per period or per session. For consecutive theory classes you need to mark independently, configure separate periods. A laboratory session may span multiple periods but count once if configured that way.</p>

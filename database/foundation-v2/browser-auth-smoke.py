@@ -12,7 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 from playwright.sync_api import sync_playwright, expect
-from navigation_benchmark import benchmark_navigation, measure_operation
+from navigation_benchmark import benchmark_navigation, benchmark_public, measure_operation
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORIGIN = "http://localhost:3000"
@@ -159,6 +159,7 @@ with tempfile.TemporaryFile() as log:
                     expect(pa.get_by_role("heading", name=public_pages[path], exact=True)).to_be_visible()
                 assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public page exceeds mobile viewport"
                 check_reflow(pa, "Public page exceeds mobile viewport")
+            benchmark_public(pa, ORIGIN)
             response = pa.goto(ORIGIN+"/uxv2-regression-page-not-found")
             assert response and response.status == 404, "Missing public route must return 404"
             expect(pa.get_by_role("main").get_by_role("link",name="Help Center",exact=True)).to_have_attribute("href","/help")
@@ -181,6 +182,7 @@ with tempfile.TemporaryFile() as log:
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
+            benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
             expect(pa.get_by_role("navigation",name="Footer navigation")).to_have_count(0)
             expect(pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True)).to_have_count(0)

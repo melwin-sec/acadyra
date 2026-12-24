@@ -32,7 +32,7 @@ export default function Home() {
             <h1 className={styles.title}>Stay on track. <span>Study smarter.</span></h1>
             <p className={styles.description}>Your attendance, timetable and subjects in one place. Plan ahead with attendance intelligence.</p>
             <div className={styles.actions}>
-              <Link href="/app" className={styles.action}>Get started <span aria-hidden="true">→</span></Link>
+              <Link href="/app" prefetch={null} className={styles.action}>Get started <span aria-hidden="true">→</span></Link>
             </div>
             <p className={styles.disclaimer}>Only recorded classes count toward attendance.</p>
           </div>

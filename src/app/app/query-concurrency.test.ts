@@ -13,6 +13,15 @@ describe("workspace query concurrency", () => {
     expect(source).toContain("if(rows!==null&&!subjects.error");
     expect(source).toContain("page.count>20000");
   });
+  it("streams the verified dashboard shell ahead of its independent overview", () => {
+    const source = readFileSync(new URL("./student-dashboard.tsx", import.meta.url), "utf8");
+    expect(source.indexOf('<WorkspaceNav current="dashboard"/>')).toBeLessThan(source.indexOf("<Suspense fallback="));
+    expect(source).toContain("<StudentDashboardOverview client={client}");
+    expect(source).toContain("async function StudentDashboardOverview");
+    const entry = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(entry.indexOf("const user = await verifiedPreviewUser(client)")).toBeLessThan(entry.indexOf("content = <StudentDashboard"));
+    expect(entry).toContain("else if (active.data)");
+  });
   it("starts attendance rows and subjects together and fails closed", () => {
     const source = readFileSync(new URL("../../lib/foundation-preview/attendance-read.ts", import.meta.url), "utf8");
     expect(source).toContain("const [subjects, rows] = await Promise.all([");
