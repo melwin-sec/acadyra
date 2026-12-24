@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
@@ -20,6 +21,7 @@ async function mutate(action: string, input: Json | null, notice: string) {
   // subject ownership and all writes under the student's transaction lock.
   const result = await client.rpc("foundation_mutate",{p_action:action,p_args:input});
   if (result.error) failure("save");
+  revalidatePath(previewPath, "layout");
   redirect(path+"?notice="+notice);
 }
 export async function addSubject(form: FormData) {
@@ -41,5 +43,6 @@ export async function advanceSemester(form: FormData) {
   if (branch.error || !branch.data) failure("invalid");
   const result = await client.rpc("foundation_mutate",{p_action:"start_semester",p_args:input});
   if (result.error) failure("save");
+  revalidatePath(previewPath, "layout");
   redirect(path+"?notice=advanced");
 }
