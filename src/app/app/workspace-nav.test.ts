@@ -16,7 +16,7 @@ describe("protected workspace navigation", () => {
 
     expect(labels).toEqual(["Home", "Attendance", "Timetable", "Subjects", "Insights"]);
     expect(html).toContain('<nav aria-label="Student workspace"');
-    expect(html).toContain('aria-label="Dashboard"');
+    expect(html).toContain('aria-label="Home"');
     expect(html).not.toContain('href="/app/settings"');
     expect(html).toContain('href="/app/insights"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
@@ -35,7 +35,7 @@ describe("protected workspace navigation", () => {
       /<span[^>]*aria-current="page"[^>]*>[\s\S]*?<span class="foundation-nav-label">([^<]+)<\/span>/,
     )?.[1];
     expect(currentLabel).toBe(label);
-    if (current === "dashboard") expect(html).toContain('aria-label="Dashboard"');
+    expect(html).toContain('aria-label="' + label + '"');
   });
 
   it("links to dedicated Insights from Attendance", () => {
@@ -79,7 +79,7 @@ describe("route pending feedback", () => {
 describe("UXV2-18 stable link names", () => {
   it("keeps explicit destination names independent of loading status text", () => {
     const html = markup("profile");
-    for (const label of ["Dashboard", "Attendance", "Timetable", "Subjects", "Insights"]) {
+    for (const label of ["Home", "Attendance", "Timetable", "Subjects", "Insights"]) {
       expect(html).toMatch(new RegExp('<a[^>]*aria-label="' + label + '"'));
     }
   });
