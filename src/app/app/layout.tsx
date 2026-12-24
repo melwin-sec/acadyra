@@ -19,11 +19,11 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
             <BrandLogo className="foundation-brand-mark" width={146} height={30} />
           </div>
           <div className="foundation-account-shortcuts">
-          <Link href="/app/profile" className="foundation-profile-link" aria-label="Profile">
+          <Link href="/app/profile" prefetch={true} className="foundation-profile-link" aria-label="Profile">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5"/></svg>
             <WorkspaceLinkStatus />
           </Link>
-          <Link href="/app/settings" className="foundation-profile-link" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m10 3 4 0 .7 3 2 .9 2.7-1.5 2 3.5-2.2 2v2.2l2.2 2-2 3.5-2.7-1.5-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.5-2-3.5 2.2-2v-2.2l-2.2-2 2-3.5 2.7 1.5 2-.9Z"/><circle cx="12" cy="12" r="3"/></svg><WorkspaceLinkStatus /></Link>
+          <Link href="/app/settings" prefetch={true} className="foundation-profile-link" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m10 3 4 0 .7 3 2 .9 2.7-1.5 2 3.5-2.2 2v2.2l2.2 2-2 3.5-2.7-1.5-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.5-2-3.5 2.2-2v-2.2l-2.2-2 2-3.5 2.7 1.5 2-.9Z"/><circle cx="12" cy="12" r="3"/></svg><WorkspaceLinkStatus /></Link>
           </div>
         </div>
       </header>
