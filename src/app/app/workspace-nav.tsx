@@ -1,5 +1,6 @@
 import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
+import { WorkspaceLinkStatus } from "./workspace-link-status";
 import { previewPath } from "@/lib/foundation-preview/config";
 
 const sections = [
@@ -119,7 +120,7 @@ export function WorkspaceNav({
               href,
               "aria-label": section.id === "dashboard" ? section.fullLabel : undefined,
             };
-            return <Link key={section.id} {...props}>{content}</Link>;
+            return <Link key={section.id} {...props}>{content}<WorkspaceLinkStatus /></Link>;
           })}
         </div>
       </nav>
