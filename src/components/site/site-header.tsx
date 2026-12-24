@@ -8,13 +8,13 @@ export function SiteHeader({ landing = false }: { landing?: boolean }) {
     <header className={styles.header}>
       <div className={`${styles.container} ${styles.headerInner}`}>
         <div className={styles.brand}>
-          <Link href="/" aria-label="ACADYRA home"><BrandLogo /></Link>
-          <span className={styles.tagline}>Beyond the Classroom.</span>
+          <Link href="/" aria-label="ACADYRA home"><BrandLogo variant={landing ? "inverse" : "auto"} /></Link>
+          {!landing && <span className={styles.tagline}>Beyond the Classroom.</span>}
         </div>
-        <nav className={styles.nav} aria-label="Public navigation">
+        {!landing && <nav className={styles.nav} aria-label="Public navigation">
           <Link href="/help" className={styles.link}>Help Center</Link>
-          {!landing && <Link href="/app" prefetch={null} className={styles.action}>Open ACADYRA</Link>}
-        </nav>
+          <Link href="/app" prefetch={null} className={styles.action}>Open ACADYRA</Link>
+        </nav>}
       </div>
     </header>
   </>;

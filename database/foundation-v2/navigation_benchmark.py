@@ -96,10 +96,12 @@ def benchmark_public(page, origin, authenticated=False):
     assert origin == "http://localhost:3000"
     original_viewport = page.viewport_size
     routes = (
-        ("Help Center", "/help", "Help Center"),
-        ("Contact and Support", "/contact", "Contact and Support"),
+        # First follow the landing's essential links; remaining public pages
+        # keep the full navigation, so coverage of every destination remains.
         ("Privacy Policy", "/privacy", "Privacy Policy"),
         ("Terms of Service", "/terms", "Terms of Service"),
+        ("Contact and Support", "/contact", "Contact and Support"),
+        ("Help Center", "/help", "Help Center"),
         ("Home", "/", "Stay on track. Study smarter."),
     )
     def visit(link, path, heading):

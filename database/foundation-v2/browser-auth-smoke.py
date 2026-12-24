@@ -154,7 +154,14 @@ with tempfile.TemporaryFile() as log:
                 assert response and response.status == 200, "Public information route unavailable"
                 footer = pa.get_by_role("navigation", name="Footer navigation")
                 for href, title in public_pages.items():
-                    expect(footer.get_by_role("link", name=title, exact=True)).to_have_attribute("href", href)
+                    link = footer.get_by_role("link", name=title, exact=True)
+                    if path == "/" and href == "/help":
+                        expect(link).to_have_count(0)
+                    else:
+                        expect(link).to_have_attribute("href", href)
+                if path == "/":
+                    expect(footer.get_by_role("link")).to_have_count(3)
+                    expect(pa.get_by_role("banner").get_by_role("link", name="Help Center", exact=True)).to_have_count(0)
                 if path != "/":
                     expect(pa.get_by_role("heading", name=public_pages[path], exact=True)).to_be_visible()
                 assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public page exceeds mobile viewport"
