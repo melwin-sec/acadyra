@@ -6,7 +6,7 @@ def verify_landing_viewport(page, origin):
     assert origin == "http://localhost:3000"
     original = page.viewport_size
     standard = ((360, 640), (375, 667), (390, 844), (430, 932),
-                (768, 1024), (1024, 768), (1366, 768), (1440, 900))
+                (768, 1024), (1024, 768), (1366, 768), (1440, 900), (844, 390))
     try:
         for theme in ("light", "dark"):
             page.goto(origin + "/")
@@ -39,7 +39,7 @@ def verify_landing_viewport(page, origin):
                 expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
             # Small/short/large-text screens must remain accessible, even if
             # their natural content needs vertical scrolling.
-            for width, height in ((320, 568), (844, 390), (320, 320)):
+            for width, height in ((320, 568), (320, 320)):
                 page.set_viewport_size({"width": width, "height": height})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
                 terms = page.get_by_role("link", name="Terms of Service", exact=True)
@@ -54,7 +54,7 @@ def verify_landing_viewport(page, origin):
         page.goto(origin + "/help")
         assert page.evaluate("document.documentElement.scrollHeight > window.innerHeight"), "Help must retain normal scrolling"
         expect(page.locator("[data-landing]")).to_have_count(0)
-        print("Landing viewport: 16 normal-size light/dark checks; short and large-text fallback passed.", flush=True)
+        print("Landing viewport: 18 normal-size light/dark checks; short and large-text fallback passed.", flush=True)
     finally:
         page.set_viewport_size(original)
         page.evaluate("localStorage.removeItem('acadyra-theme')")
