@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { WorkspaceLoading } from "./workspace-loading";
 import Link from "next/link";
 import { WorkspaceLinkStatus } from "./workspace-link-status";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -27,7 +28,10 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
           </div>
         </div>
       </header>
-      {children}
+      {/* One stable boundary across sibling routes; private content remains request-scoped. */}
+      <Suspense fallback={<WorkspaceLoading message="Loading your workspace…" />}>
+        {children}
+      </Suspense>
       <nav className="foundation-entry-links" aria-label="Footer navigation">
         <Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/help">Help Center</Link><Link href="/contact">Contact and Support</Link>
       </nav>

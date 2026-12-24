@@ -1,9 +1,7 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
-import { WorkspaceLoading } from "../workspace-loading";
 import { WorkspaceNav } from "../workspace-nav";
 import "../settings/settings.css";
 
@@ -45,5 +43,5 @@ async function ProfileContent() {
   </main>;
 }
 export default function ProfilePage() {
-  return <Suspense fallback={<WorkspaceLoading message="Loading profile…" />}><ProfileContent /></Suspense>;
+  return <ProfileContent />;
 }

@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { WorkspaceLoading } from "../workspace-loading";
 import { WorkspaceNav } from "../workspace-nav";
 import { previewClient } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
@@ -205,8 +203,6 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
 
 export default function InsightsPage({ searchParams }: { searchParams: Promise<{ history?: string }> }) {
   return (
-    <Suspense fallback={<WorkspaceLoading message="Loading insights…" />}>
-      <InsightsContent searchParams={searchParams} />
-    </Suspense>
+    <InsightsContent searchParams={searchParams} />
   );
 }

@@ -1,6 +1,4 @@
-import { WorkspaceLoading } from "../workspace-loading";
 import "./settings.css";
-import {Suspense} from "react";
 import {connection} from "next/server";
 import {redirect} from "next/navigation";
 import {previewClient,verifiedPreviewUser} from "@/lib/foundation-preview/server";
@@ -44,5 +42,5 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  </main>;
 }
 export default function SettingsPage({searchParams}:{searchParams:Params}){
- return <Suspense fallback={<WorkspaceLoading message="Loading settings…"/>}><SettingsContent searchParams={searchParams}/></Suspense>;
+ return <SettingsContent searchParams={searchParams}/>;
 }
