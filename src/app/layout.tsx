@@ -33,10 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F9FE" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B1120" },
-  ],
+  themeColor: "#000000",
 };
 
 export default function RootLayout({
@@ -49,7 +46,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("acadyra-theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("acadyra-theme")||"dark";var d=t==="light"?false:t==="system"?matchMedia("(prefers-color-scheme: dark)").matches:true;document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}`,
           }}
         />
         {children}

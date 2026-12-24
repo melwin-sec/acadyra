@@ -107,6 +107,11 @@
   overflow-wrap: anywhere;
 }
 .ux-badge-success { --badge-ink: var(--ux-success); }
+/* Explicit status text remains the primary signal; distinguish caution and errors by shape as well as tone. */
+.ux-badge-warning { border-style: dashed; }
+.ux-badge-danger { border-style: double; }
+.ux-message-error { border-inline-start-width: .25rem; }
+.ux-message-success { border-inline-start-width: .25rem; }
 .ux-badge-warning { --badge-ink: var(--ux-warning); }
 .ux-badge-danger { --badge-ink: var(--ux-danger); }
 .ux-badge-info { --badge-ink: var(--ux-info); }
