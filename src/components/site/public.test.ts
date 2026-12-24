@@ -12,16 +12,18 @@ import { PublicInfo } from "./public-info";
 import { SiteFooter } from "./site-footer";
 
 describe("public navigation contracts", () => {
-  it("retains entry links, feature copy and a focusable skip destination", () => {
+  it("retains a single entry CTA, minimal feature labels and a focusable skip destination", () => {
     const html = renderToStaticMarkup(createElement(Home));
     expect(html).toContain('href="#public-main"');
     expect(html).toMatch(/id="public-main" tabindex="-1"/);
-    expect(html.match(/href="\/app"/g)).toHaveLength(2);
+    expect(html.match(/href="\/app"/g)).toHaveLength(1);
     expect(html.match(/>Get started /g)).toHaveLength(1);
-    for (const text of ["Stay on track.", "Study smarter.", "Beyond the Classroom.", "Only recorded classes count toward attendance.", "Workspace preview", "Attendance", "Timetable", "Subjects", "Insights"]) {
+    for (const text of ["Stay on track.", "Study smarter.", "Your academic day", "Attendance", "Timetable", "Subjects", "Insights"]) {
       expect(html).toContain(text);
     }
-    expect(html).not.toContain("Explore the Help Center");
+    for (const text of ["Academic intelligence for KTU CSE", "Your attendance, timetable and subjects in one place", "Only recorded classes count toward attendance.", "Workspace preview", "Mark classes and review your records.", "Beyond the Classroom.", "Help Center"]) expect(html).not.toContain(text);
+    expect(html).not.toContain('aria-label="Public navigation"');
+    expect(html).toContain('/brand/logo-inverse.svg');
     expect(html).not.toContain("Your academic workspace");
     expect(html).not.toContain("Open ACADYRA");
   });
@@ -33,7 +35,18 @@ describe("public navigation contracts", () => {
     expect(html).toContain('id="public-main" tabindex="-1"');
     expect(html).toContain("Introduction");
   });
-  it("preserves all footer destinations and legal attribution", () => {
+  it("renders only the three essential landing footer destinations and copyright", () => {
+    const html = renderToStaticMarkup(createElement(SiteFooter, {landing:true}));
+    expect([...html.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(["/privacy", "/terms", "/contact"]);
+    expect(html).toContain("© 2026 ACADYRA");
+    expect(html).toContain("Privacy Policy");
+    expect(html).toContain("Terms of Service");
+    expect(html).toContain("Contact and Support");
+    expect(html.match(/<svg/g)).toHaveLength(3);
+    expect(html).not.toContain("Student workspace");
+    expect(html).not.toContain("Help Center");
+  });
+  it("preserves all non-landing footer destinations and legal attribution", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter));
     for (const href of ["/","/app","/help","/contact","/privacy","/terms"]) expect(html).toContain(`href="${href}"`);
     expect(html).toContain("© 2026 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.");
@@ -96,6 +109,10 @@ describe("single-screen landing scope", () => {
     const css = readFileSync(new URL("./public.module.css", import.meta.url), "utf8");
     const landing = css.slice(css.indexOf("/* Single-screen landing:"));
     expect(landing).toContain("min-height: 100dvh");
+    expect(landing).toContain("--ux-canvas: #000000;");
+    expect(landing).toContain("--ux-surface: #000000;");
+    expect(landing).toContain("--ux-text: #FFFFFF;");
+    expect(landing).toContain("--ux-accent: #B6A1FF;");
     expect(landing).toContain("env(safe-area-inset-bottom");
     expect(landing).not.toMatch(/overflow\s*:\s*(hidden|clip)/);
     expect(landing).not.toMatch(/position\s*:\s*fixed/);

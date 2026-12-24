@@ -101,116 +101,131 @@
 @media (forced-colors: active) { .article, .contents { border-color: CanvasText; box-shadow: none; } .section h2:target { outline-color: Highlight; } }
 
 /* Single-screen landing: the viewport is the minimum, never a clipping box.
-   Intrinsic content may grow for large text, zoom or exceptionally short screens. */
+   A landing-only black theme stays consistent even with a saved Light preference. */
 .landingShell {
+  --ux-canvas: #000000;
+  --ux-surface: #000000;
+  --ux-raised: #000000;
+  --ux-text: #FFFFFF;
+  --ux-muted: #FFFFFF;
+  --ux-rule: #363636;
+  --ux-accent: #B6A1FF;
+  --ux-accent-hover: #C9BAFF;
+  --ux-on-accent: #000000;
+  --ux-focus: #C9BAFF;
+  color-scheme: dark;
   min-height: 100vh;
   min-height: 100dvh;
+  background: var(--ux-canvas);
+  color: var(--ux-text);
 }
-:global(body):has(> .landingShell) { min-height: 100dvh; }
-.landingShell > .header, .landingShell > .footer { flex: none; }
+:global(body):has(> .landingShell) { min-height: 100dvh; background: #000000; }
+.landingShell > .header, .landingShell > .footer {
+  flex: none;
+  background: var(--ux-canvas);
+  color: var(--ux-text);
+  border: 0;
+}
 .landingShell > .header { padding-top: env(safe-area-inset-top, 0px); }
 .landingShell > .footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .landingShell .container {
   padding-left: max(var(--ux-gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
 }
+.landingShell .headerInner { padding-block: clamp(.75rem, 2dvh, 1.5rem); }
+.landingShell .brand > a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
 .landingShell .landingMain { flex: 1 0 auto; display: grid; align-items: center; }
-.landingShell .hero { gap: clamp(.875rem, 3vw, 3rem); padding-block: clamp(.75rem, 3dvh, 2.5rem); }
-.landingShell .title { margin-top: .5rem; }
-.landingShell .description { margin-top: .75rem; line-height: 1.5; }
-.landingShell .actions { margin-top: 1rem; }
-.landingShell .disclaimer { margin-top: .5rem; }
-.landingShell .compactFooter { padding-block: .375rem; gap: .25rem 1rem; }
-.landingShell .legal { padding-block: .5rem; line-height: 1.4; }
-
-/* Keep all four feature descriptions readable in a smaller preview on phones. */
-@media (max-width: 47.99rem) {
-  .landingShell .headerInner { padding-block: .25rem; flex-wrap: nowrap; gap: .5rem; }
-  .landingShell .brand { gap: .125rem; }
-  .landingShell .brand > a { width: min(9rem, 42vw); max-width: 100%; }
-  .landingShell .tagline { font-size: .75rem; }
-  .landingShell .link { font-size: .875rem; }
-  .landingShell .hero { gap: .75rem; padding-block: .625rem; }
-  .landingShell .eyebrow { font-size: .75rem; letter-spacing: .035em; }
-  .landingShell .title { font-size: clamp(2rem, 7vw, 3.25rem); max-width: none; line-height: 1.08; text-wrap: balance; }
-  .landingShell .description { margin-top: .5rem; font-size: .9375rem; line-height: 1.4; }
-  .landingShell .actions { margin-top: .75rem; }
-  .landingShell .disclaimer { font-size: .75rem; line-height: 1.4; }
-  .landingShell .productPreview { padding: .625rem; }
-  .landingShell .previewTop { font-size: .6875rem; }
-  .landingShell .previewCaption { margin-top: .25rem; font-size: .75rem; }
-  .landingShell .previewHeading { margin-block: .125rem .25rem; font-size: 1rem; }
-  .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .625rem; }
-  .landingShell .previewRow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .125rem .375rem; padding-block: .375rem; }
-  .landingShell .previewRow > div { display: contents; }
-  .landingShell .previewIcon { width: 1.5rem; height: 1.5rem; }
-  .landingShell .previewIcon svg { width: 1rem; height: 1rem; }
-  .landingShell .previewRow h2 { font-size: .875rem; line-height: 1.25; }
-  .landingShell .previewRow p { grid-column: 1 / -1; font-size: .75rem; line-height: 1.3; }
-  /* Header already carries the same brand; keep every footer destination. */
-  .landingShell .compactFooter > :global(.brand-logo) { display: none; }
-  .landingShell .compactFooter { padding-block: .125rem; }
-  .landingShell .compactFooterNav { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 .25rem; }
-  .landingShell .compactFooterNav a { justify-content: center; text-align: center; font-size: .75rem; line-height: 1.25; }
-  .landingShell .legal { text-align: center; font-size: .6875rem; padding-block: .375rem; }
+.landingShell .hero { gap: clamp(1.5rem, 5vw, 5rem); padding-block: clamp(1rem, 4dvh, 3rem); }
+.landingShell .title { margin: 0; max-width: 14ch; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.08; }
+.landingShell .title span { display: block; color: var(--ux-accent); }
+.landingShell .actions { margin-top: 1.75rem; }
+.landingShell .action { min-height: 48px; padding-inline: 1.5rem; }
+.landingShell .productPreview {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--ux-canvas);
+  border-color: var(--ux-rule);
+  box-shadow: none;
 }
+.landingShell .previewHeading { color: var(--ux-text); font-size: 1.25rem; margin: 0 0 .75rem; font-weight: 650; }
+.landingShell .previewRow { gap: .875rem; padding-block: .875rem; }
+.landingShell .previewIcon { width: 1.5rem; height: 1.5rem; background: transparent; border-radius: 0; }
+.landingShell .previewIcon svg { width: 1.25rem; height: 1.25rem; }
+.landingShell .previewLabel { min-width: 0; font-size: 1rem; line-height: 1.4; font-weight: 500; color: var(--ux-text); overflow-wrap: anywhere; }
 
-/* Tablet/landscape can use the two-column hero sooner than reading pages. */
+.landingFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1.5rem;
+  padding-block: .75rem;
+  border-top: 1px solid var(--ux-rule);
+}
+.landingCopyright { color: var(--ux-text); font-size: .8125rem; line-height: 1.4; }
+.landingFooterNav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; max-width: 100%; min-width: 0; }
+.landingFooterNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ux-text);
+  font-size: .8125rem;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+.landingFooterNav a svg { flex: none; color: var(--ux-accent); }
+.landingFooterNav a:hover { color: var(--ux-accent); }
+
 @media (min-width: 48rem) {
   .landingShell .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 }
+@media (max-width: 47.99rem) {
+  .landingShell .headerInner { justify-content: center; padding-block: .5rem; }
+  .landingShell .brand > a { width: min(10rem, 55vw); justify-content: center; }
+  .landingShell .hero { gap: 1.5rem; padding-block: 1rem; }
+  .landingShell .hero > div { text-align: center; }
+  .landingShell .title { font-size: clamp(2rem, 7.5vw, 3.25rem); max-width: none; text-wrap: balance; }
+  .landingShell .actions { justify-content: center; margin-top: 1.25rem; }
+  .landingShell .action { width: auto; min-width: min(100%, 10rem); }
+  .landingShell .productPreview { padding: .875rem; }
+  .landingShell .previewHeading { font-size: 1rem; margin-bottom: .375rem; }
+  .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
+  .landingShell .previewRow { gap: .375rem; padding-block: .625rem; }
+  .landingShell .previewLabel { font-size: .875rem; }
+  .landingFooter { justify-content: center; padding-block: .5rem; }
+  .landingCopyright { width: 100%; text-align: center; }
+  .landingFooterNav { justify-content: center; gap: 0 .75rem; }
+  .landingFooterNav a { font-size: .75rem; }
+  .landingFooterNav a svg { width: .875rem; height: .875rem; }
+}
 @media (min-width: 48rem) and (max-height: 45rem) {
-  .landingShell .headerInner { padding-block: .25rem; }
-  .landingShell .hero { padding-block: .5rem; gap: 1.25rem; }
-  .landingShell .title { font-size: clamp(1.75rem, 4vw, 3rem); line-height: 1.08; }
-  .landingShell .description { font-size: .9375rem; margin-top: .5rem; }
-  .landingShell .actions { margin-top: .75rem; }
-  .landingShell .productPreview { padding: .75rem; }
-  .landingShell .previewCaption { margin-top: .25rem; }
-  .landingShell .previewHeading { margin-block: .125rem .375rem; font-size: 1.125rem; }
-  .landingShell .previewRow { padding-block: .375rem; gap: .5rem; }
-  .landingShell .previewIcon { width: 2rem; height: 2rem; }
-  .landingShell .previewRow h2 { font-size: .875rem; }
-  .landingShell .previewRow p { font-size: .75rem; line-height: 1.3; }
-  .landingShell .compactFooter { padding-block: .125rem; }
-  .landingShell .compactFooter > :global(.brand-logo) { display: none; }
-  .landingShell .compactFooterNav { width: 100%; justify-content: center; column-gap: .75rem; }
-  .landingShell .legal { padding-block: .25rem; text-align: center; }
+  .landingShell .headerInner { padding-block: .5rem; }
+  .landingShell .hero { gap: 1.5rem; padding-block: .5rem; }
+  .landingShell .title { font-size: clamp(2rem, 4.5vw, 3.25rem); }
+  .landingShell .productPreview { padding: .875rem; }
+  .landingShell .previewRow { padding-block: .5rem; }
+  .landingFooter { padding-block: .25rem; }
 }
-
-/* Short phones and landscape: compact the content, never clip it. */
 @media (max-width: 47.99rem) and (max-height: 44rem), (min-width: 48rem) and (max-height: 32rem) {
-  .landingShell .hero { padding-block: .375rem; }
-  .landingShell .title { margin-top: .25rem; line-height: 1.05; }
-  .landingShell .description { font-size: .875rem; line-height: 1.35; margin-top: .375rem; }
-  .landingShell .actions { margin-top: .5rem; }
-  .landingShell .action { padding-block: .5rem; }
-  .landingShell .disclaimer { margin-top: .25rem; }
-  .landingShell .productPreview { padding: .5rem; }
-  /* The duplicate wordmark is not needed in the compact preview. */
-  .landingShell .previewTop { display: none; }
-  .landingShell .previewCaption { margin-top: 0; }
-  .landingShell .previewHeading { margin-block: 0 .125rem; font-size: 1rem; }
-  .landingShell .previewRow { padding-block: .125rem; gap: 0 .25rem; }
-  .landingShell .previewIcon { width: 1.25rem; height: 1.25rem; }
-  .landingShell .previewRow h2 { font-size: .8125rem; line-height: 1.25; }
-  .landingShell .previewRow p { line-height: 1.2; }
-  .landingShell .legal { padding-block: .25rem; }
-}
-@media (max-width: 47.99rem) and (max-height: 44rem) {
-  .landingShell .hero { gap: .5rem; }
-  .landingShell .title { font-size: clamp(1.875rem, 7vw, 2.5rem); }
+  .landingShell .hero { gap: .875rem; padding-block: .5rem; }
+  .landingShell .actions { margin-top: .75rem; }
+  .landingShell .title { font-size: clamp(1.875rem, 5vw, 2.5rem); }
+  .landingShell .productPreview { padding: .625rem; }
+  .landingShell .previewHeading { margin-bottom: .25rem; font-size: 1rem; }
+  .landingShell .previewRow { padding-block: .375rem; gap: .375rem; }
+  .landingShell .previewLabel { font-size: .875rem; }
+  .landingFooter { padding-block: .25rem; }
 }
 @media (min-width: 48rem) and (max-height: 32rem) {
-  .landingShell .headerInner { gap: .5rem; }
-  .landingShell .brand { gap: .125rem; }
-  .landingShell .brand > a { width: 9rem; max-width: 100%; }
-  .landingShell .tagline { font-size: .75rem; }
-  .landingShell .hero { gap: 1rem; }
-  .landingShell .title { font-size: clamp(1.875rem, 4vw, 2.5rem); }
-  .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .625rem; }
-  .landingShell .previewRow { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-  .landingShell .previewRow > div { display: contents; }
-  .landingShell .previewRow p { grid-column: 1 / -1; }
-  .landingShell .previewIcon svg { width: 1rem; height: 1rem; }
+  .landingShell .brand > a { width: 9rem; }
+  .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
+}
+@media (forced-colors: active) {
+  .landingShell .productPreview, .landingShell .previewRow, .landingFooter { border-color: CanvasText; }
+  .landingShell .previewIcon, .landingFooterNav a svg { color: CanvasText; }
+  .landingShell .previewIcon { border: 0; }
 }

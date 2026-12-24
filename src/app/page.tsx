@@ -3,14 +3,9 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import styles from "@/components/site/public.module.css";
 
-const features = [
-  ["Attendance", "Mark classes and review your records."],
-  ["Timetable", "Plan your week and manage schedule changes."],
-  ["Subjects", "Organize your semester and attendance targets."],
-  ["Insights", "Explore safe absences and recovery plans."],
-] as const;
+const features = ["Attendance", "Timetable", "Subjects", "Insights"] as const;
 
-type Feature = (typeof features)[number][0];
+type Feature = (typeof features)[number];
 
 function FeatureIcon({ feature }: { feature: Feature }) {
   return <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -28,31 +23,23 @@ export default function Home() {
       <main id="public-main" tabIndex={-1} className={`${styles.container} ${styles.landingMain}`}>
         <div className={styles.hero}>
           <div>
-            <p className={styles.eyebrow}>Academic intelligence for KTU CSE</p>
             <h1 className={styles.title}>Stay on track. <span>Study smarter.</span></h1>
-            <p className={styles.description}>Your attendance, timetable and subjects in one place. Plan ahead with attendance intelligence.</p>
             <div className={styles.actions}>
               <Link href="/app" prefetch={null} className={styles.action}>Get started <span aria-hidden="true">→</span></Link>
             </div>
-            <p className={styles.disclaimer}>Only recorded classes count toward attendance.</p>
           </div>
           <figure className={styles.productPreview} aria-labelledby="preview-caption">
-            <div className={styles.previewTop}>
-              <span>ACADYRA</span>
-              <span className={styles.previewDot} aria-hidden="true" />
-            </div>
-            <figcaption id="preview-caption" className={styles.previewCaption}>Workspace preview</figcaption>
-            <div className={styles.previewHeading}>Your academic day</div>
+            <figcaption id="preview-caption" className={styles.previewHeading}>Your academic day</figcaption>
             <ul className={styles.previewList}>
-              {features.map(([title, description]) => <li key={title} className={styles.previewRow}>
+              {features.map(title => <li key={title} className={styles.previewRow}>
                 <span className={styles.previewIcon}><FeatureIcon feature={title}/></span>
-                <div><h2>{title}</h2><p>{description}</p></div>
+                <span className={styles.previewLabel}>{title}</span>
               </li>)}
             </ul>
           </figure>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter landing />
     </div>
   );
 }

@@ -14,6 +14,28 @@ def verify_landing_viewport(page, origin):
             page.reload()
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
             expect(page.locator("[data-landing='single-screen']")).to_be_visible()
+            expect(page.get_by_role("banner").get_by_role("link")).to_have_count(1)
+            expect(page.get_by_role("navigation", name="Footer navigation").get_by_role("link")).to_have_count(3)
+            expect(page.get_by_role("main").get_by_role("listitem")).to_have_count(4)
+            expect(page.get_by_role("main")).not_to_contain_text("Academic intelligence for KTU CSE")
+            expect(page.get_by_role("main")).not_to_contain_text("Your attendance, timetable and subjects in one place")
+            colors = page.evaluate("""() => {
+                const landing = document.querySelector('[data-landing]');
+                const color = (selector, property) => getComputedStyle(landing.querySelector(selector))[property];
+                return {
+                    shell: getComputedStyle(landing).backgroundColor,
+                    header: color('header', 'backgroundColor'),
+                    footer: color('footer', 'backgroundColor'),
+                    preview: color('figure', 'backgroundColor'),
+                    text: color('h1', 'color'),
+                    violet: color('h1 span', 'color'),
+                    button: color('main a', 'backgroundColor')
+                };
+            }""")
+            for area in ("shell", "header", "footer", "preview"):
+                assert colors[area] == "rgb(0, 0, 0)", f"Landing {theme} {area} not black: {colors[area]}"
+            assert colors["text"] == "rgb(255, 255, 255)"
+            assert colors["violet"] == colors["button"] == "rgb(182, 161, 255)"
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
                 geometry = page.evaluate("""() => {

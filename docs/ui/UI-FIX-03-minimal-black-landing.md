@@ -1,0 +1,6 @@
+# UI/UX Fix 03 — Minimal black landing page
+
+- Landing only: one inverse logo, two-line headline, existing Get started CTA, four static feature labels and icons, black preview, black header/footer, white text and violet accents. Removed the eyebrow, marketing paragraph, duplicate brand/preview text, feature descriptions, hero disclaimer, header help link, duplicate footer logo and nonessential landing footer links.
+- Footer retains Privacy Policy, Terms of Service, Contact and Support (chosen to preserve a direct support path), and copyright. Other public pages retain their original navigation and independence notice. Academic attendance guidance remains in information/workspace pages.
+- Landing always uses its black/white/violet palette regardless of saved appearance; non-landing theme preferences are untouched. Existing one-viewport layout, native links, safe-area support, 44px footer targets, focus and natural overflow for unusual zoom remain.
+- Updated markup tests, actual computed-color and viewport browser checks, and public navigation benchmarks (all original destinations retained via information-page navigation). Mixed UI and browser-test changes use normal CI. No auth, academic data, migrations, RLS, service config or production changes. Actual CI/browser results and real-device appearance must be checked before release.
