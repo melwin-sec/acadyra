@@ -1,0 +1,89 @@
+"""Timing guard for the existing disposable, authenticated production-build smoke.
+
+Only fixed labels, elapsed times and request counts are emitted. No request URLs,
+headers, cookies, response bodies or student data are recorded.
+"""
+import json
+import time
+from urllib.parse import urlparse
+
+from playwright.sync_api import expect
+
+# Coarse local CI regression ceiling, not a hosted performance SLA.
+MAX_MS = 10000
+TARGET_MS = 2000
+ROUTES = (
+    ("Attendance", "/app/attendance", "My attendance — S1", False),
+    ("Timetable", "/app/timetable", "My timetable — S1", False),
+    ("Subjects", "/app/subjects", "My subjects — S1", False),
+    ("Insights", "/app/insights", "My insights — S1", False),
+    ("Profile", "/app/profile", "Synthetic Browser A", True),
+    ("Settings", "/app/settings", "Settings", True),
+    ("Home", "/app", "Welcome, Synthetic Browser A", False),
+)
+
+
+def emit(sample):
+    print("NAV_BENCHMARK " + json.dumps(sample, sort_keys=True), flush=True)
+
+
+def measure_operation(label, operation):
+    start = time.perf_counter()
+    operation()
+    elapsed = round((time.perf_counter() - start) * 1000)
+    emit({"operation": label, "elapsed_ms": elapsed, "target_ms": TARGET_MS,
+          "budget_ms": MAX_MS, "target_met": elapsed <= TARGET_MS})
+    assert elapsed <= MAX_MS, f"{label}: local regression budget exceeded ({elapsed} ms)"
+
+
+def benchmark_navigation(page, origin):
+    assert origin == "http://localhost:3000", "Benchmark requires disposable local origin"
+    original_viewport = page.viewport_size
+    samples = []
+    try:
+        for device, width, height in (("mobile", 390, 844), ("desktop", 1440, 900)):
+            page.set_viewport_size({"width": width, "height": height})
+            # Reset the client router; server/browser caches may already be warm.
+            page.reload()
+            expect(page.get_by_role("heading", name=ROUTES[-1][2], exact=True)).to_be_visible()
+            for phase in ("router-reset", "repeat"):
+                for label, path, heading, account in ROUTES:
+                    nav = page.get_by_role("navigation", name="Student workspace")
+                    source = page.get_by_role("banner") if account else nav
+                    link = source.get_by_role("link", name=label, exact=True)
+                    expect(link).to_be_visible()
+                    # Count only same-origin workspace requests. No URL logging.
+                    counts = {"workspace_requests": 0, "document_requests": 0}
+                    def record(request):
+                        u = urlparse(request.url)
+                        if (u.scheme, u.netloc) == ("http", "localhost:3000") and (
+                            u.path == "/app" or u.path.startswith("/app/")
+                        ):
+                            counts["workspace_requests"] += 1
+                            if request.resource_type == "document":
+                                counts["document_requests"] += 1
+                    page.on("request", record)
+                    start = time.perf_counter()
+                    try:
+                        link.click()
+                        expect(page).to_have_url(origin + path)
+                        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+                        expect(nav).to_be_visible()
+                        if not account:
+                            expect(nav.locator('[aria-current="page"]')).to_have_text(label)
+                        expect(page.locator(".workspace-placeholder:visible")).to_have_count(0)
+                    finally:
+                        page.remove_listener("request", record)
+                    elapsed = round((time.perf_counter() - start) * 1000)
+                    sample = {"device": device, "phase": phase, "destination": label,
+                              "elapsed_ms": elapsed, "target_ms": TARGET_MS,
+                              "budget_ms": MAX_MS, "target_met": elapsed <= TARGET_MS, **counts}
+                    emit(sample)
+                    samples.append(sample)
+                    assert counts["document_requests"] == 0, f"{device} {label}: unexpected full document navigation"
+                    assert elapsed <= MAX_MS, f"{device} {phase} {label}: local regression budget exceeded ({elapsed} ms)"
+    finally:
+        page.set_viewport_size(original_viewport)
+    emit({"summary": "navigation", "sample_count": len(samples),
+          "max_ms": max(s["elapsed_ms"] for s in samples),
+          "target_met_count": sum(s["target_met"] for s in samples)})
