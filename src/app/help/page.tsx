@@ -11,7 +11,7 @@ export default function HelpPage() {
       <p>Enter your name, select an available semester and choose the subjects assigned by your college. Only approved catalogue semesters appear. You can update profile details under Settings.</p>
     </InfoSection>
     <InfoSection title="Find your way around">
-      <p>The <Link className="ux-link" href="/app">Home</Link> workspace summarizes attendance, today's timetable and subjects. Use the five main navigation destinations for daily work.</p>
+      <p>The <Link className="ux-link" href="/app">Home</Link> workspace summarizes attendance, today&apos;s timetable and subjects. Use the five main navigation destinations for daily work.</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><Link className="ux-link" href="/app/attendance">Attendance</Link>: choose a date, mark classes and review saved records.</li>
         <li><Link className="ux-link" href="/app/timetable">Timetable</Link>: see daily and weekly schedules, then open the editor or timings when needed.</li>
