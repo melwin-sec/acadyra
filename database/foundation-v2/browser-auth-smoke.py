@@ -201,7 +201,7 @@ with tempfile.TemporaryFile() as log:
                                    urllib.parse.urlparse(request.url).path=="/app/settings",
                                    timeout=20000):
                 pa.get_by_role("button",name="Save profile settings").click()
-            expect(pa.get_by_role("main").get_by_role("status")).to_contain_text("Profile settings saved")
+            expect(pa.get_by_role("main").get_by_role("status").filter(has_text="Profile settings saved")).to_contain_text("Profile settings saved")
             pa.reload()
             expect(pa.get_by_label("College (optional)")).to_have_value("Synthetic College")
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()

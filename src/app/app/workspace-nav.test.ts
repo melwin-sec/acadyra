@@ -73,6 +73,7 @@ describe("route pending feedback", () => {
     expect(html.match(/data-pending="false"/g)).toHaveLength(4);
     expect(html).not.toContain('data-pending="true"');
     expect(html).not.toContain("Opening page");
+    expect(html).not.toContain('role="status"');
   });
 });
 
