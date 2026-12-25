@@ -1,7 +1,12 @@
 import Link from "next/link";
+import type { Viewport } from "next";
+import { LandingViewport } from "@/components/site/landing-viewport";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import styles from "@/components/site/public.module.css";
+
+// Route-specific viewport: use the device width and expose safe-area insets.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#000000" };
 
 const features = ["Attendance", "Timetable", "Subjects", "Insights"] as const;
 
@@ -19,6 +24,7 @@ function FeatureIcon({ feature }: { feature: Feature }) {
 export default function Home() {
   return (
     <div className={`${styles.shell} ${styles.landingShell}`} data-landing="single-screen">
+      <LandingViewport />
       <SiteHeader landing />
       <main id="public-main" tabIndex={-1} className={`${styles.container} ${styles.landingMain}`}>
         <div className={styles.hero}>

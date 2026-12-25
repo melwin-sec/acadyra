@@ -114,20 +114,33 @@
   --ux-on-accent: #000000;
   --ux-focus: #C9BAFF;
   color-scheme: dark;
+  --landing-safe-top: env(safe-area-inset-top, 0px);
+  --landing-safe-bottom: env(safe-area-inset-bottom, 0px);
   min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
+  min-height: min(100dvh, var(--landing-visible-height, 100dvh));
   background: var(--ux-canvas);
   color: var(--ux-text);
 }
-:global(body):has(> .landingShell) { min-height: 100dvh; background: #000000; }
+:global(html):has(.landingShell), :global(body):has(> .landingShell) {
+  min-height: 0;
+  background: #000000;
+  overscroll-behavior: none;
+}
+@media (pointer: coarse) {
+  /* Landing only: avoid double-tap and pinch gestures changing its scale.
+     Retain panning for enlarged text or exceptionally short screens. */
+  :global(html):has(.landingShell), .landingShell { touch-action: pan-x pan-y; }
+}
 .landingShell > .header, .landingShell > .footer {
   flex: none;
   background: var(--ux-canvas);
   color: var(--ux-text);
   border: 0;
 }
-.landingShell > .header { padding-top: env(safe-area-inset-top, 0px); }
-.landingShell > .footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.landingShell > .header { padding-top: var(--landing-safe-top); }
+.landingShell > .footer { padding-bottom: var(--landing-safe-bottom); }
 .landingShell .container {
   padding-left: max(var(--ux-gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
@@ -240,6 +253,17 @@
   .landingWordmark { font-size: 1.5rem; }
   .landingWordmark > :global(.brand-symbol) { width: 2rem; }
   .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
+}
+/* Short installed windows include status/home-indicator safe areas. Compact
+   the spacing, keeping the heading and all three footer targets readable. */
+@media (max-width: 47.99rem) and (max-height: 38rem), (max-width: 47.99rem) and (display-mode: standalone), (max-width: 47.99rem) and (display-mode: fullscreen) {
+  .landingShell .headerInner { padding-block: .25rem; }
+  .landingShell .hero { padding-block: .375rem; gap: .625rem; }
+  .landingShell .actions { margin-top: .5rem; }
+  .landingShell .productPreview { padding: .625rem .875rem; }
+  .landingShell .previewHeading { margin-bottom: .25rem; }
+  .landingShell .previewRow { padding-block: .25rem; }
+  .landingFooter { padding-block: .25rem; }
 }
 @media (forced-colors: active) {
   .landingShell .productPreview, .landingShell .previewRow, .landingFooter { border-color: CanvasText; }
