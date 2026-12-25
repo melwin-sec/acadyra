@@ -121,6 +121,8 @@ describe("single-screen landing scope", () => {
     expect(landing).toContain("--ux-text: #FFFFFF;");
     expect(landing).toContain("--ux-accent: #B6A1FF;");
     expect(landing).toContain("env(safe-area-inset-bottom");
+    expect(landing).toContain(".landingFooterLabel { display: none; }");
+    expect(landing).toContain("grid-template-columns: minmax(0, 1fr)");
     expect(landing).not.toMatch(/overflow\s*:\s*(hidden|clip)/);
     expect(landing).not.toMatch(/position\s*:\s*fixed/);
   });

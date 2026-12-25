@@ -137,7 +137,7 @@
 .landingWordmark { display: inline-flex; align-items: center; gap: .125rem; max-width: 100%; color: var(--ux-text); font-size: 1.875rem; font-weight: 750; letter-spacing: -.045em; line-height: 1; }
 .landingWordmark > :global(.brand-symbol) { flex: 0 0 auto; }
 .landingWordmark > span { overflow-wrap: anywhere; min-width: 0; }
-.landingShell .landingMain { flex: 1 0 auto; display: grid; align-items: center; }
+.landingShell .landingMain { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
 .landingShell .hero { gap: clamp(1.5rem, 5vw, 5rem); padding-block: clamp(1rem, 4dvh, 3rem); }
 .landingShell .title { margin: 0; max-width: 14ch; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.08; }
 .landingShell .title span { display: block; color: var(--ux-accent); }
@@ -191,7 +191,7 @@
   .landingShell .brand > a { width: auto; justify-content: flex-start; }
   .landingWordmark { font-size: 1.5rem; }
   .landingWordmark > :global(.brand-symbol) { width: 2rem; }
-  .landingShell .hero { gap: clamp(1.25rem, 4dvh, 2rem); padding-block: 1rem; }
+  .landingShell .hero { grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4dvh, 2rem); padding-block: 1rem; }
   .landingShell .hero > div { text-align: left; }
   .landingShell .title { font-size: clamp(2.25rem, 10.5vw, 3.25rem); max-width: none; text-wrap: wrap; line-height: 1.08; }
   .landingShell .actions { justify-content: flex-start; margin-top: 1rem; }
@@ -203,11 +203,12 @@
   .landingShell .previewLabel { font-size: 1rem; }
   .landingFooter { justify-content: space-between; gap: .25rem .5rem; padding-block: .5rem; }
   .landingCopyright { font-size: .75rem; }
-  .landingFooterNav { gap: 0; }
-  .landingFooterNav a { justify-content: center; min-width: 44px; min-height: 44px; }
+  .landingFooterNav { gap: 0; flex: 0 1 auto; }
+  .landingFooterNav a { justify-content: center; flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 44px; }
   .landingFooterNav a svg { width: 1.25rem; height: 1.25rem; }
-  /* Keep the accessible names and tooltips even though the labels are icon-only. */
-  .landingFooterLabel { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); white-space: nowrap; }
+  /* The link itself has an aria-label and title. Remove duplicate text from
+     mobile layout rather than positioning clipped text outside its bounds. */
+  .landingFooterLabel { display: none; }
 }
 @media (min-width: 48rem) and (max-height: 45rem) {
   .landingShell .headerInner { padding-block: .5rem; }
