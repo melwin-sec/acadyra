@@ -23,7 +23,10 @@ describe("public navigation contracts", () => {
     }
     for (const text of ["Academic intelligence for KTU CSE", "Your attendance, timetable and subjects in one place", "Only recorded classes count toward attendance.", "Workspace preview", "Mark classes and review your records.", "Beyond the Classroom.", "Help Center"]) expect(html).not.toContain(text);
     expect(html).not.toContain('aria-label="Public navigation"');
-    expect(html).toContain('/brand/logo-inverse.svg');
+    expect(html).toContain('/brand/symbol-inverse.svg');
+    expect(html).toContain('>CADYRA</span>');
+    expect(html).not.toContain('/brand/logo-inverse.svg');
+    expect(html).toContain('aria-label="ACADYRA home"');
     expect(html).not.toContain("Your academic workspace");
     expect(html).not.toContain("Open ACADYRA");
   });
@@ -43,6 +46,10 @@ describe("public navigation contracts", () => {
     expect(html).toContain("Terms of Service");
     expect(html).toContain("Contact and Support");
     expect(html.match(/<svg/g)).toHaveLength(3);
+    for (const label of ["Privacy Policy", "Terms of Service", "Contact and Support"]) {
+      expect(html).toContain('aria-label="' + label + '"');
+      expect(html).toContain('title="' + label + '"');
+    }
     expect(html).not.toContain("Student workspace");
     expect(html).not.toContain("Help Center");
   });

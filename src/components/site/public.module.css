@@ -134,6 +134,9 @@
 }
 .landingShell .headerInner { padding-block: clamp(.75rem, 2dvh, 1.5rem); }
 .landingShell .brand > a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+.landingWordmark { display: inline-flex; align-items: center; gap: .125rem; max-width: 100%; color: var(--ux-text); font-size: 1.875rem; font-weight: 750; letter-spacing: -.045em; line-height: 1; }
+.landingWordmark > :global(.brand-symbol) { flex: 0 0 auto; }
+.landingWordmark > span { overflow-wrap: anywhere; min-width: 0; }
 .landingShell .landingMain { flex: 1 0 auto; display: grid; align-items: center; }
 .landingShell .hero { gap: clamp(1.5rem, 5vw, 5rem); padding-block: clamp(1rem, 4dvh, 3rem); }
 .landingShell .title { margin: 0; max-width: 14ch; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.08; }
@@ -159,7 +162,7 @@
   justify-content: space-between;
   gap: .25rem 1.5rem;
   padding-block: .75rem;
-  border-top: 1px solid var(--ux-rule);
+  border: 0;
 }
 .landingCopyright { color: var(--ux-text); font-size: .8125rem; line-height: 1.4; }
 .landingFooterNav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; max-width: 100%; min-width: 0; }
@@ -173,8 +176,7 @@
   color: var(--ux-text);
   font-size: .8125rem;
   line-height: 1.3;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 .landingFooterNav a svg { flex: none; color: var(--ux-accent); }
@@ -183,24 +185,29 @@
 @media (min-width: 48rem) {
   .landingShell .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 }
+/* Phone portrait: one shared left edge, large headline and four full-width rows. */
 @media (max-width: 47.99rem) {
-  .landingShell .headerInner { justify-content: center; padding-block: .5rem; }
-  .landingShell .brand > a { width: min(10rem, 55vw); justify-content: center; }
-  .landingShell .hero { gap: 1.5rem; padding-block: 1rem; }
-  .landingShell .hero > div { text-align: center; }
-  .landingShell .title { font-size: clamp(2rem, 7.5vw, 3.25rem); max-width: none; text-wrap: balance; }
-  .landingShell .actions { justify-content: center; margin-top: 1.25rem; }
+  .landingShell .headerInner { justify-content: flex-start; padding-block: .75rem; }
+  .landingShell .brand > a { width: auto; justify-content: flex-start; }
+  .landingWordmark { font-size: 1.5rem; }
+  .landingWordmark > :global(.brand-symbol) { width: 2rem; }
+  .landingShell .hero { gap: clamp(1.25rem, 4dvh, 2rem); padding-block: 1rem; }
+  .landingShell .hero > div { text-align: left; }
+  .landingShell .title { font-size: clamp(2.25rem, 10.5vw, 3.25rem); max-width: none; text-wrap: wrap; line-height: 1.08; }
+  .landingShell .actions { justify-content: flex-start; margin-top: 1rem; }
   .landingShell .action { width: auto; min-width: min(100%, 10rem); }
-  .landingShell .productPreview { padding: .875rem; }
-  .landingShell .previewHeading { font-size: 1rem; margin-bottom: .375rem; }
-  .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
-  .landingShell .previewRow { gap: .375rem; padding-block: .625rem; }
-  .landingShell .previewLabel { font-size: .875rem; }
-  .landingFooter { justify-content: center; padding-block: .5rem; }
-  .landingCopyright { width: 100%; text-align: center; }
-  .landingFooterNav { justify-content: center; gap: 0 .75rem; }
-  .landingFooterNav a { font-size: .75rem; }
-  .landingFooterNav a svg { width: .875rem; height: .875rem; }
+  .landingShell .productPreview { padding: 1rem; }
+  .landingShell .previewHeading { font-size: 1.125rem; margin-bottom: .5rem; }
+  .landingShell .previewList { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .landingShell .previewRow { gap: .75rem; padding-block: .625rem; }
+  .landingShell .previewLabel { font-size: 1rem; }
+  .landingFooter { justify-content: space-between; gap: .25rem .5rem; padding-block: .5rem; }
+  .landingCopyright { font-size: .75rem; }
+  .landingFooterNav { gap: 0; }
+  .landingFooterNav a { justify-content: center; min-width: 44px; min-height: 44px; }
+  .landingFooterNav a svg { width: 1.25rem; height: 1.25rem; }
+  /* Keep the accessible names and tooltips even though the labels are icon-only. */
+  .landingFooterLabel { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (min-width: 48rem) and (max-height: 45rem) {
   .landingShell .headerInner { padding-block: .5rem; }
@@ -210,7 +217,15 @@
   .landingShell .previewRow { padding-block: .5rem; }
   .landingFooter { padding-block: .25rem; }
 }
-@media (max-width: 47.99rem) and (max-height: 44rem), (min-width: 48rem) and (max-height: 32rem) {
+/* Short phones trim spacing, not the headline or the single-column preview. */
+@media (max-width: 47.99rem) and (max-height: 44rem) {
+  .landingShell .hero { gap: 1rem; padding-block: .5rem; }
+  .landingShell .actions { margin-top: .75rem; }
+  .landingShell .productPreview { padding: .875rem; }
+  .landingShell .previewRow { padding-block: .5rem; }
+  .landingFooter { padding-block: .25rem; }
+}
+@media (min-width: 48rem) and (max-height: 32rem) {
   .landingShell .hero { gap: .875rem; padding-block: .5rem; }
   .landingShell .actions { margin-top: .75rem; }
   .landingShell .title { font-size: clamp(1.875rem, 5vw, 2.5rem); }
@@ -221,7 +236,8 @@
   .landingFooter { padding-block: .25rem; }
 }
 @media (min-width: 48rem) and (max-height: 32rem) {
-  .landingShell .brand > a { width: 9rem; }
+  .landingWordmark { font-size: 1.5rem; }
+  .landingWordmark > :global(.brand-symbol) { width: 2rem; }
   .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
 }
 @media (forced-colors: active) {
