@@ -58,7 +58,8 @@ def verify_landing_viewport(page, origin):
                 }""")
                 assert all(geometry.values()), f"Landing {theme} {width}x{height}: {geometry}"
                 expect(page.get_by_role("link", name="Get started", exact=True)).to_be_in_viewport()
-                expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
+                for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
+                    expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
                 if width < 768:
                     mobile = page.evaluate("""() => {
                         const landing = document.querySelector('[data-landing]');
@@ -83,7 +84,8 @@ def verify_landing_viewport(page, origin):
                                 links.every(a => getComputedStyle(a).textDecorationLine === 'none' &&
                                     a.getBoundingClientRect().width >= 44 &&
                                     a.getBoundingClientRect().height >= 44 &&
-                                    a.querySelector('span').getBoundingClientRect().width <= 1),
+                                    getComputedStyle(a.querySelector('span')).display === 'none' &&
+                                    a.querySelector('span').getBoundingClientRect().width === 0),
                             brand: logo.querySelector('img').getAttribute('src') === '/brand/symbol-inverse.svg' &&
                                 logo.innerText.trim() === 'CADYRA'
                         };
