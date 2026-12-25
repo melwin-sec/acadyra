@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 def verify_landing_viewport(page, origin):
     assert origin == "http://localhost:3000"
     original = page.viewport_size
-    standard = ((360, 640), (375, 667), (390, 844), (400, 645), (430, 932),
+    standard = ((320, 568), (360, 640), (375, 667), (390, 844), (400, 645), (430, 932),
                 (768, 1024), (1024, 768), (1366, 768), (1440, 900), (844, 390))
     try:
         for theme in ("light", "dark"):
@@ -38,6 +38,10 @@ def verify_landing_viewport(page, origin):
             assert colors["violet"] == colors["button"] == "rgb(182, 161, 255)"
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
+                page.wait_for_function("""() => {
+                    const shell = document.querySelector('[data-landing]');
+                    return Math.abs(parseFloat(shell.style.getPropertyValue('--landing-visible-height')) - window.visualViewport.height) <= 1;
+                }""")
                 geometry = page.evaluate("""() => {
                     const root = document.documentElement;
                     const viewport = window.innerHeight;
@@ -93,7 +97,7 @@ def verify_landing_viewport(page, origin):
                     assert all(mobile.values()), f"Landing mobile {theme} {width}x{height}: {mobile}"
             # Small/short/large-text screens must remain accessible, even if
             # their natural content needs vertical scrolling.
-            for width, height in ((320, 568), (320, 320)):
+            for width, height in ((320, 320),):
                 page.set_viewport_size({"width": width, "height": height})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
                 terms = page.get_by_role("link", name="Terms of Service", exact=True)
@@ -108,7 +112,84 @@ def verify_landing_viewport(page, origin):
         page.goto(origin + "/help")
         assert page.evaluate("document.documentElement.scrollHeight > window.innerHeight"), "Help must retain normal scrolling"
         expect(page.locator("[data-landing]")).to_have_count(0)
-        print("Landing viewport: 20 normal-size light/dark checks; mobile refinement, short and large-text fallback passed.", flush=True)
+        print("Landing viewport: 22 normal-size light/dark checks; mobile refinement, short and large-text fallback passed.", flush=True)
     finally:
         page.set_viewport_size(original)
         page.evaluate("localStorage.removeItem('acadyra-theme')")
+
+
+def verify_installed_landing(page, origin):
+    """Touch-mobile emulation plus simulated safe areas, not an actual OS installation."""
+    assert origin == "http://localhost:3000"
+    page.goto(origin + "/")
+    expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
+    meta = page.locator('meta[name="viewport"]').get_attribute("content") or ""
+    assert all(item in meta for item in ("width=device-width", "initial-scale=1", "viewport-fit=cover"))
+    assert "maximum-scale" not in meta and "user-scalable=no" not in meta
+    for width, height, top, bottom in ((320, 568, 20, 20), (360, 560, 24, 34),
+                                      (400, 645, 44, 34), (390, 844, 47, 34)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.locator("[data-landing]").evaluate("""(node, insets) => {
+            node.style.setProperty('--landing-safe-top', insets[0] + 'px');
+            node.style.setProperty('--landing-safe-bottom', insets[1] + 'px');
+        }""", [top, bottom])
+        page.wait_for_function("""() => Math.abs(
+            parseFloat(document.querySelector('[data-landing]').style.getPropertyValue('--landing-visible-height'))
+            - window.visualViewport.height) <= 1""")
+        geometry = page.evaluate("""() => {
+            const shell = document.querySelector('[data-landing]');
+            const header = shell.querySelector('header');
+            const footer = shell.querySelector('footer');
+            const viewport = window.visualViewport;
+            const controls = shell.querySelectorAll('header a, main h1, main figure, main a, footer p, footer nav a');
+            return {
+                width: document.documentElement.scrollWidth <= innerWidth + 1,
+                height: document.documentElement.scrollHeight <= innerHeight + 1,
+                scale: Math.abs(viewport.scale - 1) < .01,
+                top: parseFloat(getComputedStyle(header).paddingTop),
+                bottom: parseFloat(getComputedStyle(footer).paddingBottom),
+                footer: footer.getBoundingClientRect().bottom <= viewport.height + 1,
+                controls: Array.from(controls).every(node => {
+                    const rect = node.getBoundingClientRect();
+                    return rect.top >= -1 && rect.bottom <= viewport.height + 1 &&
+                        rect.left >= -1 && rect.right <= viewport.width + 1;
+                }),
+                touch: getComputedStyle(shell).touchAction
+            };
+        }""")
+        assert geometry["top"] == top and geometry["bottom"] == bottom, geometry
+        assert geometry["touch"] == "pan-x pan-y", geometry
+        assert all(geometry[key] for key in ("width", "height", "scale", "footer", "controls")), f"Installed viewport {width}x{height}: {geometry}"
+        for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
+            expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
+        page.evaluate("window.scrollTo(0, 1000)")
+        assert page.evaluate("window.scrollY === 0"), "Landing should not scroll at normal scale"
+    # Clear simulated insets before leaving; cached DOM may be reused on Back.
+    page.locator("[data-landing]:visible").evaluate("""node => {
+        node.style.removeProperty('--landing-safe-top');
+        node.style.removeProperty('--landing-safe-bottom');
+    }""")
+    page.get_by_role("link", name="Privacy Policy", exact=True).click()
+    expect(page).to_have_url(origin + "/privacy")
+    expect(page.get_by_role("heading", name="Privacy Policy", exact=True)).to_be_visible()
+    # Next.js Cache Components can retain the previous route in hidden DOM.
+    # Assert the visible route and document styles, not removal from the cache.
+    expect(page.locator("[data-landing]:visible")).to_have_count(0)
+    page.wait_for_function("""() => {
+        const root = document.documentElement;
+        const style = getComputedStyle(root);
+        return !root.hasAttribute('data-landing-active') &&
+            style.touchAction === 'auto' && style.overscrollBehavior === 'auto';
+    }""")
+    assert page.evaluate("document.documentElement.scrollHeight > innerHeight"), "Legal pages must remain scrollable"
+    page.evaluate("window.scrollTo({top: 100, behavior: 'instant'})")
+    assert page.evaluate("window.scrollY > 0"), "Legal page must actually scroll"
+    page.go_back()
+    expect(page).to_have_url(origin + "/")
+    expect(page.locator("[data-landing]:visible")).to_be_visible()
+    expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
+    page.wait_for_function("""() => getComputedStyle(document.documentElement).touchAction === 'pan-x pan-y' &&
+        [...document.querySelectorAll('[data-landing]')].some(node =>
+            node.getClientRects().length && Math.abs(parseFloat(node.style.getPropertyValue('--landing-visible-height'))
+            - window.visualViewport.height) <= 1)""")
+    print("Landing installed simulation: four touch viewports with safe areas and cached-route restoration passed.", flush=True)

@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+
+/** Keep an installed shortcut's landing shell within its visible viewport.
+ * Do not resize the layout to compensate for accessibility/browser zoom. */
+export function LandingViewport() {
+  const marker = useRef<HTMLSpanElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const shell = marker.current?.closest<HTMLElement>('[data-landing="single-screen"]');
+    if (!shell) return;
+    const root = document.documentElement;
+    // Cache Components may retain hidden route DOM. Only the mounted, active
+    // landing effect owns document-wide viewport and gesture styling.
+    root.dataset.landingActive = "true";
+    const visual = window.visualViewport;
+    let frame = 0;
+
+    function sync() {
+      if (!shell || !shell.isConnected) return;
+      if (visual && Math.abs(visual.scale - 1) > .01) return;
+      const height = Math.floor(visual?.height ?? window.innerHeight);
+      if (height > 0) shell.style.setProperty("--landing-visible-height", height + "px");
+    }
+
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(sync);
+    }
+
+    sync();
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    visual?.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("pageshow", schedule);
+      visual?.removeEventListener("resize", schedule);
+      shell.style.removeProperty("--landing-visible-height");
+      delete root.dataset.landingActive;
+    };
+  }, [pathname]);
+  return <span ref={marker} hidden aria-hidden="true" />;
+}
