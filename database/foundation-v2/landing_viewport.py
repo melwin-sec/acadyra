@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 def verify_landing_viewport(page, origin):
     assert origin == "http://localhost:3000"
     original = page.viewport_size
-    standard = ((360, 640), (375, 667), (390, 844), (430, 932),
+    standard = ((360, 640), (375, 667), (390, 844), (400, 645), (430, 932),
                 (768, 1024), (1024, 768), (1366, 768), (1440, 900), (844, 390))
     try:
         for theme in ("light", "dark"):
@@ -59,6 +59,36 @@ def verify_landing_viewport(page, origin):
                 assert all(geometry.values()), f"Landing {theme} {width}x{height}: {geometry}"
                 expect(page.get_by_role("link", name="Get started", exact=True)).to_be_in_viewport()
                 expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
+                if width < 768:
+                    mobile = page.evaluate("""() => {
+                        const landing = document.querySelector('[data-landing]');
+                        const h1 = landing.querySelector('h1');
+                        const cta = landing.querySelector('main a');
+                        const logo = landing.querySelector('header a[aria-label="ACADYRA home"]');
+                        const card = landing.querySelector('figure');
+                        const rows = [...card.querySelectorAll('li')].map(li => li.getBoundingClientRect());
+                        const footer = landing.querySelector('footer');
+                        const links = [...footer.querySelectorAll('nav a')];
+                        const near = (a,b) => Math.abs(a-b) <= 2;
+                        return {
+                            left: getComputedStyle(h1).textAlign === 'left' &&
+                                near(h1.getBoundingClientRect().left, cta.getBoundingClientRect().left) &&
+                                near(h1.getBoundingClientRect().left, card.getBoundingClientRect().left) &&
+                                near(h1.getBoundingClientRect().left, logo.getBoundingClientRect().left),
+                            headline: parseFloat(getComputedStyle(h1).fontSize) >= 36,
+                            rows: rows.length === 4 && rows.every((r,i) =>
+                                near(r.left, rows[0].left) && near(r.width, rows[0].width) &&
+                                (i === 0 || r.top >= rows[i-1].bottom - 1)),
+                            footer: parseFloat(getComputedStyle(footer.firstElementChild).borderTopWidth) === 0 &&
+                                links.every(a => getComputedStyle(a).textDecorationLine === 'none' &&
+                                    a.getBoundingClientRect().width >= 44 &&
+                                    a.getBoundingClientRect().height >= 44 &&
+                                    a.querySelector('span').getBoundingClientRect().width <= 1),
+                            brand: logo.querySelector('img').getAttribute('src') === '/brand/symbol-inverse.svg' &&
+                                logo.innerText.trim() === 'CADYRA'
+                        };
+                    }""")
+                    assert all(mobile.values()), f"Landing mobile {theme} {width}x{height}: {mobile}"
             # Small/short/large-text screens must remain accessible, even if
             # their natural content needs vertical scrolling.
             for width, height in ((320, 568), (320, 320)):
@@ -76,7 +106,7 @@ def verify_landing_viewport(page, origin):
         page.goto(origin + "/help")
         assert page.evaluate("document.documentElement.scrollHeight > window.innerHeight"), "Help must retain normal scrolling"
         expect(page.locator("[data-landing]")).to_have_count(0)
-        print("Landing viewport: 18 normal-size light/dark checks; short and large-text fallback passed.", flush=True)
+        print("Landing viewport: 20 normal-size light/dark checks; mobile refinement, short and large-text fallback passed.", flush=True)
     finally:
         page.set_viewport_size(original)
         page.evaluate("localStorage.removeItem('acadyra-theme')")
