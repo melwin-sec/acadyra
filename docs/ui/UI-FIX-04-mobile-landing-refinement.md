@@ -1,0 +1,5 @@
+# UI/UX Fix 04 — Mobile landing refinement
+
+Reference: user screenshot at 400 × 645. The short-height breakpoint previously reduced the heading to 30px, centered it, and used a two-column academic preview. Replace with a left-aligned 36–52px responsive heading, left-aligned CTA and four readable full-width rows. Short screens reduce spacing rather than text size. Landing header uses the approved inverse symbol as the first A, followed by CADYRA; the home link retains its full ACADYRA accessible name. Desktop layout is unchanged apart from the requested lockup and footer cleanup. Footer has no top divider or underlines; on phones the three legal/support links are icon-only with accessible names, titles and 44px targets, alongside copyright. Desktop retains visible link names.
+
+Keep black/white/violet, viewport fit and accessible natural overflow. Other pages, approved artwork, data, auth, calculations and deployment configuration unchanged. Native browser checks now include 400 × 645 in both themes and verify heading size/alignment, rows, brand and footer. Mixed browser-test changes use normal CI. Actual CI and real-device visual verification pending.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { BrandSymbol } from "@/components/brand/brand-symbol";
 import styles from "./public.module.css";
 
 export function SiteHeader({ landing = false }: { landing?: boolean }) {
@@ -8,7 +9,9 @@ export function SiteHeader({ landing = false }: { landing?: boolean }) {
     <header className={styles.header}>
       <div className={`${styles.container} ${styles.headerInner}`}>
         <div className={styles.brand}>
-          <Link href="/" aria-label="ACADYRA home"><BrandLogo variant={landing ? "inverse" : "auto"} /></Link>
+          <Link href="/" aria-label="ACADYRA home">
+            {landing ? <span className={styles.landingWordmark} aria-hidden="true"><BrandSymbol variant="inverse" alt="" width={40} height={36}/><span>CADYRA</span></span> : <BrandLogo />}
+          </Link>
           {!landing && <span className={styles.tagline}>Beyond the Classroom.</span>}
         </div>
         {!landing && <nav className={styles.nav} aria-label="Public navigation">

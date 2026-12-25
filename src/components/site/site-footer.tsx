@@ -19,7 +19,7 @@ export function SiteFooter({ landing = false }: { landing?: boolean }) {
     <div className={`${styles.container} ${styles.landingFooter}`}>
       <p className={styles.landingCopyright}>© 2026 ACADYRA</p>
       <nav aria-label="Footer navigation" className={styles.landingFooterNav}>
-        {landingLinks.map(([href, label]) => <Link key={href} href={href}><FooterIcon href={href}/><span>{label}</span></Link>)}
+        {landingLinks.map(([href, label]) => <Link key={href} href={href} aria-label={label} title={label}><FooterIcon href={href}/><span className={styles.landingFooterLabel}>{label}</span></Link>)}
       </nav>
     </div>
   </footer>;
