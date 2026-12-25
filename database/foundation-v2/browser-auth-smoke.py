@@ -164,8 +164,9 @@ with tempfile.TemporaryFile() as log:
                     expect(pa.get_by_role("banner").get_by_role("link", name="Help Center", exact=True)).to_have_count(0)
                 if path != "/":
                     expect(pa.get_by_role("heading", name=public_pages[path], exact=True)).to_be_visible()
-                assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Public page exceeds mobile viewport"
-                check_reflow(pa, "Public page exceeds mobile viewport")
+                widths = pa.evaluate("() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})")
+                assert widths["document"] <= widths["viewport"], f"Public route {path} exceeds mobile viewport: {widths}"
+                check_reflow(pa, f"Public route {path} exceeds mobile viewport")
             from landing_viewport import verify_landing_viewport
             verify_landing_viewport(pa, ORIGIN)
             benchmark_public(pa, ORIGIN)
