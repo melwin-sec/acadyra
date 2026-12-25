@@ -129,6 +129,11 @@ describe("single-screen landing scope", () => {
     expect(sync).toContain("Math.abs(visual.scale - 1) > .01");
     expect(sync).toContain('visual?.removeEventListener("resize", schedule)');
     expect(sync).toContain('shell.style.removeProperty("--landing-visible-height")');
+    expect(sync).toContain('if (pathname !== "/") return');
+    expect(sync).toContain('root.dataset.landingActive = "true"');
+    expect(sync).toContain('delete root.dataset.landingActive');
+    expect(landing).toContain('html[data-landing-active="true"]');
+    expect(landing).not.toContain(':global(html):has(.landingShell)');
     expect(landing).toContain("--ux-canvas: #000000;");
     expect(landing).toContain("--ux-surface: #000000;");
     expect(landing).toContain("--ux-text: #FFFFFF;");

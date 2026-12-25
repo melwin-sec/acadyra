@@ -122,6 +122,7 @@ def verify_installed_landing(page, origin):
     """Touch-mobile emulation plus simulated safe areas, not an actual OS installation."""
     assert origin == "http://localhost:3000"
     page.goto(origin + "/")
+    expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
     meta = page.locator('meta[name="viewport"]').get_attribute("content") or ""
     assert all(item in meta for item in ("width=device-width", "initial-scale=1", "viewport-fit=cover"))
     assert "maximum-scale" not in meta and "user-scalable=no" not in meta
@@ -163,9 +164,32 @@ def verify_installed_landing(page, origin):
             expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
         page.evaluate("window.scrollTo(0, 1000)")
         assert page.evaluate("window.scrollY === 0"), "Landing should not scroll at normal scale"
+    # Clear simulated insets before leaving; cached DOM may be reused on Back.
+    page.locator("[data-landing]:visible").evaluate("""node => {
+        node.style.removeProperty('--landing-safe-top');
+        node.style.removeProperty('--landing-safe-bottom');
+    }""")
     page.get_by_role("link", name="Privacy Policy", exact=True).click()
+    expect(page).to_have_url(origin + "/privacy")
     expect(page.get_by_role("heading", name="Privacy Policy", exact=True)).to_be_visible()
-    expect(page.locator("[data-landing]")).to_have_count(0)
-    assert page.evaluate("getComputedStyle(document.documentElement).touchAction === 'auto'")
+    # Next.js Cache Components can retain the previous route in hidden DOM.
+    # Assert the visible route and document styles, not removal from the cache.
+    expect(page.locator("[data-landing]:visible")).to_have_count(0)
+    page.wait_for_function("""() => {
+        const root = document.documentElement;
+        const style = getComputedStyle(root);
+        return !root.hasAttribute('data-landing-active') &&
+            style.touchAction === 'auto' && style.overscrollBehavior === 'auto';
+    }""")
     assert page.evaluate("document.documentElement.scrollHeight > innerHeight"), "Legal pages must remain scrollable"
-    print("Landing installed simulation: four touch viewports with safe areas passed.", flush=True)
+    page.evaluate("window.scrollTo({top: 100, behavior: 'instant'})")
+    assert page.evaluate("window.scrollY > 0"), "Legal page must actually scroll"
+    page.go_back()
+    expect(page).to_have_url(origin + "/")
+    expect(page.locator("[data-landing]:visible")).to_be_visible()
+    expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
+    page.wait_for_function("""() => getComputedStyle(document.documentElement).touchAction === 'pan-x pan-y' &&
+        [...document.querySelectorAll('[data-landing]')].some(node =>
+            node.getClientRects().length && Math.abs(parseFloat(node.style.getPropertyValue('--landing-visible-height'))
+            - window.visualViewport.height) <= 1)""")
+    print("Landing installed simulation: four touch viewports with safe areas and cached-route restoration passed.", flush=True)

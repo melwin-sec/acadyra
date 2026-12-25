@@ -1,13 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 /** Keep an installed shortcut's landing shell within its visible viewport.
  * Do not resize the layout to compensate for accessibility/browser zoom. */
 export function LandingViewport() {
+  const marker = useRef<HTMLSpanElement>(null);
+  const pathname = usePathname();
+
   useEffect(() => {
-    const shell = document.querySelector<HTMLElement>('[data-landing="single-screen"]');
+    if (pathname !== "/") return;
+    const shell = marker.current?.closest<HTMLElement>('[data-landing="single-screen"]');
     if (!shell) return;
+    const root = document.documentElement;
+    // Cache Components may retain hidden route DOM. Only the mounted, active
+    // landing effect owns document-wide viewport and gesture styling.
+    root.dataset.landingActive = "true";
     const visual = window.visualViewport;
     let frame = 0;
 
@@ -33,7 +42,8 @@ export function LandingViewport() {
       window.removeEventListener("pageshow", schedule);
       visual?.removeEventListener("resize", schedule);
       shell.style.removeProperty("--landing-visible-height");
+      delete root.dataset.landingActive;
     };
-  }, []);
-  return null;
+  }, [pathname]);
+  return <span ref={marker} hidden aria-hidden="true" />;
 }
