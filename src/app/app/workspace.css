@@ -826,6 +826,62 @@
   .foundation-workspace:has(.foundation-navigation) main :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus { scroll-margin-block: 1rem; }
 }
 
+/* UXV3-02: branded shell chrome; retain existing navigation geometry and safe-area rules. */
+.foundation-workspace {
+  --shell-chrome: var(--ux-canvas);
+  --shell-selected-fill: color-mix(in srgb, var(--ux-selected) 12%, var(--ux-surface));
+}
+.foundation-header, .foundation-nav {
+  background: var(--shell-chrome);
+}
+.foundation-header-inner {
+  padding-inline-start: max(var(--ux-gutter), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
+}
+.foundation-workspace:has(.foundation-navigation) .foundation-profile-link {
+  background: var(--ux-surface);
+  border-radius: var(--ux-radius-control);
+  color: var(--ux-text);
+}
+.foundation-workspace:has(.foundation-navigation) .foundation-profile-link:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link:hover {
+    border-color: var(--ux-selected);
+    background: var(--shell-selected-fill);
+    color: var(--ux-selected);
+  }
+}
+.foundation-nav .foundation-current {
+  background: var(--shell-selected-fill);
+  color: var(--ux-selected);
+}
+.foundation-nav .foundation-current .foundation-nav-icon { stroke-width: 2.25; }
+.foundation-nav .foundation-current .foundation-nav-label {
+  text-decoration-thickness: .12em;
+}
+.foundation-workspace .foundation-signout { border-color: var(--ux-control-edge); }
+.foundation-entry-links {
+  border-top: 1px solid var(--ux-rule);
+}
+.foundation-entry-links a { text-underline-offset: .2em; }
+@media (hover: hover) {
+  .foundation-entry-links a:hover { color: var(--ux-accent); }
+}
+@media (min-width: 1024px) {
+  .foundation-nav-brand { border-bottom: 1px solid var(--ux-rule); }
+  .foundation-nav .foundation-current { border-color: var(--ux-selected); }
+}
+@media (forced-colors: active) {
+  .foundation-header, .foundation-nav { background: Canvas; }
+  .foundation-nav .foundation-current { background: Canvas; color: CanvasText; border-color: Highlight; }
+  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { background: Canvas; color: LinkText; border-color: ButtonText; }
+  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link:focus-visible { outline-color: Highlight; }
+  .foundation-nav-brand, .foundation-entry-links { border-color: CanvasText; }
+}
+
 /* Static, theme-aware cold navigation placeholder; no private data or motion. */
 .workspace-placeholder { display: grid; gap: 1rem; padding-block: 1rem; }
 .workspace-placeholder-heading, .workspace-placeholder-grid > div, .workspace-placeholder-panel { background: var(--surface-muted); border: 1px solid var(--border); border-radius: 12px; }
