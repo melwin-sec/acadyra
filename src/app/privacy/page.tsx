@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-info";
 
-export const metadata: Metadata = { title: "Privacy Policy | ACADYRA", description: "How ACADYRA handles Google sign-in and student academic data." };
+export const metadata: Metadata = { description: "How ACADYRA handles Google sign-in and student academic data." };
 
 export default function PrivacyPage() {
   return <PublicInfo title="Privacy Policy" intro="How ACADYRA handles your information when you use our independent academic attendance tracker. Last updated: 24 December 2026.">

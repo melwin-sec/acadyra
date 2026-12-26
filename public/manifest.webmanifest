@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "ACADYRA — Academic Intelligence Platform",
-  "short_name": "ACADYRA",
+  "name": "Acadyra",
+  "short_name": "Acadyra",
   "description": "Personal academic attendance tracking for CSE students under the KTU 2024 scheme.",
   "start_url": "/",
   "scope": "/",
