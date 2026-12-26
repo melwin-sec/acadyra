@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -130,3 +131,38 @@ describe("UXV2-06 dashboard presentation", () => {
  expect(html).toContain("Set up your timetable"); expect(html).toContain("Semester 2");
  expect(html).not.toContain("Open Timetable");
  });
+
+describe("UXV3-05 Home presentation", () => {
+  it("retains three regions, daily progress and existing destination links", () => {
+    const html = markup([present]);
+    expect([...html.matchAll(/data-home-overview="([^"]+)"/g)].map(match => match[1])).toEqual(["attendance", "timetable", "subjects"]);
+    expect(html).toContain('aria-label="Today&#x27;s planned entries marked"');
+    expect(html).toContain('value="1" max="2"');
+    expect(html.indexOf('class="dashboard-marking-progress"')).toBeLessThan(html.indexOf('class="dashboard-primary-action"'));
+    expect(html).toContain('href="/app/timetable"');
+    expect(html).toContain('href="/app/subjects"');
+    expect(html).toContain('class="dashboard-subject-summary"');
+    expect(html).not.toContain("Overall attendance");
+  });
+
+  it("distinguishes absence from review without changing explicit outcome labels", () => {
+    const absent: DashboardRow = { ...present, status:"absent" };
+    const occupied: DashboardRow = { ...present, student_subject_id:"retired", start_period:2, end_period:4 };
+    const html = markup([absent, occupied]);
+    expect(html).toContain('class="dashboard-status dashboard-status-danger">Absent</span>');
+    expect(html).toContain('class="dashboard-status dashboard-status-attention">Review recorded periods</span>');
+  });
+
+  it("scopes responsive and accessible styling to the existing Home dashboard", () => {
+    const css = readFileSync(new URL("../../../app/app/dashboard.css", import.meta.url), "utf8").split("/* UXV3-05:")[1];
+    expect(css).toContain("grid-template-columns: minmax(0, 1fr)");
+    expect(css).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+    expect(css).toContain('data-home-overview="subjects"');
+    expect(css).toContain("min-height: 48px");
+    expect(css).toContain("var(--ux-on-action)");
+    expect(css).toContain("var(--ux-danger)");
+    expect(css).toContain("display: list-item");
+    expect(css).toContain("forced-colors: active");
+    expect(css).not.toMatch(/position:\s*(fixed|sticky)|overflow:\s*(hidden|clip)|touch-action:|overscroll-behavior:/);
+  });
+});

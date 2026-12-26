@@ -958,3 +958,164 @@
 @media (forced-colors: active) {
   .attendance-workspace :is(.attendance-advisory-card,.attendance-scenario-result,.attendance-scenario-option,.attendance-scenario-reset) { border-color: CanvasText; background: Canvas; color: CanvasText; }
 }
+
+/* UXV3-06: attendance route only; no academic day or table geometry changes. */
+.attendance-workspace:not(.insights-workspace) .attendance-page-header {
+  padding: var(--ux-padding);
+  border: 1px solid var(--ux-rule);
+  border-inline-start: 3px solid var(--ux-accent);
+  border-radius: var(--ux-radius-panel);
+  background: var(--ux-surface);
+}
+.attendance-workspace:not(.insights-workspace) :is(.attendance-date-panel, .attendance-mark-editor, .attendance-saved-records) {
+  border-block-start: 3px solid var(--ux-accent);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-day-today,
+.attendance-workspace:not(.insights-workspace) .attendance-date-state[data-date-state="today"],
+.attendance-workspace:not(.insights-workspace) .attendance-history-link[aria-current="page"] {
+  border-color: var(--ux-selected);
+  color: var(--ux-selected);
+  background: color-mix(in srgb, var(--ux-selected) 8%, var(--ux-surface));
+}
+.attendance-workspace:not(.insights-workspace) .attendance-history-link { border-color: var(--ux-control-edge); }
+.attendance-workspace:not(.insights-workspace) .attendance-day-summary { border-inline-start: 3px solid var(--ux-accent); }
+.attendance-workspace:not(.insights-workspace) .attendance-stat-tile dt { overflow-wrap: anywhere; }
+.attendance-workspace:not(.insights-workspace) .attendance-stat-tile dd { font-size: clamp(1.35rem, 3vw, 1.65rem); }
+.attendance-workspace:not(.insights-workspace) .attendance-outcome-chip:is([data-chip="present"], [data-chip="absent"]) {
+  border-color: currentColor;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-outcome-chip[data-chip="late"] {
+  color: var(--ux-warning);
+  border-color: currentColor;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-outcome-chip[data-chip="excused"] {
+  color: var(--ux-info);
+  border-color: currentColor;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-draft-record {
+  background: var(--ux-surface);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-draft-record[data-draft-status="unmarked"] {
+  border-inline-start: .22rem solid var(--ux-control-edge);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-draft-state { white-space: normal; overflow-wrap: anywhere; }
+.attendance-workspace:not(.insights-workspace) .attendance-outcomes button[data-outcome="present"] { --outcome-ink: var(--ux-success); }
+.attendance-workspace:not(.insights-workspace) .attendance-outcomes button[data-outcome="absent"] { --outcome-ink: var(--ux-danger); }
+.attendance-workspace:not(.insights-workspace) .attendance-outcomes button[data-outcome="cancelled"] { --outcome-ink: var(--ux-neutral); }
+.attendance-workspace:not(.insights-workspace) .attendance-outcomes button[aria-pressed="true"] {
+  color: var(--outcome-ink);
+  border-color: var(--outcome-ink);
+  outline-color: var(--outcome-ink);
+  background: color-mix(in srgb, var(--outcome-ink) 8%, var(--ux-surface));
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-outcomes button:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--ux-canvas);
+}
+.attendance-workspace:not(.insights-workspace) :is(.attendance-day-step, .attendance-button):disabled {
+  opacity: 1;
+  color: var(--ux-disabled);
+  background: var(--ux-raised);
+  border: 1px dashed var(--ux-control-edge);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-button.attendance-primary:not(:disabled),
+.attendance-workspace:not(.insights-workspace) .attendance-button.attendance-primary-compact:not(:disabled) {
+  background: var(--ux-action);
+  color: var(--ux-on-action);
+  border-color: var(--ux-accent);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-button:is(.attendance-primary, .attendance-primary-compact):enabled:hover {
+  background: var(--ux-action-hover);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-save-pending {
+  color: var(--ux-pending);
+  font-weight: 600;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-loading-status {
+  border-inline-start: 3px solid var(--ux-pending);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-draft-confirm { border-inline-start: 3px solid var(--ux-warning); }
+.attendance-workspace:not(.insights-workspace) .attendance-notice-success { border-inline-start: 3px solid var(--ux-success); }
+.attendance-workspace:not(.insights-workspace) :is(.attendance-notice-error, .attendance-inline-alert) {
+  border-inline-start: 3px solid var(--ux-danger);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-saved-item {
+  background: var(--ux-surface);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-record-outcome[data-attendance-status="late"] { color: var(--ux-warning); }
+.attendance-workspace:not(.insights-workspace) .attendance-record-outcome[data-attendance-status="excused"] { color: var(--ux-info); }
+.attendance-workspace:not(.insights-workspace) .attendance-disclosure {
+  border-block-start: 1px solid var(--ux-rule);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-disclosure summary:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-subject-header h3 { overflow-wrap: anywhere; }
+.attendance-workspace:not(.insights-workspace) .attendance-subject-score {
+  max-width: 100%;
+  padding: .5rem .75rem;
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-raised);
+  overflow-wrap: anywhere;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-percentage { font-size: clamp(1.5rem, 4vw, 2rem); }
+.attendance-workspace:not(.insights-workspace) .attendance-target[data-target-state="met"] {
+  border-inline-start: 3px solid var(--ux-success);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-target[data-target-state="below"] {
+  border-inline-start: 3px solid var(--ux-warning);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-target[data-target-state="unassessed"] {
+  border-inline-start: 3px solid var(--ux-neutral);
+}
+.attendance-workspace:not(.insights-workspace) .attendance-target-values > span { min-width: 0; overflow-wrap: anywhere; }
+.attendance-workspace:not(.insights-workspace) .attendance-baseline-line {
+  padding: .65rem .75rem;
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-raised);
+  overflow-wrap: anywhere;
+}
+.attendance-workspace:not(.insights-workspace) .attendance-audit-item { border-inline-start: 3px solid var(--ux-neutral); }
+@media (forced-colors: active) {
+  .attendance-workspace:not(.insights-workspace) :is(.attendance-page-header, .attendance-date-panel, .attendance-mark-editor, .attendance-saved-records,
+    .attendance-day-summary, .attendance-draft-record, .attendance-saved-item, .attendance-subject-score,
+    .attendance-target, .attendance-baseline-line, .attendance-audit-item, .attendance-draft-confirm,
+    .attendance-notice, .attendance-inline-alert, .attendance-loading-status) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .attendance-workspace:not(.insights-workspace) :is(.attendance-day-today, .attendance-history-link, .attendance-date-state[data-date-state="today"]) {
+    background: Canvas;
+    color: LinkText;
+    border-color: ButtonText;
+  }
+  .attendance-workspace:not(.insights-workspace) .attendance-history-link[aria-current="page"] { border-color: Highlight; }
+  .attendance-workspace:not(.insights-workspace) .attendance-outcomes button[aria-pressed="true"] {
+    color: ButtonText;
+    background: ButtonFace;
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+  .attendance-workspace:not(.insights-workspace) .attendance-outcomes button:focus-visible,
+  .attendance-workspace:not(.insights-workspace) .attendance-disclosure summary:focus-visible { outline-color: Highlight; box-shadow: none; }
+  .attendance-workspace:not(.insights-workspace) :is(.attendance-day-step, .attendance-button):disabled {
+    background: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .attendance-workspace:not(.insights-workspace) .attendance-button.attendance-primary:not(:disabled),
+  .attendance-workspace:not(.insights-workspace) .attendance-button.attendance-primary-compact:not(:disabled),
+  .attendance-workspace:not(.insights-workspace) .attendance-button:is(.attendance-primary, .attendance-primary-compact):enabled:hover {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  .attendance-workspace:not(.insights-workspace) .attendance-outcome-chip:is([data-chip="present"], [data-chip="absent"], [data-chip="late"], [data-chip="excused"]),
+  .attendance-workspace:not(.insights-workspace) .attendance-record-outcome:is([data-attendance-status="late"], [data-attendance-status="excused"]),
+  .attendance-workspace:not(.insights-workspace) .attendance-save-pending { color: CanvasText; }
+}

@@ -20,3 +20,28 @@ describe("compact workspace shell", () => {
     expect(loading).not.toContain("ux-state-placeholder");
   });
 });
+
+const publicStyles = readFileSync(new URL("../../components/site/public.module.css", import.meta.url), "utf8");
+
+describe("UXV3-02 shared chrome", () => {
+  it("uses the canonical palette and retains named account access", () => {
+    const chrome = css.split("/* UXV3-02:")[1].split("/* Static, theme-aware")[0];
+    expect(chrome).toContain("--shell-chrome: var(--ux-canvas)");
+    expect(chrome).toContain("var(--ux-selected)");
+    expect(chrome).toContain("border-color: var(--ux-control-edge)");
+    expect(chrome).toContain("outline-color: Highlight");
+    expect(chrome).toContain("env(safe-area-inset-left, 0px)");
+    expect(chrome).toContain("env(safe-area-inset-right, 0px)");
+    expect(chrome).not.toMatch(/position:|overflow:|touch-action:|overscroll-behavior:/);
+    expect(layout).toContain('className="foundation-header-context">Student workspace');
+    expect(layout).toContain('aria-label="Profile"');
+    expect(layout).toContain('aria-label="Settings"');
+  });
+  it("scopes public chrome refinement away from the protected landing", () => {
+    const chrome = publicStyles.split("/* UXV3-02:")[1].split("/* Single-screen landing:")[0];
+    expect(chrome).toContain(".shell:not(.landingShell) > .header");
+    expect(chrome).toContain(".shell:not(.landingShell) > .footer");
+    expect(chrome).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+    expect(chrome).not.toMatch(/position:|overflow:|touch-action:|overscroll-behavior:/);
+  });
+});
