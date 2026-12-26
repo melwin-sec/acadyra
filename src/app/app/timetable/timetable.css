@@ -860,3 +860,154 @@
 .timetable-workspace .tt-save-form[hidden] {
   display: none;
 }
+
+/* UXV3-07: timetable-only presentation; preserve schedule geometry and native flow. */
+.timetable-workspace .tt-page-header {
+  padding: var(--ux-padding);
+  border: 1px solid var(--ux-rule);
+  border-inline-start: 3px solid var(--ux-accent);
+  border-radius: var(--ux-radius-panel);
+  background: var(--ux-surface);
+}
+.timetable-workspace .tt-stat-tile { border-inline-start-color: var(--ux-accent); }
+.timetable-workspace .tt-stat-tile dt,
+.timetable-workspace .tt-stat-tile dd { overflow-wrap: anywhere; }
+.timetable-workspace .tt-stat-tile dd { font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.timetable-workspace .tt-view-switch { border-color: var(--ux-control-edge); }
+.timetable-workspace .tt-view-option {
+  background: transparent;
+  color: var(--ux-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.timetable-workspace .tt-view-option[aria-pressed="true"] {
+  border-color: var(--ux-selected);
+  background: color-mix(in srgb, var(--ux-selected) 10%, var(--ux-surface));
+  color: var(--ux-selected);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.timetable-workspace .tt-timings-trigger[aria-expanded="true"] {
+  border-color: var(--ux-selected);
+  color: var(--ux-selected);
+}
+.timetable-workspace .tt-timings-trigger[aria-expanded="true"],
+.timetable-workspace .tt-edit-trigger[aria-expanded="true"] {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.timetable-workspace .tt-history a { border-color: var(--ux-control-edge); }
+.timetable-workspace .tt-history a[aria-current="page"],
+.timetable-workspace .tt-day-links a[data-selected-day="true"],
+.timetable-workspace .tt-day-step-today,
+.timetable-workspace .tt-date-state[data-date-state="today"] {
+  border-color: var(--ux-selected);
+  color: var(--ux-selected);
+  background: color-mix(in srgb, var(--ux-selected) 8%, var(--ux-surface));
+}
+.timetable-workspace .tt-day-links a[data-selected-day="true"],
+.timetable-workspace .tt-history a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.timetable-workspace .tt-day[data-selected-day="true"]:not([data-today="true"]),
+.timetable-workspace .tt-day[data-today="true"] { border-color: var(--ux-selected); }
+.timetable-workspace .tt-day-header h3 { color: var(--ux-text); }
+.timetable-workspace .tt-day[data-today="true"] .tt-day-header h3,
+.timetable-workspace .tt-day[data-selected-day="true"] .tt-day-header h3 { color: var(--ux-selected); }
+.timetable-workspace .tt-class-time { font-weight: 600; }
+.timetable-workspace .tt-class.tt-cancelled {
+  background: color-mix(in srgb, var(--ux-danger) 5%, var(--ux-surface));
+}
+.timetable-workspace .tt-cancelled .tt-period { color: var(--ux-danger); }
+.timetable-workspace .tt-class.tt-extra {
+  background: color-mix(in srgb, var(--ux-success) 5%, var(--ux-surface));
+}
+.timetable-workspace .tt-session-pill, .timetable-workspace .tt-class-kind { overflow-wrap: anywhere; max-width: 100%; }
+.timetable-workspace .tt-selected-date { font-weight: 700; color: var(--ux-text); }
+.timetable-workspace .tt-day-state-holiday {
+  background: color-mix(in srgb, var(--ux-warning) 5%, var(--ux-surface));
+}
+.timetable-workspace .tt-empty-state, .timetable-workspace .tt-empty-day { background: var(--ux-surface); }
+.timetable-workspace .tt-card[data-exception-type="holiday"] { border-color: var(--ux-warning); }
+.timetable-workspace .tt-card[data-exception-type="cancelled"] { border-color: var(--ux-danger); }
+.timetable-workspace .tt-card[data-exception-type="extra"] { border-color: var(--ux-success); }
+.timetable-workspace .tt-card[data-exception-type="holiday"] .tt-exception-description > strong { color: var(--ux-warning); }
+.timetable-workspace .tt-card[data-exception-type="cancelled"] .tt-exception-description > strong { color: var(--ux-danger); }
+.timetable-workspace .tt-card[data-exception-type="extra"] .tt-exception-description > strong { color: var(--ux-success); }
+.timetable-workspace .tt-exception-form { border-color: var(--ux-warning); }
+.timetable-workspace .tt-extra-form { border-color: var(--ux-success); }
+.timetable-workspace .tt-card .tt-exception-reason { overflow-wrap: anywhere; }
+.timetable-workspace .tt-edit-form:not([hidden]) { border-block-color: var(--ux-accent); }
+.timetable-workspace .tt-save-status {
+  padding: .65rem .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  overflow-wrap: anywhere;
+}
+.timetable-workspace .tt-save-status[data-save-state="draft"] { border-color: var(--ux-warning); }
+.timetable-workspace .tt-save-status[data-save-state="saved"] { border-color: var(--ux-success); }
+.timetable-workspace .tt-save-status[data-save-state="pending"] {
+  color: var(--ux-pending);
+  border-color: var(--ux-pending);
+}
+.timetable-workspace .tt-draft-guard { border-inline-start: 3px solid var(--ux-warning); }
+.timetable-workspace .tt-notice-success { border-inline-start: 3px solid var(--ux-success); }
+.timetable-workspace :is(.tt-notice-error, .tt-inline-alert) { border-inline-start: 3px solid var(--ux-danger); }
+.timetable-workspace .tt-button:disabled {
+  opacity: 1;
+  color: var(--ux-disabled);
+  background: var(--ux-raised);
+  border-color: var(--ux-control-edge);
+  border-style: dashed;
+}
+.timetable-workspace .tt-button.tt-primary:not(:disabled) {
+  background: var(--ux-action);
+  color: var(--ux-on-action);
+  border-color: var(--ux-accent);
+}
+.timetable-workspace .tt-button.tt-primary:enabled:hover { background: var(--ux-action-hover); }
+.timetable-workspace .tt-timing-card legend { color: var(--ux-accent); }
+.timetable-workspace .tt-timing-row > span { min-width: 0; overflow-wrap: anywhere; text-align: end; }
+.timetable-workspace .tt-timing-card input[type="time"] { font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  .timetable-workspace :is(.tt-page-header, .tt-stat-tile, .tt-day, .tt-card, .tt-class, .tt-save-status,
+    .tt-draft-guard, .tt-day-state-holiday, .tt-notice, .tt-inline-alert, .tt-empty-state, .tt-empty-day) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .timetable-workspace .tt-view-switch { border-color: ButtonText; }
+  .timetable-workspace .tt-view-option[aria-pressed="true"],
+  .timetable-workspace .tt-timings-trigger[aria-expanded="true"],
+  .timetable-workspace .tt-history a[aria-current="page"],
+  .timetable-workspace .tt-day-links a[data-selected-day="true"],
+  .timetable-workspace .tt-day-step-today,
+  .timetable-workspace .tt-date-state[data-date-state="today"] {
+    background: Canvas;
+    color: CanvasText;
+    border-color: Highlight;
+  }
+  .timetable-workspace .tt-day[data-today="true"],
+  .timetable-workspace .tt-day[data-selected-day="true"]:not([data-today="true"]) { border-color: Highlight; }
+  .timetable-workspace .tt-day[data-today="true"] .tt-day-header h3,
+  .timetable-workspace .tt-day[data-selected-day="true"] .tt-day-header h3,
+  .timetable-workspace .tt-cancelled .tt-period,
+  .timetable-workspace .tt-card:is([data-exception-type="holiday"], [data-exception-type="cancelled"], [data-exception-type="extra"]) .tt-exception-description > strong,
+  .timetable-workspace .tt-timing-card legend { color: CanvasText; }
+  .timetable-workspace .tt-card:is([data-exception-type="holiday"], [data-exception-type="cancelled"], [data-exception-type="extra"]),
+  .timetable-workspace .tt-save-status:is([data-save-state="draft"], [data-save-state="saved"], [data-save-state="pending"]) {
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .timetable-workspace .tt-button:disabled { background: ButtonFace; color: GrayText; border-color: GrayText; }
+  .timetable-workspace .tt-button.tt-primary:not(:disabled),
+  .timetable-workspace .tt-button.tt-primary:enabled:hover {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  .timetable-workspace .tt-edit-form:not([hidden]) { border-block-color: CanvasText; }
+  .timetable-workspace :where(button, input, select, a):focus-visible { outline-color: Highlight; box-shadow: none; }
+}
