@@ -153,7 +153,7 @@ with tempfile.TemporaryFile() as log:
                 response = pa.goto(ORIGIN+path)
                 assert response and response.status == 200, "Public information route unavailable"
                 expect(pa).to_have_title("Acadyra")
-                expect(pa.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_be_visible()
+                expect(pa.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_have_count(0)
                 expect(pa.locator('link[rel="icon"][href="/icons/favicon.svg"]')).to_have_count(1)
                 footer = pa.get_by_role("navigation", name="Footer navigation")
                 for href, title in public_pages.items():
@@ -206,17 +206,15 @@ with tempfile.TemporaryFile() as log:
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
             benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
-            # A user-initiated full reload must preserve the signed-in route and session.
-            reload_button = pa.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)
-            expect(reload_button).to_be_visible()
-            with pa.expect_navigation(wait_until="domcontentloaded"):
-                reload_button.click()
+            # A browser-native full reload must preserve the signed-in route and session.
+            expect(pa.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_have_count(0)
+            pa.reload(wait_until="domcontentloaded")
             expect(pa).to_have_url(ORIGIN + "/app")
             expect(pa).to_have_title("Acadyra")
             expect(pa.get_by_role("heading", name="Welcome, Synthetic Browser A", exact=True)).to_be_visible()
             expect(pa.get_by_role("region", name="Attendance dashboard")).to_be_visible()
             assert pa.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
-            print("Acadyra title and explicit signed-in reload passed.", flush=True)
+            print("Acadyra title and native signed-in reload passed.", flush=True)
             expect(pa.get_by_role("navigation",name="Footer navigation")).to_have_count(0)
             expect(pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True)).to_have_count(0)
             pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()

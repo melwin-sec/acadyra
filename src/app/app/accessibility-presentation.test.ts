@@ -37,11 +37,12 @@ describe("application-wide accessibility presentation contracts", () => {
       ".foundation-account-shortcuts",
     ]);
   });
-  it("keeps reload independent of the gated account shortcuts", () => {
-    expect(layout).toMatch(/className="foundation-header-actions">\s*<ReloadButton\s*\/>\s*<div className="foundation-account-shortcuts">/);
+  it("keeps account shortcuts gated and leaves refresh to the browser", () => {
+    expect(layout).toContain('className="foundation-account-shortcuts"');
+    expect(layout).not.toContain("ReloadButton");
     expect(workspace).toContain(".foundation-account-shortcuts { display: none; }");
     expect(workspace).toContain(".foundation-workspace:has(.foundation-navigation) .foundation-account-shortcuts { display: flex;");
-    expect(workspace).toMatch(/\.foundation-header-actions\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(workspace).toContain(".foundation-header-inner { flex-wrap: wrap; }");
   });
   it("provides focus and wrapping for public surfaces including not-found", () => {
     const refinement = publicStyles.split("/* UXP-12:")[1];
