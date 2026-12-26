@@ -167,8 +167,17 @@ with tempfile.TemporaryFile() as log:
                 widths = pa.evaluate("() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})")
                 assert widths["document"] <= widths["viewport"], f"Public route {path} exceeds mobile viewport: {widths}"
                 check_reflow(pa, f"Public route {path} exceeds mobile viewport")
-            from landing_viewport import verify_landing_viewport
+            from landing_viewport import verify_landing_viewport, verify_installed_landing
             verify_landing_viewport(pa, ORIGIN)
+            mobile_context = browser.new_context(viewport={"width":400,"height":645},
+                                                 is_mobile=True, has_touch=True, device_scale_factor=2)
+            try:
+                mobile_context.route("**/*", local_route)
+                mobile_page = mobile_context.new_page()
+                mobile_page.set_default_timeout(20000)
+                verify_installed_landing(mobile_page, ORIGIN)
+            finally:
+                mobile_context.close()
             benchmark_public(pa, ORIGIN)
             response = pa.goto(ORIGIN+"/uxv2-regression-page-not-found")
             assert response and response.status == 404, "Missing public route must return 404"
