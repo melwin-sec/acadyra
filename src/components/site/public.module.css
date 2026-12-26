@@ -6,8 +6,8 @@
 .tagline { font-size:.8125rem; color:var(--ux-muted); }
 .nav { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
 .link { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.25em; color:var(--ux-accent); }
-.action { display:inline-flex; align-items:center; justify-content:center; gap:1rem; min-height:48px; padding:.75rem 1.25rem; border:1px solid var(--ux-accent); border-radius:var(--ux-radius-control); background:var(--ux-accent); color:var(--ux-on-accent); font-weight:600; text-align:center; }
-.action:hover { background:var(--ux-accent-hover); }
+.action { display:inline-flex; align-items:center; justify-content:center; gap:1rem; min-height:48px; padding:.75rem 1.25rem; border:1px solid var(--ux-accent); border-radius:var(--ux-radius-control); background:var(--ux-action); color:var(--ux-on-action); font-weight:600; text-align:center; }
+.action:hover { background:var(--ux-action-hover); }
 .secondary { background:var(--ux-surface); color:var(--ux-accent); }
 .secondary:hover { background:var(--ux-raised); }
 .shell a:focus-visible,.footer a:focus-visible { outline:2px solid var(--ux-focus); outline-offset:4px; }
@@ -101,19 +101,8 @@
 @media (forced-colors: active) { .article, .contents { border-color: CanvasText; box-shadow: none; } .section h2:target { outline-color: Highlight; } }
 
 /* Single-screen landing: the viewport is the minimum, never a clipping box.
-   A landing-only black theme stays consistent even with a saved Light preference. */
+   Inherit the saved global appearance without changing viewport geometry. */
 .landingShell {
-  --ux-canvas: #000000;
-  --ux-surface: #000000;
-  --ux-raised: #000000;
-  --ux-text: #FFFFFF;
-  --ux-muted: #FFFFFF;
-  --ux-rule: #363636;
-  --ux-accent: #B6A1FF;
-  --ux-accent-hover: #C9BAFF;
-  --ux-on-accent: #000000;
-  --ux-focus: #C9BAFF;
-  color-scheme: dark;
   --landing-safe-top: env(safe-area-inset-top, 0px);
   --landing-safe-bottom: env(safe-area-inset-bottom, 0px);
   min-height: 100vh;
@@ -126,7 +115,7 @@
 :global(html[data-landing-active="true"]):has(.landingShell),
 :global(html[data-landing-active="true"] body):has(.landingShell) {
   min-height: 0;
-  background: #000000;
+  background: var(--ux-canvas);
   /* Allow the browser to handle vertical pull-to-refresh. Keep horizontal overscroll contained. */
   overscroll-behavior-x: none;
   overscroll-behavior-y: auto;

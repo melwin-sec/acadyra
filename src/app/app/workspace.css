@@ -14,13 +14,13 @@
 .foundation-workspace button{background:var(--surface-muted);color:var(--foreground);border-color:var(--border)}
 .foundation-workspace button:hover:not(:disabled){border-color:var(--brand-indigo)}
 .foundation-workspace button:disabled{cursor:not-allowed}
-.foundation-workspace .foundation-primary,.foundation-workspace button.bg-brand-indigo{background:var(--brand-indigo);color:var(--on-brand)}
+.foundation-workspace .foundation-primary,.foundation-workspace button.bg-brand-indigo{background:var(--ux-action);color:var(--ux-on-action)}
 .foundation-workspace :is(article,section).rounded-xl{background:var(--surface);border-color:var(--border)}
 .foundation-workspace [role=alert]{color:var(--danger);font-weight:500}
 .foundation-workspace main>p[role=status]{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:.75rem}
 .foundation-nav{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.875rem}
 .foundation-nav :is(a,button,.foundation-current){display:inline-flex;align-items:center;min-height:44px;padding:.55rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
-.foundation-nav .foundation-current{background:var(--brand-indigo);color:var(--on-brand);font-weight:600}
+.foundation-nav .foundation-current{background:var(--ux-action);color:var(--ux-on-action);font-weight:600}
 .foundation-nav a:hover{text-decoration:underline}
 .foundation-footer{max-width:64rem;margin:auto;padding:1.25rem 1rem 2rem;color:var(--foreground-muted);font-size:.8rem;border-top:1px solid var(--border)}
 .foundation-skip{position:absolute;left:1rem;top:-100px;z-index:100;background:var(--surface);padding:1rem}

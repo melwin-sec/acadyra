@@ -26,10 +26,10 @@
 .subject-workspace .subject-form input.subject-field, .subject-workspace .subject-form select.subject-field {
   display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 48px; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); padding: .65rem .75rem; background: var(--ux-surface); color: var(--ux-text); font-size: 1rem; margin-top: .35rem;
 }
-.foundation-workspace .subject-workspace button.subject-button { min-height: 48px; max-width: 100%; border: 1px solid var(--ux-accent); border-radius: var(--ux-radius-control); padding: .65rem 1rem; background: var(--ux-accent); color: var(--ux-on-accent); font-weight: 600; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; transition: background-color var(--motion-fast) ease-out; }
+.foundation-workspace .subject-workspace button.subject-button { min-height: 48px; max-width: 100%; border: 1px solid var(--ux-accent); border-radius: var(--ux-radius-control); padding: .65rem 1rem; background: var(--ux-action); color: var(--ux-on-action); font-weight: 600; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; transition: background-color var(--motion-fast) ease-out; }
 .foundation-workspace .subject-workspace button.subject-consequence { background: var(--ux-surface); color: var(--ux-accent); }
 @media (hover: hover) {
-  .foundation-workspace .subject-workspace button.subject-button:enabled:hover { background: var(--ux-accent-hover); color: var(--ux-on-accent); }
+  .foundation-workspace .subject-workspace button.subject-button:enabled:hover { background: var(--ux-action-hover); color: var(--ux-on-action); }
 }
 .foundation-workspace .subject-workspace button.subject-button:disabled { background: var(--ux-raised); color: var(--ux-muted); border-color: var(--ux-control-edge); border-style: dashed; cursor: progress; }
 .subject-workspace :is(button,input,select,summary,a):focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; box-shadow: 0 0 0 2px var(--ux-canvas); }

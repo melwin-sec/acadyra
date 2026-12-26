@@ -298,13 +298,13 @@
 }
 .timetable-workspace .tt-primary {
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
   font-weight: 700;
 }
 .timetable-workspace .tt-primary:enabled:hover {
   border-color: var(--ux-accent-hover);
-  background: var(--ux-accent-hover);
+  background: var(--ux-action-hover);
 }
 
 /* Daily stepper */
@@ -455,8 +455,8 @@
 }
 .timetable-workspace .tt-day-badge-today {
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
 }
 .timetable-workspace .tt-day-badge-selected {
   border-color: var(--ux-accent);

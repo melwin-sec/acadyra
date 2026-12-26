@@ -24,6 +24,8 @@ describe("public navigation contracts", () => {
     for (const text of ["Academic intelligence for KTU CSE", "Your attendance, timetable and subjects in one place", "Only recorded classes count toward attendance.", "Workspace preview", "Mark classes and review your records.", "Beyond the Classroom.", "Help Center"]) expect(html).not.toContain(text);
     expect(html).not.toContain('aria-label="Public navigation"');
     expect(html).toContain('/brand/symbol-inverse.svg');
+    expect(html).toContain('/brand/symbol-primary.svg');
+    expect(html).toContain('brand-symbol-auto');
     expect(html).toContain('>CADYRA</span>');
     expect(html).not.toContain('/brand/logo-inverse.svg');
     expect(html).toContain('aria-label="ACADYRA home"');
@@ -139,10 +141,11 @@ describe("single-screen landing scope", () => {
     expect(sync).toContain('delete root.dataset.landingActive');
     expect(landing).toContain('html[data-landing-active="true"]');
     expect(landing).not.toContain(':global(html):has(.landingShell)');
-    expect(landing).toContain("--ux-canvas: #000000;");
-    expect(landing).toContain("--ux-surface: #000000;");
-    expect(landing).toContain("--ux-text: #FFFFFF;");
-    expect(landing).toContain("--ux-accent: #B6A1FF;");
+    expect(landing).toContain("background: var(--ux-canvas);");
+    expect(landing).toContain("color: var(--ux-text);");
+    expect(landing).toContain("color: var(--ux-accent);");
+    expect(landing).not.toMatch(/--ux-(?:canvas|surface|raised|text|muted|rule|accent|focus)[\w-]*\s*:/);
+    expect(landing).not.toContain("color-scheme: dark");
     expect(landing).toContain("env(safe-area-inset-bottom");
     expect(landing).toContain(".landingFooterLabel { display: none; }");
     expect(landing).toContain("grid-template-columns: minmax(0, 1fr)");

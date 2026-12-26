@@ -163,8 +163,8 @@
   max-width: 100%;
   padding: .75rem 1rem;
   border-radius: 12px;
-  background: var(--brand-indigo);
-  color: var(--on-brand);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
   font-weight: 600;
   overflow-wrap: anywhere;
 }

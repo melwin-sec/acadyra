@@ -117,14 +117,14 @@
   width: 100%;
   padding: .7rem .9rem;
   border-radius: var(--ux-radius-control);
-  color: var(--ux-on-accent);
-  background: var(--ux-accent);
+  color: var(--ux-on-action);
+  background: var(--ux-action);
   font-weight: 700;
   font-size: .9375rem;
   text-decoration: none;
   transition: background-color var(--motion-fast) ease-out;
 }
-.dashboard-primary-action:hover { background: var(--ux-accent-hover); }
+.dashboard-primary-action:hover { background: var(--ux-action-hover); }
 .dashboard-primary-action:focus-visible,
 .dashboard-text-link:focus-visible,
 .dashboard-secondary-action:focus-visible,

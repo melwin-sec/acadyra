@@ -32,10 +32,14 @@ def verify_landing_viewport(page, origin):
                     button: color('main a', 'backgroundColor')
                 };
             }""")
+            canvas = "rgb(255, 255, 255)" if theme == "light" else "rgb(0, 0, 0)"
+            ink = "rgb(0, 0, 0)" if theme == "light" else "rgb(255, 255, 255)"
+            accent = "rgb(109, 40, 217)" if theme == "light" else "rgb(167, 139, 250)"
             for area in ("shell", "header", "footer", "preview"):
-                assert colors[area] == "rgb(0, 0, 0)", f"Landing {theme} {area} not black: {colors[area]}"
-            assert colors["text"] == "rgb(255, 255, 255)"
-            assert colors["violet"] == colors["button"] == "rgb(182, 161, 255)"
+                assert colors[area] == canvas, f"Landing {theme} {area} not {canvas}: {colors[area]}"
+            assert colors["text"] == ink
+            assert colors["violet"] == accent
+            assert colors["button"] == "rgb(124, 58, 237)"
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_function("""() => {

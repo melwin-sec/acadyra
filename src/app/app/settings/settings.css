@@ -13,8 +13,8 @@
 .foundation-workspace .settings-workspace input.settings-field { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 48px; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); padding: .65rem .75rem; background: var(--ux-surface); color: var(--ux-text); font-size: 1rem; margin-top: .4rem; font-weight: 400; }
 .settings-academic, .settings-save { border-top: 1px solid var(--ux-rule); padding-top: 1.25rem; }
 .settings-primary, .settings-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--ux-radius-control); padding: .65rem 1rem; font-weight: 600; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
-.foundation-workspace .settings-workspace button.settings-primary { background: var(--ux-accent); color: var(--ux-on-accent); border: 1px solid var(--ux-accent); justify-self: start; }
-.foundation-workspace .settings-workspace button.settings-primary:enabled:hover { background: var(--ux-accent-hover); }
+.foundation-workspace .settings-workspace button.settings-primary { background: var(--ux-action); color: var(--ux-on-action); border: 1px solid var(--ux-accent); justify-self: start; }
+.foundation-workspace .settings-workspace button.settings-primary:enabled:hover { background: var(--ux-action-hover); }
 .foundation-workspace .settings-workspace button.settings-primary:disabled { background: var(--ux-raised); color: var(--ux-muted); border: 1px dashed var(--ux-control-edge); cursor: progress; }
 .settings-secondary { border: 1px solid var(--ux-control-edge); color: var(--ux-accent); }
 .settings-appearance .settings-secondary { margin-top: .75rem; }
