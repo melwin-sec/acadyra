@@ -372,7 +372,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
               ) : (
                 <ul className="tt-exception-list">
                   {exceptions.data.map((e) => (
-                    <li key={e.id} className="tt-card space-y-2">
+                    <li key={e.id} className="tt-card space-y-2" data-exception-type={e.type}>
                       <p className="tt-exception-description">
                         <strong>
                           {e.type === "holiday"
