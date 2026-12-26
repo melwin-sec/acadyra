@@ -490,7 +490,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
 
                 <div className="attendance-target-grid" aria-label="Attendance targets">
                   {info.targets.map((t) => (
-                    <div key={t.target} className="attendance-target">
+                    <div key={t.target} className="attendance-target" data-target-state={t.meets === null ? "unassessed" : t.meets ? "met" : "below"}>
                       <p className="font-medium">
                         {t.target}% {t.target === 75 || t.target === 85 ? "reference target" : "configured target"}
                         {t.target === s.attendance_target && (t.target === 75 || t.target === 85)
