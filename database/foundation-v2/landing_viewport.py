@@ -96,7 +96,11 @@ def verify_landing_viewport(page, origin):
                                     a.getBoundingClientRect().height >= 44 &&
                                     getComputedStyle(a.querySelector('span')).display === 'none' &&
                                     a.querySelector('span').getBoundingClientRect().width === 0),
-                            brand: logo.querySelector('img').getAttribute('src') === '/brand/symbol-inverse.svg' &&
+                            brand: logo.querySelector('picture').classList.contains('brand-symbol-auto') &&
+                                logo.querySelector('img').getAttribute('src') === '/brand/symbol-primary.svg' &&
+                                getComputedStyle(logo.querySelector('img')).content.includes(
+                                    document.documentElement.dataset.theme === 'dark' ?
+                                        '/brand/symbol-inverse.svg' : '/brand/symbol-primary.svg') &&
                                 logo.innerText.trim() === 'CADYRA'
                         };
                     }""")
