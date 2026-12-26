@@ -36,28 +36,6 @@
 
   /* Interaction */
   --focus-ring: var(--ux-focus);
-
-  /* Layout */
-  --radius-card: 12px;
-  --radius-button: 8px;
-}
-
-:root[data-theme="dark"], :root:not([data-theme]) {
-  --brand-navy: var(--ux-text);
-  --brand-indigo: var(--ux-accent);
-  --brand-blue: var(--ux-accent);
-  --on-brand: var(--ux-on-accent);
-  --background: var(--ux-canvas);
-  --surface: var(--ux-surface);
-  --surface-muted: var(--ux-raised);
-  --foreground: var(--ux-text);
-  --foreground-muted: var(--ux-muted);
-  --border: var(--ux-rule);
-  --focus-ring: var(--ux-focus);
-  --success: var(--ux-success);
-  --warning: var(--ux-warning);
-  --danger: var(--ux-danger);
-  --info: var(--ux-info);
 }
 
 @theme inline {
@@ -82,7 +60,7 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
 
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--ux-font-sans);
   --font-mono: "Courier New", monospace;
 }
 
@@ -119,7 +97,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ux-font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -152,21 +130,8 @@ button {
 }
 
 
-/* UI-01: ACADYRA premium presentation tokens (additive; no business logic). */
+/* Compatibility sizing aliases retain existing layout dimensions. */
 :root {
-  --background: var(--ux-canvas);
-  --surface: var(--ux-surface);
-  --surface-muted: var(--ux-raised);
-  --foreground: var(--ux-text);
-  --foreground-muted: var(--ux-muted);
-  --border: var(--ux-rule);
-  --brand-navy: var(--ux-text);
-  --brand-indigo: var(--ux-accent);
-  --brand-blue: var(--ux-accent);
-  --success: var(--ux-success);
-  --warning: var(--ux-warning);
-  --danger: var(--ux-danger);
-  --focus-ring: var(--ux-focus);
   --radius-card: 18px;
   --radius-button: 12px;
   --radius-field: 12px;
@@ -179,20 +144,6 @@ button {
   --motion-standard: 220ms;
 }
 :root[data-theme="dark"], :root:not([data-theme]) {
-  --background: var(--ux-canvas);
-  --surface: var(--ux-surface);
-  --surface-muted: var(--ux-raised);
-  --foreground: var(--ux-text);
-  --foreground-muted: var(--ux-muted);
-  --border: var(--ux-rule);
-  --brand-navy: var(--ux-text);
-  --brand-indigo: var(--ux-accent);
-  --brand-blue: var(--ux-accent);
-  --on-brand: var(--ux-on-accent);
-  --success: var(--ux-success);
-  --warning: var(--ux-warning);
-  --danger: var(--ux-danger);
-  --focus-ring: var(--ux-focus);
   --shadow-card: 0 1px 2px rgb(0 0 0 / .15), 0 16px 40px rgb(0 0 0 / .13);
   --shadow-raised: 0 22px 50px rgb(0 0 0 / .24);
 }
@@ -202,7 +153,6 @@ button {
 /* Keep rendering readable at mobile browser text scaling and in landscape. */
 html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 body {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-wrap: break-word;
 }
 :where(button, input, select, textarea, a) { -webkit-tap-highlight-color: transparent; }
@@ -228,23 +178,31 @@ body {
 /* BRAND-01C: preserve room for the workspace theme control on narrow screens. */
 .foundation-brand-mark { max-width: min(146px, 42vw); }
 
-/* UXP-01: optional roles. Legacy UI-01 and identity tokens remain independent. */
+/* UXP-01: canonical theme roles, shared by active routes and compatibility aliases. */
 :root {
-  --ux-canvas: #FAFAFA;
-  --ux-surface: #FFFFFF;
-  --ux-raised: #F0F0F0;
-  --ux-text: #111111;
-  --ux-muted: #505050;
-  --ux-rule: #D6D6D6;
+  --ux-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ux-canvas: #FFFFFF;
+  --ux-surface: #FAFAFA;
+  --ux-raised: #F5F5F5;
+  --ux-text: #000000;
+  --ux-muted: #525252;
+  --ux-rule: #E5E5E5;
   --ux-control-edge: #696969;
-  --ux-accent: #5832C1;
-  --ux-accent-hover: #4724A5;
+  --ux-accent: #6D28D9;
+  --ux-accent-hover: #5B21B6;
   --ux-on-accent: #FFFFFF;
-  --ux-focus: #4724A5;
-  --ux-success: #303030;
-  --ux-warning: #5832C1;
-  --ux-danger: #4724A5;
-  --ux-info: #5832C1;
+  --ux-action: #7C3AED;
+  --ux-action-hover: #6D28D9;
+  --ux-on-action: #FFFFFF;
+  --ux-focus: #6D28D9;
+  --ux-success: #166534;
+  --ux-warning: #92400E;
+  --ux-danger: #B91C1C;
+  --ux-info: #1D4ED8;
+  --ux-neutral: #525252;
+  --ux-disabled: #525252;
+  --ux-pending: #1D4ED8;
+  --ux-selected: #6D28D9;
   --ux-shadow: 0 1px 2px rgb(0 0 0 / 6%);
   --ux-gutter: 1rem;
   --ux-section-gap: clamp(1rem, 2.5vw, 1.5rem);
@@ -257,20 +215,27 @@ body {
 
 :root[data-theme="dark"], :root:not([data-theme]) {
   --ux-canvas: #000000;
-  --ux-surface: #141414;
-  --ux-raised: #202020;
+  --ux-surface: #111111;
+  --ux-raised: #191919;
   --ux-text: #FFFFFF;
-  --ux-muted: #C4C4C4;
-  --ux-rule: #363636;
+  --ux-muted: #A3A3A3;
+  --ux-rule: #292929;
   --ux-control-edge: #929292;
-  --ux-accent: #B6A1FF;
-  --ux-accent-hover: #C9BAFF;
+  --ux-accent: #A78BFA;
+  --ux-accent-hover: #C4B5FD;
   --ux-on-accent: #000000;
-  --ux-focus: #C9BAFF;
-  --ux-success: #F5F5F5;
-  --ux-warning: #C9BAFF;
-  --ux-danger: #D9CFFF;
-  --ux-info: #B6A1FF;
+  --ux-action: #7C3AED;
+  --ux-action-hover: #8145E9;
+  --ux-on-action: #FFFFFF;
+  --ux-focus: #C4B5FD;
+  --ux-success: #86EFAC;
+  --ux-warning: #FCD34D;
+  --ux-danger: #FCA5A5;
+  --ux-info: #93C5FD;
+  --ux-neutral: #A3A3A3;
+  --ux-disabled: #A3A3A3;
+  --ux-pending: #93C5FD;
+  --ux-selected: #A78BFA;
   --ux-shadow: 0 1px 2px rgb(0 0 0 / 18%);
 }
 
@@ -298,6 +263,13 @@ body {
   --color-ux-warning: var(--ux-warning);
   --color-ux-danger: var(--ux-danger);
   --color-ux-info: var(--ux-info);
+  --color-ux-selected: var(--ux-selected);
+  --color-ux-pending: var(--ux-pending);
+  --color-ux-disabled: var(--ux-disabled);
+  --color-ux-neutral: var(--ux-neutral);
+  --color-ux-on-action: var(--ux-on-action);
+  --color-ux-action-hover: var(--ux-action-hover);
+  --color-ux-action: var(--ux-action);
   --spacing-ux-gutter: var(--ux-gutter);
   --spacing-ux-section: var(--ux-section-gap);
   --spacing-ux-card: var(--ux-padding);
@@ -319,7 +291,7 @@ body {
 .ux-state-placeholder span:nth-child(3) { width: 50%; }
 .ux-state-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-width: 0; }
 .ux-state-link { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; max-width: 100%; padding: .65rem 1rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); color: var(--ux-accent); background: var(--ux-surface); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
-.ux-state-primary { color: var(--ux-on-accent); background: var(--ux-accent); border-color: var(--ux-accent); }
+.ux-state-primary { color: var(--ux-on-action); background: var(--ux-action); border-color: var(--ux-accent); }
 .ux-state-link:focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; }
 @media (max-width: 480px) { .ux-state-actions > * { width: 100%; } }
 @media (forced-colors: active) { .ux-state-panel, .ux-state-placeholder, .ux-state-link { border-color: CanvasText; box-shadow: none; } .ux-state-placeholder span { border: 1px solid GrayText; } .ux-state-link:focus-visible { outline-color: Highlight; } }

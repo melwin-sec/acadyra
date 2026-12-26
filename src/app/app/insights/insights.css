@@ -149,8 +149,8 @@
 }
 .insights-workspace .insights-subject-chip[aria-pressed="true"] {
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
   font-weight: 700;
 }
 .insights-workspace .insights-subject-chip:focus-visible {

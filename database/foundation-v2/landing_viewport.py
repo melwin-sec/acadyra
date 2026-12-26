@@ -29,13 +29,19 @@ def verify_landing_viewport(page, origin):
                     preview: color('figure', 'backgroundColor'),
                     text: color('h1', 'color'),
                     violet: color('h1 span', 'color'),
-                    button: color('main a', 'backgroundColor')
+                    button: color('main a', 'backgroundColor'),
+                    buttonText: color('main a', 'color')
                 };
             }""")
+            canvas = "rgb(255, 255, 255)" if theme == "light" else "rgb(0, 0, 0)"
+            ink = "rgb(0, 0, 0)" if theme == "light" else "rgb(255, 255, 255)"
+            accent = "rgb(109, 40, 217)" if theme == "light" else "rgb(167, 139, 250)"
             for area in ("shell", "header", "footer", "preview"):
-                assert colors[area] == "rgb(0, 0, 0)", f"Landing {theme} {area} not black: {colors[area]}"
-            assert colors["text"] == "rgb(255, 255, 255)"
-            assert colors["violet"] == colors["button"] == "rgb(182, 161, 255)"
+                assert colors[area] == canvas, f"Landing {theme} {area} not {canvas}: {colors[area]}"
+            assert colors["text"] == ink
+            assert colors["violet"] == accent
+            assert colors["button"] == "rgb(124, 58, 237)"
+            assert colors["buttonText"] == "rgb(255, 255, 255)"
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_function("""() => {
@@ -90,7 +96,11 @@ def verify_landing_viewport(page, origin):
                                     a.getBoundingClientRect().height >= 44 &&
                                     getComputedStyle(a.querySelector('span')).display === 'none' &&
                                     a.querySelector('span').getBoundingClientRect().width === 0),
-                            brand: logo.querySelector('img').getAttribute('src') === '/brand/symbol-inverse.svg' &&
+                            brand: logo.querySelector('picture').classList.contains('brand-symbol-auto') &&
+                                logo.querySelector('img').getAttribute('src') === '/brand/symbol-primary.svg' &&
+                                getComputedStyle(logo.querySelector('img')).content.includes(
+                                    document.documentElement.dataset.theme === 'dark' ?
+                                        '/brand/symbol-inverse.svg' : '/brand/symbol-primary.svg') &&
                                 logo.innerText.trim() === 'CADYRA'
                         };
                     }""")

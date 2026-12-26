@@ -418,18 +418,18 @@
   width: 100%;
   min-height: 3rem;
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
   font-weight: 700;
 }
 .attendance-workspace .attendance-primary:enabled:hover {
   border-color: var(--ux-accent-hover);
-  background: var(--ux-accent-hover);
+  background: var(--ux-action-hover);
 }
 .attendance-workspace .attendance-primary-compact {
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
 }
 .attendance-workspace .attendance-danger-outline {
   border-color: var(--ux-danger);
