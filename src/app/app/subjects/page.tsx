@@ -46,7 +46,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   const suggestions = next===null ? null : await client.rpc("foundation_rotation_suggestions",{p_branch:active.branch_id,p_semester:next});
   const current = subjects.data.filter(s=>s.status==="active");
   const retired = subjects.data.filter(s=>s.status==="archived");
-  return <main id="foundation-main" tabIndex={-1} className="subject-workspace space-y-6">
+  return <main id="foundation-main" tabIndex={-1} className="subject-workspace space-y-6" data-semester-state={readonly?"archived":"active"}>
     <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined}/>
     <header className="subject-hero"><p className="subject-eyebrow">ACADEMIC WORKSPACE</p><h1 className="text-2xl font-semibold">My subjects — S{viewing.semester}</h1>
     <p className="subject-intro">Published catalogue subjects. {readonly?"Archived semester — read only.":"Manage your active semester."}</p><p className="subject-context">{readonly?"Review the subjects and saved settings from this semester.":"Review your assigned subjects, attendance preferences and semester choices."}</p><div className="subject-metrics"><div><strong>{current.length}</strong><span>{readonly?"Semester subjects":"Active subjects"}</span></div><div><strong>{retired.length}</strong><span>Archived subjects</span></div></div></header>
@@ -74,7 +74,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
               <input type="hidden" name="semester_id" value={active.id}/><input type="hidden" name="subject_id" value={s.id}/>
               <label className="block">Attendance target (%)<input name="target" type="number" min={75} max={100} step="0.01" required defaultValue={s.attendance_target} className={field}/></label>
               <label className="block">Counting method<select name="counting_mode" aria-label="Counting method" defaultValue={s.counting_mode} className={field}><option value="per_period">Each period</option><option value="per_session">Entire session once</option></select></label>
-              <p className="text-sm">Counting changes affect future attendance only. Existing units are preserved.</p>
+              <p className="subject-preservation-note text-sm">Counting changes affect future attendance only. Existing units are preserved.</p>
               <SubjectSubmitButton className={button} pendingLabel="Saving preferences…">Save preferences</SubjectSubmitButton>
             </form></details>
             {alternatives.length>0 && <details className="subject-disclosure space-y-2">
@@ -82,7 +82,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
               <form action={replaceSubject} className="subject-form space-y-2">
                 <input type="hidden" name="semester_id" value={active.id}/><input type="hidden" name="subject_id" value={s.id}/>
                 <label className="block">Replacement subject<select name="curriculum_id" aria-label="Replacement subject" defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{alternatives.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code})</option>)}</select></label>
-                <label className="flex items-start gap-2"><input type="checkbox" name="confirm_archive" value="yes" required className="mt-1"/>I confirm: the old subject is archived, its attendance and baseline are retained, and its timetable entries and exceptions are removed. Nothing is transferred.</label>
+                <label className="subject-confirmation flex items-start gap-2"><input type="checkbox" name="confirm_archive" value="yes" required className="mt-1"/>I confirm: the old subject is archived, its attendance and baseline are retained, and its timetable entries and exceptions are removed. Nothing is transferred.</label>
                 <SubjectSubmitButton className={button+" subject-consequence"} pendingLabel="Replacing subject…">Replace subject</SubjectSubmitButton>
               </form>
             </details>}
@@ -106,12 +106,12 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
       <section className={panel+" subject-management"}>
         <details className="subject-disclosure"><summary>Semester progression</summary>
         {next===null || !plan ? <p>Next semester unavailable in the verified test scope. Your current semester stays active.</p> : <form action={advanceSemester} className="subject-form space-y-3">
-          <p>Start S{next} with these compulsory subjects and confirm your actual choices. The current semester will become read only.</p>
+          <p className="subject-rollover-intro">Start S{next} with these compulsory subjects and confirm your actual choices. The current semester will become read only.</p>
           <input type="hidden" name="branch" value={active.branch_id}/><input type="hidden" name="semester" value={next}/><input type="hidden" name="archive_semester_id" value={active.id}/>
-          <ul className="list-disc pl-5">{plan.fixed.map(c=><li key={c.id}>{c.subjects?.name}</li>)}</ul>
+          <ul className="subject-compulsory list-disc pl-5">{plan.fixed.map(c=><li key={c.id}>{c.subjects?.name}</li>)}</ul>
           {suggestions?.error && <p>Rotation suggestions unavailable; confirm choices manually.</p>}
           {plan.groups.map(g=><label key={g.slot} className="block">{labels[g.slot]??g.slot} — S{next}<select name="choice" aria-label={(labels[g.slot]??g.slot)+" — S"+next} defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{g.courses.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code}){suggestions?.data?.some(s=>s.curriculum_id===c.id&&s.suggested)?" — Suggested from previous semester":""}</option>)}</select></label>)}
-          <label className="flex items-start gap-2"><input type="checkbox" name="confirm_rollover" value="yes" required className="mt-1"/>Archive S{active.semester} and start S{next}. Existing subjects and attendance stay in the previous semester.</label>
+          <label className="subject-confirmation flex items-start gap-2"><input type="checkbox" name="confirm_rollover" value="yes" required className="mt-1"/>Archive S{active.semester} and start S{next}. Existing subjects and attendance stay in the previous semester.</label>
           <SubjectSubmitButton className={button+" subject-consequence"} pendingLabel="Starting next semester…">Start next semester</SubjectSubmitButton>
         </form>}
       </details></section>
