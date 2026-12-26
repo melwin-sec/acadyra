@@ -91,7 +91,7 @@
 .ux-card > [data-card-slot="footer"] { padding-block-start: .75rem; margin-block-start: .75rem; }
 
 .ux-badge {
-  --badge-ink: var(--ux-muted);
+  --badge-ink: var(--ux-neutral);
   display: inline-flex;
   align-items: center;
   gap: .375rem;
@@ -140,8 +140,8 @@ html:root .foundation-workspace button.ux-button {
 }
 .ux-premium-primary {
   --action-height: 3rem;
-  --action-fill: var(--ux-accent);
-  --action-ink: var(--ux-on-accent);
+  --action-fill: var(--ux-action);
+  --action-ink: var(--ux-on-action);
   --action-edge: var(--ux-accent);
 }
 .ux-premium-secondary { --action-fill: var(--ux-raised); }
@@ -155,7 +155,7 @@ html:root .foundation-workspace button.ux-button {
     --action-fill: color-mix(in srgb, var(--ux-accent) 10%, var(--ux-surface));
     --action-edge: var(--ux-accent);
   }
-  .ux-premium-primary:enabled:hover { --action-fill: var(--ux-accent-hover); }
+  .ux-premium-primary:enabled:hover { --action-fill: var(--ux-action-hover); }
   .ux-premium-danger:enabled:hover {
     --action-fill: color-mix(in srgb, var(--ux-danger) 10%, var(--ux-surface));
     --action-edge: var(--ux-danger);
@@ -167,7 +167,7 @@ html:root .foundation-workspace button.ux-button {
   text-decoration: underline;
 }
 .ux-button:disabled {
-  --action-ink: var(--ux-muted);
+  --action-ink: var(--ux-disabled);
   --action-fill: var(--ux-raised);
   --action-edge: var(--ux-control-edge);
   --action-line: dashed;
@@ -203,7 +203,7 @@ textarea.ux-control { resize: vertical; }
 .ux-control[readonly] { --field-fill: var(--ux-raised); }
 .ux-control:disabled {
   --field-fill: var(--ux-raised);
-  --field-ink: var(--ux-muted);
+  --field-ink: var(--ux-disabled);
   opacity: 1;
   cursor: not-allowed;
 }
@@ -222,8 +222,8 @@ textarea.ux-control { resize: vertical; }
   overflow-wrap: anywhere;
 }
 .ux-message-loading {
-  border-color: var(--ux-info);
-  background: color-mix(in srgb, var(--ux-info) 5%, var(--ux-surface));
+  border-color: var(--ux-pending);
+  background: color-mix(in srgb, var(--ux-pending) 5%, var(--ux-surface));
 }
 .ux-message-empty {
   border-style: dashed;

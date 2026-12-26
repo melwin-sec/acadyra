@@ -298,13 +298,13 @@
 }
 .timetable-workspace .tt-primary {
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
   font-weight: 700;
 }
 .timetable-workspace .tt-primary:enabled:hover {
   border-color: var(--ux-accent-hover);
-  background: var(--ux-accent-hover);
+  background: var(--ux-action-hover);
 }
 
 /* Daily stepper */
@@ -363,7 +363,7 @@
   justify-content: center;
   gap: .3rem;
   padding: .45rem .35rem;
-  border: 1px solid var(--ux-rule);
+  border: 1px solid var(--ux-control-edge);
   border-radius: var(--ux-radius-control);
   background: var(--ux-raised);
   color: var(--ux-text);
@@ -455,8 +455,8 @@
 }
 .timetable-workspace .tt-day-badge-today {
   border-color: var(--ux-accent);
-  background: var(--ux-accent);
-  color: var(--ux-on-accent);
+  background: var(--ux-action);
+  color: var(--ux-on-action);
 }
 .timetable-workspace .tt-day-badge-selected {
   border-color: var(--ux-accent);

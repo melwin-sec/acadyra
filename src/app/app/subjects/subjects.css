@@ -26,10 +26,10 @@
 .subject-workspace .subject-form input.subject-field, .subject-workspace .subject-form select.subject-field {
   display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 48px; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); padding: .65rem .75rem; background: var(--ux-surface); color: var(--ux-text); font-size: 1rem; margin-top: .35rem;
 }
-.foundation-workspace .subject-workspace button.subject-button { min-height: 48px; max-width: 100%; border: 1px solid var(--ux-accent); border-radius: var(--ux-radius-control); padding: .65rem 1rem; background: var(--ux-accent); color: var(--ux-on-accent); font-weight: 600; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; transition: background-color var(--motion-fast) ease-out; }
+.foundation-workspace .subject-workspace button.subject-button { min-height: 48px; max-width: 100%; border: 1px solid var(--ux-accent); border-radius: var(--ux-radius-control); padding: .65rem 1rem; background: var(--ux-action); color: var(--ux-on-action); font-weight: 600; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; transition: background-color var(--motion-fast) ease-out; }
 .foundation-workspace .subject-workspace button.subject-consequence { background: var(--ux-surface); color: var(--ux-accent); }
 @media (hover: hover) {
-  .foundation-workspace .subject-workspace button.subject-button:enabled:hover { background: var(--ux-accent-hover); color: var(--ux-on-accent); }
+  .foundation-workspace .subject-workspace button.subject-button:enabled:hover { background: var(--ux-action-hover); color: var(--ux-on-action); }
 }
 .foundation-workspace .subject-workspace button.subject-button:disabled { background: var(--ux-raised); color: var(--ux-muted); border-color: var(--ux-control-edge); border-style: dashed; cursor: progress; }
 .subject-workspace :is(button,input,select,summary,a):focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 3px; box-shadow: 0 0 0 2px var(--ux-canvas); }
@@ -38,7 +38,7 @@
 .subject-panel input[type=checkbox] { flex-shrink: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--ux-accent); }
 .subject-panel label:has(input[type=checkbox]) { min-height: 44px; padding-block: .5rem; }
 .subject-history { display: flex; flex-wrap: wrap; gap: .5rem; }
-.subject-history a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-control); background: var(--ux-surface); color: var(--ux-accent); overflow-wrap: anywhere; }
+.subject-history a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); background: var(--ux-surface); color: var(--ux-accent); overflow-wrap: anywhere; }
 .subject-history a[aria-current=page] { border-color: var(--ux-accent); font-weight: 700; background: var(--ux-raised); }
 .foundation-workspace .subject-workspace > p.subject-notice { padding: 1rem; border: 1px solid var(--ux-rule); border-inline-start: 4px solid var(--ux-success); border-radius: var(--ux-radius-card); background: var(--ux-surface); color: var(--ux-text); overflow-wrap: anywhere; }
 .foundation-workspace .subject-workspace > p.subject-error { border-inline-start-color: var(--ux-danger); }

@@ -4,21 +4,28 @@ import { describe, expect, it } from "vitest";
 const globals = readFileSync("src/app/globals.css", "utf8");
 const styles = readFileSync("src/app/premium.css", "utf8");
 const palette = {
-  "canvas": ["FAFAFA", "000000"],
-  "surface": ["FFFFFF", "141414"],
-  "raised": ["F0F0F0", "202020"],
-  "text": ["111111", "FFFFFF"],
-  "muted": ["505050", "C4C4C4"],
-  "rule": ["D6D6D6", "363636"],
+  "canvas": ["FFFFFF", "000000"],
+  "surface": ["FAFAFA", "111111"],
+  "raised": ["F5F5F5", "191919"],
+  "text": ["000000", "FFFFFF"],
+  "muted": ["525252", "A3A3A3"],
+  "rule": ["E5E5E5", "292929"],
   "control-edge": ["696969", "929292"],
-  "accent": ["5832C1", "B6A1FF"],
-  "accent-hover": ["4724A5", "C9BAFF"],
+  "accent": ["6D28D9", "A78BFA"],
+  "accent-hover": ["5B21B6", "C4B5FD"],
   "on-accent": ["FFFFFF", "000000"],
-  "focus": ["4724A5", "C9BAFF"],
-  "success": ["303030", "F5F5F5"],
-  "warning": ["5832C1", "C9BAFF"],
-  "danger": ["4724A5", "D9CFFF"],
-  "info": ["5832C1", "B6A1FF"]
+  "action": ["7C3AED", "7C3AED"],
+  "action-hover": ["6D28D9", "8145E9"],
+  "on-action": ["FFFFFF", "FFFFFF"],
+  "focus": ["6D28D9", "C4B5FD"],
+  "success": ["166534", "86EFAC"],
+  "warning": ["92400E", "FCD34D"],
+  "danger": ["B91C1C", "FCA5A5"],
+  "info": ["1D4ED8", "93C5FD"],
+  "neutral": ["525252", "A3A3A3"],
+  "disabled": ["525252", "A3A3A3"],
+  "pending": ["1D4ED8", "93C5FD"],
+  "selected": ["6D28D9", "A78BFA"]
 };
 
 function rgb(hex: string) {
@@ -62,7 +69,7 @@ describe("premium colour contract", () => {
     const surface = color("surface");
     for (const fill of [surface, color("raised"), color("canvas"),
       mix(color("accent"), surface, .12), mix(color("info"), surface, .05)]) {
-      for (const role of ["text", "muted", "accent", "danger"] as const) {
+      for (const role of ["text", "muted", "accent", "danger", "success", "warning", "info", "neutral", "disabled", "pending", "selected"] as const) {
         expect(contrast(color(role), fill), role).toBeGreaterThanOrEqual(4.5);
       }
       for (const role of ["control-edge", "focus"] as const) {
@@ -71,6 +78,12 @@ describe("premium colour contract", () => {
     }
     for (const fill of ["accent", "accent-hover"] as const) {
       expect(contrast(color("on-accent"), color(fill))).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const fill of ["action", "action-hover"] as const) {
+      expect(contrast(color("on-action"), color(fill))).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const fill of ["canvas", "surface", "raised"] as const) {
+      expect(contrast(color("action"), color(fill))).toBeGreaterThanOrEqual(3);
     }
     expect(contrast(color("accent"), color("rule"))).toBeGreaterThanOrEqual(3);
     expect(styles).toContain("var(--badge-ink) 7%, var(--ux-surface)");
@@ -117,13 +130,30 @@ describe("black-first appearance", () => {
     expect(manifest.background_color).toBe("#000000");
     expect(manifest.theme_color).toBe("#000000");
   });
-  it("keeps palette roles in neutral or violet hues and aliases legacy presentation tokens", () => {
-    for (const colors of Object.values(palette)) {
+  it("keeps brand roles neutral/violet, distinguishes semantic status hues and aliases legacy tokens", () => {
+    for (const [role, colors] of Object.entries(palette)) {
+      if (["success", "warning", "danger", "info", "pending"].includes(role)) continue;
       for (const hex of colors) {
         const [r,g,b] = rgb(hex);
         expect((r===g && g===b) || (b>r && r>g), hex).toBe(true);
       }
     }
+    for (const mode of [0, 1]) {
+      const [sr, sg, sb] = rgb(palette.success[mode]);
+      const [wr, wg, wb] = rgb(palette.warning[mode]);
+      const [dr, dg, db] = rgb(palette.danger[mode]);
+      expect(sg > sr && sg > sb).toBe(true);
+      expect(wr > wg && wg > wb).toBe(true);
+      expect(dr > dg && dr > db).toBe(true);
+      expect(new Set([palette.success[mode], palette.warning[mode], palette.danger[mode], palette.info[mode]]).size).toBe(4);
+    }
+    expect(globals).toContain("--font-sans: var(--ux-font-sans);");
+    expect(styles).toContain("--action-fill: var(--ux-action);");
+    expect(styles).toContain("--action-ink: var(--ux-on-action);");
+    const workspace = readFileSync("src/app/app/workspace.css", "utf8");
+    expect(workspace).toMatch(/\.foundation-workspace button\{[^}]*border-color:var\(--ux-control-edge\)/);
+    expect(workspace).toContain("border:1px solid var(--ux-control-edge);border-radius:8px");
+    expect(workspace).toContain("color: var(--ux-selected);");
     expect(globals).toContain("--background: var(--ux-canvas);");
     expect(globals).toContain("--foreground: var(--ux-text);");
     expect(globals).toContain("--brand-blue: var(--ux-accent);");
