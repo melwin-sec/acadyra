@@ -73,3 +73,170 @@
 @media (forced-colors: active) {
   .subject-disclosure > .subject-form { border-color: CanvasText; background: Canvas; }
 }
+
+/* UXV3-08: subject and semester presentation only. */
+.subject-workspace {
+  padding-inline-start: max(var(--ux-gutter), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
+}
+.subject-workspace .subject-hero {
+  border-color: var(--ux-rule);
+  border-inline-start: 3px solid var(--ux-accent);
+  border-radius: var(--ux-radius-panel);
+}
+.subject-workspace[data-semester-state="archived"] .subject-hero {
+  border-inline-start-color: var(--ux-neutral);
+}
+.subject-workspace .subject-hero h1 {
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.subject-workspace .subject-metrics div { overflow-wrap: anywhere; }
+.subject-workspace .subject-metrics strong { color: var(--ux-text); }
+.subject-workspace .subject-metrics span { font-weight: 600; }
+.subject-workspace .subject-history a[aria-current="page"] {
+  border-color: var(--ux-selected);
+  background: color-mix(in srgb, var(--ux-selected) 8%, var(--ux-surface));
+  color: var(--ux-selected);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.subject-workspace .subject-section-heading {
+  padding-block-end: .5rem;
+  border-block-end: 1px solid var(--ux-rule);
+}
+.subject-workspace .subject-card { border-block-start: 2px solid var(--ux-accent); }
+.subject-workspace[data-semester-state="archived"] .subject-card {
+  border-block-start-color: var(--ux-neutral);
+}
+.subject-workspace .subject-card .subject-eyebrow {
+  display: inline-block;
+  max-width: 100%;
+  padding: .2rem .5rem;
+  border: 1px solid currentColor;
+  border-radius: var(--ux-radius-control);
+  font-size: .72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.subject-workspace[data-semester-state="archived"] .subject-card .subject-eyebrow {
+  color: var(--ux-neutral);
+}
+.subject-workspace .subject-card-heading h2 {
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.subject-workspace .subject-category {
+  padding-block-end: .5rem;
+  border-block-end: 1px solid var(--ux-rule);
+}
+.subject-workspace .subject-saved {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.subject-workspace .subject-saved dt { overflow-wrap: anywhere; }
+.subject-workspace .subject-saved div:first-child dd {
+  color: var(--ux-text);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.subject-workspace .subject-saved div:last-child dd { line-height: 1.4; }
+.subject-workspace .subject-disclosure > summary {
+  padding-inline: .5rem;
+  border-radius: var(--ux-radius-control);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.subject-workspace .subject-disclosure[open] > summary {
+  background: color-mix(in srgb, var(--ux-selected) 8%, var(--ux-surface));
+  color: var(--ux-selected);
+}
+.subject-workspace .subject-disclosure > .subject-form {
+  padding: var(--ux-padding);
+  border-color: var(--ux-rule);
+  background: var(--ux-raised);
+}
+.subject-workspace .subject-form-title { color: var(--ux-text); }
+.subject-workspace .subject-form :is(label, .subject-context) { overflow-wrap: anywhere; }
+.subject-workspace .subject-preservation-note,
+.subject-workspace .subject-rollover-intro {
+  padding: .65rem .75rem;
+  border-inline-start: 3px solid var(--ux-info);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  color: var(--ux-text);
+  line-height: 1.55;
+}
+.subject-workspace .subject-compulsory {
+  padding: .65rem .75rem .65rem 1.75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-surface);
+  line-height: 1.6;
+}
+.subject-workspace .subject-compulsory li::marker { color: var(--ux-accent); }
+.subject-workspace .subject-form .subject-confirmation {
+  padding: .75rem;
+  border: 1px solid var(--ux-warning);
+  border-radius: var(--ux-radius-card);
+  background: color-mix(in srgb, var(--ux-warning) 5%, var(--ux-surface));
+  color: var(--ux-text);
+  overflow-wrap: anywhere;
+}
+.foundation-workspace .subject-workspace button.subject-consequence:not(:disabled) {
+  background: var(--ux-surface);
+  color: var(--ux-warning);
+  border-color: var(--ux-warning);
+}
+@media (hover: hover) {
+  .foundation-workspace .subject-workspace button.subject-consequence:enabled:hover {
+    background: color-mix(in srgb, var(--ux-warning) 8%, var(--ux-surface));
+    color: var(--ux-warning);
+  }
+  .subject-workspace .subject-disclosure > summary:hover { background: var(--ux-raised); }
+}
+.foundation-workspace .subject-workspace button.subject-button:disabled {
+  color: var(--ux-disabled);
+  opacity: 1;
+}
+.foundation-workspace .subject-workspace button.subject-button[aria-busy="true"] {
+  color: var(--ux-pending);
+  border-color: var(--ux-pending);
+}
+.subject-workspace .subject-management {
+  border-inline-start: 3px solid var(--ux-accent);
+}
+.subject-workspace .subject-archive { border-inline-start: 3px solid var(--ux-neutral); }
+.subject-workspace .subject-archive li small { color: var(--ux-muted); }
+@media (max-width: 360px) {
+  .subject-workspace .subject-saved { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .subject-workspace :is(.subject-hero, .subject-card, .subject-management, .subject-archive,
+    .subject-confirmation, .subject-compulsory, .subject-preservation-note, .subject-rollover-intro),
+  .subject-workspace[data-semester-state="archived"] :is(.subject-hero, .subject-card),
+  .subject-workspace .subject-form .subject-confirmation {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .subject-workspace .subject-disclosure > .subject-form { background: Canvas; border-color: CanvasText; }
+  .subject-workspace .subject-card .subject-eyebrow,
+  .subject-workspace[data-semester-state="archived"] .subject-card .subject-eyebrow { color: CanvasText; }
+  .subject-workspace .subject-history a[aria-current="page"],
+  .subject-workspace .subject-disclosure[open] > summary { background: Canvas; color: LinkText; border-color: Highlight; }
+  .foundation-workspace .subject-workspace button.subject-button:not(:disabled),
+  .foundation-workspace .subject-workspace button.subject-consequence:not(:disabled),
+  .foundation-workspace .subject-workspace button.subject-button:enabled:hover,
+  .foundation-workspace .subject-workspace button.subject-consequence:enabled:hover {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  .foundation-workspace .subject-workspace button.subject-button:disabled,
+  .foundation-workspace .subject-workspace button.subject-button[aria-busy="true"] {
+    background: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .subject-workspace :is(button,input,select,summary,a):focus-visible { outline-color: Highlight; box-shadow: none; }
+}
