@@ -41,7 +41,8 @@ function SectionHeading({ title, action }: { title: string; action?: { href: str
 function StatusPill({ outcome }: { outcome: PlannedEntry["outcome"] }) {
   const variant =
     outcome === "present" || outcome === "late" ? "positive" :
-    outcome === "absent" || outcome === "review" ? "attention" :
+    outcome === "absent" ? "danger" :
+    outcome === "review" ? "attention" :
     outcome === "unrecorded" ? "neutral" : "informational";
   return <span className={"dashboard-status dashboard-status-" + variant}>{outcomeLabels[outcome] ?? "Review outcome"}</span>;
 }
@@ -73,16 +74,16 @@ function MarkingHero({ view, date }: { view: DashboardView; date: string }) {
           )}
         </div>
       </div>
-      <p>{view.recordedToday} recorded sessions today, including manual records.</p>
-      <Link className="dashboard-primary-action" href={previewPath + "/attendance?date=" + date}>
-        <span className="dashboard-primary-action-label">Mark attendance</span>
-        <DirectionIcon />
-      </Link>
       {total > 0 && !view.holiday ? (
         <progress className="dashboard-marking-progress" aria-label="Today's planned entries marked" value={view.markedPlanned} max={total}>
           {view.markedPlanned} of {total} entries marked
         </progress>
       ) : null}
+      <p className="dashboard-recorded-count">{view.recordedToday} recorded sessions today, including manual records.</p>
+      <Link className="dashboard-primary-action" href={previewPath + "/attendance?date=" + date}>
+        <span className="dashboard-primary-action-label">Mark attendance</span>
+        <DirectionIcon />
+      </Link>
     </section>
   );
 }
@@ -114,7 +115,14 @@ function TodaySchedule({ view, date, emptyWeek }: { view: DashboardView; date: s
 }
 
 function SubjectOverview({view,semester,archives}:{view:DashboardView;semester:number;archives:HistorySemester[]}) {
-return <section className="dashboard-panel" aria-label="Active academic subjects" data-home-overview="subjects"><h2>Subjects</h2><p>{view.summaries.length} active subjects · Semester {semester}</p>{!view.summaries.length ? <p>No active subjects configured.</p> : view.unmeasured===view.summaries.length && <p>Not started — no attendance recorded</p>}<Link href={previewPath+"/subjects"}>Open Subjects</Link><AcademicHistory semesters={archives}/></section>;
+return (
+  <section className="dashboard-panel" aria-label="Active academic subjects" data-home-overview="subjects">
+    <SectionHeading title="Subjects" action={{href: previewPath + "/subjects", label: "Open Subjects"}} />
+    <p className="dashboard-subject-summary">{view.summaries.length} active subjects · Semester {semester}</p>
+    {!view.summaries.length ? <p className="dashboard-advisory">No active subjects configured.</p> : view.unmeasured===view.summaries.length && <p className="dashboard-advisory">Not started — no attendance recorded</p>}
+    <AcademicHistory semesters={archives}/>
+  </section>
+);
 }
 
 function AcademicHistory({ semesters }: { semesters: HistorySemester[] }) {
@@ -141,9 +149,9 @@ export function DashboardOverview({view,date,archives,semester=1,emptyWeek=false
 return <div className="dashboard-overview">
 <section className="dashboard-panel" aria-label="Attendance dashboard" data-home-overview="attendance">
 <h2>Attendance</h2><MarkingHero view={view} date={date}/>
-{view.below>0 && <p>{view.below} subjects below their configured targets. <Link href={previewPath+"/attendance#insights"}>Review attendance insights</Link></p>}
-{view.unmeasured>0 && <p>{view.unmeasured} without counted attendance. No counted attendance yet for these subjects.</p>}
-{view.overlap && <p role="alert">Some historical records overlap a baseline. Review attendance before relying on totals.</p>}
+{view.below>0 && <p className="dashboard-advisory dashboard-advisory-warning">{view.below} subjects below their configured targets. <Link href={previewPath+"/attendance#insights"}>Review attendance insights</Link></p>}
+{view.unmeasured>0 && <p className="dashboard-advisory">{view.unmeasured} without counted attendance. No counted attendance yet for these subjects.</p>}
+{view.overlap && <p className="dashboard-advisory dashboard-advisory-error" role="alert">Some historical records overlap a baseline. Review attendance before relying on totals.</p>}
 </section>
 <TodaySchedule view={view} date={date} emptyWeek={emptyWeek}/>
 <SubjectOverview view={view} semester={semester} archives={archives}/>
