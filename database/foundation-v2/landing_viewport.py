@@ -47,7 +47,7 @@ def verify_landing_viewport(page, origin):
                     const viewport = window.innerHeight;
                     const landing = document.querySelector('[data-landing]');
                     const footer = landing.querySelector('footer').getBoundingClientRect();
-                    const nodes = landing.querySelectorAll('header, header button, main h1, main figure, main a, footer nav a, footer p');
+                    const nodes = landing.querySelectorAll('header, main h1, main figure, main a, footer nav a, footer p');
                     return {
                         horizontal: root.scrollWidth <= window.innerWidth + 1,
                         vertical: root.scrollHeight <= viewport + 1,
@@ -126,9 +126,35 @@ def verify_installed_landing(page, origin):
     meta = page.locator('meta[name="viewport"]').get_attribute("content") or ""
     assert all(item in meta for item in ("width=device-width", "initial-scale=1", "viewport-fit=cover"))
     assert "maximum-scale" not in meta and "user-scalable=no" not in meta
+    # Compare actual preview dimensions and internal spacing before and after
+    # simulated installed-window insets at the same viewport.
+    def preview_metrics():
+        return page.locator("[data-landing] figure").evaluate("""card => {
+            const rect = card.getBoundingClientRect();
+            const relative = node => {
+                const r = node.getBoundingClientRect();
+                return [r.left - rect.left, r.top - rect.top, r.width, r.height].map(n => Math.round(n * 100) / 100);
+            };
+            return {
+                size: [rect.width, rect.height].map(n => Math.round(n * 100) / 100),
+                heading: relative(card.querySelector('figcaption')),
+                rows: [...card.querySelectorAll('li')].map(row => ({
+                    row: relative(row),
+                    children: [...row.children].map(relative)
+                }))
+            };
+        }""")
     for width, height, top, bottom in ((320, 568, 20, 20), (360, 560, 24, 34),
                                       (400, 645, 44, 34), (390, 844, 47, 34)):
         page.set_viewport_size({"width": width, "height": height})
+        page.locator("[data-landing]").evaluate("""node => {
+            node.style.setProperty('--landing-safe-top', '0px');
+            node.style.setProperty('--landing-safe-bottom', '0px');
+        }""")
+        page.wait_for_function("""() => Math.abs(
+            parseFloat(document.querySelector('[data-landing]').style.getPropertyValue('--landing-visible-height'))
+            - window.visualViewport.height) <= 1""")
+        web_preview = preview_metrics()
         page.locator("[data-landing]").evaluate("""(node, insets) => {
             node.style.setProperty('--landing-safe-top', insets[0] + 'px');
             node.style.setProperty('--landing-safe-bottom', insets[1] + 'px');
@@ -141,7 +167,7 @@ def verify_installed_landing(page, origin):
             const header = shell.querySelector('header');
             const footer = shell.querySelector('footer');
             const viewport = window.visualViewport;
-            const controls = shell.querySelectorAll('header a, header button, main h1, main figure, main a, footer p, footer nav a');
+            const controls = shell.querySelectorAll('header a, main h1, main figure, main a, footer p, footer nav a');
             return {
                 width: document.documentElement.scrollWidth <= innerWidth + 1,
                 height: document.documentElement.scrollHeight <= innerHeight + 1,
@@ -154,11 +180,15 @@ def verify_installed_landing(page, origin):
                     return rect.top >= -1 && rect.bottom <= viewport.height + 1 &&
                         rect.left >= -1 && rect.right <= viewport.width + 1;
                 }),
-                touch: getComputedStyle(shell).touchAction
+                touch: getComputedStyle(shell).touchAction,
+                nativeRefresh: [document.documentElement, document.body, shell].every(node =>
+                    getComputedStyle(node).overscrollBehaviorY === 'auto')
             };
         }""")
         assert geometry["top"] == top and geometry["bottom"] == bottom, geometry
         assert geometry["touch"] == "pan-x pan-y", geometry
+        assert geometry["nativeRefresh"], "Vertical overscroll must remain browser-controlled"
+        assert preview_metrics() == web_preview, f"Preview spacing changed with safe areas at {width}x{height}"
         assert all(geometry[key] for key in ("width", "height", "scale", "footer", "controls")), f"Installed viewport {width}x{height}: {geometry}"
         for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
             expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
@@ -193,14 +223,13 @@ def verify_installed_landing(page, origin):
             node.getClientRects().length && Math.abs(parseFloat(node.style.getPropertyValue('--landing-visible-height'))
             - window.visualViewport.height) <= 1)""")
     expect(page).to_have_title("Acadyra")
-    reload_button = page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)
-    expect(reload_button).to_be_in_viewport()
-    with page.expect_navigation(wait_until="domcontentloaded"):
-        reload_button.click()
+    expect(page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_have_count(0)
+    # Browser-native document reload, not a site-provided control.
+    page.reload(wait_until="domcontentloaded")
     expect(page).to_have_url(origin + "/")
     expect(page).to_have_title("Acadyra")
     expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
     assert page.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
     expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
     assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1")
-    print("Landing installed simulation: four touch viewports, cached-route restoration and explicit reload passed.", flush=True)
+    print("Landing installed simulation: four touch viewports, preview spacing parity, cached-route restoration and browser reload passed.", flush=True)

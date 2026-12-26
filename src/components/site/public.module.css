@@ -127,7 +127,9 @@
 :global(html[data-landing-active="true"] body):has(.landingShell) {
   min-height: 0;
   background: #000000;
-  overscroll-behavior: none;
+  /* Allow the browser to handle vertical pull-to-refresh. Keep horizontal overscroll contained. */
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: auto;
 }
 @media (pointer: coarse) {
   /* Landing only: avoid double-tap and pinch gestures changing its scale.
@@ -201,7 +203,7 @@
 }
 /* Phone portrait: one shared left edge, large headline and four full-width rows. */
 @media (max-width: 47.99rem) {
-  .landingShell .headerInner { justify-content: space-between; padding-block: .75rem; }
+  .landingShell .headerInner { justify-content: flex-start; padding-block: .75rem; }
   .landingShell .brand > a { width: auto; justify-content: flex-start; }
   .landingWordmark { font-size: 1.5rem; }
   .landingWordmark > :global(.brand-symbol) { width: 2rem; }
@@ -255,9 +257,9 @@
   .landingWordmark > :global(.brand-symbol) { width: 2rem; }
   .landingShell .previewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
 }
-/* Short installed windows include status/home-indicator safe areas. Compact
-   the spacing, keeping the heading and all three footer targets readable. */
-@media (max-width: 47.99rem) and (max-height: 38rem), (max-width: 47.99rem) and (display-mode: standalone), (max-width: 47.99rem) and (display-mode: fullscreen) {
+/* Compact only genuinely short viewports, regardless of launch mode.
+   Web and installed shortcuts share the same academic preview spacing. */
+@media (max-width: 47.99rem) and (max-height: 38rem) {
   .landingShell .headerInner { padding-block: .25rem; }
   .landingShell .hero { padding-block: .375rem; gap: .625rem; }
   .landingShell .actions { margin-top: .5rem; }
