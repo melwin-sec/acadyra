@@ -2,7 +2,6 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { BrandSymbol } from "@/components/brand/brand-symbol";
 import styles from "./public.module.css";
-import { ReloadButton } from "./reload-button";
 
 export function SiteHeader({ landing = false }: { landing?: boolean }) {
   return <>
@@ -15,9 +14,7 @@ export function SiteHeader({ landing = false }: { landing?: boolean }) {
           </Link>
           {!landing && <span className={styles.tagline}>Beyond the Classroom.</span>}
         </div>
-        {landing && <ReloadButton />}
         {!landing && <nav className={styles.nav} aria-label="Public navigation">
-          <ReloadButton />
           <Link href="/help" className={styles.link}>Help Center</Link>
           <Link href="/app" prefetch={null} className={styles.action}>Open ACADYRA</Link>
         </nav>}
