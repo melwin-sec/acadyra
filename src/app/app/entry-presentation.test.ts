@@ -59,3 +59,23 @@ describe("entry presentation", () => {
     expect(styles).toContain("background: Canvas");
   });
 });
+
+describe("UXV3-04 entry-only refinement", () => {
+  it("keeps sign-in and setup surfaces on canonical theme roles", () => {
+    const refinement = styles.split("/* UXV3-04:")[1].split("@media (prefers-reduced-motion: reduce)")[0];
+    expect(refinement).toContain("var(--ux-surface)");
+    expect(refinement).toContain("var(--ux-focus)");
+    expect(refinement).toContain("var(--ux-warning)");
+    expect(refinement).toContain("min-height: 48px");
+    expect(refinement).toContain("env(safe-area-inset-left, 0px)");
+    expect(refinement).toContain("env(safe-area-inset-right, 0px)");
+    expect(refinement).not.toMatch(/position:\s*(fixed|sticky)|overflow:\s*(hidden|clip)|touch-action:|overscroll-behavior:/);
+  });
+
+  it("keeps the Google provider control neutral and pending feedback readable", () => {
+    expect(styles).toContain(".entry-main .entry-google.ux-button { --action-fill: var(--ux-surface); }");
+    expect(styles).toContain(".entry-main .entry-google.ux-button:disabled { --action-fill: var(--ux-raised); }");
+    expect(styles).toMatch(/\.entry-google:disabled\s*\{\s*opacity: 1;/);
+    expect(styles).toContain(".entry-main .entry-feedback.ux-message");
+  });
+});
