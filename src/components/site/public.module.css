@@ -201,7 +201,7 @@
 }
 /* Phone portrait: one shared left edge, large headline and four full-width rows. */
 @media (max-width: 47.99rem) {
-  .landingShell .headerInner { justify-content: flex-start; padding-block: .75rem; }
+  .landingShell .headerInner { justify-content: space-between; padding-block: .75rem; }
   .landingShell .brand > a { width: auto; justify-content: flex-start; }
   .landingWordmark { font-size: 1.5rem; }
   .landingWordmark > :global(.brand-symbol) { width: 2rem; }
