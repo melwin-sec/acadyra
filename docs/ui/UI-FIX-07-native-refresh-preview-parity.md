@@ -1,0 +1,7 @@
+# UI/UX Fix 07 — Native browser refresh and consistent preview
+
+User explicitly supersedes the in-app reload control introduced by Fix 06. Remove the shared control and its styles, restore original public/workspace header structure, and leave browser reload to the browser/OS. Preserve the exact Acadyra title, manifest and icon assets. Allow vertical overscroll at the landing root (`overscroll-behavior-y: auto`); retain horizontal containment, existing touch-action, visible height synchronization, cached-route cleanup and no ordinary scroll at normal scale. Native pull-to-refresh depends on browser/installed-window support; no JavaScript refresh gesture, fake reload or browser UI is added.
+
+Remove standalone/fullscreen-only compact spacing. The academic card uses identical responsive rules at equal viewport dimensions in browser and shortcut, with compact spacing only for genuinely short heights. Safe areas adjust the surrounding layout without changing card internals. Existing extreme-screen/accessibility overflow fallback remains. Existing geometry/zoom/title/session regressions remain; reload-button assertions are intentionally reversed per the user and native page.reload tests continue to verify reload/session preservation. Add preview geometry parity with simulated safe areas and computed vertical overscroll checks. CI emulation does not prove real-device OS pull-to-refresh support. No auth/data/deployment changes.
+
+Future UI work must preserve this updated baseline; explicit reload controls must not be reintroduced without approval.

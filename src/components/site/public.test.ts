@@ -29,8 +29,8 @@ describe("public navigation contracts", () => {
     expect(html).toContain('aria-label="ACADYRA home"');
     expect(html).not.toContain("Your academic workspace");
     expect(html).not.toContain("Open ACADYRA");
-    expect(html.match(/aria-label="Reload page"/g)).toHaveLength(1);
-    expect(html).toMatch(/<button[^>]*type="button"[^>]*aria-label="Reload page"/);
+    expect(html).not.toContain('aria-label="Reload page"');
+    expect(html).not.toContain("<button");
   });
   it("keeps the visible tagline outside the named home link", () => {
     const html = renderToStaticMarkup(createElement(PublicInfo, {title:"Help",intro:"Introduction"}, "Body"));
@@ -39,7 +39,7 @@ describe("public navigation contracts", () => {
     expect(link).not.toContain("Beyond the Classroom.");
     expect(html).toContain('id="public-main" tabindex="-1"');
     expect(html).toContain("Introduction");
-    expect(html.match(/aria-label="Reload page"/g)).toHaveLength(1);
+    expect(html).not.toContain('aria-label="Reload page"');
   });
   it("renders only the three essential landing footer destinations and copyright", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter, {landing:true}));
@@ -121,9 +121,11 @@ describe("single-screen landing scope", () => {
     expect(landing).toContain("min-height: 100dvh");
     expect(landing).toContain("min-height: min(100dvh, var(--landing-visible-height, 100dvh))");
     expect(landing).toContain("min-height: 100svh");
-    expect(landing).toContain("display-mode: standalone");
+    expect(landing).not.toMatch(/display-mode:\s*(standalone|fullscreen)/);
     expect(landing).toContain("touch-action: pan-x pan-y");
-    expect(landing).toContain("overscroll-behavior: none");
+    expect(landing).toContain("overscroll-behavior-x: none");
+    expect(landing).toContain("overscroll-behavior-y: auto");
+    expect(landing).not.toMatch(/overscroll-behavior(?:-y)?:\s*(none|contain)\s*;/);
     const page = readFileSync(new URL("../../app/page.tsx", import.meta.url), "utf8");
     expect(page).toContain('viewportFit: "cover"');
     expect(page).toContain('initialScale: 1');
