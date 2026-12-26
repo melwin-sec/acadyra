@@ -150,6 +150,10 @@ describe("black-first appearance", () => {
     expect(globals).toContain("--font-sans: var(--ux-font-sans);");
     expect(styles).toContain("--action-fill: var(--ux-action);");
     expect(styles).toContain("--action-ink: var(--ux-on-action);");
+    const workspace = readFileSync("src/app/app/workspace.css", "utf8");
+    expect(workspace).toMatch(/\.foundation-workspace button\{[^}]*border-color:var\(--ux-control-edge\)/);
+    expect(workspace).toContain("border:1px solid var(--ux-control-edge);border-radius:8px");
+    expect(workspace).toContain("color: var(--ux-selected);");
     expect(globals).toContain("--background: var(--ux-canvas);");
     expect(globals).toContain("--foreground: var(--ux-text);");
     expect(globals).toContain("--brand-blue: var(--ux-accent);");

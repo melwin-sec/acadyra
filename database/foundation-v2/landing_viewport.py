@@ -29,7 +29,8 @@ def verify_landing_viewport(page, origin):
                     preview: color('figure', 'backgroundColor'),
                     text: color('h1', 'color'),
                     violet: color('h1 span', 'color'),
-                    button: color('main a', 'backgroundColor')
+                    button: color('main a', 'backgroundColor'),
+                    buttonText: color('main a', 'color')
                 };
             }""")
             canvas = "rgb(255, 255, 255)" if theme == "light" else "rgb(0, 0, 0)"
@@ -40,6 +41,7 @@ def verify_landing_viewport(page, origin):
             assert colors["text"] == ink
             assert colors["violet"] == accent
             assert colors["button"] == "rgb(124, 58, 237)"
+            assert colors["buttonText"] == "rgb(255, 255, 255)"
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_function("""() => {

@@ -38,7 +38,7 @@
 .subject-panel input[type=checkbox] { flex-shrink: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--ux-accent); }
 .subject-panel label:has(input[type=checkbox]) { min-height: 44px; padding-block: .5rem; }
 .subject-history { display: flex; flex-wrap: wrap; gap: .5rem; }
-.subject-history a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-control); background: var(--ux-surface); color: var(--ux-accent); overflow-wrap: anywhere; }
+.subject-history a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); background: var(--ux-surface); color: var(--ux-accent); overflow-wrap: anywhere; }
 .subject-history a[aria-current=page] { border-color: var(--ux-accent); font-weight: 700; background: var(--ux-raised); }
 .foundation-workspace .subject-workspace > p.subject-notice { padding: 1rem; border: 1px solid var(--ux-rule); border-inline-start: 4px solid var(--ux-success); border-radius: var(--ux-radius-card); background: var(--ux-surface); color: var(--ux-text); overflow-wrap: anywhere; }
 .foundation-workspace .subject-workspace > p.subject-error { border-inline-start-color: var(--ux-danger); }

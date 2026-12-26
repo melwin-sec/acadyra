@@ -363,7 +363,7 @@
   justify-content: center;
   gap: .3rem;
   padding: .45rem .35rem;
-  border: 1px solid var(--ux-rule);
+  border: 1px solid var(--ux-control-edge);
   border-radius: var(--ux-radius-control);
   background: var(--ux-raised);
   color: var(--ux-text);

@@ -36,8 +36,6 @@
 
   /* Interaction */
   --focus-ring: var(--ux-focus);
-
-  /* Layout */
 }
 
 @theme inline {

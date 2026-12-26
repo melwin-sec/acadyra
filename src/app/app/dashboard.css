@@ -280,7 +280,7 @@
 .dashboard-placeholder-track { height: 8px; border-radius: 20px; background: var(--ux-rule); }
 .dashboard-subject-footer { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .8125rem; line-height: 1.5; color: var(--ux-muted); }
 .dashboard-history ul { display: grid; gap: .55rem; }
-.dashboard-history-link { display: flex; justify-content: space-between; align-items: center; gap: .65rem; min-height: 48px; padding: .7rem .85rem; border-radius: var(--ux-radius-control); border: 1px solid var(--ux-rule); color: var(--ux-text); text-decoration: none; font-weight: 600; font-size: .875rem; overflow-wrap: anywhere; }
+.dashboard-history-link { display: flex; justify-content: space-between; align-items: center; gap: .65rem; min-height: 48px; padding: .7rem .85rem; border-radius: var(--ux-radius-control); border: 1px solid var(--ux-control-edge); color: var(--ux-text); text-decoration: none; font-weight: 600; font-size: .875rem; overflow-wrap: anywhere; }
 .dashboard-history-link:hover { background: var(--ux-raised); }
 .dashboard-history-link svg { flex: none; color: var(--ux-accent); }
 .dashboard-unavailable { padding: var(--ux-padding); border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-panel); background: var(--ux-surface); box-shadow: var(--ux-shadow); display: grid; gap: .85rem; line-height: 1.5; }
