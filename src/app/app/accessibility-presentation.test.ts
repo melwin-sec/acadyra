@@ -5,6 +5,7 @@ const workspace = readFileSync(new URL("./workspace.css", import.meta.url), "utf
 const publicStyles = readFileSync(new URL("../../components/site/public.module.css", import.meta.url), "utf8");
 const nav = readFileSync(new URL("./workspace-nav.tsx", import.meta.url), "utf8");
 const globals = readFileSync(new URL("../globals.css", import.meta.url), "utf8");
+const layout = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
 
 describe("application-wide accessibility presentation contracts", () => {
   it("retains the five primary destinations and the original navigation semantics", () => {
@@ -35,6 +36,12 @@ describe("application-wide accessibility presentation contracts", () => {
       ".foundation-workspace:has(.foundation-navigation) .foundation-entry-links",
       ".foundation-account-shortcuts",
     ]);
+  });
+  it("keeps reload independent of the gated account shortcuts", () => {
+    expect(layout).toMatch(/className="foundation-header-actions">\s*<ReloadButton\s*\/>\s*<div className="foundation-account-shortcuts">/);
+    expect(workspace).toContain(".foundation-account-shortcuts { display: none; }");
+    expect(workspace).toContain(".foundation-workspace:has(.foundation-navigation) .foundation-account-shortcuts { display: flex;");
+    expect(workspace).toMatch(/\.foundation-header-actions\s*\{[^}]*flex-wrap:\s*wrap/);
   });
   it("provides focus and wrapping for public surfaces including not-found", () => {
     const refinement = publicStyles.split("/* UXP-12:")[1];
