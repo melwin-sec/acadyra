@@ -68,6 +68,8 @@ def benchmark_navigation(page, origin):
                         link.click()
                         expect(page).to_have_url(origin + path)
                         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+                        expect(page).to_have_title("Acadyra")
+                        expect(page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_be_visible()
                         expect(nav).to_be_visible()
                         if label == "Home":
                             expect(page.get_by_role("region", name="Attendance dashboard")).to_be_visible()
@@ -108,6 +110,8 @@ def benchmark_public(page, origin, authenticated=False):
         link.click()
         expect(page).to_have_url(origin + path)
         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+        expect(page).to_have_title("Acadyra")
+        expect(page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_be_visible()
     try:
         for device, width, height in (("mobile", 390, 844), ("desktop", 1440, 900)):
             page.set_viewport_size({"width": width, "height": height})

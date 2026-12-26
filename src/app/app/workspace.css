@@ -792,8 +792,8 @@
   .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { border-color: ButtonText; color: LinkText; }
 }
 
-.foundation-account-shortcuts { display: none; }
-.foundation-workspace:has(.foundation-navigation) .foundation-account-shortcuts { display: flex; align-items: center; gap: .375rem; flex-shrink: 0; }
+.foundation-account-shortcuts { display: flex; align-items: center; gap: .375rem; flex-shrink: 0; }
+/* Reload is public; profile and settings retain their existing navigation-only visibility. */
 .foundation-account-shortcuts .foundation-profile-link { min-width: 44px; min-height: 44px; }
 
 /* UXV2-17: actual Link pending state, without layout shifts or animation. */

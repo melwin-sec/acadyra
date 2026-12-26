@@ -29,6 +29,8 @@ describe("public navigation contracts", () => {
     expect(html).toContain('aria-label="ACADYRA home"');
     expect(html).not.toContain("Your academic workspace");
     expect(html).not.toContain("Open ACADYRA");
+    expect(html.match(/aria-label="Reload page"/g)).toHaveLength(1);
+    expect(html).toMatch(/<button[^>]*type="button"[^>]*aria-label="Reload page"/);
   });
   it("keeps the visible tagline outside the named home link", () => {
     const html = renderToStaticMarkup(createElement(PublicInfo, {title:"Help",intro:"Introduction"}, "Body"));
@@ -37,6 +39,7 @@ describe("public navigation contracts", () => {
     expect(link).not.toContain("Beyond the Classroom.");
     expect(html).toContain('id="public-main" tabindex="-1"');
     expect(html).toContain("Introduction");
+    expect(html.match(/aria-label="Reload page"/g)).toHaveLength(1);
   });
   it("renders only the three essential landing footer destinations and copyright", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter, {landing:true}));
