@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoSection, PublicInfo } from "@/components/site/public-info";
 
-export const metadata: Metadata = { title: "Help Center | ACADYRA", description: "Getting started with ACADYRA, timetables and attendance." };
+export const metadata: Metadata = { description: "Getting started with ACADYRA, timetables and attendance." };
 
 export default function HelpPage() {
   return <PublicInfo title="Help Center" intro="Your student guide to ACADYRA: set up your workspace, record classes and plan ahead with confidence.">

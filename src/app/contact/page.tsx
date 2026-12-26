@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-info";
 
-export const metadata: Metadata = { title: "Contact and Support | ACADYRA", description: "Contact ACADYRA for support, feedback and privacy requests." };
+export const metadata: Metadata = { description: "Contact ACADYRA for support, feedback and privacy requests." };
 
 export default function ContactPage() {
   return <PublicInfo title="Contact and Support" intro="Reach the ACADYRA team for account assistance, feedback or questions about your information.">

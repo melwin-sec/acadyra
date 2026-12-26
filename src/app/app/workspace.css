@@ -792,6 +792,7 @@
   .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { border-color: ButtonText; color: LinkText; }
 }
 
+.foundation-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .375rem; max-width: 100%; min-width: 0; margin-inline-start: auto; }
 .foundation-account-shortcuts { display: none; }
 .foundation-workspace:has(.foundation-navigation) .foundation-account-shortcuts { display: flex; align-items: center; gap: .375rem; flex-shrink: 0; }
 .foundation-account-shortcuts .foundation-profile-link { min-width: 44px; min-height: 44px; }

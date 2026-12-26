@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")) as {
-  id: string; start_url: string; scope: string; display: string;
+  id: string; start_url: string; scope: string; display: string; name: string; short_name: string;
   icons: { src: string; sizes: string; type: string; purpose: string }[];
 };
 
@@ -12,6 +12,19 @@ describe("official digital identity", () => {
     expect(manifest.start_url).toBe("/");
     expect(manifest.scope).toBe("/");
     expect(manifest.display).toBe("standalone");
+  });
+  it("uses Acadyra as the exact tab and installed-app name without changing icon identity", () => {
+    expect(manifest.name).toBe("Acadyra");
+    expect(manifest.short_name).toBe("Acadyra");
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
+    expect(layout).toContain('title: "Acadyra"');
+    expect(layout).toContain('applicationName: "Acadyra"');
+    expect(layout).toContain('appleWebApp: { title: "Acadyra" }');
+    expect(layout).not.toContain("CSE Attendance Tracker");
+    for (const route of ["contact", "help", "privacy", "terms"]) {
+      const source = readFileSync("src/app/" + route + "/page.tsx", "utf8");
+      expect(source).not.toMatch(/export const metadata[^\n]*\btitle\s*:/);
+    }
   });
   it("declares separate standard and maskable icons with matching PNG dimensions", () => {
     expect(manifest.icons.map(icon => icon.purpose)).toEqual(["any", "any", "maskable"]);

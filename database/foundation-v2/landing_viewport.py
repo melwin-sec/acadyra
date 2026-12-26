@@ -47,7 +47,7 @@ def verify_landing_viewport(page, origin):
                     const viewport = window.innerHeight;
                     const landing = document.querySelector('[data-landing]');
                     const footer = landing.querySelector('footer').getBoundingClientRect();
-                    const nodes = landing.querySelectorAll('header, main h1, main figure, main a, footer nav a, footer p');
+                    const nodes = landing.querySelectorAll('header, header button, main h1, main figure, main a, footer nav a, footer p');
                     return {
                         horizontal: root.scrollWidth <= window.innerWidth + 1,
                         vertical: root.scrollHeight <= viewport + 1,
@@ -141,7 +141,7 @@ def verify_installed_landing(page, origin):
             const header = shell.querySelector('header');
             const footer = shell.querySelector('footer');
             const viewport = window.visualViewport;
-            const controls = shell.querySelectorAll('header a, main h1, main figure, main a, footer p, footer nav a');
+            const controls = shell.querySelectorAll('header a, header button, main h1, main figure, main a, footer p, footer nav a');
             return {
                 width: document.documentElement.scrollWidth <= innerWidth + 1,
                 height: document.documentElement.scrollHeight <= innerHeight + 1,
@@ -192,4 +192,15 @@ def verify_installed_landing(page, origin):
         [...document.querySelectorAll('[data-landing]')].some(node =>
             node.getClientRects().length && Math.abs(parseFloat(node.style.getPropertyValue('--landing-visible-height'))
             - window.visualViewport.height) <= 1)""")
-    print("Landing installed simulation: four touch viewports with safe areas and cached-route restoration passed.", flush=True)
+    expect(page).to_have_title("Acadyra")
+    reload_button = page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)
+    expect(reload_button).to_be_in_viewport()
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        reload_button.click()
+    expect(page).to_have_url(origin + "/")
+    expect(page).to_have_title("Acadyra")
+    expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
+    assert page.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
+    expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
+    assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1")
+    print("Landing installed simulation: four touch viewports, cached-route restoration and explicit reload passed.", flush=True)

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-info";
 
-export const metadata: Metadata = { title: "Terms of Service | ACADYRA", description: "Terms for using the ACADYRA academic attendance tracker." };
+export const metadata: Metadata = { description: "Terms for using the ACADYRA academic attendance tracker." };
 
 export default function TermsPage() {
   return <PublicInfo title="Terms of Service" intro="These terms describe the conditions of using ACADYRA. Last updated: 24 December 2026.">
