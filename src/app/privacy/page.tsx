@@ -4,7 +4,7 @@ import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-
 export const metadata: Metadata = { description: "How ACADYRA handles Google sign-in and student academic data." };
 
 export default function PrivacyPage() {
-  return <PublicInfo title="Privacy Policy" intro="How ACADYRA handles your information when you use our independent academic attendance tracker. Last updated: 24 December 2026.">
+  return <PublicInfo kind="legal" title="Privacy Policy" intro="How ACADYRA handles your information when you use our independent academic attendance tracker. Last updated: 24 December 2026.">
     <InfoSection title="Who operates ACADYRA">
       <p>ACADYRA is an independent BitGL product for students following the KTU B.Tech scheme. It is not operated by KTU or your college. For questions about this notice or your information, contact <SupportEmail />.</p>
     </InfoSection>
