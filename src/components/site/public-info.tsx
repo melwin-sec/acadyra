@@ -2,7 +2,8 @@ import { Children, isValidElement, type ReactNode } from "react";
 import Link from "next/link";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
-import styles from "./public.module.css";
+import shellStyles from "./public.module.css";
+import styles from "./public-info.module.css";
 
 export const supportEmail = "acadyra.support@gmail.com";
 
@@ -19,25 +20,27 @@ export function InfoSection({ title, children }: { title: string; children: Reac
   return <section className={styles.section} aria-labelledby={id}><h2 id={id} tabIndex={-1}>{title}</h2>{children}</section>;
 }
 
-export function PublicInfo({ title, intro, children }: { title: string; intro: string; children?: ReactNode }) {
+type InfoKind = "help" | "contact" | "legal" | "general";
+
+export function PublicInfo({ title, intro, children, kind = "general" }: { title: string; intro: string; children?: ReactNode; kind?: InfoKind }) {
   const sections = Children.toArray(children).flatMap(child =>
     isValidElement<{ title?: string }>(child) && child.type === InfoSection && typeof child.props.title === "string"
       ? [child.props.title] : []
   );
-  return <div className={styles.shell}>
+  return <div className={shellStyles.shell}>
     <SiteHeader />
-    <main id="public-main" tabIndex={-1} className={styles.reading}>
-      <div className={styles.infoLayout}>
+    <main id="public-main" tabIndex={-1} className={styles.reading} data-info-page={kind}>
       <article className={styles.article}>
-        <header>
+        <header className={styles.heading}>
           <p className={styles.eyebrow}>ACADYRA · Information</p>
-          <h1 className="ux-page-title">{title}</h1>
-          <p className="ux-description">{intro}</p>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.intro}>{intro}</p>
         </header>
         {sections.length > 0 && <nav className={styles.contents} aria-label="On this page">
           <p className={styles.contentsTitle}>On this page</p>
           <ul>{sections.map(section => <li key={section}><a href={"#" + sectionId(section)}>{section}</a></li>)}</ul>
         </nav>}
+        <div className={styles.body}>
         {children}
         <nav className={styles.infoLinks} aria-label="Related information">
           {title !== "Help Center" && <Link href="/help">Help Center</Link>}
@@ -45,8 +48,8 @@ export function PublicInfo({ title, intro, children }: { title: string; intro: s
           {title !== "Privacy Policy" && <Link href="/privacy">Privacy Policy</Link>}
           {title !== "Terms of Service" && <Link href="/terms">Terms of Service</Link>}
         </nav>
+        </div>
       </article>
-      </div>
     </main>
     <SiteFooter />
   </div>;

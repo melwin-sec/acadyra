@@ -5,7 +5,7 @@ import { InfoSection, PublicInfo } from "@/components/site/public-info";
 export const metadata: Metadata = { description: "Getting started with ACADYRA, timetables and attendance." };
 
 export default function HelpPage() {
-  return <PublicInfo title="Help Center" intro="Your student guide to ACADYRA: set up your workspace, record classes and plan ahead with confidence.">
+  return <PublicInfo kind="help" title="Help Center" intro="Your student guide to ACADYRA: set up your workspace, record classes and plan ahead with confidence.">
     <InfoSection title="Sign in and set up your account">
       <p>Open the <Link className="text-brand-blue underline" href="/app" prefetch={false}>student workspace</Link> and continue with your authorized Google account. New registration may be restricted. Use the same Google account each time to keep your academic records together.</p>
       <p>Enter your name, select an available semester and choose the subjects assigned by your college. Only approved catalogue semesters appear. You can update profile details under Settings.</p>
