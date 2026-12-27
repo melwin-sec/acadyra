@@ -14,7 +14,7 @@ describe("workspace recovery presentation", () => {
     expect(html).toContain('tabindex="-1"');
     expect(html.match(/role="status"/g)).toHaveLength(1);
     expect(html).toContain("Loading attendance…");
-    expect(html).toContain('role="status" class="sr-only"');
+    expect(html).toContain('role="status" class="ux-state-loading-label"');
     expect(html).not.toContain("<progress");
     expect(html).toContain('class="workspace-placeholder" aria-hidden="true"');
     expect(html).toContain("workspace-placeholder-panel");
@@ -44,5 +44,39 @@ describe("workspace recovery presentation", () => {
     expect(css).toContain("min-height: 48px");
     expect(css).toContain("forced-colors: active");
     expect(css).not.toMatch(/animation:|@keyframes/);
+  });
+});
+
+describe("UXV3-11 visible system feedback", () => {
+  it("shows loading text without exposing placeholder content or inventing progress", () => {
+    const html = renderToStaticMarkup(createElement(WorkspaceLoading, { message: "Loading your workspace…" }));
+    expect(html).toContain('data-system-state="loading"');
+    expect(html).toContain('role="status" class="ux-state-loading-label"');
+    expect(html.match(/Loading your workspace…/g)).toHaveLength(1);
+    expect(html).toContain('class="workspace-placeholder" aria-hidden="true"');
+    expect(html).not.toContain("<progress");
+  });
+
+  it("keeps error and missing-route recovery distinct without adding submit or reload actions", () => {
+    const error = renderToStaticMarkup(createElement(FoundationError, { error: new Error("internal detail"), reset: () => {} }));
+    const missing = renderToStaticMarkup(createElement(NotFound));
+    expect(error).toContain('data-system-state="error"');
+    expect(error).toContain('type="button"');
+    expect(error).not.toContain("internal detail");
+    expect(error).not.toContain("<form");
+    expect(missing).toContain('data-system-state="not-found"');
+    expect(missing).toContain('href="/help"');
+  });
+
+  it("keeps recovery appearance opt-in, motion-free and safe-area aware", () => {
+    const refinement = readFileSync(new URL("../globals.css", import.meta.url), "utf8").split("/* UXV3-11:")[1];
+    expect(refinement).toContain(".ux-state-shell[data-system-state]");
+    expect(refinement).toContain("var(--ux-pending)");
+    expect(refinement).toContain("var(--ux-danger)");
+    expect(refinement).toContain("env(safe-area-inset-left, 0px)");
+    expect(refinement).toContain("env(safe-area-inset-right, 0px)");
+    expect(refinement).toContain("min-height: 48px");
+    expect(refinement).toContain("outline-color: Highlight");
+    expect(refinement).not.toMatch(/animation:|@keyframes|touch-action|overscroll-behavior|position\s*:\s*(fixed|sticky)|overflow\s*:\s*(hidden|clip)/);
   });
 });
