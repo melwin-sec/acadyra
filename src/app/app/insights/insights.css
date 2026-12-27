@@ -304,3 +304,147 @@
   .insights-workspace .insights-table-scroll:focus-visible { outline-color: Highlight; }
   .insights-workspace .insights-page-control:disabled { color: GrayText; }
 }
+
+/* UXV3-09: Insights only; recorded evidence stays distinct from hypothetical projections. */
+.insights-workspace .attendance-page-header {
+  padding: var(--ux-padding);
+  border: 1px solid var(--ux-rule);
+  border-inline-start: 3px solid var(--ux-accent);
+  border-radius: var(--ux-radius-panel);
+  background: var(--ux-surface);
+}
+.insights-workspace .attendance-heading { font-weight: 700; letter-spacing: -.025em; }
+.insights-workspace .attendance-history-link { border-color: var(--ux-control-edge); }
+.insights-workspace .attendance-history-link[aria-current="page"] {
+  border-color: var(--ux-selected);
+  color: var(--ux-selected);
+  background: color-mix(in srgb, var(--ux-selected) 8%, var(--ux-surface));
+}
+.insights-workspace .insights-stat-tile dt { overflow-wrap: anywhere; line-height: 1.4; }
+.insights-workspace .insights-stat-tile dd { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+.insights-workspace .attendance-advisory-card { background: var(--ux-surface); }
+.insights-workspace .advisory-risk-pill {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.insights-workspace .attendance-advisory-evidence { line-height: 1.55; }
+.insights-workspace .advisory-action-line {
+  padding: .55rem .65rem;
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-raised);
+  line-height: 1.5;
+}
+.insights-workspace :is(.insights-selector-card, .insights-trends) {
+  border-block-start: 3px solid var(--ux-accent);
+}
+.insights-workspace .insights-filter-grid {
+  padding: .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-raised);
+}
+.insights-workspace .insights-filter-grid label { font-weight: 600; }
+.insights-workspace .insights-filter-grid .attendance-field { margin-block-start: .35rem; }
+.insights-workspace .insights-subject-chip[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.insights-workspace .insights-recorded-card {
+  border-inline-start: 3px solid var(--ux-accent);
+}
+.insights-workspace .insights-recorded-pct { font-size: clamp(1.65rem, 4vw, 2.25rem); }
+.insights-workspace .insights-recorded-action {
+  padding: .65rem .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+}
+.insights-workspace .insights-projection-divider {
+  padding: .75rem;
+  border: 1px dashed var(--ux-info);
+  border-radius: var(--ux-radius-control);
+  background: color-mix(in srgb, var(--ux-info) 5%, var(--ux-surface));
+}
+.insights-workspace .insights-projection-badge { max-width: 100%; overflow-wrap: anywhere; }
+.insights-workspace .attendance-scenario {
+  border-inline-start: 3px solid var(--ux-info);
+}
+.insights-workspace .attendance-scenario > summary {
+  min-height: 44px;
+  padding-block: .5rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.insights-workspace .attendance-scenario > summary:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+.insights-workspace :is(.attendance-scenario-result, .attendance-prediction-result) {
+  border-inline-start: 3px solid var(--ux-info);
+  background: color-mix(in srgb, var(--ux-info) 5%, var(--ux-surface));
+}
+.insights-workspace .insights-leave-projection {
+  border-block-start: 3px solid var(--ux-info);
+}
+.insights-workspace .insights-leave-result { background: var(--ux-raised); }
+.insights-workspace .insights-projected-value { color: var(--ux-info); }
+.insights-workspace .insights-trend-row {
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-surface);
+}
+.insights-workspace .insights-trend-track {
+  background: var(--ux-raised);
+  border-color: var(--ux-control-edge);
+}
+.insights-workspace .insights-trend-fill { background: var(--ux-accent); }
+.insights-workspace .insights-trend-target {
+  border-color: var(--ux-text);
+  box-shadow: -1px 0 0 var(--ux-canvas);
+}
+.insights-workspace .insights-chart-legend {
+  color: var(--ux-muted);
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+.insights-workspace .insights-table-scroll th { background: var(--ux-raised); }
+.insights-workspace .insights-table-scroll :is(th, td) { border-block-end: 1px solid var(--ux-rule); }
+.insights-workspace .insights-page-control:disabled { color: var(--ux-disabled); }
+.insights-workspace .insights-data-summary {
+  color: var(--ux-accent);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.insights-workspace .insights-data-summary:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+.insights-workspace .insights-archive-note { border-color: var(--ux-neutral); }
+@media (forced-colors: active) {
+  .insights-workspace :is(.attendance-page-header, .attendance-advisory-card, .advisory-action-line,
+    .insights-selector-card, .insights-trends, .insights-filter-grid, .insights-recorded-card,
+    .insights-recorded-action, .insights-projection-divider, .attendance-scenario,
+    .attendance-scenario-result, .attendance-prediction-result, .insights-leave-projection,
+    .insights-leave-result, .insights-trend-row, .insights-trend-track, .insights-archive-note) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .insights-workspace .attendance-history-link[aria-current="page"] {
+    color: LinkText;
+    background: Canvas;
+    border-color: Highlight;
+  }
+  .insights-workspace .insights-trend-fill { background: Highlight; }
+  .insights-workspace .insights-trend-target { border-color: CanvasText; box-shadow: -1px 0 0 Canvas; }
+  .insights-workspace .insights-table-scroll th { background: Canvas; }
+  .insights-workspace .insights-table-scroll :is(th, td) { border-color: CanvasText; }
+  .insights-workspace .insights-page-control:disabled { color: GrayText; }
+  .insights-workspace :is(.insights-chart-legend, .insights-projected-value) { color: CanvasText; }
+  .insights-workspace .insights-data-summary { color: LinkText; }
+  .insights-workspace .attendance-scenario > summary:focus-visible,
+  .insights-workspace .insights-data-summary:focus-visible { outline-color: Highlight; }
+}

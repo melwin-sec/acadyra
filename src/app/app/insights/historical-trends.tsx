@@ -25,7 +25,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
   const previous = points.at(-2);
   const comparison = latest && previous ? latest.attended * previous.total - previous.attended * latest.total : null;
 
-  return <section className="attendance-panel space-y-4" aria-label="Historical attendance trends">
+  return <section className="attendance-panel insights-trends space-y-4" aria-label="Historical attendance trends">
     <h2 className="attendance-section-title">Historical attendance trends</h2>
     <p className="attendance-compact-note">Recorded counted units only. Each bar represents attendance within that period, not a cumulative percentage. Missing dates are not assumed absent. Targets use the currently saved subject target.</p>
     {!selected ? <p>No subjects available for historical analytics.</p> : <>
@@ -46,12 +46,13 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
         {!points.length ? <p>No counted dated attendance records available{selected.baseline ? " after the baseline cutoff" : ""}.</p> : <>
           <p>Current target: <strong>{selected.target}%</strong>. {comparison === null ? "At least two recorded periods are needed for comparison." : "Latest recorded period compared with the preceding recorded period: " + (comparison > 0 ? "higher attendance." : comparison < 0 ? "lower attendance." : "unchanged attendance.")}</p>
           <p className="attendance-compact-note">Periods may be incomplete; comparison is descriptive, not a prediction.</p>
+          <p className="insights-chart-legend">Recorded attendance bar · Vertical marker: saved subject target.</p>
           <div role="group" className="space-y-3" aria-label="Attendance percentage chart">
-            {visible.map(point => <div key={point.date} className="space-y-1">
+            {visible.map(point => <div key={point.date} className="insights-trend-row space-y-1">
               <div className="flex flex-wrap justify-between gap-2 text-sm"><span>{point.date}</span><strong>{formatAttendancePercentage(point)}</strong></div>
-              <div className="relative h-3 overflow-hidden rounded border border-current" aria-hidden="true">
-                <div className="h-full bg-current opacity-60" style={{ width: (point.attended / point.total * 100) + "%" }} />
-                <div className="absolute inset-y-0 border-l-2 border-current" style={{ left: "calc(" + selected.target + "% - 1px)" }} />
+              <div className="insights-trend-track relative h-3 overflow-hidden rounded border" aria-hidden="true">
+                <div className="insights-trend-fill h-full" style={{ width: (point.attended / point.total * 100) + "%" }} />
+                <div className="insights-trend-target absolute inset-y-0 border-l-2" style={{ left: "calc(" + selected.target + "% - 1px)" }} />
               </div>
               <p className="text-xs">{point.attended}/{point.total} counted units · {intelligence(point, selected.target).meets ? "Target met" : "Below target"}</p>
             </div>)}
@@ -59,7 +60,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="ux-link insights-page-control" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Older periods</button>
             <span className="text-sm">Page {currentPage + 1} of {lastPage + 1}</span>
-            <button type="button" className="ux-link" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Newer periods</button>
+            <button type="button" className="ux-link insights-page-control" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Newer periods</button>
           </div>
           <details className="space-y-2"><summary className="insights-data-summary cursor-pointer font-semibold">View chart data</summary>
             <div className="insights-table-scroll overflow-x-auto" role="region" aria-label="Recorded attendance table" tabIndex={0}><table className="w-full text-left text-sm">
