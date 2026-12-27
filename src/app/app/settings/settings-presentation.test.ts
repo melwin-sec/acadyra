@@ -44,3 +44,41 @@ describe("settings presentation", () => {
     expect(css).toContain("@media (forced-colors: active)");
   });
 });
+
+describe("UXV3-10 account and profile refinement", () => {
+  it("preserves the single settings save and the separate sign-out action", () => {
+    expect(page.match(/action=\{saveSettings\}/g)).toHaveLength(1);
+    expect(page.match(/<ThemeControl\/>/g)).toHaveLength(1);
+    expect(page).toContain('action={previewSignOut} className="settings-signout"');
+    expect(page).toContain('className="settings-muted settings-default-note"');
+    expect(page).toContain("Existing subject targets and recorded attendance remain unchanged.");
+  });
+
+  it("retains the disabled deletion control and separates it visually from normal settings", () => {
+    expect(page).toContain('type="button" disabled aria-describedby="deletion-unavailable"');
+    expect(page).toContain("No deletion request can be submitted here.");
+    const refinement = css.split("/* UXV3-10:")[1];
+    expect(refinement).toContain(".settings-danger button:disabled");
+    expect(refinement).toContain("var(--ux-disabled)");
+    expect(refinement).toContain("var(--ux-danger)");
+    expect(refinement).toContain("var(--ux-pending)");
+    expect(refinement).toContain("var(--ux-success)");
+  });
+
+  it("retains profile facts, missing-data distinctions and native theme focus", () => {
+    const profile = readFileSync(new URL("../profile/page.tsx", import.meta.url), "utf8");
+    expect(profile).toContain('p.college_name || "Not provided"');
+    expect(profile).toContain('p.admission_year ?? "Not provided"');
+    expect(profile).toContain('"Unavailable" : "Not configured"');
+    expect(profile).toContain('className="settings-numeric">{p.default_attendance_target}%');
+    expect(profile).toContain('href="/app/subjects"');
+    expect(profile).toContain('href="/app/settings"');
+    const refinement = css.split("/* UXV3-10:")[1];
+    expect(refinement).toContain("#workspace-appearance");
+    expect(refinement).toContain("min-height: 48px");
+    expect(refinement).toContain("env(safe-area-inset-left, 0px)");
+    expect(refinement).toContain("env(safe-area-inset-right, 0px)");
+    expect(refinement).toContain("outline-color: Highlight");
+    expect(refinement).not.toMatch(/position\s*:\s*(fixed|sticky)|overflow\s*:\s*(hidden|clip)|touch-action|overscroll-behavior/);
+  });
+});

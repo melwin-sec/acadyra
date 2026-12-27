@@ -44,3 +44,192 @@
 .settings-danger h2 { color: var(--ux-danger); margin-bottom: 0; }
 .settings-danger h3 { font-weight: 650; }
 .settings-danger button:disabled { color: var(--ux-muted); cursor: not-allowed; justify-self: start; }
+
+/* UXV3-10: account and profile routes only; retain native forms and theme control. */
+.settings-workspace {
+  padding-inline-start: max(var(--ux-gutter), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
+}
+.settings-workspace .settings-hero {
+  border-color: var(--ux-rule);
+  border-inline-start: 3px solid var(--ux-accent);
+  border-radius: var(--ux-radius-panel);
+}
+.settings-workspace .settings-hero h1 { letter-spacing: -.025em; }
+.settings-workspace .settings-hero > .settings-secondary { margin-block-start: .75rem; }
+.settings-workspace .profile-hero > .settings-secondary { margin-block-start: 0; }
+.settings-workspace .profile-avatar {
+  border-color: var(--ux-accent);
+  background: color-mix(in srgb, var(--ux-accent) 10%, var(--ux-surface));
+}
+.settings-workspace .profile-identity h1 { overflow-wrap: anywhere; }
+.settings-workspace .profile-facts { margin-block: .75rem 1rem; }
+.settings-workspace .profile-facts dd {
+  color: var(--ux-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.settings-workspace .profile-facts dd.settings-numeric {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.settings-workspace .settings-account .settings-email {
+  padding: .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-raised);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.settings-workspace .settings-appearance .foundation-theme {
+  display: grid;
+  gap: .5rem;
+  margin: .75rem 0 0;
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-raised);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+.foundation-workspace .settings-workspace .settings-appearance #workspace-appearance {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  padding: .65rem .75rem;
+  border: 1px solid var(--ux-control-edge);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  color: var(--ux-text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.settings-workspace .settings-form { border-block-start: 3px solid var(--ux-accent); }
+.settings-workspace .settings-fields label { overflow-wrap: anywhere; }
+.settings-workspace .settings-academic {
+  padding: var(--ux-padding);
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  background: var(--ux-raised);
+}
+.settings-workspace .settings-academic .settings-default-note {
+  padding: .65rem .75rem;
+  border-inline-start: 3px solid var(--ux-info);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  color: var(--ux-text);
+}
+.settings-workspace .settings-save { align-items: center; }
+.foundation-workspace .settings-workspace button.settings-primary:disabled {
+  opacity: 1;
+  color: var(--ux-disabled);
+}
+.foundation-workspace .settings-workspace button.settings-primary[aria-busy="true"] {
+  color: var(--ux-pending);
+  border-color: var(--ux-pending);
+}
+.foundation-workspace .settings-workspace > p.settings-feedback:not(.settings-error) {
+  color: var(--ux-success);
+}
+.settings-workspace .settings-support-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+.settings-workspace .settings-support-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--ux-control-edge);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+.settings-workspace .settings-danger {
+  background: var(--ux-surface);
+  border-inline-start-color: var(--ux-danger);
+}
+.foundation-workspace .settings-workspace .settings-danger button:disabled {
+  background: var(--ux-raised);
+  color: var(--ux-disabled);
+  border: 1px dashed var(--ux-control-edge);
+  opacity: 1;
+}
+.settings-workspace .settings-danger #deletion-unavailable {
+  padding: .65rem .75rem;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-raised);
+}
+.settings-workspace .settings-signout {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+  padding-block: .75rem;
+  border-block-start: 1px solid var(--ux-rule);
+}
+.foundation-workspace .settings-workspace .settings-signout .foundation-signout {
+  min-height: 48px;
+  width: 100%;
+  border-color: var(--ux-control-edge);
+  color: var(--ux-text);
+}
+@media (min-width: 640px) {
+  .settings-workspace .settings-support-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foundation-workspace .settings-workspace .settings-signout .foundation-signout { width: auto; justify-self: start; }
+}
+@media (hover: hover) {
+  .settings-workspace :is(a.settings-secondary, .settings-support-links a):hover {
+    background: var(--ux-raised);
+    border-color: var(--ux-accent);
+  }
+}
+@media (forced-colors: active) {
+  .settings-workspace :is(.settings-hero, .profile-avatar, .settings-email, .settings-appearance .foundation-theme,
+    .settings-form, .settings-academic, .settings-default-note, .settings-danger, #deletion-unavailable,
+    .settings-signout) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .settings-workspace .settings-danger h2,
+  .foundation-workspace .settings-workspace > p.settings-feedback:not(.settings-error) { color: CanvasText; }
+  .foundation-workspace .settings-workspace .settings-appearance #workspace-appearance {
+    background: Field;
+    color: FieldText;
+    border-color: ButtonText;
+  }
+  .settings-workspace :is(a.settings-secondary, .settings-support-links a),
+  .settings-workspace :is(a.settings-secondary, .settings-support-links a):hover {
+    background: Canvas;
+    color: LinkText;
+    border-color: ButtonText;
+  }
+  .foundation-workspace .settings-workspace button.settings-primary,
+  .foundation-workspace .settings-workspace button.settings-primary:enabled:hover,
+  .foundation-workspace .settings-workspace .settings-signout .foundation-signout {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  .foundation-workspace .settings-workspace button.settings-primary:disabled,
+  .foundation-workspace .settings-workspace button.settings-primary[aria-busy="true"],
+  .foundation-workspace .settings-workspace .settings-danger button:disabled {
+    background: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .settings-workspace :is(button,input,select,a):focus-visible { outline-color: Highlight; box-shadow: none; }
+}
+.settings-workspace select:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .settings-workspace select:focus-visible { outline-color: Highlight; }
+}
