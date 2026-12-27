@@ -29,9 +29,9 @@ async function ProfileContent() {
       <h2 id="profile-academic">Academic overview</h2>
       <dl className="profile-facts">
         <div><dt>College</dt><dd>{p.college_name || "Not provided"}</dd></div>
-        <div><dt>Admission year</dt><dd>{p.admission_year ?? "Not provided"}</dd></div>
+        <div><dt>Admission year</dt><dd className="settings-numeric">{p.admission_year ?? "Not provided"}</dd></div>
         <div><dt>Active semester</dt><dd>{semester ? "Semester " + semester.semester : semesters.error || semesters.count !== semesters.data?.length || (semesters.data?.length ?? 0) > 1 ? "Unavailable" : "Not configured"}</dd></div>
-        <div><dt>Default attendance target</dt><dd>{p.default_attendance_target}%</dd></div>
+        <div><dt>Default attendance target</dt><dd className="settings-numeric">{p.default_attendance_target}%</dd></div>
       </dl>
       <Link href="/app/subjects" className="settings-secondary">Manage subjects and semester</Link>
     </section>

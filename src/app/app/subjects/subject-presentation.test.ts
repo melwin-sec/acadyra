@@ -50,3 +50,36 @@ describe("subject management presentation", () => {
     expect(css).toContain("@media (forced-colors: active)");
   });
 });
+
+describe("UXV3-08 subject and semester refinement", () => {
+  const refinement = css.split("/* UXV3-08:")[1];
+
+  it("distinguishes active and archived semesters using the existing read-only state", () => {
+    expect(page).toContain('data-semester-state={readonly?"archived":"active"}');
+    expect(refinement).toContain('[data-semester-state="archived"]');
+    expect(refinement).toContain("var(--ux-neutral)");
+    expect(refinement).toContain('.subject-history a[aria-current="page"]');
+    expect(refinement).toContain("text-decoration: underline");
+    expect(page).toContain('const readonly = viewing.status==="archived"');
+  });
+
+  it("emphasizes the existing consequences without weakening native confirmations", () => {
+    expect(page).toContain('className="subject-confirmation flex items-start gap-2"><input type="checkbox" name="confirm_archive" value="yes" required');
+    expect(page).toContain('className="subject-confirmation flex items-start gap-2"><input type="checkbox" name="confirm_rollover" value="yes" required');
+    expect(page).toContain('className="subject-compulsory list-disc pl-5"');
+    expect(page).toContain('className="subject-preservation-note text-sm"');
+    expect(refinement).toContain("var(--ux-warning)");
+    expect(refinement).toContain('button.subject-button[aria-busy="true"]');
+    expect(refinement).toContain("var(--ux-pending)");
+  });
+
+  it("keeps the subject grid and native disclosures while supporting narrow viewports and system colors", () => {
+    expect(refinement).toContain(".subject-disclosure[open] > summary");
+    expect(refinement).toContain("env(safe-area-inset-left, 0px)");
+    expect(refinement).toContain("env(safe-area-inset-right, 0px)");
+    expect(refinement).toContain("@media (max-width: 360px)");
+    expect(refinement).toContain("outline-color: Highlight");
+    expect(refinement).not.toContain(".subject-grid");
+    expect(refinement).not.toMatch(/position\s*:\s*(fixed|sticky)|overflow\s*:\s*(hidden|clip)|touch-action|overscroll-behavior/);
+  });
+});

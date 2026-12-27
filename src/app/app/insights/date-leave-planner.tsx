@@ -16,7 +16,7 @@ export default function DateLeavePlanner({ today, semesterStart, semesterEnd, en
   const [start, setStart] = useState(min);
   const [end, setEnd] = useState(min);
   const result = projectTimetableLeave({ today, start, end, semesterStart, semesterEnd, entries, exceptions, subjects });
-  return <section className="attendance-panel space-y-3" aria-label="Date-based leave projection">
+  return <section className="attendance-panel insights-leave-projection space-y-3" aria-label="Date-based leave projection">
     <h2 className="attendance-section-title">Plan leave by date</h2>
     <p>Estimate missed classes across all active subjects using your saved weekly timetable and known exceptions. Dates are inclusive, in India time.</p>
     {!entries.length ? <p>No weekly timetable saved. <Link className="ux-link" href={timetableHref}>Set up timetable</Link> or use the manual planner below.</p> : min > max ? <p>No future dates within this semester and the 90-day planning horizon.</p> : <>
@@ -28,9 +28,9 @@ export default function DateLeavePlanner({ today, semesterStart, semesterEnd, en
         {result.kind === "ready" ? <>
           <p><strong>{result.sessions} scheduled sessions missed</strong> · {result.holidays} saved holidays</p>
           {result.sessions === 0 && <p>No classes scheduled in this range. This is based on your saved timetable, not a verified academic calendar.</p>}
-          {result.results.map(({ subject, units, projected }) => <article key={subject.id} className="attendance-panel space-y-1">
+          {result.results.map(({ subject, units, projected }) => <article key={subject.id} className="attendance-panel insights-leave-result space-y-1">
             <h3 className="font-semibold break-words">{subject.name}</h3>
-            <p>{formatAttendancePercentage(subject.counts)} recorded → <strong>{formatAttendancePercentage(projected)}</strong> projected</p>
+            <p>{formatAttendancePercentage(subject.counts)} recorded → <strong className="insights-projected-value">{formatAttendancePercentage(projected)}</strong> projected</p>
             <p>{units} missed {subject.countingMode === "per_session" ? "sessions" : "periods"} · Target {subject.target}%</p>
             <p>{projected.meets === null ? "Not assessed" : projected.meets ? "Target met" : projected.recovery === null ? "Target cannot be recovered through attendance alone." : "Attend " + projected.recovery + " more counted units without misses to recover."}</p>
           </article>)}
