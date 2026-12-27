@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function FoundationError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main id="foundation-main" tabIndex={-1} className="ux-state-shell">
+    <main id="foundation-main" tabIndex={-1} className="ux-state-shell" data-system-state="error">
       <div className="ux-state-panel">
         <BrandSymbol alt="" />
         <p className="ux-state-kicker">Workspace recovery</p>

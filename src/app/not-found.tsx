@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main id="public-main" tabIndex={-1} className="ux-state-shell">
+      <main id="public-main" tabIndex={-1} className="ux-state-shell" data-system-state="not-found">
         <div className="ux-state-panel">
           <BrandSymbol alt="" />
           <p className="ux-state-kicker">404 · Page not found</p>

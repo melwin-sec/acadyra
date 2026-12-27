@@ -307,3 +307,42 @@ textarea.ux-control { resize: vertical; }
   .ux-list-row { border-color: CanvasText; }
   .ux-row-icon { color: CanvasText; }
 }
+
+/* UXV3-11: shared opt-in feedback inside the student workspace only. */
+.foundation-workspace .ux-message {
+  border-inline-start-width: .25rem;
+}
+.foundation-workspace .ux-message-loading { border-inline-start-color: var(--ux-pending); }
+.foundation-workspace .ux-message-empty {
+  border-inline-start-color: var(--ux-neutral);
+  color: var(--ux-text);
+}
+.foundation-workspace .ux-message-error { border-inline-start-color: var(--ux-danger); }
+.foundation-workspace .ux-message-success { border-inline-start-color: var(--ux-success); }
+.foundation-workspace .ux-message :is(a, button) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.foundation-workspace .ux-message a { text-underline-offset: .2em; }
+.foundation-workspace .ux-message a:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+.foundation-workspace .ux-button:disabled { opacity: 1; }
+.foundation-workspace button.ux-button[aria-busy="true"]:disabled {
+  --action-ink: var(--ux-pending);
+  --action-edge: var(--ux-pending);
+}
+@media (forced-colors: active) {
+  .foundation-workspace .ux-message:is(.ux-message-loading, .ux-message-empty, .ux-message-error, .ux-message-success) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .foundation-workspace button.ux-button[aria-busy="true"]:disabled {
+    --action-fill: ButtonFace;
+    --action-ink: GrayText;
+    --action-edge: GrayText;
+  }
+  .foundation-workspace .ux-message a:focus-visible { outline-color: Highlight; }
+}

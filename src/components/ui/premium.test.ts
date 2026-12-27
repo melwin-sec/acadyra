@@ -160,3 +160,17 @@ describe("black-first appearance", () => {
     expect(globals).toContain("--success: var(--ux-success);");
   });
 });
+
+describe("UXV3-11 shared workspace feedback", () => {
+  it("keeps loading, empty, error and success treatments explicit and workspace scoped", () => {
+    const refinement = styles.split("/* UXV3-11:")[1];
+    expect(refinement).toContain(".foundation-workspace .ux-message-loading { border-inline-start-color: var(--ux-pending); }");
+    expect(refinement).toContain(".foundation-workspace .ux-message-empty");
+    expect(refinement).toContain("border-inline-start-color: var(--ux-neutral)");
+    expect(refinement).toContain("border-inline-start-color: var(--ux-danger)");
+    expect(refinement).toContain("border-inline-start-color: var(--ux-success)");
+    expect(refinement).toContain('button.ux-button[aria-busy="true"]:disabled');
+    expect(refinement).toContain("outline-color: Highlight");
+    expect(refinement).not.toMatch(/animation:|@keyframes|touch-action|overscroll-behavior/);
+  });
+});
