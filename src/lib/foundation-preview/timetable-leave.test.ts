@@ -48,3 +48,23 @@ describe("date-based leave projection", () => {
     expect(result.kind === "ready" && result.results[0].projected.meets).toBeNull();
   });
 });
+
+describe("opt-in KTU calendar leave estimates",()=>{
+  const input={...base,today:"2027-01-24",start:"2027-01-25",end:"2027-01-25",useKtuCalendar:true};
+  it("excludes recurring classes in CV camp but preserves the default saved schedule",()=>{
+    expect(projectTimetableLeave(input)).toMatchObject({kind:"ready",sessions:0,calendarExcludedDays:1});
+    expect(projectTimetableLeave({...input,useKtuCalendar:false})).toMatchObject({kind:"ready",sessions:2});
+    expect(projectTimetableLeave({...input,start:"2027-02-01",end:"2027-02-01"})).toMatchObject({kind:"ready",sessions:2,calendarExcludedDays:0});
+  });
+  it("preserves saved extra classes on unnumbered dates and personal holiday precedence",()=>{
+    const extra:DatedException={id:"e",type:"extra",exception_date:input.start,student_subject_id:"lab",start_period:1,end_period:3,reason:null};
+    const holiday:DatedException={...extra,id:"h",type:"holiday",student_subject_id:null,start_period:null,end_period:null};
+    expect(projectTimetableLeave({...input,exceptions:[extra]})).toMatchObject({kind:"ready",sessions:1});
+    expect(projectTimetableLeave({...input,exceptions:[extra,holiday]})).toMatchObject({kind:"ready",sessions:0,holidays:1});
+  });
+  it("does not apply this calendar outside the published window or relax existing limits",()=>{
+    expect(projectTimetableLeave({...input,today:"2026-12-29",start:"2026-12-30",end:"2026-12-30"})).toMatchObject({kind:"invalid"});
+    expect(projectTimetableLeave({...input,semesterEnd:"2027-01-24"})).toMatchObject({kind:"invalid"});
+    expect(projectTimetableLeave({...input,end:"2027-05-05"})).toMatchObject({kind:"invalid"});
+  });
+});

@@ -1,3 +1,4 @@
+import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import Link from "next/link";
 import { connection } from "next/server";
 import { WorkspaceNav } from "../workspace-nav";
@@ -187,7 +188,8 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
         </p>
       ) : (
         <>
-          {eligible.length > 0 && (leaveData ? <DateLeavePlanner today={today} semesterStart={viewing.start_date} semesterEnd={viewing.end_date}
+          {eligible.length > 0 && (leaveData ? <DateLeavePlanner key={viewing.id} today={today} semesterStart={viewing.start_date} semesterEnd={viewing.end_date}
+            offerKtuCalendar={ktuS2Available(viewing.semester,today,viewing.start_date,viewing.end_date)}
             entries={leaveData.entries} exceptions={leaveData.exceptions} subjects={plannerSubjects} timetableHref={previewPath + "/timetable"} />
             : <p role="alert">Unable to load complete timetable data for date-based leave planning. Manual planners remain available.</p>)}
           <SmartPlanner subjects={plannerSubjects} />
