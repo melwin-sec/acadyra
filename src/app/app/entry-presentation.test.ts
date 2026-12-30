@@ -79,3 +79,39 @@ describe("UXV3-04 entry-only refinement", () => {
     expect(styles).toContain(".entry-main .entry-feedback.ux-message");
   });
 });
+
+describe("minimal hosted Google entry", () => {
+  it("keeps exactly one provider action with a decorative Google icon and a readable name", () => {
+    const props: Parameters<typeof EntrySubmitButton>[0] = {
+      children: "Continue with Google",
+      pendingLabel: "Connecting to Google…",
+      variant: "premium-secondary",
+      googleIcon: true,
+    };
+    const markup = renderToStaticMarkup(
+      createElement(EntrySubmitButton, props),
+    );
+    expect(markup.match(/<button/g)).toHaveLength(1);
+    expect(markup).toContain("Continue with Google");
+    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain("#4285F4");
+    const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    const google = page.split("if (googleOnlyEntry) {")[1].split("} else if (emailEnabled")[0];
+    expect(google).toContain("action={previewGoogleSignIn}");
+    expect(google).toContain('role="alert"');
+    expect(google).not.toMatch(/Account access|New accounts are subject|entry-panel-title|Use the same Google account/);
+    expect(page).toContain('googleOnlyEntry ? <h1 className="entry-google-title">Sign in to Acadyra</h1>');
+  });
+  it("keeps four accessible icon-only entry footer destinations and no entry divider", () => {
+    const layout = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
+    const footer = layout.split('aria-label="Footer navigation"')[1].split("</nav>")[0];
+    for (const [href, label] of [["/privacy","Privacy Policy"],["/terms","Terms of Service"],["/help","Help Center"],["/contact","Contact and Support"]]) {
+      expect(footer).toContain('href="'+href+'" aria-label="'+label+'" title="'+label+'"><EntryFooterIcon href="'+href+'" /></Link>');
+    }
+    const shell = readFileSync(new URL("./workspace.css", import.meta.url), "utf8").split("/* Minimal entry shell:")[1];
+    expect(shell).toContain("border-top: 0");
+    expect(shell).toContain("min-width: 44px");
+    expect(shell).toContain("outline-color: Highlight");
+    expect(shell).not.toMatch(/touch-action|overscroll-behavior|position:\s*(fixed|sticky)/);
+  });
+});

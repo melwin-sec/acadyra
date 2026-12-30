@@ -2,12 +2,14 @@
 
 import { useFormStatus } from "react-dom";
 import { Button, type ButtonVariant } from "@/components/ui/button";
+import { GoogleSignInIcon } from "./entry-icons";
 
 interface EntrySubmitButtonProps {
   children: string;
   pendingLabel: string;
   className?: string;
   variant: ButtonVariant;
+  googleIcon?: boolean;
 }
 
 export function EntrySubmitButton({
@@ -15,6 +17,7 @@ export function EntrySubmitButton({
   pendingLabel,
   className,
   variant,
+  googleIcon = false,
 }: EntrySubmitButtonProps) {
   const { pending } = useFormStatus();
 
@@ -26,6 +29,7 @@ export function EntrySubmitButton({
       disabled={pending}
       aria-busy={pending || undefined}
     >
+      {googleIcon && <GoogleSignInIcon />}
       <span aria-live="polite" aria-atomic="true">
         {pending ? pendingLabel : children}
       </span>

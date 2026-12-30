@@ -496,3 +496,51 @@
     box-shadow: none;
   }
 }
+
+/* Google-only entry: one heading, one provider action, no promotional panels. */
+.foundation-workspace .entry-main-google {
+  width: min(100%, 26rem);
+  padding-block: .5rem 1rem;
+  margin-inline: auto;
+}
+.entry-main-google .entry-layout-google { gap: 1rem; }
+.entry-main-google .entry-google-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.4;
+}
+.entry-main-google .entry-content { gap: .875rem; }
+.entry-main-google .entry-google-form { margin: 0; min-width: 0; }
+.foundation-workspace .entry-main-google .entry-google.ux-button {
+  --action-fill: var(--ux-raised);
+  --action-ink: var(--ux-text);
+  --action-edge: var(--ux-control-edge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  min-height: 48px;
+  padding: .75rem 1rem;
+  border-radius: var(--ux-radius-control);
+  font-weight: 600;
+}
+.entry-main-google .entry-google svg { flex: 0 0 20px; }
+.foundation-workspace .entry-main-google .entry-google.ux-button:enabled:hover {
+  --action-fill: var(--ux-surface);
+  --action-edge: var(--ux-text);
+}
+.foundation-workspace .entry-main-google .entry-google.ux-button:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .foundation-workspace .entry-main-google .entry-google.ux-button {
+    --action-fill: ButtonFace;
+    --action-ink: ButtonText;
+    --action-edge: ButtonText;
+  }
+  .foundation-workspace .entry-main-google .entry-google.ux-button:focus-visible { outline-color: Highlight; }
+}

@@ -890,3 +890,50 @@
 .workspace-placeholder-grid > div { min-height: 6rem; }
 .workspace-placeholder-panel { min-height: 12rem; }
 @media (max-width: 480px) { .workspace-placeholder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .workspace-placeholder-grid > div:last-child { grid-column: 1 / -1; } }
+
+/* Minimal entry shell: only Google sign-in is centered; authenticated geometry stays unchanged. */
+.foundation-workspace:has(.entry-main-google) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100dvh;
+  padding-block: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-bottom, 0px));
+}
+.foundation-workspace:has(.entry-main-google) .foundation-header {
+  background: var(--ux-canvas);
+  border: 0;
+}
+.foundation-workspace:has(.entry-main-google) .foundation-header-inner {
+  justify-content: center;
+  padding-block: .75rem;
+}
+.foundation-workspace:has(.entry-main-google) .foundation-brand-mark {
+  width: min(194px, 100%);
+}
+.foundation-workspace:has(.entry-main-google) .foundation-brand-mark img {
+  width: 100%;
+  height: auto;
+}
+.foundation-entry-links {
+  border-top: 0;
+  gap: .25rem .5rem;
+  padding-block: .25rem max(.75rem, env(safe-area-inset-bottom, 0px));
+}
+.foundation-entry-links a {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+  border-radius: var(--ux-radius-control);
+}
+.foundation-entry-links a:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .foundation-entry-links a:hover { background: var(--ux-raised); color: var(--ux-text); }
+}
+@media (forced-colors: active) {
+  .foundation-entry-links a { color: LinkText; }
+  .foundation-entry-links a:focus-visible { outline-color: Highlight; }
+}
