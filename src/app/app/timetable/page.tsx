@@ -1,3 +1,5 @@
+import { AcademicCalendar } from "@/components/app/academic-calendar";
+import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import "./timetable.css";
 import { WorkspaceNav } from "../workspace-nav";
 import Link from "next/link";
@@ -214,6 +216,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
           Planned classes never create attendance records.
         </p>
       </header>
+      {!readonly && ktuS2Available(viewing.semester,today,viewing.start_date,viewing.end_date) && <AcademicCalendar date={date}/>}
 
       {notice && (
         <p className="tt-notice tt-notice-success" role="status">

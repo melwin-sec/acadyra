@@ -1,3 +1,5 @@
+import { AcademicCalendarDay } from "@/components/app/academic-calendar";
+import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import "./attendance.css";
 import { WorkspaceNav } from "../workspace-nav";
 import { readAuditBatches } from "./audit-batches";
@@ -264,6 +266,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
           contextNote={contextNote}
         />
 
+        {!readonly && ktuS2Available(viewing.semester,today,viewing.start_date,viewing.end_date) && <AcademicCalendarDay date={date} link/>}
         <section className="attendance-day-summary" aria-label="Selected date session summary">
           <dl className="attendance-day-stats">
             <div className="attendance-stat-tile">
