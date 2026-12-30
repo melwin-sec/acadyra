@@ -160,6 +160,9 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       ? "Local test environment — synthetic accounts only."
       : "Manage your subjects, timetable and attendance.";
   return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : googleOnlyEntry ? "entry-main entry-main-google" : "entry-main"}>
+    {googleOnlyEntry && <Link href="/" className="entry-back-link" aria-label="Back to landing page" title="Back to landing page">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m12 5-7 7 7 7M5 12h14"/></svg>
+    </Link>}
     {studentDashboardActive ? <>
       {config && <p className="text-sm text-muted">{environmentSummary}</p>}
       {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
