@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import {previewPath} from "@/lib/foundation-preview/config";
 import {previewClient} from "@/lib/foundation-preview/server";
@@ -14,13 +13,11 @@ type OverviewProps = Omit<DashboardProps,"fullName"> & {date:string};
 export default function StudentDashboard({client,userId,semesterId,semester,fullName}:DashboardProps){
  const date=todayIndia();
  // This component is reached only after verified user/profile/active semester reads.
- // Keep private data request-scoped; let the verified navigation render before totals.
+ // Keep private data request-scoped; the shared boundary reveals the complete destination.
  return <section className="acadyra-dashboard" aria-label="Student dashboard">
   <DashboardWelcome fullName={fullName} semester={semester} date={date}/>
   <WorkspaceNav current="dashboard"/>
-  <Suspense fallback={<div className="dashboard-overview-placeholder"><p role="status" className="sr-only">Loading dashboard summaries…</p><div aria-hidden="true" className="workspace-placeholder-panel"/></div>}>
-   <StudentDashboardOverview client={client} userId={userId} semesterId={semesterId} semester={semester} date={date}/>
-  </Suspense>
+  <StudentDashboardOverview client={client} userId={userId} semesterId={semesterId} semester={semester} date={date}/>
  </section>;
 }
 

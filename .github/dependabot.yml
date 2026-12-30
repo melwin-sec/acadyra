@@ -12,7 +12,22 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
+      # Retained Prisma 7 build and legacy test tooling requires a coordinated major migration.
+      - dependency-name: 'prisma'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/client'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/adapter-pg'
+        update-types: ['version-update:semver-major']
     groups:
+      prisma-toolchain:
+        patterns:
+          - 'prisma'
+          - '@prisma/client'
+          - '@prisma/adapter-pg'
+        update-types:
+          - 'minor'
+          - 'patch'
       react-types:
         patterns:
           - '@types/react'

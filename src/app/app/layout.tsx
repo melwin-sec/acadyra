@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { WorkspaceLoading } from "./workspace-loading";
+import { EntryFooterIcon } from "./entry-icons";
 import Link from "next/link";
 import { WorkspaceLinkStatus } from "./workspace-link-status";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -11,6 +12,7 @@ import "./dashboard.css";
 // shortcut carries no private data and is exposed only when they render navigation.
 export default function FoundationLayout({ children }: { children: ReactNode }) {
   return (
+    <Suspense fallback={<WorkspaceLoading message="Opening Acadyra…" />}>
     <div className="foundation-workspace">
       <ThemeSync />
       <a className="foundation-skip" href="#foundation-main">Skip to content</a>
@@ -29,13 +31,15 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
           </div>
         </div>
       </header>
-      {/* One stable boundary across sibling routes; private content remains request-scoped. */}
-      <Suspense fallback={<WorkspaceLoading message="Loading your workspace…" />}>
-        {children}
-      </Suspense>
+      {/* Reveal the actual destination with its shell; no intermediate visual page. */}
+      {children}
       <nav className="foundation-entry-links" aria-label="Footer navigation">
-        <Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link><Link href="/help">Help Center</Link><Link href="/contact">Contact and Support</Link>
+        <Link href="/privacy" aria-label="Privacy Policy" title="Privacy Policy"><EntryFooterIcon href="/privacy" /></Link>
+        <Link href="/terms" aria-label="Terms of Service" title="Terms of Service"><EntryFooterIcon href="/terms" /></Link>
+        <Link href="/help" aria-label="Help Center" title="Help Center"><EntryFooterIcon href="/help" /></Link>
+        <Link href="/contact" aria-label="Contact and Support" title="Contact and Support"><EntryFooterIcon href="/contact" /></Link>
       </nav>
     </div>
+    </Suspense>
   );
 }

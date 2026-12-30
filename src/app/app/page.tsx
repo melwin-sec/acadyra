@@ -42,15 +42,12 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   const googleEnabled = googleAuthEnabled(config, process.env);
   let content;
   let studentDashboardActive = false;
-  if (!user && !emailEnabled) {
-    content = <section aria-label="Google authentication" className={`${panel} space-y-4`}>
-      <p className="entry-step">Account access</p>
-      <h2 id="entry-google-title" className="entry-panel-title">Continue with Google</h2>
-      <p>Use the same Google account each time to keep your academic records together.</p>
-      {googleEnabled ? <form action={previewGoogleSignIn}>
-        <EntrySubmitButton className="entry-google" variant="premium-secondary" pendingLabel="Connecting to Google…">Continue with Google</EntrySubmitButton>
+  const googleOnlyEntry = !user && !emailEnabled;
+  if (googleOnlyEntry) {
+    content = <section aria-label="Google authentication">
+      {googleEnabled ? <form action={previewGoogleSignIn} className="entry-google-form">
+        <EntrySubmitButton className="entry-google" variant="premium-secondary" pendingLabel="Connecting to Google…" googleIcon>Continue with Google</EntrySubmitButton>
       </form> : <p role="alert" className="entry-feedback ux-message ux-message-error">Google sign-in is temporarily unavailable. Contact the project owner.</p>}
-      <p className="entry-note">New accounts are subject to the current registration access policy. If you previously used email and password, contact the project owner before creating another account.</p>
     </section>;
   } else if (emailEnabled && user && query.mode === "password") {
     content = <form action={previewUpdatePassword} aria-labelledby="entry-password-title" className={`${panel} space-y-4`}>
@@ -162,14 +159,14 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     : config?.mode === "local"
       ? "Local test environment — synthetic accounts only."
       : "Manage your subjects, timetable and attendance.";
-  return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : "entry-main"}>
+  return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : googleOnlyEntry ? "entry-main entry-main-google" : "entry-main"}>
     {studentDashboardActive ? <>
       {config && <p className="text-sm text-muted">{environmentSummary}</p>}
       {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
       {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
       {content}
-    </> : <div className={`entry-layout ${user ? "entry-layout-setup" : "entry-layout-auth"}`}>
-      <EntryIntro authenticated={Boolean(user)} environmentSummary={environmentSummary} />
+    </> : <div className={`entry-layout ${googleOnlyEntry ? "entry-layout-google" : user ? "entry-layout-setup" : "entry-layout-auth"}`}>
+      {googleOnlyEntry ? <h1 className="entry-google-title">Sign in to Acadyra</h1> : <EntryIntro authenticated={Boolean(user)} environmentSummary={environmentSummary} />}
       <div className="entry-content">
         {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
         {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
