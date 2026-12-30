@@ -17,14 +17,29 @@ describe("workspace query concurrency", () => {
     expect(source).toContain('eq("baselines.user_id",userId)');
     expect(source).not.toContain('from("attendance_baselines")');
   });
-  it("streams the verified dashboard shell ahead of its independent overview", () => {
+  it("reveals the verified dashboard and its independent overview together without an intermediate skeleton", () => {
     const source = readFileSync(new URL("./student-dashboard.tsx", import.meta.url), "utf8");
-    expect(source.indexOf('<WorkspaceNav current="dashboard"/>')).toBeLessThan(source.indexOf("<Suspense fallback="));
-    expect(source).toContain("<StudentDashboardOverview client={client}");
+    const navigation = source.indexOf('<WorkspaceNav current="dashboard"/>');
+    const overview = source.indexOf("<StudentDashboardOverview client={client}");
+    expect(navigation).toBeGreaterThanOrEqual(0);
+    expect(overview).toBeGreaterThan(navigation);
     expect(source).toContain("async function StudentDashboardOverview");
+    expect(source).not.toMatch(/<Suspense|dashboard-overview-placeholder|workspace-placeholder/);
+
+    const layout = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
+    expect(layout).toMatch(/<Suspense fallback=\{<WorkspaceLoading[^\n]*\}>\s*<div className="foundation-workspace">[\s\S]*\{children\}[\s\S]*<\/div>\s*<\/Suspense>/);
+    const loading = readFileSync(new URL("./workspace-loading.tsx", import.meta.url), "utf8");
+    expect(loading).toContain('<p role="status" className="sr-only">{message}</p>');
+    expect(loading).not.toMatch(/<main|workspace-placeholder|ux-state-shell|<progress/);
+
     const entry = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
-    expect(entry.indexOf("const user = await verifiedPreviewUser(client)")).toBeLessThan(entry.indexOf("content = <StudentDashboard"));
-    expect(entry).toContain("else if (active.data)");
+    const verifiedUser = entry.indexOf("const user = await verifiedPreviewUser(client)");
+    const activeSemester = entry.indexOf("else if (active.data)");
+    const dashboard = entry.indexOf("content = <StudentDashboard");
+    expect(verifiedUser).toBeGreaterThanOrEqual(0);
+    expect(activeSemester).toBeGreaterThan(verifiedUser);
+    expect(dashboard).toBeGreaterThan(activeSemester);
+    expect(entry).toContain("userId={user.id} semesterId={active.data.id}");
   });
   it("starts attendance rows and subjects together and fails closed", () => {
     const source = readFileSync(new URL("../../lib/foundation-preview/attendance-read.ts", import.meta.url), "utf8");
