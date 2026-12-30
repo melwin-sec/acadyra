@@ -82,9 +82,15 @@ describe("UXV3-04 entry-only refinement", () => {
 
 describe("minimal hosted Google entry", () => {
   it("keeps exactly one provider action with a decorative Google icon and a readable name", () => {
-    const markup = renderToStaticMarkup(createElement(EntrySubmitButton, {
-      children: "Continue with Google", pendingLabel: "Connecting to Google…", variant: "premium-secondary", googleIcon: true,
-    }));
+    const props: Parameters<typeof EntrySubmitButton>[0] = {
+      children: "Continue with Google",
+      pendingLabel: "Connecting to Google…",
+      variant: "premium-secondary",
+      googleIcon: true,
+    };
+    const markup = renderToStaticMarkup(
+      createElement(EntrySubmitButton, props),
+    );
     expect(markup.match(/<button/g)).toHaveLength(1);
     expect(markup).toContain("Continue with Google");
     expect(markup).toContain('aria-hidden="true"');
