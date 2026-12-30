@@ -544,3 +544,29 @@
   }
   .foundation-workspace .entry-main-google .entry-google.ux-button:focus-visible { outline-color: Highlight; }
 }
+
+/* Google entry back control: a real landing link, not browser-history navigation. */
+.entry-main-google .entry-back-link {
+  position: absolute;
+  inset-block-start: calc(.375rem + env(safe-area-inset-top, 0px));
+  inset-inline-start: max(var(--ux-gutter), calc(.5rem + env(safe-area-inset-left, 0px)));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--ux-radius-control);
+  color: var(--ux-text);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .entry-main-google .entry-back-link:hover { background: var(--ux-raised); }
+}
+.entry-main-google .entry-back-link:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .entry-main-google .entry-back-link { color: LinkText; }
+  .entry-main-google .entry-back-link:focus-visible { outline-color: Highlight; }
+}
