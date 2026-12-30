@@ -956,3 +956,40 @@ body:has(.foundation-workspace > .entry-main-google) {
   .foundation-entry-links a { color: LinkText; }
   .foundation-entry-links a:focus-visible { outline-color: Highlight; }
 }
+
+/* Minimal student setup shell: natural height for academic forms and mobile keyboards. */
+html:has(.foundation-workspace > .entry-main-setup),
+body:has(.foundation-workspace > .entry-main-setup) {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.foundation-workspace:has(.entry-main-setup) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-block: max(.75rem, env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-bottom, 0px));
+}
+.foundation-workspace:has(.entry-main-setup) > :is(.foundation-header, .entry-main-setup, .foundation-entry-links) {
+  flex-shrink: 0;
+}
+.foundation-workspace:has(.entry-main-setup) .foundation-header {
+  background: var(--ux-canvas);
+  border: 0;
+}
+.foundation-workspace:has(.entry-main-setup) .foundation-header-inner {
+  justify-content: center;
+  padding-block: .5rem;
+}
+.foundation-workspace:has(.entry-main-setup) .foundation-brand-mark {
+  width: min(194px, 100%);
+}
+.foundation-workspace:has(.entry-main-setup) .foundation-brand-mark img {
+  width: 100%;
+  height: auto;
+}
+.foundation-workspace:has(.entry-main-setup) > .foundation-entry-links {
+  padding-block-end: .75rem;
+}

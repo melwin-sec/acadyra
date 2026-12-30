@@ -570,3 +570,108 @@
   .entry-main-google .entry-back-link { color: LinkText; }
   .entry-main-google .entry-back-link:focus-visible { outline-color: Highlight; }
 }
+
+/* Minimal student setup: one centered column, without a promotional sidebar. */
+.foundation-workspace .entry-main-setup {
+  width: min(100%, 38rem);
+  margin-inline: auto;
+  padding-block: .5rem 1rem;
+}
+.entry-main-setup .entry-layout-setup {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.entry-main-setup .entry-setup-title {
+  margin: 0;
+  text-align: center;
+  color: var(--ux-text);
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.entry-main-setup .entry-content { gap: .75rem; }
+.entry-main-setup .entry-environment { max-width: none; margin: 0; }
+.entry-main-setup .entry-feedback.entry-setup-notice.ux-message {
+  padding: .375rem .625rem;
+  text-align: center;
+  font-size: .875rem;
+  color: var(--ux-success);
+  background: transparent;
+  border: 0;
+}
+.entry-main-setup .entry-panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--ux-rule);
+  background: var(--ux-surface);
+  box-shadow: none;
+}
+.entry-main-setup .entry-panel-title {
+  font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem);
+}
+.entry-main-setup .onboarding-progress {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.entry-main-setup .onboarding-progress li {
+  padding: .375rem .25rem .5rem;
+  border: 0;
+  border-block-end: 2px solid var(--ux-rule);
+  border-radius: 0;
+  background: transparent;
+}
+.entry-main-setup .onboarding-progress [aria-current="step"] {
+  border-block-end-color: var(--ux-selected);
+  color: var(--ux-selected);
+  font-weight: 700;
+}
+.entry-main-setup .onboarding-progress [data-step-state="saved"] {
+  color: var(--ux-success);
+  border-block-end-color: var(--ux-success);
+}
+.entry-main-setup .entry-selection-form > section,
+.entry-main-setup .entry-semester-form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.entry-main-setup .entry-subjects { gap: 0; }
+.entry-main-setup .entry-subjects li {
+  padding: .625rem 0;
+  border: 0;
+  border-block-end: 1px solid var(--ux-rule);
+  border-radius: 0;
+  background: transparent;
+}
+.entry-main-setup .entry-choice { background: transparent; }
+.entry-main-setup .entry-signout {
+  display: flex;
+  justify-content: center;
+}
+.foundation-workspace .entry-main-setup .entry-signout .ux-button {
+  --action-fill: transparent;
+  --action-edge: transparent;
+  --action-ink: var(--ux-muted);
+  width: auto;
+  min-height: 44px;
+  padding: .5rem 1rem;
+}
+@media (hover: hover) {
+  .foundation-workspace .entry-main-setup .entry-signout .ux-button:enabled:hover {
+    --action-fill: var(--ux-raised);
+    --action-edge: transparent;
+    --action-ink: var(--ux-text);
+  }
+}
+@media (forced-colors: active) {
+  .entry-main-setup .entry-panel,
+  .entry-main-setup .entry-choice { border-color: CanvasText; }
+  .entry-main-setup .onboarding-progress li,
+  .entry-main-setup .entry-subjects li { border-block-end-color: CanvasText; }
+  .entry-main-setup .onboarding-progress [aria-current="step"] { border-block-end-color: Highlight; }
+  .entry-main-setup .entry-feedback.entry-setup-notice.ux-message { color: CanvasText; }
+  .foundation-workspace .entry-main-setup .entry-signout .ux-button {
+    --action-ink: ButtonText;
+    --action-edge: ButtonText;
+  }
+  .entry-main-setup .entry-signout .ux-button:focus-visible { outline-color: Highlight; }
+}
