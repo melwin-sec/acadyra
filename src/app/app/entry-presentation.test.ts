@@ -141,3 +141,47 @@ describe("Google entry mobile viewport and landing navigation", () => {
     expect(back).not.toMatch(/touch-action:|overscroll-behavior:|position:\s*fixed/);
   });
 });
+
+describe("minimal student setup", () => {
+  it("renders a compact heading only for signed-in setup, retaining environment safeguards", () => {
+    const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(page).toContain('const studentSetup = Boolean(user) && !studentDashboardActive && !(emailEnabled && query.mode === "password");');
+    expect(page).toContain('studentSetup ? "entry-main entry-main-setup" : "entry-main"');
+    expect(page).toContain('studentSetup ? <h1 className="entry-setup-title">Complete your setup</h1> : <EntryIntro');
+    expect(page).toContain('google: studentSetup ? "Signed in with Google"');
+    expect(page).toContain('studentSetup && (config?.mode === "hosted-dev" || config?.mode === "local")');
+    expect(page).toContain("entry-setup-notice");
+  });
+
+  it("retains profile, semester and subject controls, truthful progress and sign-out actions", () => {
+    const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(page).toContain('<form action={previewSaveProfile}');
+    expect(page).toContain('<OnboardingProgress stage="profile" />');
+    expect(page).toContain('name="name" autoComplete="name" minLength={2} maxLength={100} required');
+    expect(page).toContain('<OnboardingProgress stage="academic" />');
+    expect(page).toContain('action={previewPath} method="get" className="entry-semester-form" aria-describedby="semester-change-warning"');
+    expect(page).toContain("Loading subjects clears unsaved choices. Your semester is saved only when you confirm.");
+    expect(page).toContain("Only catalogue-verified semesters are available.");
+    expect(page).toContain('<form action={previewStartSemester}');
+    expect(page).toContain('name="choice" aria-label={labels[group.slot] ?? group.slot} defaultValue="" required');
+    expect(page).toContain("Confirm subjects and start semester");
+    expect(page).toContain('<form action={previewSignOut} className="entry-signout">');
+    expect(page).toContain("Set up your timetable from Home after confirming.");
+  });
+
+  it("keeps the onboarding card centered, accessible and able to grow for long subject lists", () => {
+    const setup = styles.split("/* Minimal student setup:")[1];
+    expect(setup).toContain("width: min(100%, 38rem)");
+    expect(setup).toContain("grid-template-columns: minmax(0, 1fr)");
+    expect(setup).toContain('onboarding-progress [aria-current="step"]');
+    expect(setup).toContain('onboarding-progress [data-step-state="saved"]');
+    expect(setup).toContain("min-height: 44px");
+    expect(setup).toContain("outline-color: Highlight");
+    const shell = readFileSync(new URL("./workspace.css", import.meta.url), "utf8").split("/* Minimal student setup shell:")[1];
+    expect(shell).toContain("body:has(.foundation-workspace > .entry-main-setup)");
+    expect(shell).toContain("min-height: 100dvh");
+    expect(shell).toContain("flex-shrink: 0");
+    expect(shell).toContain("env(safe-area-inset-bottom, 0px)");
+    expect(setup + shell).not.toMatch(/overflow(?:-[xy])?:\s*(hidden|clip)|touch-action:|overscroll-behavior:|position:\s*(fixed|sticky)/);
+  });
+});
