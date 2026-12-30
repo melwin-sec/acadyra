@@ -115,3 +115,29 @@ describe("minimal hosted Google entry", () => {
     expect(shell).not.toMatch(/touch-action|overscroll-behavior|position:\s*(fixed|sticky)/);
   });
 });
+
+describe("Google entry mobile viewport and landing navigation", () => {
+  it("uses the same dynamic viewport minimum for the document and entry shell without clipping content", () => {
+    const shell = readFileSync(new URL("./workspace.css", import.meta.url), "utf8").split("/* Minimal entry shell:")[1];
+    expect(shell).toMatch(/html:has\(\.foundation-workspace > \.entry-main-google\),\s*body:has\(\.foundation-workspace > \.entry-main-google\)\s*\{\s*min-height: 100vh;\s*min-height: 100dvh;/);
+    expect(shell).toMatch(/\.foundation-workspace:has\(\.entry-main-google\)\s*\{[^}]*min-height: 100dvh;[^}]*box-sizing: border-box;/);
+    expect(shell).toContain("padding-block: calc(3.5rem + env(safe-area-inset-top, 0px))");
+    expect(shell).toContain("flex-shrink: 0");
+    expect(shell).toContain("padding-block-end: .75rem");
+    expect(shell).not.toMatch(/overflow(?:-[xy])?:\s*(hidden|clip)|touch-action:|overscroll-behavior:|position:\s*fixed/);
+  });
+
+  it("provides an accessible top-left link to the landing page only in Google entry", () => {
+    const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(page).toContain('{googleOnlyEntry && <Link href="/" className="entry-back-link" aria-label="Back to landing page" title="Back to landing page">');
+    expect(page).toContain("const googleOnlyEntry = !user && !emailEnabled;");
+    const back = styles.split("/* Google entry back control:")[1];
+    expect(back).toContain("position: absolute");
+    expect(back).toContain("env(safe-area-inset-top, 0px)");
+    expect(back).toContain("env(safe-area-inset-left, 0px)");
+    expect(back).toContain("min-width: 44px");
+    expect(back).toContain("min-height: 44px");
+    expect(back).toContain("outline-color: Highlight");
+    expect(back).not.toMatch(/touch-action:|overscroll-behavior:|position:\s*fixed/);
+  });
+});

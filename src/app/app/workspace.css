@@ -892,12 +892,31 @@
 @media (max-width: 480px) { .workspace-placeholder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .workspace-placeholder-grid > div:last-child { grid-column: 1 / -1; } }
 
 /* Minimal entry shell: only Google sign-in is centered; authenticated geometry stays unchanged. */
+/* The root body also has a 100vh minimum; on mobile that can exceed the visible viewport.
+   Override both document minimums only while the Google entry is rendered. */
+html:has(.foundation-workspace > .entry-main-google),
+body:has(.foundation-workspace > .entry-main-google) {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 .foundation-workspace:has(.entry-main-google) {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-height: 100vh;
   min-height: 100dvh;
-  padding-block: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  /* Reserve the top-left control in the normal height budget; let content grow
+     when short viewports, enlarged text or a genuine error need extra room. */
+  padding-block: calc(3.5rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-bottom, 0px));
+}
+.foundation-workspace:has(.entry-main-google) > :is(.foundation-header, .entry-main-google, .foundation-entry-links) {
+  flex-shrink: 0;
+}
+.foundation-workspace:has(.entry-main-google) > .foundation-entry-links {
+  /* The shell already accounts for the bottom safe area. */
+  padding-block-end: .75rem;
 }
 .foundation-workspace:has(.entry-main-google) .foundation-header {
   background: var(--ux-canvas);
