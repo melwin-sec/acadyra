@@ -7,17 +7,12 @@ import FoundationError from "./error";
 import NotFound from "../not-found";
 
 describe("workspace recovery presentation", () => {
-  it("renders one focusable main and a single truthful loading announcement", () => {
-    const html = renderToStaticMarkup(createElement(WorkspaceLoading, { message: "Loading attendance…" }));
-    expect(html.match(/<main/g)).toHaveLength(1);
-    expect(html).toContain('id="foundation-main"');
-    expect(html).toContain('tabindex="-1"');
+  it("announces a pending destination without rendering an intermediate page", () => {
+    const html = renderToStaticMarkup(createElement(WorkspaceLoading, { message: "Opening Acadyra…" }));
     expect(html.match(/role="status"/g)).toHaveLength(1);
-    expect(html).toContain("Loading attendance…");
-    expect(html).toContain('role="status" class="ux-state-loading-label"');
-    expect(html).not.toContain("<progress");
-    expect(html).toContain('class="workspace-placeholder" aria-hidden="true"');
-    expect(html).toContain("workspace-placeholder-panel");
+    expect(html).toContain('role="status" class="sr-only"');
+    expect(html).toContain("Opening Acadyra…");
+    expect(html).not.toMatch(/<main|workspace-placeholder|ux-state-shell|<progress/);
   });
   it("keeps retry non-submitting and does not reveal internal error text", () => {
     const html = renderToStaticMarkup(createElement(FoundationError, { error: new Error("private detail"), reset: () => {} }));
@@ -47,14 +42,10 @@ describe("workspace recovery presentation", () => {
   });
 });
 
-describe("UXV3-11 visible system feedback", () => {
-  it("shows loading text without exposing placeholder content or inventing progress", () => {
-    const html = renderToStaticMarkup(createElement(WorkspaceLoading, { message: "Loading your workspace…" }));
-    expect(html).toContain('data-system-state="loading"');
-    expect(html).toContain('role="status" class="ux-state-loading-label"');
-    expect(html.match(/Loading your workspace…/g)).toHaveLength(1);
-    expect(html).toContain('class="workspace-placeholder" aria-hidden="true"');
-    expect(html).not.toContain("<progress");
+describe("workspace system feedback and recovery", () => {
+  it("does not render any visible loading surface or fake progress", () => {
+    const html = renderToStaticMarkup(createElement(WorkspaceLoading, { message: "Opening Acadyra…" }));
+    expect(html).toBe('<p role="status" class="sr-only">Opening Acadyra…</p>');
   });
 
   it("keeps error and missing-route recovery distinct without adding submit or reload actions", () => {
