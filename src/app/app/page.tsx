@@ -95,7 +95,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       content = <form action={previewSaveProfile} aria-labelledby="entry-profile-title" className={`${panel} space-y-4`}>
         <OnboardingProgress stage="profile" />
         <h2 id="entry-profile-title" className="entry-panel-title">Create your student profile</h2>
-        <p className="entry-description">Start with your name. Next, choose your semester and assigned subjects.</p>
+        <p className="entry-description">Start with your name.</p>
         <label className="entry-field-label">Full name<input className={field} name="name" autoComplete="name" minLength={2} maxLength={100} required/></label>
         <EntrySubmitButton className={button} variant="premium-primary" pendingLabel="Saving profile…">Continue</EntrySubmitButton>
       </form>;
@@ -116,13 +116,13 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
           content = <section aria-labelledby="entry-academic-title" className={`${panel} space-y-5`}>
             <OnboardingProgress stage="academic" />
             <h2 id="entry-academic-title" className="entry-panel-title">Academic setup</h2>
-            <p className="entry-description">{branch.data.name} — KTU 2024 catalogue. Review the required subjects and make each required choice before confirming your semester.</p>
+            <p className="entry-description">{branch.data.name} — KTU 2024 catalogue.</p>
             <form action={previewPath} method="get" className="entry-semester-form" aria-describedby="semester-change-warning">
               <label className="entry-field-label">Semester<select name="semester" defaultValue={semester} className={field}>{available.map(n => <option key={n} value={n}>S{n}</option>)}</select></label>
               <button className={`${button} ux-button ux-premium-secondary`} type="submit" disabled={!available.length}>Load subjects</button>
             </form>
-            <p id="semester-change-warning" className="entry-note">Loading subjects clears any unsubmitted choices below. Your semester is saved only when you confirm your subjects.</p>
-            <p className="entry-note">Only approved semesters are available. Other semesters remain closed until catalogue verification is complete.</p>
+            <p id="semester-change-warning" className="entry-note">Loading subjects clears unsaved choices. Your semester is saved only when you confirm.</p>
+            <p className="entry-note">Only catalogue-verified semesters are available.</p>
             {!plan ? <p role="alert" className="entry-feedback ux-message ux-message-error">Subject choices are unavailable. Nothing has been saved.</p> : <form action={previewStartSemester} className="entry-selection-form">
               <input type="hidden" name="branch" value={branch.data.id}/>
               <input type="hidden" name="semester" value={semester}/>
@@ -137,7 +137,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
                   {group.courses.map(row => <option key={row.id} value={row.id}>{row.subjects?.name} ({row.subjects?.code})</option>)}
                 </select>
               </fieldset>)}
-              <p className="entry-note">Review each required choice before confirming. You can set up your timetable from Home now or later.</p>
+              <p className="entry-note">Set up your timetable from Home after confirming.</p>
               <EntrySubmitButton className={button} variant="premium-primary" pendingLabel="Saving your choices…">Confirm subjects and start semester</EntrySubmitButton>
             </form>}
           </section>;
@@ -146,11 +146,12 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     }
   }
   const message = typeof query.error === "string" && Object.hasOwn(messages,query.error) ? messages[!emailEnabled && query.error === "callback" ? "hosted_callback" : query.error] : null;
+  const studentSetup = Boolean(user) && !studentDashboardActive && !(emailEnabled && query.mode === "password");
   const notices: Record<string,string> = {
     register: "If registration can proceed, you will receive a confirmation email. Open its link in this browser to continue.",
     recover: "If the account is eligible, you will receive a recovery email. Open its link in this browser to continue.",
     confirmed: "Email confirmed. Continue your academic setup.",
-    google: "Signed in with Google. Continue your academic setup.",
+    google: studentSetup ? "Signed in with Google" : "Signed in with Google. Continue your academic setup.",
     password: "Password saved. Sign in with your new password.",
   };
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) && (emailEnabled || query.notice === "google") ? notices[query.notice] : null;
@@ -159,7 +160,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
     : config?.mode === "local"
       ? "Local test environment — synthetic accounts only."
       : "Manage your subjects, timetable and attendance.";
-  return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : googleOnlyEntry ? "entry-main entry-main-google" : "entry-main"}>
+  return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : googleOnlyEntry ? "entry-main entry-main-google" : studentSetup ? "entry-main entry-main-setup" : "entry-main"}>
     {googleOnlyEntry && <Link href="/" className="entry-back-link" aria-label="Back to landing page" title="Back to landing page">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m12 5-7 7 7 7M5 12h14"/></svg>
     </Link>}
@@ -169,10 +170,11 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
       {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
       {content}
     </> : <div className={`entry-layout ${googleOnlyEntry ? "entry-layout-google" : user ? "entry-layout-setup" : "entry-layout-auth"}`}>
-      {googleOnlyEntry ? <h1 className="entry-google-title">Sign in to Acadyra</h1> : <EntryIntro authenticated={Boolean(user)} environmentSummary={environmentSummary} />}
+      {googleOnlyEntry ? <h1 className="entry-google-title">Sign in to Acadyra</h1> : studentSetup ? <h1 className="entry-setup-title">Complete your setup</h1> : <EntryIntro authenticated={Boolean(user)} environmentSummary={environmentSummary} />}
       <div className="entry-content">
+        {studentSetup && (config?.mode === "hosted-dev" || config?.mode === "local") && <p className="entry-environment">{environmentSummary}</p>}
         {message && <p role="alert" className="entry-feedback ux-message ux-message-error">{message}</p>}
-        {notice && <p role="status" className="entry-feedback ux-message ux-message-success">{notice}</p>}
+        {notice && <p role="status" className={`entry-feedback ux-message ux-message-success${studentSetup ? " entry-setup-notice" : ""}`}>{notice}</p>}
         {content}
         {emailEnabled && !user && <nav aria-label="Authentication" className="entry-links">
           <Link className="ux-link" href={previewPath} prefetch={false}>Sign in</Link>
