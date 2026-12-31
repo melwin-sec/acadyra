@@ -3,7 +3,7 @@ import { previewConfig } from "@/lib/foundation-preview/config";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, AvatarInputError, avatarContentType, normalizeAvatar, readAvatarBody } from "@/lib/foundation-preview/avatar-image";
 
-export const runtime = "nodejs";
+// Cache Components uses the default Node.js runtime; no runtime export is allowed.
 
 const privateHeaders = {
   "Cache-Control": "private, no-store, max-age=0",
