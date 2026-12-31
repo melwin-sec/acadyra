@@ -414,6 +414,47 @@ with tempfile.TemporaryFile() as log:
             expect(editor_a.get_by_test_id("profile-initial")).to_be_visible()
             assert pa.request.get(avatar_url).status == 404 and pb.request.get(avatar_url).status == 404
             print("AVT-03 profile editor passed: preview/cancel, save, reload, replace, confirmed removal, reflow and isolation.", flush=True)
+            # AVT-04: real synthetic editor operations, no personal data in timings.
+            started = time.perf_counter()
+            picker.set_input_files({"name":"audit.png","mimeType":"image/png","buffer":avatar_png((80,90,200))})
+            expect(editor_a.get_by_role("img",name="New photo preview")).to_be_visible()
+            expect(editor_a.get_by_role("button",name="Save photo",exact=True)).to_be_focused()
+            preview_ms = round((time.perf_counter()-started)*1000)
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
+            pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
+            expect(add_a).to_be_enabled()
+            expect(editor_a.get_by_role("img",name="New photo preview")).not_to_be_visible()
+            assert pa.request.get(avatar_url).status == 404
+            picker.set_input_files({"name":"audit.png","mimeType":"image/png","buffer":avatar_png((80,90,200))})
+            started = time.perf_counter()
+            editor_a.get_by_role("button",name="Save photo",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo saved.")
+            save_ms = round((time.perf_counter()-started)*1000)
+            # An unavailable GET must not be treated as a missing photo.
+            pa.route(avatar_url, lambda route: route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}'))
+            try:
+                pa.reload()
+                expect(editor_a.get_by_role("alert")).to_contain_text("Photo unavailable")
+                expect(editor_a.get_by_role("button",name="Add photo",exact=True)).to_have_count(0)
+            finally:
+                pa.unroute(avatar_url)
+            started = time.perf_counter()
+            editor_a.get_by_role("button",name="Retry photo",exact=True).click()
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            retry_ms = round((time.perf_counter()-started)*1000)
+            wrong_owner = {"X-Acadyra-Avatar-Owner":"00000000-0000-4000-8000-000000000000","Origin":ORIGIN}
+            assert pa.request.get(avatar_url,headers=wrong_owner).status == 409
+            assert pa.request.delete(avatar_url,headers=wrong_owner).status == 409
+            assert pb.request.get(avatar_url).status == 404
+            started = time.perf_counter()
+            editor_a.get_by_role("button",name="Remove photo",exact=True).click()
+            expect(editor_a.get_by_role("button",name="Confirm removal",exact=True)).to_be_focused()
+            editor_a.get_by_role("button",name="Confirm removal",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo removed.")
+            remove_ms = round((time.perf_counter()-started)*1000)
+            expect(add_a).to_be_focused()
+            print(f"AVT-04 editor audit passed: preview={preview_ms}ms save={save_ms}ms retry={retry_ms}ms remove={remove_ms}ms; route reset, keyboard focus, stale-owner rejection and outage recovery.", flush=True)
             pb.goto(ORIGIN+PATH+"/subjects")
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_role("heading",level=2).filter(has_text="GXCYT122")).to_have_count(1)
