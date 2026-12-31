@@ -244,6 +244,14 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
+            profile_main = pa.get_by_role("main")
+            for value in ("B.Tech", "Computer Science and Engineering", "Semester 1", email_a):
+                expect(profile_main.get_by_text(value,exact=True)).to_be_visible()
+            for absent in ("College", "Admission year", "Not provided", "Default attendance target", "Account preferences"):
+                expect(profile_main.get_by_text(absent,exact=True)).to_have_count(0)
+            expect(profile_main.get_by_role("link",name="Edit profile",exact=True)).to_be_visible()
+            expect(profile_main.get_by_role("link",name="Manage subjects and semester",exact=True)).to_have_count(0)
+            expect(profile_main.get_by_role("button",name="Add photo",exact=True)).to_have_count(0)
             check_reflow(pa, "Profile page mobile overflow")
             expect(pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)).to_have_count(0)
             expect(pa.get_by_role("navigation",name="Student workspace")).not_to_be_visible()
