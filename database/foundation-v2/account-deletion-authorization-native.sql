@@ -32,4 +32,22 @@ $body$;
 REVOKE ALL ON FUNCTION foundation_private.start_google_deletion(uuid,uuid),foundation_private.authorize_google_deletion(uuid,uuid,text,uuid,timestamptz)
  FROM PUBLIC, anon, authenticated, service_role, foundation_writer, foundation_deletion_worker;
 GRANT EXECUTE ON FUNCTION foundation_private.start_google_deletion(uuid,uuid),foundation_private.authorize_google_deletion(uuid,uuid,text,uuid,timestamptz) TO foundation_deletion_authorizer;
+-- Preflight before exchanging a Google ID token for a separate Supabase
+-- session. The original session must own the unconsumed intent.
+CREATE FUNCTION foundation_private.verify_google_deletion_proof(u uuid, s uuid, google_sub text, n uuid, verified_at timestamptz)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $body$
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM foundation_private.account_deletion_intent i
+   WHERE i.user_id=u AND i.session_id=s AND i.provider_nonce=n AND i.consumed_at IS NULL
+   AND i.created_at >= clock_timestamp()-interval '5 minutes'
+   AND verified_at BETWEEN i.created_at AND clock_timestamp())
+ OR NOT EXISTS (SELECT 1 FROM auth.sessions WHERE id=s AND user_id=u)
+ OR NOT EXISTS (SELECT 1 FROM auth.identities WHERE user_id=u AND provider='google' AND provider_id=google_sub)
+ OR EXISTS (SELECT 1 FROM foundation_private.account_deletion_fence WHERE user_id=u)
+ THEN RAISE EXCEPTION 'Invalid deletion proof'; END IF;
+END;
+$body$;
+REVOKE ALL ON FUNCTION foundation_private.verify_google_deletion_proof(uuid,uuid,text,uuid,timestamptz)
+ FROM PUBLIC, anon, authenticated, service_role, foundation_writer, foundation_deletion_worker;
+GRANT EXECUTE ON FUNCTION foundation_private.verify_google_deletion_proof(uuid,uuid,text,uuid,timestamptz) TO foundation_deletion_authorizer;
 COMMIT;
