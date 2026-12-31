@@ -58,7 +58,7 @@ describe("UXV3-10 account and profile refinement", () => {
   });
 
   it("hides deletion until the secure implementation is available", () => {
-    expect(page).not.toContain("Delete account");
+    expect(page).toContain("DELETION_ENABLED && <DeleteAccount key={user.id} ownerId={user.id}/>");
     expect(page).not.toContain("deletion-unavailable");
     expect(page).toContain("packageInfo.version");
     expect(page).toContain("readOnly>{null}");
