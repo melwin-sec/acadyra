@@ -165,6 +165,9 @@ jobs:
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SET foundation.disposable_seed = 'ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/cse-test-publish.sql"
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/cse-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/native-auth-lifecycle.py" "$RUNNER_TEMP/foundation-native.env"
+          # AVT-01: isolated bucket and RLS candidate; never linked to hosted Storage.
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SET acadyra.avatar_install_mode = 'disposable-ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/avatar-storage-candidate.sql"
+          python3 "$GITHUB_WORKSPACE/database/foundation-v2/avatar-storage-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           sb gen types typescript --local --schema public > "$RUNNER_TEMP/foundation-database.types.ts"
           test -s "$RUNNER_TEMP/foundation-database.types.ts"
           grep -q 'foundation_mutate' "$RUNNER_TEMP/foundation-database.types.ts"

@@ -103,10 +103,21 @@ def login(page,email,password,success=True):
     if not success:
         expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("Sign-in failed")
 
-def signout(page):
-    page.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+def open_settings(page):
+    banner = page.get_by_role("banner")
+    if urllib.parse.urlparse(page.url).path != PATH+"/profile":
+        expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+        banner.get_by_role("link",name="Profile",exact=True).click()
+        expect(page).to_have_url(ORIGIN+PATH+"/profile")
+    expect(banner.get_by_role("link",name="Settings",exact=True)).to_be_visible()
+    banner.get_by_role("link",name="Settings",exact=True).click()
     expect(page).to_have_url(ORIGIN+PATH+"/settings")
     expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+    expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+    expect(banner.get_by_role("link",name="Profile",exact=True)).to_be_visible()
+
+def signout(page):
+    open_settings(page)
     page.get_by_role("button",name="Sign out",exact=True).click()
     expect(page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
 
@@ -221,7 +232,13 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
             check_reflow(pa, "Profile page mobile overflow")
-            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            for name in ("Profile", "Settings"):
+                shortcut = pa.get_by_role("banner").get_by_role("link",name=name,exact=True)
+                expect(shortcut).to_be_visible()
+                expect(shortcut).to_have_css("border-top-width","0px")
+                expect(shortcut).to_have_css("background-color","rgba(0, 0, 0, 0)")
+                assert shortcut.evaluate("(el) => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44")
+            open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             expect(pa.get_by_role("button",name="Delete account",exact=True)).to_be_disabled()
             expect(pa.get_by_text("Account deletion is currently unavailable.",exact=False)).to_be_visible()
@@ -254,7 +271,7 @@ with tempfile.TemporaryFile() as log:
             # Cached routes can retain hidden DOM; assert the accessible current-page UI.
             expect(pa.get_by_role("banner").get_by_label("Appearance",exact=True)).to_have_count(0)
             expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
-            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             appearance = pa.get_by_role("combobox",name="Appearance",exact=True)
             expect(appearance).to_be_visible()
@@ -279,7 +296,7 @@ with tempfile.TemporaryFile() as log:
                     "UI-03 dashboard horizontal overflow at "+str(width)+"px"
                 )
             pa.set_viewport_size({"width":390,"height":844})
-            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            open_settings(pa)
             expect(pa).to_have_url(ORIGIN+PATH+"/settings")
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             appearance.select_option("light")
@@ -315,6 +332,129 @@ with tempfile.TemporaryFile() as log:
             pb.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
             expect(pb.get_by_role("heading",name="Synthetic Browser B",exact=True)).to_be_visible()
             expect(pb.get_by_text("Synthetic Browser A",exact=False)).to_have_count(0)
+            # AVT-02: use actual browser session cookies and the local app API.
+            # Generate a tiny valid non-personal RGB PNG with the standard library.
+            import struct
+            import zlib
+            def avatar_png(rgb):
+                def chunk(kind, data):
+                    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+                return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress((b"\0" + bytes(rgb)*2)*2)) + chunk(b"IEND", b"")
+            avatar_url = ORIGIN+PATH+"/profile/avatar"
+            avatar_headers = {"Origin": ORIGIN, "Content-Type": "image/png"}
+            guest = playwright.request.new_context()
+            try:
+                assert guest.get(avatar_url).status == 401
+            finally:
+                guest.dispose()
+            assert pa.request.get(avatar_url).status == 404
+            assert pb.request.get(avatar_url).status == 404
+            assert pa.request.post(avatar_url, data=avatar_png((120,40,180)), headers=avatar_headers).status == 204
+            first = pa.request.get(avatar_url)
+            assert first.status == 200 and first.headers["content-type"] == "image/jpeg"
+            assert "no-store" in first.headers["cache-control"]
+            first_bytes = first.body()
+            assert first_bytes.startswith(b"\xff\xd8") and len(first_bytes) <= 262144
+            assert pb.request.get(avatar_url).status == 404
+            assert pa.request.post(avatar_url, data=b"invalid", headers=avatar_headers).status == 415
+            assert pa.request.delete(avatar_url, headers={"Origin":"https://foreign.invalid"}).status == 403
+            assert pa.request.get(avatar_url).status == 200
+            assert pb.request.post(avatar_url, data=avatar_png((20,160,80)), headers=avatar_headers).status == 204
+            assert pb.request.get(avatar_url).body() != first_bytes
+            assert pa.request.post(avatar_url, data=avatar_png((220,100,30)), headers=avatar_headers).status == 204
+            assert pa.request.get(avatar_url).body() != first_bytes
+            assert pa.request.delete(avatar_url, headers={"Origin":ORIGIN}).status == 204
+            assert pa.request.get(avatar_url).status == 404 and pb.request.get(avatar_url).status == 200
+            assert pb.request.delete(avatar_url, headers={"Origin":ORIGIN}).status == 204
+            assert pb.request.get(avatar_url).status == 404
+            print("AVT-02 avatar endpoint: real sessions, owner CRUD, isolation, origin checks and private JPEG passed.", flush=True)
+            # AVT-03: real photo editor, no direct API mutation for UI steps.
+            pa.goto(ORIGIN+PATH+"/profile")
+            pb.reload()
+            editor_a = pa.locator(".profile-photo-editor")
+            editor_b = pb.locator(".profile-photo-editor")
+            add_a = editor_a.get_by_role("button", name="Add photo", exact=True)
+            add_b = editor_b.get_by_role("button", name="Add photo", exact=True)
+            expect(add_a).to_be_enabled()
+            expect(add_b).to_be_enabled()
+            expect(editor_a.get_by_test_id("profile-initial")).to_be_visible()
+            picker = editor_a.get_by_label("Choose profile photo")
+            picker.set_input_files({"name":"bad.svg","mimeType":"image/svg+xml","buffer":b"<svg/>"})
+            expect(editor_a.get_by_role("alert")).to_contain_text("Choose a JPEG, PNG or WebP image")
+            picker.set_input_files({"name":"synthetic.png","mimeType":"image/png","buffer":avatar_png((120,40,180))})
+            expect(editor_a.get_by_role("img",name="New photo preview")).to_be_visible()
+            assert pa.request.get(avatar_url).status == 404, "Preview must not upload"
+            check_reflow(pa, "Photo preview mobile overflow")
+            editor_a.get_by_role("button",name="Cancel preview",exact=True).click()
+            expect(editor_a.get_by_role("img",name="New photo preview")).to_have_count(0)
+            assert pa.request.get(avatar_url).status == 404
+            picker.set_input_files({"name":"synthetic.png","mimeType":"image/png","buffer":avatar_png((120,40,180))})
+            editor_a.get_by_role("button",name="Save photo",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo saved.")
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            assert editor_a.get_by_role("img",name="Profile photo",exact=True).get_attribute("src").startswith("data:image/jpeg;base64,")
+            stored = pa.request.get(avatar_url)
+            assert stored.status == 200
+            stored_bytes = stored.body()
+            assert pb.request.get(avatar_url).status == 404
+            expect(add_b).to_be_enabled()
+            pa.reload()
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            expect(editor_a.get_by_role("button",name="Change photo",exact=True)).to_be_enabled()
+            picker.set_input_files({"name":"replacement.png","mimeType":"image/png","buffer":avatar_png((20,160,80))})
+            editor_a.get_by_role("button",name="Save photo",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo saved.")
+            assert pa.request.get(avatar_url).body() != stored_bytes
+            editor_a.get_by_role("button",name="Remove photo",exact=True).click()
+            editor_a.get_by_role("button",name="Cancel removal",exact=True).click()
+            assert pa.request.get(avatar_url).status == 200
+            editor_a.get_by_role("button",name="Remove photo",exact=True).click()
+            editor_a.get_by_role("button",name="Confirm removal",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo removed.")
+            expect(editor_a.get_by_test_id("profile-initial")).to_be_visible()
+            assert pa.request.get(avatar_url).status == 404 and pb.request.get(avatar_url).status == 404
+            print("AVT-03 profile editor passed: preview/cancel, save, reload, replace, confirmed removal, reflow and isolation.", flush=True)
+            # AVT-04: real synthetic editor operations, no personal data in timings.
+            started = time.perf_counter()
+            picker.set_input_files({"name":"audit.png","mimeType":"image/png","buffer":avatar_png((80,90,200))})
+            expect(editor_a.get_by_role("img",name="New photo preview")).to_be_visible()
+            expect(editor_a.get_by_role("button",name="Save photo",exact=True)).to_be_focused()
+            preview_ms = round((time.perf_counter()-started)*1000)
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
+            pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
+            expect(add_a).to_be_enabled()
+            expect(editor_a.get_by_role("img",name="New photo preview")).not_to_be_visible()
+            assert pa.request.get(avatar_url).status == 404
+            picker.set_input_files({"name":"audit.png","mimeType":"image/png","buffer":avatar_png((80,90,200))})
+            started = time.perf_counter()
+            editor_a.get_by_role("button",name="Save photo",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo saved.")
+            save_ms = round((time.perf_counter()-started)*1000)
+            # An unavailable GET must not be treated as a missing photo.
+            pa.route(avatar_url, lambda route: route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}'))
+            try:
+                pa.reload()
+                expect(editor_a.get_by_role("alert")).to_contain_text("Photo unavailable")
+                expect(editor_a.get_by_role("button",name="Add photo",exact=True)).to_have_count(0)
+            finally:
+                pa.unroute(avatar_url)
+            started = time.perf_counter()
+            editor_a.get_by_role("button",name="Retry photo",exact=True).click()
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            retry_ms = round((time.perf_counter()-started)*1000)
+            wrong_owner = {"X-Acadyra-Avatar-Owner":"00000000-0000-4000-8000-000000000000","Origin":ORIGIN}
+            assert pa.request.get(avatar_url,headers=wrong_owner).status == 409
+            assert pa.request.delete(avatar_url,headers=wrong_owner).status == 409
+            assert pb.request.get(avatar_url).status == 404
+            started = time.perf_counter()
+            editor_a.get_by_role("button",name="Remove photo",exact=True).click()
+            expect(editor_a.get_by_role("button",name="Confirm removal",exact=True)).to_be_focused()
+            editor_a.get_by_role("button",name="Confirm removal",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo removed.")
+            remove_ms = round((time.perf_counter()-started)*1000)
+            expect(add_a).to_be_focused()
+            print(f"AVT-04 editor audit passed: preview={preview_ms}ms save={save_ms}ms retry={retry_ms}ms remove={remove_ms}ms; route reset, keyboard focus, stale-owner rejection and outage recovery.", flush=True)
             pb.goto(ORIGIN+PATH+"/subjects")
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_role("heading",level=2).filter(has_text="GXCYT122")).to_have_count(1)
