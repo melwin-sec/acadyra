@@ -103,10 +103,21 @@ def login(page,email,password,success=True):
     if not success:
         expect(page.get_by_role("main").get_by_role("alert")).to_contain_text("Sign-in failed")
 
-def signout(page):
-    page.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+def open_settings(page):
+    banner = page.get_by_role("banner")
+    if urllib.parse.urlparse(page.url).path != PATH+"/profile":
+        expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+        banner.get_by_role("link",name="Profile",exact=True).click()
+        expect(page).to_have_url(ORIGIN+PATH+"/profile")
+    expect(banner.get_by_role("link",name="Settings",exact=True)).to_be_visible()
+    banner.get_by_role("link",name="Settings",exact=True).click()
     expect(page).to_have_url(ORIGIN+PATH+"/settings")
     expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+    expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+    expect(banner.get_by_role("link",name="Profile",exact=True)).to_be_visible()
+
+def signout(page):
+    open_settings(page)
     page.get_by_role("button",name="Sign out",exact=True).click()
     expect(page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
 
@@ -221,7 +232,13 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
             check_reflow(pa, "Profile page mobile overflow")
-            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            for name in ("Profile", "Settings"):
+                shortcut = pa.get_by_role("banner").get_by_role("link",name=name,exact=True)
+                expect(shortcut).to_be_visible()
+                expect(shortcut).to_have_css("border-top-width","0px")
+                expect(shortcut).to_have_css("background-color","rgba(0, 0, 0, 0)")
+                assert shortcut.evaluate("(el) => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44")
+            open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             expect(pa.get_by_role("button",name="Delete account",exact=True)).to_be_disabled()
             expect(pa.get_by_text("Account deletion is currently unavailable.",exact=False)).to_be_visible()
@@ -254,7 +271,7 @@ with tempfile.TemporaryFile() as log:
             # Cached routes can retain hidden DOM; assert the accessible current-page UI.
             expect(pa.get_by_role("banner").get_by_label("Appearance",exact=True)).to_have_count(0)
             expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
-            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             appearance = pa.get_by_role("combobox",name="Appearance",exact=True)
             expect(appearance).to_be_visible()
@@ -279,7 +296,7 @@ with tempfile.TemporaryFile() as log:
                     "UI-03 dashboard horizontal overflow at "+str(width)+"px"
                 )
             pa.set_viewport_size({"width":390,"height":844})
-            pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).click()
+            open_settings(pa)
             expect(pa).to_have_url(ORIGIN+PATH+"/settings")
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             appearance.select_option("light")

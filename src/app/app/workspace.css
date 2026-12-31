@@ -767,8 +767,8 @@
 .foundation-profile-link { display: none; }
 .foundation-workspace:has(.foundation-navigation) .foundation-profile-link {
   display: inline-flex; align-items: center; justify-content: center; margin-inline-start: auto;
-  width: 44px; min-height: 44px; border: 1px solid var(--ux-control-edge);
-  border-radius: 50%; color: var(--ux-accent); background: var(--ux-surface);
+  width: 44px; min-height: 44px; border: 0;
+  border-radius: var(--ux-radius-control); color: var(--ux-text); background: transparent;
 }
 .foundation-entry-links {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem;
@@ -789,7 +789,7 @@
   .foundation-nav { width: 14rem; padding-inline: .625rem; }
 }
 @media (forced-colors: active) {
-  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { border-color: ButtonText; color: LinkText; }
+  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { color: LinkText; }
 }
 
 .foundation-account-shortcuts { display: none; }
@@ -839,7 +839,9 @@
   padding-inline-end: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
 }
 .foundation-workspace:has(.foundation-navigation) .foundation-profile-link {
-  background: var(--ux-surface);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   border-radius: var(--ux-radius-control);
   color: var(--ux-text);
 }
@@ -849,8 +851,6 @@
 }
 @media (hover: hover) {
   .foundation-workspace:has(.foundation-navigation) .foundation-profile-link:hover {
-    border-color: var(--ux-selected);
-    background: var(--shell-selected-fill);
     color: var(--ux-selected);
   }
 }
@@ -877,7 +877,7 @@
 @media (forced-colors: active) {
   .foundation-header, .foundation-nav { background: Canvas; }
   .foundation-nav .foundation-current { background: Canvas; color: CanvasText; border-color: Highlight; }
-  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { background: Canvas; color: LinkText; border-color: ButtonText; }
+  .foundation-workspace:has(.foundation-navigation) .foundation-profile-link { background: transparent; color: LinkText; }
   .foundation-workspace:has(.foundation-navigation) .foundation-profile-link:focus-visible { outline-color: Highlight; }
   .foundation-nav-brand, .foundation-entry-links { border-color: CanvasText; }
 }
