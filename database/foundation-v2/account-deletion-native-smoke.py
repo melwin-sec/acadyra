@@ -1,6 +1,7 @@
 """Disposable native Auth and SQL deletion rehearsal; provider proof is synthetic."""
 import base64
 import concurrent.futures
+import threading
 import json
 import pathlib
 import runpy
@@ -33,6 +34,26 @@ old=login()
 u=str(uuid.UUID(old["user"]["id"]))
 s=session_id(old["access_token"])
 call("/rest/v1/profiles",anon,old["access_token"],{"id":u,"full_name":"Synthetic deletion student"},expected=(201,))
+# Populate every personal table through the real authenticated RPC contract.
+mutate=g["mutate"]
+sem=mutate(old["access_token"],"start_semester",g["setup"])["semester_id"]
+subject=call("/rest/v1/student_subjects?select=id",anon,old["access_token"])[0]["id"]
+args={"semester_id":sem,"subject_id":subject}
+mutate(old["access_token"],"save_timetable",{"semester_id":sem,"entries":[{"subject_id":subject,"day":1,"start_period":1,"end_period":1}]})
+mutate(old["access_token"],"add_exception",{"semester_id":sem,"date":"2026-01-04","type":"holiday"})
+mutate(old["access_token"],"save_baseline",{**args,"cutoff_date":"2026-01-01","total":5,"attended":4})
+mutate(old["access_token"],"mark_attendance",{"semester_id":sem,"date":"2026-01-02","entries":[{"subject_id":subject,"start_period":1,"end_period":1,"status":"present","request_key":str(uuid.uuid4())}]})
+attendance_id=call("/rest/v1/attendance?select=id",anon,old["access_token"])[0]["id"]
+mutate(old["access_token"],"correct_attendance",{**args,"attendance_id":attendance_id,"status":"absent","reason":"Synthetic deletion rehearsal"})
+personal_tables=("profiles","student_semesters","student_subjects","timetable","timetable_exceptions","attendance","attendance_baselines","attendance_changes")
+def personal_snapshot(uid):
+    return {table:json.loads(sql(f"SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY id),'[]'::jsonb) FROM public.{table} t WHERE {'id' if table=='profiles' else 'user_id'}='{uid}';")) for table in personal_tables}
+def catalogue_snapshot():
+    return {table:sql(f"SELECT md5(coalesce(jsonb_agg(to_jsonb(t) ORDER BY id)::text,'[]')) FROM public.{table} t;") for table in ("branches","subjects","curriculum")}
+target_before=personal_snapshot(u)
+assert all(target_before.values()), "Every personal table must have a deletion fixture"
+other_before=personal_snapshot(other_id)
+catalogue_before=catalogue_snapshot()
 photo=base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCMAriX/9k=")
 def storage(method, path, token, payload=None, raw=None, key=None):
     headers={"apikey":key or anon,"Authorization":"Bearer "+token,"Content-Type":"image/jpeg" if raw is not None else "application/json","x-upsert":"true"}
@@ -75,16 +96,29 @@ def authorize(session,subject,challenge):
 sql(authorize(other_session,sub,nonce),False)
 sql(authorize(ns,str(uuid.uuid4()),nonce),False)
 sql(authorize(ns,sub,str(uuid.uuid4())),False)
-with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-    futures=[pool.submit(sql,authorize(ns,sub,nonce)) for _ in range(2)]
-    outcomes=[]
-    for future in futures:
-        try:
-            future.result()
-            outcomes.append(True)
-        except RuntimeError:
-            outcomes.append(False)
-assert sorted(outcomes)==[False,True], "Concurrent authorization must consume exactly once"
+# Race actual Storage API replacements against two competing authorizations.
+# A replacement may finish before the fence, or be rejected after it.
+# Regardless of scheduling, the subsequent purge must see all committed objects.
+barrier=threading.Barrier(3,timeout=10)
+def race_authorize():
+    barrier.wait()
+    try:
+        sql(authorize(ns,sub,nonce))
+        return True
+    except RuntimeError:
+        return False
+def race_upload():
+    barrier.wait()
+    return storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo)[0]
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+    first=pool.submit(race_authorize)
+    second=pool.submit(race_authorize)
+    upload=pool.submit(race_upload)
+    assert sorted([first.result(),second.result()])==[False,True], "Concurrent authorization must consume exactly once"
+    status=upload.result()
+    assert 200<=status<300 or 400<=status<500, f"Concurrent upload returned HTTP {status}"
+assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="fenced"
+denied(storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo), "Post-race fenced upload")
 sql(preflight(s,sub,nonce),False)
 assert call("/rest/v1/profiles?select=id",anon,old["access_token"])==[]
 assert call("/rest/v1/profiles?select=id",anon,other_token)==[{"id":other_id}]
@@ -114,7 +148,15 @@ denied(storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=phot
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_purge('{u}');")
 # New connection simulates a worker restart after a durable checkpoint.
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="records-purged"
+assert all(not rows for rows in personal_snapshot(u).values()), "Personal records survived purge"
+assert personal_snapshot(other_id)==other_before, "Foreign personal records changed"
+assert catalogue_snapshot()==catalogue_before, "Shared catalogue changed"
+# A premature finalization must fail while the Auth account still exists.
+sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_verify_complete('{u}');",False)
 admin("DELETE")
+# Simulate crash after external Auth removal but before durable checkpoint.
+assert sql(f"SELECT count(*) FROM auth.users WHERE id='{u}';")=="0"
+assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="records-purged"
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_checkpoint('{u}','records-purged','auth-removed');")
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_verify_complete('{u}');")
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="complete"
@@ -122,5 +164,12 @@ assert sql(f"SELECT count(*) FROM public.profiles WHERE id='{u}';")=="0"
 assert call("/rest/v1/profiles?select=id",anon,other_token)==[{"id":other_id}]
 assert storage("GET","object/authenticated/"+bucket+"/"+other_path,other_token)==(200,photo)
 assert sql(f"SELECT count(*) FROM storage.objects WHERE bucket_id='{bucket}' AND name='{own_path}';")=="0"
+assert all(not rows for rows in personal_snapshot(u).values()), "Personal records survived completion"
+assert personal_snapshot(other_id)==other_before, "Foreign personal records changed after completion"
+assert catalogue_snapshot()==catalogue_before, "Shared catalogue changed after completion"
+assert sql(f"SELECT count(*) FROM auth.identities WHERE user_id='{u}';")=="0"
+assert sql(f"SELECT count(*) FROM auth.sessions WHERE user_id='{u}';")=="0"
+assert sql(f"SELECT count(*) FROM foundation_private.next_deletion_job() WHERE user_id='{u}';")=="0"
+print("Native deletion: eight populated personal tables removed, foreign rows and shared catalogue unchanged.")
 print("Native deletion Storage: stale JWT denial, cleanup prerequisite, repeat removal and foreign avatar preservation verified.")
 print("Native deletion: concurrent authorization, residual JWT fence, session revocation and interrupted checkpoint recovery verified.")
