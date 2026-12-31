@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 const layout = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("./workspace.css", import.meta.url), "utf8");
+const accountHeader = readFileSync(new URL("./account-route-header.tsx", import.meta.url), "utf8");
+const accountCss = readFileSync(new URL("./account-shell.css", import.meta.url), "utf8");
 const loading = readFileSync(new URL("./workspace-loading.tsx", import.meta.url), "utf8");
 describe("compact workspace shell", () => {
   it("removes duplicate banner and keeps legal access without the full private footer", () => {
@@ -9,7 +11,8 @@ describe("compact workspace shell", () => {
     expect(layout).toContain('href="#foundation-main"');
     expect(css).toContain(".foundation-workspace:has(.foundation-navigation) .foundation-entry-links { display: none; }");
     expect(layout).not.toContain("SiteFooter");
-    expect(layout).toContain("<ProfileSettingsShortcut />");
+    expect(layout).toContain("<AccountRouteHeader>");
+    expect(accountHeader).toContain('pathname === "/app/profile" ? <ProfileSettingsShortcut />');
     expect(layout).not.toContain('href="/app/settings"');
     expect(layout).toContain("<ThemeSync />");
     expect(layout).toContain('href="/privacy"');
@@ -48,7 +51,7 @@ describe("UXV3-02 shared chrome", () => {
 });
 
 describe("profile-only account shortcuts", () => {
-  it("keeps Profile global and Settings exclusive to the active Profile page", () => {
+  it("keeps Profile accessible from the workspace and Settings exclusive to the active Profile page", () => {
     const shortcut = readFileSync(new URL("./profile-settings-shortcut.tsx", import.meta.url), "utf8");
     const gate = shortcut.indexOf('if (pathname !== "/app/profile") return null;');
     const link = shortcut.indexOf('href="/app/settings"');
@@ -60,7 +63,8 @@ describe("profile-only account shortcuts", () => {
     expect(shortcut).toContain("<WorkspaceLinkStatus />");
     expect(layout).toContain('href="/app/profile"');
     expect(layout).toContain('aria-label="Profile"');
-    expect(layout).toContain("<ProfileSettingsShortcut />");
+    expect(layout).toContain("<AccountRouteHeader>");
+    expect(accountHeader).toContain('pathname === "/app/profile" ? <ProfileSettingsShortcut />');
     expect(layout).not.toContain('href="/app/settings"');
   });
   it("uses borderless icons while preserving touch targets and keyboard focus", () => {
@@ -69,5 +73,25 @@ describe("profile-only account shortcuts", () => {
     expect(css).toContain(".foundation-account-shortcuts .foundation-profile-link { min-width: 44px; min-height: 44px; }");
     expect(chrome).toContain("outline: 2px solid var(--ux-focus)");
     expect(chrome).toContain("outline-color: Highlight");
+  });
+});
+
+describe("PSE-04B dedicated account chrome", () => {
+  it("limits the replacement header to the three account routes", () => {
+    expect(accountHeader).toContain('"/app/profile": "Profile"');
+    expect(accountHeader).toContain('"/app/settings": "Settings"');
+    expect(accountHeader).toContain('"/app/profile/edit": "Edit profile"');
+    expect(accountHeader).toContain("if (!title) return children;");
+    expect(accountHeader).toContain('aria-label="Back"');
+    expect(accountHeader).not.toContain("BrandLogo");
+    expect(accountHeader).toContain('useRef("/app")');
+    expect(accountHeader).toContain('router.push(pathname === "/app/profile" ? lastWorkspace.current : "/app/profile")');
+  });
+  it("hides the workspace dock only on mobile account routes and retains safe-area spacing", () => {
+    expect(accountCss).toContain("@media (max-width: 1023px)");
+    expect(accountCss).toContain(".foundation-workspace:has(> .account-page-header) .foundation-navigation { display: none; }");
+    expect(accountCss).toContain("env(safe-area-inset-bottom, 0px)");
+    expect(accountCss).toContain("min-height: 44px");
+    expect(accountCss).toContain("outline: 2px solid var(--ux-focus)");
   });
 });

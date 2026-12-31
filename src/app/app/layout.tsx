@@ -3,11 +3,12 @@ import { WorkspaceLoading } from "./workspace-loading";
 import { EntryFooterIcon } from "./entry-icons";
 import Link from "next/link";
 import { WorkspaceLinkStatus } from "./workspace-link-status";
-import { ProfileSettingsShortcut } from "./profile-settings-shortcut";
+import { AccountRouteHeader } from "./account-route-header";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { ThemeSync } from "./theme-control";
 import "./workspace.css";
 import "./dashboard.css";
+import "./account-shell.css";
 
 // The existing verified pages own authentication and navigation. The account
 // shortcut carries no private data and is exposed only when they render navigation.
@@ -17,6 +18,7 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
     <div className="foundation-workspace">
       <ThemeSync />
       <a className="foundation-skip" href="#foundation-main">Skip to content</a>
+      <AccountRouteHeader>
       <header className="foundation-header">
         <div className="foundation-header-inner">
           <div className="foundation-header-lockup">
@@ -28,10 +30,10 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5"/></svg>
             <WorkspaceLinkStatus />
           </Link>
-          <ProfileSettingsShortcut />
           </div>
         </div>
       </header>
+      </AccountRouteHeader>
       {/* Reveal the actual destination with its shell; no intermediate visual page. */}
       {children}
       <nav className="foundation-entry-links" aria-label="Footer navigation">

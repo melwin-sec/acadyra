@@ -105,7 +105,11 @@ def login(page,email,password,success=True):
 
 def open_settings(page):
     banner = page.get_by_role("banner")
-    if urllib.parse.urlparse(page.url).path != PATH+"/profile":
+    current = urllib.parse.urlparse(page.url).path
+    if current == PATH+"/settings":
+        banner.get_by_role("button",name="Back",exact=True).click()
+        expect(page).to_have_url(ORIGIN+PATH+"/profile")
+    elif current != PATH+"/profile":
         expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
         banner.get_by_role("link",name="Profile",exact=True).click()
         expect(page).to_have_url(ORIGIN+PATH+"/profile")
@@ -114,7 +118,16 @@ def open_settings(page):
     expect(page).to_have_url(ORIGIN+PATH+"/settings")
     expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
     expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
-    expect(banner.get_by_role("link",name="Profile",exact=True)).to_be_visible()
+    expect(banner.get_by_role("button",name="Back",exact=True)).to_be_visible()
+    expect(page.get_by_role("link",name="View student profile",exact=True)).to_be_visible()
+
+def leave_account_for_home(page):
+    if urllib.parse.urlparse(page.url).path == PATH+"/settings":
+        page.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+        expect(page).to_have_url(ORIGIN+PATH+"/profile")
+    page.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+    expect(page).to_have_url(ORIGIN+PATH)
+    expect(page.get_by_role("navigation",name="Student workspace")).to_be_visible()
 
 def signout(page):
     open_settings(page)
@@ -232,8 +245,11 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
             check_reflow(pa, "Profile page mobile overflow")
-            for name in ("Profile", "Settings"):
-                shortcut = pa.get_by_role("banner").get_by_role("link",name=name,exact=True)
+            expect(pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("navigation",name="Student workspace")).not_to_be_visible()
+            expect(pa.locator(".account-page-header")).to_have_css("border-bottom-width","0px")
+            for role, name in (("button","Back"), ("link","Settings")):
+                shortcut = pa.get_by_role("banner").get_by_role(role,name=name,exact=True)
                 expect(shortcut).to_be_visible()
                 expect(shortcut).to_have_css("border-top-width","0px")
                 expect(shortcut).to_have_css("background-color","rgba(0, 0, 0, 0)")
@@ -246,9 +262,13 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Terms of Service",exact=True)).to_have_attribute("href","/terms")
             expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Privacy Policy",exact=True)).to_have_attribute("href","/privacy")
             pa.get_by_label("College (optional)").fill("Synthetic College")
-            # Regression: mobile navigation must remain stable when a focused
-            # field hands focus to its form submission button.
+            # PSE-04B: account navigation stays hidden during mobile editing.
+            expect(pa.get_by_role("navigation",name="Student workspace")).not_to_be_visible()
+            pa.set_viewport_size({"width":1280,"height":900})
             expect(pa.get_by_role("navigation",name="Student workspace")).to_be_visible()
+            check_reflow(pa, "Settings desktop overflow")
+            pa.set_viewport_size({"width":390,"height":844})
+            expect(pa.get_by_role("navigation",name="Student workspace")).not_to_be_visible()
             def save_profile():
                 with pa.expect_request(lambda request: request.method=="POST" and
                                        urllib.parse.urlparse(request.url).path=="/app/settings",
@@ -262,7 +282,7 @@ with tempfile.TemporaryFile() as log:
 
             measure_operation("mobile-profile-save", save_profile)
             measure_operation("mobile-profile-reload", reload_profile)
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            leave_account_for_home(pa)
             overview = pa.get_by_role("region",name="Attendance dashboard")
             expect(overview).not_to_contain_text("Overall attendance")
             expect(pa.get_by_role("region",name="Active academic subjects")).to_contain_text("Not started")
@@ -280,7 +300,7 @@ with tempfile.TemporaryFile() as log:
             pa.reload()
             expect(appearance).to_have_value("dark")
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            leave_account_for_home(pa)
             expect(pa.get_by_role("region",name="Attendance dashboard")).to_be_visible()
             expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
@@ -302,7 +322,7 @@ with tempfile.TemporaryFile() as log:
             appearance.select_option("light")
             expect(appearance).to_have_value("light")
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            leave_account_for_home(pa)
             # The theme is already light before navigation completes. Wait for
             # the actual destination and visible content before reloading.
             expect(pa).to_have_url(ORIGIN+PATH)
@@ -420,7 +440,7 @@ with tempfile.TemporaryFile() as log:
             expect(editor_a.get_by_role("img",name="New photo preview")).to_be_visible()
             expect(editor_a.get_by_role("button",name="Save photo",exact=True)).to_be_focused()
             preview_ms = round((time.perf_counter()-started)*1000)
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            leave_account_for_home(pa)
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
             pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
             expect(add_a).to_be_enabled()

@@ -50,7 +50,8 @@ def benchmark_navigation(page, origin):
                 for label, path, heading, account in ROUTES:
                     nav = page.get_by_role("navigation", name="Student workspace")
                     source = page.get_by_role("banner") if account else nav
-                    link = source.get_by_role("link", name=label, exact=True)
+                    link = (page.get_by_role("banner").get_by_role("button", name="Back", exact=True)
+                            if label == "Home" else source.get_by_role("link", name=label, exact=True))
                     expect(link).to_be_visible()
                     # Count only same-origin workspace requests. No URL logging.
                     counts = {"workspace_requests": 0, "document_requests": 0}
@@ -66,13 +67,25 @@ def benchmark_navigation(page, origin):
                     start = time.perf_counter()
                     try:
                         link.click()
+                        if label == "Home":
+                            expect(page).to_have_url(origin + "/app/profile")
+                            page.get_by_role("banner").get_by_role("button", name="Back", exact=True).click()
+                            expect(page).to_have_url(origin + "/app/insights")
+                            nav.get_by_role("link", name="Home", exact=True).click()
                         expect(page).to_have_url(origin + path)
                         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
                         expect(page).to_have_title("Acadyra")
                         expect(page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_have_count(0)
-                        expect(nav).to_be_visible()
+                        if account and device == "mobile":
+                            expect(nav).not_to_be_visible()
+                        else:
+                            expect(nav).to_be_visible()
                         banner = page.get_by_role("banner")
-                        expect(banner.get_by_role("link", name="Profile", exact=True)).to_be_visible()
+                        if account:
+                            expect(banner.get_by_role("button", name="Back", exact=True)).to_be_visible()
+                            expect(banner.get_by_role("link", name="Profile", exact=True)).to_have_count(0)
+                        else:
+                            expect(banner.get_by_role("link", name="Profile", exact=True)).to_be_visible()
                         if label == "Profile":
                             expect(banner.get_by_role("link", name="Settings", exact=True)).to_be_visible()
                         else:
