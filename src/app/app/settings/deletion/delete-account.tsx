@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { authorizationOutcome, canConfirm, deletionRequest, readChallenge, type Challenge } from "./deletion-client";
 import { loadGoogleIdentity } from "./google-identity";
+import { createDeletionReceipt } from "@/lib/foundation-preview/deletion-receipt";
 
 type Stage = "review" | "starting" | "google" | "confirm" | "submitting" | "accepted" | "rejected" | "unknown" | "expired" | "unavailable";
 
@@ -19,6 +20,8 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
   const stageRef = useRef<Stage>("review");
   const [stage, setStage] = useState<Stage>("review");
   const [confirmation, setConfirmation] = useState("");
+  const [receipt, setReceipt] = useState<{receipt:string;hash:string} | null>(null);
+  const [savedReceipt, setSavedReceipt] = useState(false);
 
   function move(next: Stage) { stageRef.current = next; setStage(next); }
 
@@ -54,6 +57,8 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
       stageRef.current = next;
       setStage(next);
       setConfirmation("");
+      setReceipt(null);
+      setSavedReceipt(false);
     };
     window.addEventListener("pagehide", clear);
     return () => { window.removeEventListener("pagehide", clear); clear(); };
@@ -63,6 +68,8 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
     if (stageRef.current === "submitting") return;
     clearProof();
     setConfirmation("");
+    setReceipt(null);
+    setSavedReceipt(false);
     if (stageRef.current !== "accepted" && stageRef.current !== "unknown") move("review");
     dialog.current?.close();
   }
@@ -86,9 +93,12 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
       if (result.status !== 200) throw new Error("Intent unavailable");
       const next = readChallenge(await result.json());
       if (!next) throw new Error("Invalid challenge");
+      const privateReceipt = await createDeletionReceipt();
       const api = await loadGoogleIdentity();
       if (generation.current !== attempt || !googleButton.current) return;
       challenge.current = next;
+      setReceipt(privateReceipt);
+      setSavedReceipt(false);
       api.initialize({
         client_id: next.clientId, nonce: next.googleNonce, essential_claims: "auth_time",
         ux_mode: "popup", auto_select: false, button_auto_select: false,
@@ -111,7 +121,7 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
 
   async function submit() {
     const proof = credential.current, intent = challenge.current;
-    if (stageRef.current !== "confirm" || !intent || !proof || !canConfirm(confirmation, proof, deadline.current, Date.now())) return;
+    if (stageRef.current !== "confirm" || !receipt || !savedReceipt || !intent || !proof || !canConfirm(confirmation, proof, deadline.current, Date.now())) return;
     move("submitting");
     clearProof();
     const attempt = generation.current;
@@ -119,7 +129,7 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
     request.current = controller;
     const timeout = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await deletionRequest(ownerId, { action: "authorize", confirmation: "DELETE", nonce: intent.nonce, googleIdToken: proof }, controller.signal);
+      const response = await deletionRequest(ownerId, { action: "authorize", confirmation: "DELETE", nonce: intent.nonce, googleIdToken: proof, receiptHash: receipt.hash }, controller.signal);
       if (generation.current === attempt) move(authorizationOutcome(response.status));
     } catch {
       if (generation.current === attempt) move("unknown");
@@ -151,7 +161,10 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
         <div ref={googleButton} className="deletion-google" hidden={stage !== "google"} />
         {stage === "confirm" && <>
           <p role="status">Google response received. The server will verify your identity and sign-in freshness when you submit.</p>
-          <button type="button" className="deletion-final" disabled={confirmation !== "DELETE"} onClick={() => void submit()}>Permanently delete my account</button>
+          <p>Save this private receipt before submitting. It lets you check removal after sign-out. Do not share it; Acadyra cannot recover it.</p>
+          <code className="break-all select-all">{receipt?.receipt}</code>
+          <label><input type="checkbox" checked={savedReceipt} onChange={e=>setSavedReceipt(e.target.checked)}/> I saved my private receipt.</label>
+          <button type="button" className="deletion-final" disabled={confirmation !== "DELETE" || !receipt || !savedReceipt} onClick={() => void submit()}>Permanently delete my account</button>
         </>}
         {stage === "submitting" && <p role="status">Submitting deletion authorization… Do not submit again.</p>}
         {stage === "accepted" && <p role="status">Deletion request accepted for processing. Completion has not yet been verified.</p>}
@@ -159,7 +172,7 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
         {stage === "rejected" && <p role="alert">Authorization was not accepted. Verify that you used the same Google account and a recent sign-in. A new request may require waiting for the existing intent to expire.</p>}
         {stage === "expired" && <p role="alert">The verification window expired. Close this dialog and start again.</p>}
         {stage === "unavailable" && <p role="alert">Secure verification is unavailable. No deletion authorization was submitted. Try again after the current intent expires or contact support.</p>}
-        {terminal ? <><Link className="settings-secondary" href="/app" prefetch={false}>Return to Acadyra</Link><Link href="/contact" prefetch={false}>Contact support</Link><button type="button" className="settings-secondary" onClick={close}>Close</button></> : <button type="button" className="settings-secondary" disabled={stage === "submitting"} onClick={close}>Cancel</button>}
+        {terminal ? <><p>Use your saved private receipt to check completion.</p><Link className="settings-secondary" href="/account-deletion-status" prefetch={false}>Check deletion status</Link><Link className="settings-secondary" href="/app" prefetch={false}>Return to Acadyra</Link><Link href="/contact" prefetch={false}>Contact support</Link><button type="button" className="settings-secondary" onClick={close}>Close</button></> : <button type="button" className="settings-secondary" disabled={stage === "submitting"} onClick={close}>Cancel</button>}
       </div>
     </dialog>
   </>;
