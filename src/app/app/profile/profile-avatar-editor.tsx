@@ -7,7 +7,7 @@ import { PHOTO_TYPES } from "./avatar-contract";
 
 type Draft = { blob: Blob; src: string };
 type Pending = "prepare" | "save" | "remove" | null;
-type Feedback = { kind: "error" | "success"; text: string };
+type Feedback = { kind: "error" | "success"; text: string; check?: boolean };
 
 export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: string; initial: string; children: ReactNode }) {
   const [view, setView] = useState<PhotoView>({ kind: "loading" });
@@ -20,6 +20,9 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
   const choose = useRef<HTMLButtonElement>(null);
   const scope = useRef<AbortController | null>(null);
   const operation = useRef(false);
+  const returnFocus = useRef(false);
+  const save = useRef<HTMLButtonElement>(null);
+  const remove = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,6 +51,15 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
     };
   }, [ownerId, reload]);
 
+  useEffect(() => {
+    if (pending) return;
+    if (returnFocus.current) {
+      returnFocus.current = false;
+      choose.current?.focus();
+    } else if (draft) save.current?.focus();
+    else if (confirmRemove) remove.current?.focus();
+  }, [draft, confirmRemove, pending]);
+
   function start(kind: NonNullable<Pending>): AbortSignal | null {
     const signal = scope.current?.signal;
     if (!signal || signal.aborted || operation.current) return null;
@@ -63,18 +75,20 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
   }
   function retry() {
     setFeedback(null);
+    setDraft(null);
+    setConfirmRemove(false);
     setView({ kind: "loading" });
     setReload(value => value + 1);
   }
   function cancelPreview() {
+    returnFocus.current = true;
     setDraft(null);
     setFeedback(null);
-    choose.current?.focus();
   }
   function cancelRemoval() {
+    returnFocus.current = true;
     setConfirmRemove(false);
     setFeedback(null);
-    choose.current?.focus();
   }
   async function selectFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -110,7 +124,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
         return;
       }
       if (response.status !== 204) {
-        setFeedback({ kind: "error", text: saved ? "Could not save photo. Try again." : "Could not remove photo. Try again." });
+        setFeedback({ kind: "error", text: saved ? "Could not save photo. Try again." : "Could not remove photo. Try again.", check: true });
         return;
       }
       setDraft(null);
@@ -119,11 +133,12 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
       if (signal.aborted) return;
       setView(result);
       const confirmed = saved ? result.kind === "ready" : result.kind === "missing";
-      setFeedback({ kind: confirmed ? "success" : "error", text: confirmed
+      returnFocus.current = confirmed;
+      setFeedback({ kind: confirmed ? "success" : "error", check: !confirmed, text: confirmed
         ? saved ? "Photo saved." : "Photo removed."
         : "Change submitted, but could not confirm the photo. Check again." });
     } catch {
-      if (!signal.aborted) setFeedback({ kind: "error", text: "Could not confirm the change. Check again before retrying." });
+      if (!signal.aborted) setFeedback({ kind: "error", text: "Could not confirm the change. Check again before retrying.", check: true });
     } finally {
       finish(signal);
     }
@@ -134,7 +149,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
   const busy = pending !== null;
   const blocked = busy || draft !== null || confirmRemove;
   return (
-    <div className="profile-photo-editor" aria-label="Profile photo">
+    <div className="profile-photo-editor" role="group" aria-label="Profile photo">
       <div className="profile-photo-row">
         <div className="profile-photo-face">
           {view.kind === "ready"
@@ -150,13 +165,13 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
           {hasPhoto ? "Change photo" : "Add photo"}
         </button>}
         {hasPhoto && <button type="button" className="photo-action photo-remove" disabled={blocked} onClick={() => { setFeedback(null); setConfirmRemove(true); }}>Remove photo</button>}
-        {view.kind === "unavailable" && <button type="button" className="photo-action" disabled={busy} onClick={retry}>Retry photo</button>}
+        {(view.kind === "unavailable" || (feedback?.check && view.kind !== "session")) && <button type="button" className="photo-action" disabled={busy} onClick={retry}>Retry photo</button>}
       </div>
       {draft && <section className="profile-photo-preview" aria-label="Photo preview">
         <Image className="photo-preview-image" src={draft.src} alt="New photo preview" width={96} height={96} unoptimized />
         <div className="photo-preview-copy"><h2>Photo preview</h2><p className="settings-muted">Only the square crop will be saved.</p>
           <div className="profile-photo-actions">
-            <button type="button" className="photo-action photo-primary" disabled={busy} onClick={() => void mutate("POST")}>Save photo</button>
+            <button ref={save} type="button" className="photo-action photo-primary" disabled={busy} onClick={() => void mutate("POST")}>Save photo</button>
             <button type="button" className="photo-action" disabled={busy} onClick={cancelPreview}>Cancel preview</button>
           </div>
         </div>
@@ -164,7 +179,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
       {confirmRemove && <section className="profile-photo-confirm" aria-label="Confirm photo removal">
         <p>Remove your profile photo? Your initial will be shown instead.</p>
         <div className="profile-photo-actions">
-          <button type="button" className="photo-action photo-remove" disabled={busy} onClick={() => void mutate("DELETE")}>Confirm removal</button>
+          <button ref={remove} type="button" className="photo-action photo-remove" disabled={busy} onClick={() => void mutate("DELETE")}>Confirm removal</button>
           <button type="button" className="photo-action" disabled={busy} onClick={cancelRemoval}>Cancel removal</button>
         </div>
       </section>}
