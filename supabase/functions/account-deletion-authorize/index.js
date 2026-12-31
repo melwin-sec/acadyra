@@ -54,7 +54,7 @@ Deno.serve(async request => {
       const [result] = await sql`select foundation_private.start_google_deletion(${user.id}::uuid,${claims.session_id}::uuid) as nonce`;
       return Response.json({ nonce: result.nonce, googleNonce: await googleNonce(result.nonce), clientId: audience }, { headers });
     }
-    if (body.action !== "authorize" || body.confirmation !== "DELETE" || Object.keys(body).length !== 4) throw new Error("Confirmation required");
+    if (body.action !== "authorize" || body.confirmation !== "DELETE" || Object.keys(body).length !== 5 || typeof body.receiptHash !== "string" || !/^[0-9a-f]{64}$/.test(body.receiptHash)) throw new Error("Confirmation required");
     const proof = await googleProof(body.googleIdToken, audience, body.nonce);
     // The proof is bound to the original authenticated session and linked
     // Google identity before exchanging it. Never switch browser cookies.
@@ -69,7 +69,7 @@ Deno.serve(async request => {
     if (freshError || next?.sub !== user.id || typeof next.session_id !== "string" ||
         !uuid.test(next.session_id) || next.session_id === claims.session_id) throw new Error("Fresh session required");
     committing = true;
-    await sql`select foundation_private.authorize_google_deletion(${user.id}::uuid,${next.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz)`;
+    await sql`select foundation_private.authorize_google_deletion_with_receipt(${user.id}::uuid,${next.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz,${body.receiptHash})`;
     return new Response(null, { status: 202, headers });
   } catch {
     return new Response("Deletion authorization unavailable", { status: committing ? 503 : 403, headers });
