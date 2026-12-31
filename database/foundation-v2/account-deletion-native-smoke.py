@@ -60,6 +60,16 @@ nonce=str(uuid.UUID(sql(f"SET ROLE foundation_deletion_authorizer; SELECT founda
 new=login()
 ns=session_id(new["access_token"])
 other_session=session_id(other_token)
+def preflight(session,subject,challenge,at="clock_timestamp()"):
+    return f"SET ROLE foundation_deletion_authorizer; SELECT foundation_private.verify_google_deletion_proof('{u}','{session}','{subject}','{challenge}',{at});"
+sql(preflight(s,sub,nonce))
+sql(preflight(other_session,sub,nonce),False)
+sql(preflight(ns,sub,nonce),False)
+sql(preflight(s,str(uuid.uuid4()),nonce),False)
+sql(preflight(s,sub,str(uuid.uuid4())),False)
+sql(preflight(s,sub,nonce,"clock_timestamp()-interval '10 minutes'"),False)
+sql(preflight(s,sub,nonce,"clock_timestamp()+interval '1 minute'"),False)
+sql(preflight(s,sub,nonce).replace("foundation_deletion_authorizer","authenticated"),False)
 def authorize(session,subject,challenge):
     return f"SET ROLE foundation_deletion_authorizer; SELECT foundation_private.authorize_google_deletion('{u}','{session}','{subject}','{challenge}',clock_timestamp());"
 sql(authorize(other_session,sub,nonce),False)
@@ -75,6 +85,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         except RuntimeError:
             outcomes.append(False)
 assert sorted(outcomes)==[False,True], "Concurrent authorization must consume exactly once"
+sql(preflight(s,sub,nonce),False)
 assert call("/rest/v1/profiles?select=id",anon,old["access_token"])==[]
 assert call("/rest/v1/profiles?select=id",anon,other_token)==[{"id":other_id}]
 def admin(method,body=None):
