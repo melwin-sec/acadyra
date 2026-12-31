@@ -19,11 +19,11 @@ DECLARE u uuid;
 BEGIN
  IF NEW.bucket_id <> 'student-avatars' THEN RETURN NEW; END IF;
  IF NEW.name !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/avatar[.]jpg$'
- THEN RAISE EXCEPTION 'Invalid avatar path'; END IF;
+ THEN RAISE EXCEPTION USING ERRCODE='42501', MESSAGE='Invalid avatar path'; END IF;
  u := split_part(NEW.name,'/',1)::uuid;
  PERFORM pg_advisory_xact_lock(hashtextextended(u::text,52705));
  IF EXISTS (SELECT 1 FROM foundation_private.account_deletion_fence WHERE user_id=u)
- THEN RAISE EXCEPTION 'Account deletion pending'; END IF;
+ THEN RAISE EXCEPTION USING ERRCODE='42501', MESSAGE='Account deletion pending'; END IF;
  RETURN NEW;
 END;
 $body$;
