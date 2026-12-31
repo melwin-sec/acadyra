@@ -25,7 +25,7 @@ describe("deletion confirmation workflow", () => {
     vi.stubGlobal("fetch", mock);
     try {
       const signal = new AbortController().signal;
-      const body = { action: "authorize", confirmation: "DELETE", nonce: challenge.nonce, googleIdToken: "a.b.c" } as const;
+      const body = { action: "authorize", confirmation: "DELETE", nonce: challenge.nonce, googleIdToken: "a.b.c", receiptHash: "a".repeat(64) } as const;
       await deletionRequest("synthetic-owner", body, signal);
       expect(mock).toHaveBeenCalledExactlyOnceWith("/app/settings/deletion/authorize", {
         method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error", signal,
