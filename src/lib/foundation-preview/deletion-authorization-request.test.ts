@@ -6,7 +6,7 @@ describe("deletion authorization requests", () => {
     expect(parseDeletionAuthorization({ action: "start" })).toEqual({ action: "start" });
     expect(parseDeletionAuthorization(valid)).toEqual(valid);
     for (const invalid of [null, [], { action: "start", userId: "other" }, { ...valid, userId: "other" },
-      { ...valid, confirmation: "delete" }, { ...valid, nonce: "invalid" }, { ...valid, googleIdToken: "invalid" },
+      { ...valid, receiptHash: undefined }, { ...valid, receiptHash: "bad" }, { ...valid, confirmation: "delete" }, { ...valid, nonce: "invalid" }, { ...valid, googleIdToken: "invalid" },
       { ...valid, googleIdToken: "a".repeat(16001) + ".b.c" }]) {
       expect(parseDeletionAuthorization(invalid)).toBeNull();
     }
