@@ -1,0 +1,61 @@
+/* PSE-04B: account-only shell. Keep workspace, entry and desktop sidebar geometry. */
+.account-page-header {
+  background: var(--ux-canvas);
+  color: var(--ux-text);
+  border: 0;
+}
+.account-page-header-inner {
+  max-width: 56rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: .5rem;
+  padding-block: max(.5rem, env(safe-area-inset-top, 0px)) .5rem;
+  padding-inline-start: max(var(--ux-gutter), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(var(--ux-gutter), env(safe-area-inset-right, 0px));
+}
+.account-header-title {
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.foundation-workspace .account-page-header :is(.account-header-action, .foundation-profile-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--ux-radius-control);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ux-text);
+}
+.foundation-workspace .account-page-header :is(button, a):focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+.foundation-workspace:has(> .account-page-header) > .foundation-entry-links { display: none; }
+.foundation-workspace:has(> .account-page-header) .settings-workspace :is(.settings-academic, .settings-save, .settings-signout) {
+  border-block-start: 0;
+}
+@media (hover: hover) {
+  .foundation-workspace .account-page-header :is(button, a):hover { color: var(--ux-accent); }
+}
+@media (max-width: 1023px) {
+  .foundation-workspace:has(> .account-page-header) .foundation-navigation { display: none; }
+  .foundation-workspace:has(> .account-page-header) {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+  .foundation-workspace:has(> .account-page-header) main :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus {
+    scroll-margin-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (forced-colors: active) {
+  .foundation-workspace .account-page-header :is(button, a):focus-visible { outline-color: Highlight; }
+}
