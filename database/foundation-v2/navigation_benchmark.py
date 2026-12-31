@@ -71,6 +71,12 @@ def benchmark_navigation(page, origin):
                         expect(page).to_have_title("Acadyra")
                         expect(page.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_have_count(0)
                         expect(nav).to_be_visible()
+                        banner = page.get_by_role("banner")
+                        expect(banner.get_by_role("link", name="Profile", exact=True)).to_be_visible()
+                        if label == "Profile":
+                            expect(banner.get_by_role("link", name="Settings", exact=True)).to_be_visible()
+                        else:
+                            expect(banner.get_by_role("link", name="Settings", exact=True)).to_have_count(0)
                         if label == "Home":
                             expect(page.get_by_role("region", name="Attendance dashboard")).to_be_visible()
                         if not account:
@@ -130,6 +136,7 @@ def benchmark_public(page, origin, authenticated=False):
             measure_operation(f"{device}-landing-to-{'dashboard' if authenticated else 'signin'}", enter_workspace)
             if authenticated:
                 def leave_workspace():
+                    visit(page.get_by_role("banner").get_by_role("link", name="Profile", exact=True), "/app/profile", "Synthetic Browser A")
                     visit(page.get_by_role("banner").get_by_role("link", name="Settings", exact=True), "/app/settings", "Settings")
                     visit(page.get_by_role("navigation", name="Account information").get_by_role("link", name="Help Center", exact=True), "/help", "Help Center")
                 measure_operation(f"{device}-workspace-to-public-via-settings", leave_workspace)

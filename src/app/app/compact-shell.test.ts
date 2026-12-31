@@ -9,7 +9,8 @@ describe("compact workspace shell", () => {
     expect(layout).toContain('href="#foundation-main"');
     expect(css).toContain(".foundation-workspace:has(.foundation-navigation) .foundation-entry-links { display: none; }");
     expect(layout).not.toContain("SiteFooter");
-    expect(layout).toContain('href="/app/settings"');
+    expect(layout).toContain("<ProfileSettingsShortcut />");
+    expect(layout).not.toContain('href="/app/settings"');
     expect(layout).toContain("<ThemeSync />");
     expect(layout).toContain('href="/privacy"');
     expect(layout).toContain('href="/terms"');
@@ -35,7 +36,7 @@ describe("UXV3-02 shared chrome", () => {
     expect(chrome).not.toMatch(/position:|overflow:|touch-action:|overscroll-behavior:/);
     expect(layout).toContain('className="foundation-header-context">Student workspace');
     expect(layout).toContain('aria-label="Profile"');
-    expect(layout).toContain('aria-label="Settings"');
+    expect(layout).not.toContain('aria-label="Settings"');
   });
   it("scopes public chrome refinement away from the protected landing", () => {
     const chrome = publicStyles.split("/* UXV3-02:")[1].split("/* Single-screen landing:")[0];
@@ -43,5 +44,30 @@ describe("UXV3-02 shared chrome", () => {
     expect(chrome).toContain(".shell:not(.landingShell) > .footer");
     expect(chrome).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
     expect(chrome).not.toMatch(/position:|overflow:|touch-action:|overscroll-behavior:/);
+  });
+});
+
+describe("profile-only account shortcuts", () => {
+  it("keeps Profile global and Settings exclusive to the active Profile page", () => {
+    const shortcut = readFileSync(new URL("./profile-settings-shortcut.tsx", import.meta.url), "utf8");
+    const gate = shortcut.indexOf('if (pathname !== "/app/profile") return null;');
+    const link = shortcut.indexOf('href="/app/settings"');
+    expect(gate).toBeGreaterThanOrEqual(0);
+    expect(link).toBeGreaterThan(gate);
+    expect(shortcut).toContain("usePathname()");
+    expect(shortcut).toContain('aria-label="Settings"');
+    expect(shortcut).toContain("prefetch={false}");
+    expect(shortcut).toContain("<WorkspaceLinkStatus />");
+    expect(layout).toContain('href="/app/profile"');
+    expect(layout).toContain('aria-label="Profile"');
+    expect(layout).toContain("<ProfileSettingsShortcut />");
+    expect(layout).not.toContain('href="/app/settings"');
+  });
+  it("uses borderless icons while preserving touch targets and keyboard focus", () => {
+    const chrome = css.split("/* UXV3-02:")[1].split("/* Static, theme-aware")[0];
+    expect(chrome).toContain('.foundation-workspace:has(.foundation-navigation) .foundation-profile-link {\n  background: transparent;\n  border: 0;\n  box-shadow: none;');
+    expect(css).toContain(".foundation-account-shortcuts .foundation-profile-link { min-width: 44px; min-height: 44px; }");
+    expect(chrome).toContain("outline: 2px solid var(--ux-focus)");
+    expect(chrome).toContain("outline-color: Highlight");
   });
 });
