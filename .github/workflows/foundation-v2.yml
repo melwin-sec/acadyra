@@ -185,6 +185,8 @@ jobs:
           # Native storage owner installs the policy and trigger. The candidate
           # functions and worker wrappers are installed by postgres.
           docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SET acadyra.deletion_install_mode = 'disposable-ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/account-deletion-storage-native.sql"
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SET acadyra.deletion_install_mode = 'disposable-ci-only';" -f - < "$GITHUB_WORKSPACE/database/foundation-v2/account-deletion-receipt-native.sql"
+          docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'GRANT foundation_deletion_status TO postgres;'
           python3 "$GITHUB_WORKSPACE/database/foundation-v2/account-deletion-native-smoke.py" "$RUNNER_TEMP/foundation-native.env"
           rm -f "$RUNNER_TEMP/foundation-native.env"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
