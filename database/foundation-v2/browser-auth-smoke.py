@@ -332,6 +332,42 @@ with tempfile.TemporaryFile() as log:
             pb.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
             expect(pb.get_by_role("heading",name="Synthetic Browser B",exact=True)).to_be_visible()
             expect(pb.get_by_text("Synthetic Browser A",exact=False)).to_have_count(0)
+            # AVT-02: use actual browser session cookies and the local app API.
+            # Generate a tiny valid non-personal RGB PNG with the standard library.
+            import struct
+            import zlib
+            def avatar_png(rgb):
+                def chunk(kind, data):
+                    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+                return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress((b"\0" + bytes(rgb)*2)*2)) + chunk(b"IEND", b"")
+            avatar_url = ORIGIN+PATH+"/profile/avatar"
+            avatar_headers = {"Origin": ORIGIN, "Content-Type": "image/png"}
+            guest = playwright.request.new_context()
+            try:
+                assert guest.get(avatar_url).status == 401
+            finally:
+                guest.dispose()
+            assert pa.request.get(avatar_url).status == 404
+            assert pb.request.get(avatar_url).status == 404
+            assert pa.request.post(avatar_url, data=avatar_png((120,40,180)), headers=avatar_headers).status == 204
+            first = pa.request.get(avatar_url)
+            assert first.status == 200 and first.headers["content-type"] == "image/jpeg"
+            assert "no-store" in first.headers["cache-control"]
+            first_bytes = first.body()
+            assert first_bytes.startswith(b"\xff\xd8") and len(first_bytes) <= 262144
+            assert pb.request.get(avatar_url).status == 404
+            assert pa.request.post(avatar_url, data=b"invalid", headers=avatar_headers).status == 415
+            assert pa.request.delete(avatar_url, headers={"Origin":"https://foreign.invalid"}).status == 403
+            assert pa.request.get(avatar_url).status == 200
+            assert pb.request.post(avatar_url, data=avatar_png((20,160,80)), headers=avatar_headers).status == 204
+            assert pb.request.get(avatar_url).body() != first_bytes
+            assert pa.request.post(avatar_url, data=avatar_png((220,100,30)), headers=avatar_headers).status == 204
+            assert pa.request.get(avatar_url).body() != first_bytes
+            assert pa.request.delete(avatar_url, headers={"Origin":ORIGIN}).status == 204
+            assert pa.request.get(avatar_url).status == 404 and pb.request.get(avatar_url).status == 200
+            assert pb.request.delete(avatar_url, headers={"Origin":ORIGIN}).status == 204
+            assert pb.request.get(avatar_url).status == 404
+            print("AVT-02 avatar endpoint: real sessions, owner CRUD, isolation, origin checks and private JPEG passed.", flush=True)
             pb.goto(ORIGIN+PATH+"/subjects")
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_role("heading",level=2).filter(has_text="GXCYT122")).to_have_count(1)
