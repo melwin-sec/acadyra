@@ -4,6 +4,7 @@ export const AVATAR_BUCKET = "student-avatars";
 export const AVATAR_SIDE = 512;
 export const AVATAR_MAX_BYTES = 256 * 1024;
 export const AVATAR_INPUT_MAX_BYTES = 2 * 1024 * 1024;
+export const AVATAR_BODY_TIMEOUT_MS = 10_000;
 const MAX_PIXELS = 12_000_000;
 const FORMATS = new Map([["image/jpeg", "jpeg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
@@ -13,7 +14,7 @@ export function avatarContentType(value: string | null): string | null {
 }
 
 export class AvatarInputError extends Error {
-  constructor(readonly status: 400 | 413 | 415) {
+  constructor(readonly status: 400 | 408 | 413 | 415) {
     super("Invalid avatar input");
   }
 }
@@ -30,9 +31,17 @@ export async function readAvatarBody(request: Request): Promise<Buffer> {
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Absolute deadline for the complete body, not a new allowance per chunk.
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new AvatarInputError(408));
+      void reader.cancel().catch(() => undefined);
+    }, AVATAR_BODY_TIMEOUT_MS);
+  });
   try {
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await Promise.race([reader.read(), deadline]);
       if (done) break;
       size += value.byteLength;
       if (size > AVATAR_INPUT_MAX_BYTES) {
@@ -42,6 +51,7 @@ export async function readAvatarBody(request: Request): Promise<Buffer> {
       chunks.push(value);
     }
   } finally {
+    clearTimeout(timer);
     reader.releaseLock();
   }
   if (!size) throw new AvatarInputError(400);

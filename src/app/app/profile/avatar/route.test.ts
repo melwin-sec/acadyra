@@ -95,6 +95,25 @@ describe("private avatar endpoint", () => {
     mocks.download.mockResolvedValueOnce({ data: new Blob(["bad"]), error: null });
     expect((await GET(request("GET"))).status).toBe(422);
   });
+  it("rejects overlapping owner requests and releases the lease on error", async () => {
+    let settle!: (result: { data: null; error: object }) => void;
+    mocks.download.mockImplementationOnce(() => new Promise(resolve => { settle = resolve; }));
+    const first = GET(request("GET"));
+    await vi.waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
+    try {
+      const blocked = await DELETE(request("DELETE"));
+      expect(blocked.status).toBe(429);
+      expect(blocked.headers.get("retry-after")).toBe("1");
+      expect(blocked.headers.get("cache-control")).toContain("no-store");
+      expect(mocks.remove).not.toHaveBeenCalled();
+    } finally {
+      settle({ data: null, error: {} });
+      await first;
+    }
+    mocks.remove.mockRejectedValueOnce(new Error("provider unavailable"));
+    expect((await DELETE(request("DELETE"))).status).toBe(503);
+    expect((await DELETE(request("DELETE"))).status).toBe(204);
+  });
   it("removes only the verified student's object and hides provider errors", async () => {
     expect((await DELETE(request("DELETE", undefined, origin, "?path=other"))).status).toBe(204);
     expect(mocks.remove).toHaveBeenCalledWith([key]);
