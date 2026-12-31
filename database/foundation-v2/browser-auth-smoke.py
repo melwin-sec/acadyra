@@ -269,6 +269,10 @@ with tempfile.TemporaryFile() as log:
             open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
             expect(pa.get_by_role("main").get_by_role("button",name="Delete account",exact=True)).to_have_count(0)
+            # The candidate must remain unavailable even when called directly.
+            blocked = pa.request.post(ORIGIN+PATH+"/settings/deletion/authorize", data={"action":"start"}, headers={"Origin":ORIGIN,"Content-Type":"application/json"})
+            assert blocked.status == 503, f"Disabled deletion endpoint returned {blocked.status}"
+            assert blocked.headers.get("cache-control","").find("no-store") >= 0
             expect(pa.get_by_role("main").get_by_text("Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("main").get_by_text("Version 0.1.0",exact=True)).to_be_visible()
             check_reflow(pa, "Settings page mobile overflow")
