@@ -23,6 +23,7 @@ Deno.serve(async request => {
   try {
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     await processJob(sql, admin);
+    await sql`select foundation_private.expire_deletion_metadata()`;
     return new Response(null, { status: 204 });
   } catch {
     return new Response("Retry required", { status: 503 });
