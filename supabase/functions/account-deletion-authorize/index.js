@@ -40,6 +40,7 @@ Deno.serve(async request => {
   const bearer = request.headers.get("Authorization") || "";
   if (!url || !key || !database || !audience || !bearer.startsWith("Bearer ")) return new Response("Unavailable", { status: 503, headers });
   const sql = postgres(database, { max: 1, prepare: false, connect_timeout: 5 });
+  let committing = false;
   try {
     const token = bearer.slice(7);
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -67,10 +68,11 @@ Deno.serve(async request => {
     const next = freshVerified?.claims;
     if (freshError || next?.sub !== user.id || typeof next.session_id !== "string" ||
         !uuid.test(next.session_id) || next.session_id === claims.session_id) throw new Error("Fresh session required");
+    committing = true;
     await sql`select foundation_private.authorize_google_deletion(${user.id}::uuid,${next.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz)`;
     return new Response(null, { status: 202, headers });
   } catch {
-    return new Response("Deletion authorization unavailable", { status: 403, headers });
+    return new Response("Deletion authorization unavailable", { status: committing ? 503 : 403, headers });
   } finally {
     await sql.end({ timeout: 5 });
   }
