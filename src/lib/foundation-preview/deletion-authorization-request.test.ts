@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseDeletionAuthorization, readDeletionAuthorization, MAX_DELETION_REQUEST_BYTES } from "./deletion-authorization-request";
-const valid = { action: "authorize", confirmation: "DELETE", nonce: "12345678-1234-1234-1234-123456789abc", googleIdToken: "a.b.c" };
+const valid = { action: "authorize", confirmation: "DELETE", nonce: "12345678-1234-1234-1234-123456789abc", googleIdToken: "a.b.c", receiptHash: "a".repeat(64) };
 describe("deletion authorization requests", () => {
   it("accepts only the two explicit actions", () => {
     expect(parseDeletionAuthorization({ action: "start" })).toEqual({ action: "start" });
     expect(parseDeletionAuthorization(valid)).toEqual(valid);
     for (const invalid of [null, [], { action: "start", userId: "other" }, { ...valid, userId: "other" },
-      { ...valid, confirmation: "delete" }, { ...valid, nonce: "invalid" }, { ...valid, googleIdToken: "invalid" },
+      { ...valid, receiptHash: undefined }, { ...valid, receiptHash: "bad" }, { ...valid, confirmation: "delete" }, { ...valid, nonce: "invalid" }, { ...valid, googleIdToken: "invalid" },
       { ...valid, googleIdToken: "a".repeat(16001) + ".b.c" }]) {
       expect(parseDeletionAuthorization(invalid)).toBeNull();
     }

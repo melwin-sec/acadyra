@@ -1,5 +1,6 @@
 """Disposable native Auth and SQL deletion rehearsal; provider proof is synthetic."""
 import base64
+import hashlib
 import concurrent.futures
 import threading
 import json
@@ -91,8 +92,15 @@ sql(preflight(s,sub,str(uuid.uuid4())),False)
 sql(preflight(s,sub,nonce,"clock_timestamp()-interval '10 minutes'"),False)
 sql(preflight(s,sub,nonce,"clock_timestamp()+interval '1 minute'"),False)
 sql(preflight(s,sub,nonce).replace("foundation_deletion_authorizer","authenticated"),False)
+receipt=secrets.token_hex(32)
+receipt_hash=hashlib.sha256(receipt.encode()).hexdigest()
+def receipt_status(h, role="foundation_deletion_status", success=True):
+    return sql(f"SET ROLE {role}; SELECT foundation_private.deletion_receipt_status('{h}');",success)
+assert receipt_status(receipt_hash)=="unknown"
+for role in ("anon","authenticated","service_role","foundation_deletion_authorizer","foundation_deletion_worker"):
+    receipt_status(receipt_hash,role,False)
 def authorize(session,subject,challenge):
-    return f"SET ROLE foundation_deletion_authorizer; SELECT foundation_private.authorize_google_deletion('{u}','{session}','{subject}','{challenge}',clock_timestamp());"
+    return f"SET ROLE foundation_deletion_authorizer; SELECT foundation_private.authorize_google_deletion_with_receipt('{u}','{session}','{subject}','{challenge}',clock_timestamp(),'{receipt_hash}');"
 sql(authorize(other_session,sub,nonce),False)
 sql(authorize(ns,str(uuid.uuid4()),nonce),False)
 sql(authorize(ns,sub,str(uuid.uuid4())),False)
@@ -118,6 +126,9 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
     status=upload.result()
     assert 200<=status<300 or 400<=status<500, f"Concurrent upload returned HTTP {status}"
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="fenced"
+assert receipt_status(receipt_hash)=="pending"
+assert receipt_status(receipt)=="unknown"
+assert receipt_status(secrets.token_hex(32))=="unknown"
 denied(storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo), "Post-race fenced upload")
 sql(preflight(s,sub,nonce),False)
 assert call("/rest/v1/profiles?select=id",anon,old["access_token"])==[]
@@ -153,6 +164,7 @@ assert personal_snapshot(other_id)==other_before, "Foreign personal records chan
 assert catalogue_snapshot()==catalogue_before, "Shared catalogue changed"
 # A premature finalization must fail while the Auth account still exists.
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_verify_complete('{u}');",False)
+assert receipt_status(receipt_hash)=="pending"
 admin("DELETE")
 # Simulate crash after external Auth removal but before durable checkpoint.
 assert sql(f"SELECT count(*) FROM auth.users WHERE id='{u}';")=="0"
@@ -170,6 +182,15 @@ assert catalogue_snapshot()==catalogue_before, "Shared catalogue changed after c
 assert sql(f"SELECT count(*) FROM auth.identities WHERE user_id='{u}';")=="0"
 assert sql(f"SELECT count(*) FROM auth.sessions WHERE user_id='{u}';")=="0"
 assert sql(f"SELECT count(*) FROM foundation_private.next_deletion_job() WHERE user_id='{u}';")=="0"
+assert receipt_status(receipt_hash)=="complete"
+assert sql(f"SELECT count(*) FROM foundation_private.account_deletion_receipt WHERE receipt_hash='{receipt_hash}' AND user_id IS NULL AND completed_at IS NOT NULL;")=="1"
+assert sql(f"SELECT count(*) FROM foundation_private.account_deletion_intent WHERE user_id='{u}';")=="0"
+sql(f"UPDATE foundation_private.account_deletion_receipt SET completed_at=clock_timestamp()-interval '31 days' WHERE receipt_hash='{receipt_hash}';")
+assert receipt_status(receipt_hash)=="unknown"
+sql("SET ROLE foundation_deletion_worker; SELECT foundation_private.expire_deletion_metadata();")
+assert sql(f"SELECT count(*) FROM foundation_private.account_deletion_receipt WHERE receipt_hash='{receipt_hash}';")=="0"
+assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="complete"
+print("Native deletion receipt: pending, verified completion, restricted lookup, detached identity, expiration and retained fence passed.")
 print("Native deletion: eight populated personal tables removed, foreign rows and shared catalogue unchanged.")
 print("Native deletion Storage: stale JWT denial, cleanup prerequisite, repeat removal and foreign avatar preservation verified.")
 print("Native deletion: concurrent authorization, residual JWT fence, session revocation and interrupted checkpoint recovery verified.")

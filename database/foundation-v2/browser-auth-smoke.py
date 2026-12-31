@@ -273,6 +273,10 @@ with tempfile.TemporaryFile() as log:
             blocked = pa.request.post(ORIGIN+PATH+"/settings/deletion/authorize", data={"action":"start"}, headers={"Origin":ORIGIN,"Content-Type":"application/json"})
             assert blocked.status == 503, f"Disabled deletion endpoint returned {blocked.status}"
             assert blocked.headers.get("cache-control","").find("no-store") >= 0
+            receipt_blocked = pa.request.post(ORIGIN+"/account-deletion-status/check", data="a"*64, headers={"Origin":ORIGIN,"Content-Type":"text/plain"})
+            assert receipt_blocked.status == 503, f"Disabled receipt endpoint returned {receipt_blocked.status}"
+            assert "no-store" in receipt_blocked.headers.get("cache-control","")
+            assert receipt_blocked.json() == {"status":"unknown"}
             expect(pa.get_by_role("main").get_by_text("Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("main").get_by_text("Version 0.1.0",exact=True)).to_be_visible()
             check_reflow(pa, "Settings page mobile overflow")
