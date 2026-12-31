@@ -43,6 +43,9 @@ def storage(method, path, token, payload=None, raw=None, key=None):
             return response.status,response.read()
     except urllib.error.HTTPError as exc:
         return exc.code,exc.read()
+def denied(result, label):
+    status, _ = result
+    assert 400 <= status < 500, f"{label}: expected authorization rejection, got HTTP {status}"
 bucket="student-avatars"
 own_path=u+"/avatar.jpg"
 other_path=other_id+"/avatar.jpg"
@@ -85,8 +88,10 @@ sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_revo
 assert sql(f"SELECT count(*) FROM auth.sessions WHERE user_id='{u}';")=="0"
 call("/auth/v1/token?grant_type=refresh_token",anon,payload={"refresh_token":old["refresh_token"]},expected=(400,401,403))
 # A stale JWT must not read or replace the avatar once the fence is set.
-assert 400<=storage("GET","object/authenticated/"+bucket+"/"+own_path,old["access_token"])[0]<500
-assert 400<=storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo)[0]<500
+denied(storage("GET","object/authenticated/"+bucket+"/"+own_path,old["access_token"]), "Fenced avatar read")
+denied(storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo), "Fenced avatar replacement")
+# Confirm the original object remains readable by the privileged cleanup service.
+assert storage("GET","object/authenticated/"+bucket+"/"+own_path,service,key=service)==(200,photo)
 # The worker cannot purge while the authorized avatar still exists.
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_purge('{u}');",False)
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="sessions-revoked"
@@ -94,7 +99,7 @@ assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE u
 for _ in range(2):
     assert 200<=storage("DELETE","object/"+bucket,service,payload={"prefixes":[own_path]},key=service)[0]<300
 assert storage("GET","object/authenticated/"+bucket+"/"+other_path,other_token)==(200,photo)
-assert 400<=storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo)[0]<500
+denied(storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo), "Fenced avatar recreation")
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_purge('{u}');")
 # New connection simulates a worker restart after a durable checkpoint.
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="records-purged"
