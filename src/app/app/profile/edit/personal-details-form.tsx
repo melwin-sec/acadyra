@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useRef } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { savePersonalDetails } from "./actions";
 
 type Props = { ownerId: string; name: string; college: string; admissionYear: string; maxYear: number; degree: string; branch: string; semester: string; email: string };
@@ -11,15 +11,28 @@ export function PersonalDetailsForm(p: Props) {
   const [year, setYear] = useState(p.admissionYear);
   const [state, action, pending] = useActionState(savePersonalDetails, { error: "" });
   const dirty = name !== p.name || college !== p.college || year !== p.admissionYear;
-  const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (!dirty || pending) return;
-    const warnUnload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    function hasDraft() {
+      return Array.from(document.querySelectorAll('[data-account-dirty="true"]')).some(el => el.getClientRects().length > 0);
+    }
+    function warnUnload(event: BeforeUnloadEvent) {
+      if (hasDraft()) { event.preventDefault(); event.returnValue = ""; }
+    }
+    function warnLink(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!link || link.getAttribute("target") === "_blank" || !hasDraft()) return;
+      if (!window.confirm("Discard unsaved changes?")) { event.preventDefault(); event.stopPropagation(); }
+    }
     window.addEventListener("beforeunload", warnUnload);
-    return () => window.removeEventListener("beforeunload", warnUnload);
-  }, [dirty, pending]);
+    document.addEventListener("click", warnLink, true);
+    return () => {
+      window.removeEventListener("beforeunload", warnUnload);
+      document.removeEventListener("click", warnLink, true);
+    };
+  }, []);
 
-  return <form ref={form} action={action} className="edit-details-form settings-form" data-account-dirty={dirty && !pending ? "true" : undefined}>
+  return <form action={action} className="edit-details-form settings-form" data-account-dirty={dirty && !pending ? "true" : undefined}>
     <input type="hidden" name="expected_owner" value={p.ownerId}/>
     <h2>Personal details</h2>
     <label>Full name<input className="settings-field" name="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={100} disabled={pending}/></label>
