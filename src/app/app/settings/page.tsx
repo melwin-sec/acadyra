@@ -14,6 +14,8 @@ import { avatarFeatureEnabled } from "../profile/avatar-contract";
 import { ProfileAvatarEditor } from "../profile/profile-avatar-editor";
 import { SettingsSubmitButton } from "./settings-submit-button";
 import { ConfirmSignOut } from "./confirm-sign-out";
+import { DELETION_ENABLED } from "@/lib/foundation-preview/account-deletion-intent";
+import { DeleteAccount } from "./deletion/delete-account";
 import packageInfo from "../../../../package.json";
 
 const support = [
@@ -51,6 +53,7 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  <section className="minimal-settings-section" aria-labelledby="settings-account"><h2 id="settings-account">Account</h2>
  {passwordAvailable ? <Link href="/app?mode=password" className="settings-secondary">Change password</Link> : null}
  <ConfirmSignOut/>
+ {DELETION_ENABLED && <DeleteAccount key={user.id} ownerId={user.id}/>}
  </section>
  <footer className="minimal-settings-footer"><strong>Acadyra</strong><span>Version {packageInfo.version}</span></footer>
  </main>;
