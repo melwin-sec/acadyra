@@ -1,36 +1,30 @@
 import postgres from "npm:postgres@3.4.7";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
+import { googleNonce, googleProof, uuid } from "./google-proof.js";
 
 // Independent, hard-coded gate. No environment variable activates deletion.
 const ENABLED = false;
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const decode = value => Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-const json = value => JSON.parse(new TextDecoder().decode(decode(value)));
 
-async function googleProof(token, audience) {
-  if (typeof token !== "string" || token.length > 16000) throw new Error("Invalid proof");
-  const parts = token.split(".");
-  if (parts.length !== 3 || parts.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) throw new Error("Invalid proof");
-  const header = json(parts[0]);
-  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Invalid signature algorithm");
-  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", { redirect: "error", signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error("Google keys unavailable");
-  const keys = await response.json();
-  const jwk = keys.keys.find(k => k.kid === header.kid && k.kty === "RSA" && k.use === "sig" && k.alg === "RS256");
-  if (!jwk) throw new Error("Google key unavailable");
-  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-  if (!await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, decode(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]))) throw new Error("Invalid signature");
-  const p = json(parts[1]);
-  const now = Math.floor(Date.now()/1000);
-  if (!["https://accounts.google.com","accounts.google.com"].includes(p.iss) ||
-      p.aud !== audience || (p.azp !== undefined && p.azp !== audience) ||
-      !Number.isSafeInteger(p.exp) || p.exp <= now ||
-      !Number.isSafeInteger(p.iat) || p.iat > now || now-p.iat > 300 ||
-      !Number.isSafeInteger(p.auth_time) || p.auth_time > p.iat || now-p.auth_time > 300 ||
-      typeof p.sub !== "string" || !p.sub || typeof p.nonce !== "string" || !uuid.test(p.nonce)) {
-    throw new Error("Fresh Google authentication required");
+async function readBody(request) {
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") throw new Error("Invalid request");
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("Invalid request");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0, text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 20000) { await reader.cancel(); throw new Error("Invalid request"); }
+      text += decoder.decode(value, { stream: true });
+    }
+    const body = JSON.parse(text + decoder.decode());
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid request");
+    return body;
+  } finally {
+    reader.releaseLock();
   }
-  return { sub: p.sub, nonce: p.nonce, authenticatedAt: new Date(p.auth_time*1000).toISOString() };
 }
 
 Deno.serve(async request => {
@@ -54,16 +48,26 @@ Deno.serve(async request => {
     const user = identity?.user, claims = verified?.claims;
     if (identityError || claimsError || !user?.email_confirmed_at || user.is_anonymous || claims?.sub !== user.id ||
         typeof claims.session_id !== "string" || !uuid.test(claims.session_id)) throw new Error("Invalid session");
-    const bodyText = await request.text();
-    if (bodyText.length > 20000) throw new Error("Invalid request");
-    const body = JSON.parse(bodyText);
-    if (body.action === "start") {
+    const body = await readBody(request);
+    if (body.action === "start" && Object.keys(body).length === 1) {
       const [result] = await sql`select foundation_private.start_google_deletion(${user.id}::uuid,${claims.session_id}::uuid) as nonce`;
-      return Response.json({ nonce: result.nonce }, { headers });
+      return Response.json({ nonce: result.nonce, googleNonce: await googleNonce(result.nonce), clientId: audience }, { headers });
     }
-    if (body.action !== "authorize" || body.confirmation !== "DELETE") throw new Error("Confirmation required");
-    const proof = await googleProof(body.googleIdToken, audience);
-    await sql`select foundation_private.authorize_google_deletion(${user.id}::uuid,${claims.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz)`;
+    if (body.action !== "authorize" || body.confirmation !== "DELETE" || Object.keys(body).length !== 4) throw new Error("Confirmation required");
+    const proof = await googleProof(body.googleIdToken, audience, body.nonce);
+    // The proof is bound to the original authenticated session and linked
+    // Google identity before exchanging it. Never switch browser cookies.
+    await sql`select foundation_private.verify_google_deletion_proof(${user.id}::uuid,${claims.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz)`;
+    const freshClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: fresh, error: exchangeError } = await freshClient.auth.signInWithIdToken({
+      provider: "google", token: body.googleIdToken, nonce: proof.nonce,
+    });
+    if (exchangeError || !fresh?.session || fresh.user?.id !== user.id) throw new Error("Reauthentication failed");
+    const { data: freshVerified, error: freshError } = await freshClient.auth.getClaims(fresh.session.access_token);
+    const next = freshVerified?.claims;
+    if (freshError || next?.sub !== user.id || typeof next.session_id !== "string" ||
+        !uuid.test(next.session_id) || next.session_id === claims.session_id) throw new Error("Fresh session required");
+    await sql`select foundation_private.authorize_google_deletion(${user.id}::uuid,${next.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz)`;
     return new Response(null, { status: 202, headers });
   } catch {
     return new Response("Deletion authorization unavailable", { status: 403, headers });
