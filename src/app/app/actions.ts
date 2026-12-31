@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewConfig, previewPath } from "@/lib/foundation-preview/config";
 import { readProfile, readSemester } from "@/lib/foundation-preview/input";
+import { currentSetupDeadline } from "./setup-session";
 import { callbackUrl, emailAuthEnabled, googleAuthEnabled, googleAuthorizeUrl, readEmail, readNewPassword } from "@/lib/foundation-preview/lifecycle";
 
 function fail(code: string): never {
@@ -24,11 +25,40 @@ export async function previewSignIn(form: FormData) {
   }
   redirect(previewPath);
 }
+type SetupClient = Awaited<ReturnType<typeof previewClient>>;
+type SetupUser = NonNullable<Awaited<ReturnType<typeof verifiedPreviewUser>>>;
+
+// Only an incomplete account can restart here. Completed students' sessions
+// remain untouched, even if an old onboarding form is submitted.
+async function resetIncompleteSession(client: SetupClient, user: SetupUser) {
+  const active = await client.from("student_semesters").select("id").eq("user_id", user.id).eq("status", "active").maybeSingle();
+  if (active.error) fail("retry");
+  if (active.data) fail("signout");
+  const logout = await client.auth.signOut({ scope: "local" });
+  if (logout.error) fail("retry");
+}
+async function requireSetupContinuation(client: SetupClient, user: SetupUser) {
+  const config = previewConfig(process.env);
+  if (emailAuthEnabled(config)) return previewPath;
+  if (!googleAuthEnabled(config, process.env) || !await currentSetupDeadline(client, user)) fail("setup_expired");
+  return previewPath + "?setup=1";
+}
+function failSetup(path: string, code: string): never {
+  redirect(path + (path.includes("?") ? "&" : "?") + "error=" + code);
+}
+export async function previewRestartSetup() {
+  const client = await previewClient(true);
+  const user = await verifiedPreviewUser(client);
+  if (user) await resetIncompleteSession(client, user);
+  redirect(previewPath);
+}
+
 export async function previewGoogleSignIn() {
   const config = previewConfig(process.env);
   if (!config || !googleAuthEnabled(config, process.env)) fail("google");
   const client = await previewClient(true);
-  if (await verifiedPreviewUser(client)) fail("signout");
+  const user = await verifiedPreviewUser(client);
+  if (user) await resetIncompleteSession(client, user);
   const { data, error } = await client.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: callbackUrl(config.origin, "google"), skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
@@ -47,29 +77,31 @@ export async function previewSaveProfile(form: FormData) {
   const client = await previewClient(true);
   const user = await verifiedPreviewUser(client);
   if (!user) fail("login");
+  const continuation = await requireSetupContinuation(client, user);
   const input = readProfile(form);
-  if (!input) fail("profile");
+  if (!input) failSetup(continuation, "profile");
   const existing = await client.from("profiles").select("id").eq("id", user.id).maybeSingle();
-  if (existing.error) fail("retry");
+  if (existing.error) failSetup(continuation, "retry");
   if (!existing.data) {
     const result = await client.from("profiles").insert({ id: user.id, ...input });
-    if (result.error && result.error.code !== "23505") fail("retry");
+    if (result.error && result.error.code !== "23505") failSetup(continuation, "retry");
   }
   revalidatePath(previewPath, "layout");
-  redirect(previewPath);
+  redirect(continuation);
 }
 export async function previewStartSemester(form: FormData) {
   const client = await previewClient(true);
   const user = await verifiedPreviewUser(client);
   if (!user) fail("login");
+  const continuation = await requireSetupContinuation(client, user);
   const input = readSemester(form);
-  if (!input) fail("selection");
+  if (!input) failSetup(continuation, "selection");
   const branch = await client.from("branches").select("id").eq("id", input.branch_id).eq("code", "CSE").eq("is_active", true).maybeSingle();
-  if (branch.error || !branch.data) fail("selection");
+  if (branch.error || !branch.data) failSetup(continuation, "selection");
   // No archive id: the RPC refuses to replace an already active semester,
   // including simultaneous submissions. Never accept a student id from the form.
   const result = await client.rpc("foundation_mutate", { p_action: "start_semester", p_args: input });
-  if (result.error) fail("selection");
+  if (result.error) failSetup(continuation, "selection");
   revalidatePath(previewPath, "layout");
   redirect(previewPath);
 }

@@ -131,7 +131,12 @@ describe("single-screen landing scope", () => {
     const page = readFileSync(new URL("../../app/page.tsx", import.meta.url), "utf8");
     expect(page).toContain('viewportFit: "cover"');
     expect(page).toContain('initialScale: 1');
-    expect(page).not.toMatch(/maximumScale|userScalable/);
+    expect(page).toContain("maximumScale: 1");
+    expect(page).toContain("userScalable: false");
+    const root = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
+    expect(root).toContain("initialScale: 1");
+    expect(root).toContain("maximumScale: 1");
+    expect(root).toContain("userScalable: false");
     const sync = readFileSync(new URL("./landing-viewport.tsx", import.meta.url), "utf8");
     expect(sync).toContain("Math.abs(visual.scale - 1) > .01");
     expect(sync).toContain('visual?.removeEventListener("resize", schedule)');
