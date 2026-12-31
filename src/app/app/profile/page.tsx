@@ -39,7 +39,7 @@ async function ProfileContent() {
         : <><span className="profile-avatar" aria-hidden="true">{initial}</span>{identity}</>}
       <Link href="/app/profile/edit" prefetch={false} className="settings-secondary minimal-profile-edit">Edit profile</Link>
     </section>
-    <ProfileFacts degree={programme} branch={academic?.name ?? null} college={p.college_name} admissionYear={p.admission_year} semester={semester ? "Semester " + semester.semester : null} unavailable={semesterUnavailable || Boolean(semester && !academic)} />
+    <ProfileFacts degree={programme} branch={academic?.name ?? null} college={p.college_name} admissionYear={p.admission_year} semester={semester ? "Semester " + semester.semester : null} unavailable={semesterUnavailable || Boolean(semester && (!academic || !programme))} />
   </main>;
 }
 export default function ProfilePage() {
