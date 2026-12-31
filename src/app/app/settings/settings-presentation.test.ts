@@ -66,12 +66,13 @@ describe("UXV3-10 account and profile refinement", () => {
 
   it("retains profile facts, missing-data distinctions and native theme focus", () => {
     const profile = readFileSync(new URL("../profile/page.tsx", import.meta.url), "utf8");
-    expect(profile).toContain('p.college_name || "Not provided"');
-    expect(profile).toContain('p.admission_year ?? "Not provided"');
-    expect(profile).toContain('"Unavailable" : "Not configured"');
-    expect(profile).toContain('className="settings-numeric">{p.default_attendance_target}%');
-    expect(profile).toContain('href="/app/subjects"');
-    expect(profile).toContain('href="/app/settings"');
+    expect(profile).toContain("college={p.college_name}");
+    expect(profile).toContain("admissionYear={p.admission_year}");
+    expect(profile).toContain("semesterUnavailable");
+    expect(profile).not.toContain("default_attendance_target");
+    expect(profile).not.toContain('href="/app/subjects"');
+    expect(profile).not.toContain('href="/app/settings"');
+    expect(profile).toContain('href="/app/profile/edit"');
     const refinement = css.split("/* UXV3-10:")[1];
     expect(refinement).toContain("#workspace-appearance");
     expect(refinement).toContain("min-height: 48px");
