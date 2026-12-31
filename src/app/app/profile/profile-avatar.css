@@ -1,0 +1,48 @@
+/* AVT-03: private photo editor only. No shared navigation or settings changes. */
+.settings-workspace .profile-photo-editor { flex: 1 1 100%; min-width: 0; display: grid; gap: .65rem; }
+.settings-workspace .profile-photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; min-width: 0; }
+.settings-workspace .profile-photo-face {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 6rem; height: 6rem; border-radius: 50%;
+  color: var(--ux-accent); background: var(--ux-raised);
+  font-size: 2rem; font-weight: 650;
+}
+.settings-workspace .profile-photo-face img,
+.settings-workspace .photo-preview-image { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.settings-workspace .profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; min-width: 0; }
+.settings-workspace .profile-photo-editor button.photo-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; min-width: 44px; max-width: 100%;
+  padding: .5rem .75rem; border: 1px solid transparent; border-radius: var(--ux-radius-control);
+  color: var(--ux-text); background: transparent; font-size: .875rem; font-weight: 600;
+  text-align: center; overflow-wrap: anywhere;
+}
+.settings-workspace .profile-photo-editor button.photo-primary { background: var(--ux-action); color: var(--ux-on-action); border-color: var(--ux-accent); }
+.settings-workspace .profile-photo-editor button.photo-remove { color: var(--ux-danger); }
+.settings-workspace .profile-photo-editor button.photo-action:disabled { color: var(--ux-disabled); cursor: not-allowed; }
+.settings-workspace .profile-photo-preview, .settings-workspace .profile-photo-confirm {
+  display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;
+  padding: .875rem; min-width: 0; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card);
+  background: var(--ux-raised);
+}
+.settings-workspace .profile-photo-preview .photo-preview-image { width: 5rem; height: 5rem; flex: 0 0 auto; }
+.settings-workspace .photo-preview-copy { flex: 1 1 11rem; min-width: 0; display: grid; gap: .25rem; }
+.settings-workspace .photo-preview-copy h2 { font-size: 1rem; font-weight: 650; }
+.settings-workspace .photo-status, .settings-workspace .photo-error { font-size: .875rem; overflow-wrap: anywhere; }
+.settings-workspace .photo-status { color: var(--ux-muted); }
+.settings-workspace .photo-status:empty { margin: 0; }
+.settings-workspace .photo-error { color: var(--ux-danger); }
+@media (max-width: 480px) {
+  .settings-workspace .profile-photo-row { gap: .75rem; }
+  .settings-workspace .profile-photo-face { width: 4.75rem; height: 4.75rem; }
+}
+@media (hover: hover) {
+  .settings-workspace .profile-photo-editor button.photo-action:enabled:hover { background: var(--ux-surface); border-color: var(--ux-control-edge); }
+  .settings-workspace .profile-photo-editor button.photo-primary:enabled:hover { background: var(--ux-action-hover); }
+}
+@media (forced-colors: active) {
+  .settings-workspace .profile-photo-face, .settings-workspace .profile-photo-preview, .settings-workspace .profile-photo-confirm { border: 1px solid CanvasText; color: CanvasText; background: Canvas; }
+  .settings-workspace .profile-photo-editor button.photo-action { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+  .settings-workspace .profile-photo-editor button.photo-action:disabled { color: GrayText; }
+  .settings-workspace .profile-photo-editor button.photo-action:focus-visible { outline-color: Highlight; }
+}
