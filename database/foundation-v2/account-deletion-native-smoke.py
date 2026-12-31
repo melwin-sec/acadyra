@@ -8,6 +8,7 @@ import subprocess
 import uuid
 import secrets
 import urllib.request
+import urllib.error
 
 # Existing smoke validates the loopback API and creates two isolated students.
 g = runpy.run_path(str(pathlib.Path(__file__).with_name("native-auth-smoke.py")))
@@ -32,6 +33,21 @@ old=login()
 u=str(uuid.UUID(old["user"]["id"]))
 s=session_id(old["access_token"])
 call("/rest/v1/profiles",anon,old["access_token"],{"id":u,"full_name":"Synthetic deletion student"},expected=(201,))
+photo=base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCMAriX/9k=")
+def storage(method, path, token, payload=None, raw=None, key=None):
+    headers={"apikey":key or anon,"Authorization":"Bearer "+token,"Content-Type":"image/jpeg" if raw is not None else "application/json","x-upsert":"true"}
+    req=urllib.request.Request(g["url"]+"/storage/v1/"+path,method=method,headers=headers,
+        data=raw if raw is not None else json.dumps(payload).encode() if payload is not None else None)
+    try:
+        with g["opener"].open(req,timeout=20) as response:
+            return response.status,response.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code,exc.read()
+bucket="student-avatars"
+own_path=u+"/avatar.jpg"
+other_path=other_id+"/avatar.jpg"
+assert 200<=storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo)[0]<300
+assert 200<=storage("POST","object/"+bucket+"/"+other_path,other_token,raw=photo)[0]<300
 sql(f"SELECT foundation_private.start_google_deletion('{u}','{s}');",False)
 # Synthetic linked Google identity; no external provider account or token.
 sub=str(uuid.uuid4())
@@ -68,6 +84,17 @@ admin("PUT",{"ban_duration":"876000h"})
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_revoke_sessions('{u}');")
 assert sql(f"SELECT count(*) FROM auth.sessions WHERE user_id='{u}';")=="0"
 call("/auth/v1/token?grant_type=refresh_token",anon,payload={"refresh_token":old["refresh_token"]},expected=(400,401,403))
+# A stale JWT must not read or replace the avatar once the fence is set.
+assert 400<=storage("GET","object/authenticated/"+bucket+"/"+own_path,old["access_token"])[0]<500
+assert 400<=storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo)[0]<500
+# The worker cannot purge while the authorized avatar still exists.
+sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_purge('{u}');",False)
+assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="sessions-revoked"
+# Service-role removal via Storage API only; repeat to exercise retry safety.
+for _ in range(2):
+    assert 200<=storage("DELETE","object/"+bucket,service,payload={"prefixes":[own_path]},key=service)[0]<300
+assert storage("GET","object/authenticated/"+bucket+"/"+other_path,other_token)==(200,photo)
+assert 400<=storage("POST","object/"+bucket+"/"+own_path,old["access_token"],raw=photo)[0]<500
 sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_purge('{u}');")
 # New connection simulates a worker restart after a durable checkpoint.
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="records-purged"
@@ -77,4 +104,7 @@ sql(f"SET ROLE foundation_deletion_worker; SELECT foundation_private.worker_veri
 assert sql(f"SELECT stage FROM foundation_private.account_deletion_fence WHERE user_id='{u}';")=="complete"
 assert sql(f"SELECT count(*) FROM public.profiles WHERE id='{u}';")=="0"
 assert call("/rest/v1/profiles?select=id",anon,other_token)==[{"id":other_id}]
+assert storage("GET","object/authenticated/"+bucket+"/"+other_path,other_token)==(200,photo)
+assert sql(f"SELECT count(*) FROM storage.objects WHERE bucket_id='{bucket}' AND name='{own_path}';")=="0"
+print("Native deletion Storage: stale JWT denial, cleanup prerequisite, repeat removal and foreign avatar preservation verified.")
 print("Native deletion: concurrent authorization, residual JWT fence, session revocation and interrupted checkpoint recovery verified.")

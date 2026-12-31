@@ -28,6 +28,10 @@ async function processJob(sql, admin) {
         stage = "sessions-revoked";
       }
       if (stage === "sessions-revoked") {
+        // The target comes only from the durable authorized job. Storage API
+        // removal is retryable; SQL verifies absence before advancing the job.
+        const { error: storageError } = await admin.storage.from("student-avatars").remove([`${u}/avatar.jpg`]);
+        if (storageError) throw new Error("Avatar cleanup failed");
         await connection`select foundation_private.worker_purge(${u}::uuid)`;
         stage = "records-purged";
       }
