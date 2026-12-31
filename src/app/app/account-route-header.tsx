@@ -24,6 +24,7 @@ export function AccountRouteHeader({ children }: { children: ReactNode }) {
   if (!title) return children;
 
   function goBack() {
+    if (pathname === "/app/profile/edit" && Array.from(document.querySelectorAll('[data-account-dirty="true"]')).some(el => el.getClientRects().length > 0) && !window.confirm("Discard unsaved changes?")) return;
     // Never navigate to an external referrer or accept a return URL from the caller.
     router.push(pathname === "/app/profile" ? lastWorkspace.current : "/app/profile");
   }

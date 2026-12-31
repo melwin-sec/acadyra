@@ -60,7 +60,10 @@ describe("profile photo editor contract", () => {
     const css = readFileSync(new URL("./profile-avatar.css", import.meta.url), "utf8");
     const layout = readFileSync(new URL("../layout.tsx", import.meta.url), "utf8");
     expect(page).toContain("avatarFeatureEnabled(previewConfig(process.env), process.env)");
-    expect(page).toContain("<ProfileAvatarEditor key={user.id} ownerId={user.id}");
+    const edit = readFileSync(new URL("./edit/page.tsx", import.meta.url), "utf8");
+    expect(edit).toContain("<ProfileAvatarEditor key={user.id} ownerId={user.id}");
+    expect(page).toContain("readOnly>{identity}");
+    expect(editor).toContain("{!readOnly && <>");
     expect(page).toContain('className="profile-avatar" aria-hidden="true"');
     expect(layout).not.toContain("ProfileAvatarEditor");
     expect(editor).toContain("unoptimized");

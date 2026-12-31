@@ -12,18 +12,17 @@ describe("settings presentation", () => {
   it("keeps a named native submit control and announces submission state", () => {
     const html = renderToStaticMarkup(createElement(SettingsSubmitButton));
     expect(html).toContain('type="submit"');
-    expect(html).toContain("Save profile settings");
+    expect(html).toContain("Save attendance preference");
     expect(html).toContain('aria-live="polite"');
     expect(html).not.toContain('disabled=""');
   });
-  it("preserves profile fields, target precision and the single save action", () => {
+  it("moves personal fields to Edit Profile and preserves target precision", () => {
     expect(page).toContain('action={saveSettings}');
-    expect(page).toContain('name="name" defaultValue={p.full_name} required minLength={2} maxLength={100}');
-    expect(page).toContain('name="college" defaultValue={p.college_name??""} maxLength={150}');
-    expect(page).toContain('name="admission_year" type="number" min={2000}');
+    expect(page).toContain('href="/app/profile/edit"');
+    for (const name of ["name", "college", "admission_year"]) expect(page).not.toContain('name="' + name + '"');
     expect(page).toContain('name="target" type="number" min={75} max={100} step="0.01"');
     expect(page).toContain("Existing subject targets and recorded attendance remain unchanged.");
-    expect(page).toContain("Profile settings saved.");
+    expect(page).toContain("Attendance preference saved.");
   });
   it("uses the existing email-auth gate and mounts the single appearance control", () => {
     expect(page).toContain("emailAuthEnabled(previewConfig(process.env))");

@@ -29,9 +29,9 @@ async function ProfileContent() {
     <WorkspaceNav current="profile" />
     <header className="settings-hero profile-hero">
       {avatarEnabled
-        ? <ProfileAvatarEditor key={user.id} ownerId={user.id} initial={initial}>{identity}</ProfileAvatarEditor>
+        ? <ProfileAvatarEditor key={user.id} ownerId={user.id} initial={initial} readOnly>{identity}</ProfileAvatarEditor>
         : <><span className="profile-avatar" aria-hidden="true">{initial}</span>{identity}</>}
-      <Link href="/app/settings" className="settings-secondary">Edit profile</Link>
+      <Link href="/app/profile/edit" className="settings-secondary">Edit profile</Link>
     </header>
     <section className="settings-panel" aria-labelledby="profile-academic">
       <h2 id="profile-academic">Academic overview</h2>
