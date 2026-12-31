@@ -18,7 +18,7 @@ describe("settings presentation", () => {
   });
   it("moves personal fields to Edit Profile and preserves target precision", () => {
     expect(page).toContain('action={saveSettings}');
-    expect(page).toContain('href="/app/profile/edit"');
+    expect(page).toContain('href="/app/profile"');
     for (const name of ["name", "college", "admission_year"]) expect(page).not.toContain('name="' + name + '"');
     expect(page).toContain('name="target" type="number" min={75} max={100} step="0.01"');
     expect(page).toContain("Existing subject targets and recorded attendance remain unchanged.");
@@ -28,12 +28,13 @@ describe("settings presentation", () => {
     expect(page).toContain("emailAuthEnabled(previewConfig(process.env))");
     expect(page).toContain('passwordAvailable ? <Link href="/app?mode=password"');
     expect(page).toContain("<ThemeControl/>");
-    expect(page).toContain("action={previewSignOut}");
-    expect(page).toContain('href="/privacy"');
-    expect(page).toContain('href="/terms"');
+    expect(page).toContain("<ConfirmSignOut/>");
+    expect(page).toContain('href: "/privacy"');
+    expect(page).toContain('href: "/terms"');
     const html = renderToStaticMarkup(createElement(ThemeControl));
     expect(html).toContain('id="workspace-appearance"');
-    expect(html).toContain('aria-label="Appearance"');
+    expect(html).toContain('>Appearance</legend>');
+    expect(html.match(/type="radio"/g)).toHaveLength(3);
     for (const option of ["system", "light", "dark"]) expect(html).toContain('value="' + option + '"');
   });
   it("keeps focus, touch sizing and forced-colors support", () => {
@@ -48,14 +49,19 @@ describe("UXV3-10 account and profile refinement", () => {
   it("preserves the single settings save and the separate sign-out action", () => {
     expect(page.match(/action=\{saveSettings\}/g)).toHaveLength(1);
     expect(page.match(/<ThemeControl\/>/g)).toHaveLength(1);
-    expect(page).toContain('action={previewSignOut} className="settings-signout"');
-    expect(page).toContain('className="settings-muted settings-default-note"');
+    const signout = readFileSync(new URL("./confirm-sign-out.tsx", import.meta.url), "utf8");
+    expect(signout).toContain("action={previewSignOut}");
+    expect(signout).toContain('window.confirm("Sign out of Acadyra?")');
+    expect(signout).toContain("event.preventDefault()");
+    expect(page).toContain('className="minimal-settings-target"');
     expect(page).toContain("Existing subject targets and recorded attendance remain unchanged.");
   });
 
-  it("retains the disabled deletion control and separates it visually from normal settings", () => {
-    expect(page).toContain('type="button" disabled aria-describedby="deletion-unavailable"');
-    expect(page).toContain("No deletion request can be submitted here.");
+  it("hides deletion until the secure implementation is available", () => {
+    expect(page).not.toContain("Delete account");
+    expect(page).not.toContain("deletion-unavailable");
+    expect(page).toContain("packageInfo.version");
+    expect(page).toContain("readOnly>{null}");
     const refinement = css.split("/* UXV3-10:")[1];
     expect(refinement).toContain(".settings-danger button:disabled");
     expect(refinement).toContain("var(--ux-disabled)");

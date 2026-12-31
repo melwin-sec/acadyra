@@ -16,7 +16,17 @@ function subscribe(notify:()=>void){
 }
 export default function ThemeControl(){
  const theme=useSyncExternalStore(subscribe,readTheme,()=>"dark" as Theme);
- return <label className="foundation-theme">Appearance<select id="workspace-appearance" aria-label="Appearance" value={theme} onChange={e=>{const next=e.target.value as Theme;try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>;
+ function choose(next:Theme){
+  try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}
+  applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));
+ }
+ return <fieldset id="workspace-appearance" className="settings-theme-options">
+  <legend className="sr-only">Appearance</legend>
+  {(["light","dark","system"] as const).map(mode=><label key={mode} className="settings-theme-option">
+    <input type="radio" name="appearance" value={mode} checked={theme===mode} onChange={()=>choose(mode)}/>
+    <span>{mode==="light"?"Light":mode==="dark"?"Dark":"System"}</span>
+  </label>)}
+ </fieldset>;
 }
 
 // Keep system and cross-tab changes live even when Settings is not mounted.
