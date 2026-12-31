@@ -1,0 +1,27 @@
+/* PSE-04E: minimal settings, without changing the shared workspace geometry. */
+.minimal-settings { max-width: 34rem; gap: 1.75rem; }
+.minimal-settings .minimal-settings-account { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); align-items: center; gap: .875rem; min-width: 0; }
+.minimal-settings .profile-photo-editor { width: 100%; gap: .25rem; }
+.minimal-settings .profile-photo-row { justify-content: center; }
+.minimal-settings .profile-photo-face, .minimal-settings .profile-avatar { width: 3.5rem; height: 3.5rem; border-radius: 50%; font-size: 1.35rem; }
+.minimal-settings .photo-status, .minimal-settings .photo-error { font-size: .75rem; overflow-wrap: anywhere; }
+.minimal-settings .minimal-settings-profile { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 48px; min-width: 0; }
+.minimal-settings .minimal-settings-profile > span:first-child { display: grid; gap: .2rem; min-width: 0; overflow-wrap: anywhere; }
+.minimal-settings .minimal-settings-section { display: grid; gap: .75rem; min-width: 0; }
+.minimal-settings .minimal-settings-section h2 { font-size: .8125rem; font-weight: 650; color: var(--ux-muted); text-transform: uppercase; letter-spacing: .04em; }
+.minimal-settings .settings-theme-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .375rem; padding: 0; border: 0; min-width: 0; margin: 0; }
+.minimal-settings .settings-theme-option { display: grid; min-width: 0; position: relative; }
+.minimal-settings .settings-theme-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.minimal-settings .settings-theme-option span { display: grid; place-items: center; min-height: 48px; padding: .5rem .125rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-control); background: var(--ux-raised); color: var(--ux-text); overflow-wrap: anywhere; text-align: center; }
+.minimal-settings .settings-theme-option input:checked + span { border-color: var(--ux-accent); color: var(--ux-accent); font-weight: 650; }
+.minimal-settings .settings-theme-option input:focus-visible + span { outline: 2px solid var(--ux-focus); outline-offset: 2px; }
+.minimal-settings .minimal-settings-target { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: .625rem; }
+.minimal-settings .minimal-settings-target .settings-primary { width: auto; justify-self: stretch; }
+.minimal-settings .minimal-settings-links { display: grid; gap: .25rem; }
+.minimal-settings .minimal-settings-links a, .minimal-settings .minimal-signout { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: .75rem; min-height: 48px; text-align: left; overflow-wrap: anywhere; }
+.minimal-settings .minimal-settings-links svg { color: var(--ux-accent); }
+.minimal-settings .minimal-signout { width: 100%; color: var(--ux-danger); background: transparent; border: 0; padding: 0; }
+.minimal-settings .minimal-signout:disabled { color: var(--ux-disabled); }
+.minimal-settings .minimal-settings-footer { display: grid; gap: .25rem; justify-items: center; color: var(--ux-muted); font-size: .8125rem; padding-block: .75rem; }
+@media (max-width: 360px) { .minimal-settings .minimal-settings-target { grid-template-columns: minmax(0,1fr); } }
+@media (forced-colors: active) { .minimal-settings .settings-theme-option input:checked + span { border-color: Highlight; } .minimal-settings .settings-theme-option input:focus-visible + span { outline-color: Highlight; } .minimal-settings .minimal-settings-links svg { color: LinkText; } .minimal-settings .minimal-signout { color: ButtonText; } }
