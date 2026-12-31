@@ -18,11 +18,18 @@ export function SetupJourneyGuard({ expiresAt, fromGoogle }: { expiresAt: number
     const key = "acadyra-setup-journey";
     const marker = String(expiresAt);
     const restart = () => window.location.replace("/app");
+    // A browser reload or history restoration is a new setup visit, not
+    // an ordinary client navigation between the two steps.
+    const navigation = window.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (navigation?.type === "reload" || navigation?.type === "back_forward") {
+      restart();
+      return;
+    }
     try {
       if (fromGoogle) {
         sessionStorage.setItem(key, marker);
         // Consume the callback's visual notice on the current history entry.
-        // Reopening a copied continuation URL does not initialize another tab.
+        // Subsequent continuation URLs need the tab's existing marker.
         const url = new URL(window.location.href);
         url.searchParams.delete("notice");
         window.history.replaceState(window.history.state, "", url);

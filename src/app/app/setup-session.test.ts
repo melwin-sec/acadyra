@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { freshSetupDeadline, SETUP_WINDOW_MS } from "./setup-session";
+import { describe, expect, it, vi } from "vitest";
+import { currentSetupDeadline, freshSetupDeadline, SETUP_WINDOW_MS } from "./setup-session";
 
 describe("fresh Google setup deadline", () => {
   const now = 1_800_000_000_000;
@@ -18,5 +18,21 @@ describe("fresh Google setup deadline", () => {
   it("does not extend the setup window when the access token is refreshed", () => {
     const later = now + SETUP_WINDOW_MS;
     expect(freshSetupDeadline({...claims, iat:later/1000, amr:[...claims.amr,{method:"token_refresh",timestamp:later/1000}]}, user, later)).toBeNull();
+  });
+});
+
+describe("verified session lookup", () => {
+  const user = {id:"student-a", identities:[{provider:"google"}]} as Parameters<typeof currentSetupDeadline>[1];
+  it("requires Google identity and independently verified token claims", async () => {
+    const timestamp = Math.floor(Date.now()/1000);
+    const getClaims = vi.fn().mockResolvedValue({data:{claims:{sub:user.id,session_id:"session",amr:[{method:"oauth",timestamp}]}},error:null});
+    const client = {auth:{getClaims}} as unknown as Parameters<typeof currentSetupDeadline>[0];
+    expect(await currentSetupDeadline(client,user)).toBe(timestamp*1000+SETUP_WINDOW_MS);
+    expect(await currentSetupDeadline(client,{...user,identities:[]})).toBeNull();
+    expect(getClaims).toHaveBeenCalledTimes(1);
+    getClaims.mockResolvedValueOnce({data:null,error:new Error("invalid")});
+    expect(await currentSetupDeadline(client,user)).toBeNull();
+    getClaims.mockRejectedValueOnce(new Error("unavailable"));
+    expect(await currentSetupDeadline(client,user)).toBeNull();
   });
 });

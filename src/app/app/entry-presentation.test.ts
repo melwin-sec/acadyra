@@ -205,6 +205,7 @@ describe("hosted onboarding continuity", () => {
     expect(navigation).toContain('window.location.replace("/app")');
     expect(navigation).toContain('sessionStorage.getItem(key) !== marker');
     expect(navigation).toContain('url.searchParams.delete("notice")');
+    expect(navigation).toContain('navigation?.type === "reload" || navigation?.type === "back_forward"');
     expect(navigation).toContain("if (event.persisted) restart()");
     expect(navigation).toContain("window.setTimeout(restart");
   });

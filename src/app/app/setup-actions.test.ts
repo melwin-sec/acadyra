@@ -34,7 +34,7 @@ describe("incomplete student setup actions", () => {
     mocks.oauth.mockResolvedValue({data:{url:authorize},error:null});
     mocks.client.mockResolvedValue({from:mocks.from,rpc:mocks.rpc,auth:{signOut:mocks.signOut,signInWithOAuth:mocks.oauth}});
   });
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => { vi.unstubAllEnvs(); });
 
   it("restarts only the current incomplete session and requests Google account selection", async () => {
     await expect(previewGoogleSignIn()).rejects.toThrow(authorize);
