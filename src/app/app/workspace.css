@@ -964,13 +964,14 @@ body:has(.foundation-workspace > .entry-main-setup) {
   min-height: 100dvh;
 }
 .foundation-workspace:has(.entry-main-setup) {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
-  padding-block: max(.75rem, env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-bottom, 0px));
+  padding-block: calc(3.5rem + env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-bottom, 0px));
 }
 .foundation-workspace:has(.entry-main-setup) > :is(.foundation-header, .entry-main-setup, .foundation-entry-links) {
   flex-shrink: 0;

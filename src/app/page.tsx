@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import styles from "@/components/site/public.module.css";
 
 // Route-specific viewport: use the device width and expose safe-area insets.
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#000000" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#000000" };
 
 const features = ["Attendance", "Timetable", "Subjects", "Insights"] as const;
 

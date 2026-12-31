@@ -135,7 +135,8 @@ def verify_installed_landing(page, origin):
     expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
     meta = page.locator('meta[name="viewport"]').get_attribute("content") or ""
     assert all(item in meta for item in ("width=device-width", "initial-scale=1", "viewport-fit=cover"))
-    assert "maximum-scale" not in meta and "user-scalable=no" not in meta
+    # Owner-requested mobile scale policy; keep all existing reflow and gesture checks.
+    assert "maximum-scale=1" in meta and "user-scalable=no" in meta
     # Compare actual preview dimensions and internal spacing before and after
     # simulated installed-window insets at the same viewport.
     def preview_metrics():

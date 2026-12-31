@@ -96,7 +96,7 @@ describe("minimal hosted Google entry", () => {
     expect(markup).toContain('aria-hidden="true"');
     expect(markup).toContain("#4285F4");
     const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
-    const google = page.split("if (googleOnlyEntry) {")[1].split("} else if (emailEnabled")[0];
+    const google = page.split("const googleEntry =")[1].split("if (googleOnlyEntry) {")[0];
     expect(google).toContain("action={previewGoogleSignIn}");
     expect(google).toContain('role="alert"');
     expect(google).not.toMatch(/Account access|New accounts are subject|entry-panel-title|Use the same Google account/);
@@ -130,7 +130,7 @@ describe("Google entry mobile viewport and landing navigation", () => {
   it("provides an accessible top-left link to the landing page only in Google entry", () => {
     const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     expect(page).toContain('{googleOnlyEntry && <Link href="/" className="entry-back-link" aria-label="Back to landing page" title="Back to landing page">');
-    expect(page).toContain("const googleOnlyEntry = !user && !emailEnabled;");
+    expect(page).toContain("let googleOnlyEntry = !user && !emailEnabled;");
     const back = styles.split("/* Google entry back control:")[1];
     expect(back).toContain("position: absolute");
     expect(back).toContain("env(safe-area-inset-top, 0px)");
@@ -145,28 +145,32 @@ describe("Google entry mobile viewport and landing navigation", () => {
 describe("minimal student setup", () => {
   it("renders a compact heading only for signed-in setup, retaining environment safeguards", () => {
     const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
-    expect(page).toContain('const studentSetup = Boolean(user) && !studentDashboardActive && !(emailEnabled && query.mode === "password");');
-    expect(page).toContain('studentSetup ? "entry-main entry-main-setup" : "entry-main"');
+    expect(page).toContain('const studentSetup = Boolean(user) && !googleOnlyEntry && !studentDashboardActive && !(emailEnabled && query.mode === "password");');
+    expect(page).toContain('studentSetup ? `entry-main entry-main-setup${academicSetup ? " entry-main-academic" : ""}` : "entry-main"');
     expect(page).toContain('studentSetup ? <h1 className="entry-setup-title">Complete your setup</h1> : <EntryIntro');
-    expect(page).toContain('google: studentSetup ? "Signed in with Google"');
+    expect(page).toContain('google: "Signed in with Google"');
     expect(page).toContain('studentSetup && (config?.mode === "hosted-dev" || config?.mode === "local")');
     expect(page).toContain("entry-setup-notice");
   });
 
-  it("retains profile, semester and subject controls, truthful progress and sign-out actions", () => {
+  it("retains profile, semester and subject controls, truthful progress and back navigation", () => {
     const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     expect(page).toContain('<form action={previewSaveProfile}');
     expect(page).toContain('<OnboardingProgress stage="profile" />');
     expect(page).toContain('name="name" autoComplete="name" minLength={2} maxLength={100} required');
     expect(page).toContain('<OnboardingProgress stage="academic" />');
     expect(page).toContain('action={previewPath} method="get" className="entry-semester-form" aria-describedby="semester-change-warning"');
-    expect(page).toContain("Loading subjects clears unsaved choices. Your semester is saved only when you confirm.");
-    expect(page).toContain("Only catalogue-verified semesters are available.");
+    expect(page).toContain("Only verified semesters are listed. Loading subjects clears unsaved choices; confirm to save.");
+    expect(page).toContain('<details className="entry-required-subjects">');
+    expect(page).toContain("plan.fixed.map(row =>");
     expect(page).toContain('<form action={previewStartSemester}');
     expect(page).toContain('name="choice" aria-label={labels[group.slot] ?? group.slot} defaultValue="" required');
     expect(page).toContain("Confirm subjects and start semester");
-    expect(page).toContain('<form action={previewSignOut} className="entry-signout">');
-    expect(page).toContain("Set up your timetable from Home after confirming.");
+    expect(page).toContain('{user && !studentSetup && !googleOnlyEntry && <form action={previewSignOut}');
+    expect(page).toContain('<form action={previewRestartSetup} className="entry-setup-back-form">');
+    expect(page).toContain('aria-label="Back to profile"');
+    expect(page).toContain('readOnly={Boolean(profile.data)}');
+    expect(page).toContain("Timetable setup is optional after confirmation.");
   });
 
   it("keeps the onboarding card centered, accessible and able to grow for long subject lists", () => {
@@ -183,5 +187,26 @@ describe("minimal student setup", () => {
     expect(shell).toContain("flex-shrink: 0");
     expect(shell).toContain("env(safe-area-inset-bottom, 0px)");
     expect(setup + shell).not.toMatch(/overflow(?:-[xy])?:\s*(hidden|clip)|touch-action:|overscroll-behavior:|position:\s*(fixed|sticky)/);
+  });
+});
+
+describe("hosted onboarding continuity", () => {
+  it("requires a fresh verified setup journey only for incomplete hosted students", () => {
+    const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(page).toContain('if (!emailEnabled && !profile.error && !active.error && !active.data)');
+    expect(page).toContain('query.setup === "1" ? await currentSetupDeadline(client, user) : null');
+    expect(page).toContain("googleOnlyEntry = setupExpiresAt === null");
+    expect(page).toContain('<input type="hidden" name="setup" value="1"/>');
+    expect(page).toContain('<SetupJourneyGuard expiresAt={setupExpiresAt}');
+    expect(page).toContain('!active.data && query.step === "profile"');
+    const callback = readFileSync(new URL("./callback/route.ts", import.meta.url), "utf8");
+    expect(callback).toContain("?notice=google&setup=1");
+    const navigation = readFileSync(new URL("./setup-navigation.tsx", import.meta.url), "utf8");
+    expect(navigation).toContain('window.location.replace("/app")');
+    expect(navigation).toContain('sessionStorage.getItem(key) !== marker');
+    expect(navigation).toContain('url.searchParams.delete("notice")');
+    expect(navigation).toContain('navigation?.type === "reload" || navigation?.type === "back_forward"');
+    expect(navigation).toContain("if (event.persisted) restart()");
+    expect(navigation).toContain("window.setTimeout(restart");
   });
 });
