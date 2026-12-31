@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { authorizationOutcome, canConfirm, deletionRequest, readChallenge, type Challenge } from "./deletion-client";
 import { loadGoogleIdentity } from "./google-identity";
 
@@ -34,6 +35,8 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
   }
 
   useLayoutEffect(() => {
+    const modal = dialog.current;
+    const button = googleButton.current;
     const clear = () => {
       generation.current++;
       request.current?.abort();
@@ -43,8 +46,8 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
       deadline.current = 0;
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = null;
-      googleButton.current?.replaceChildren();
-      dialog.current?.close();
+      button?.replaceChildren();
+      modal?.close();
       // A retained Next.js route must not revive an old confirmation or proof.
       const next = stageRef.current === "submitting" ? "unknown" :
         stageRef.current === "accepted" || stageRef.current === "unknown" ? stageRef.current : "review";
@@ -151,12 +154,12 @@ export function DeleteAccount({ ownerId }: { ownerId: string }) {
           <button type="button" className="deletion-final" disabled={confirmation !== "DELETE"} onClick={() => void submit()}>Permanently delete my account</button>
         </>}
         {stage === "submitting" && <p role="status">Submitting deletion authorization… Do not submit again.</p>}
-        {stage === "accepted" && <p role="status">Deletion request accepted. Removal is being processed. Completion has not yet been verified.</p>}
+        {stage === "accepted" && <p role="status">Deletion request accepted for processing. Completion has not yet been verified.</p>}
         {stage === "unknown" && <p role="alert">We could not confirm whether the deletion request was accepted. Do not submit again. Contact support to check its status.</p>}
         {stage === "rejected" && <p role="alert">Authorization was not accepted. Verify that you used the same Google account and a recent sign-in. A new request may require waiting for the existing intent to expire.</p>}
         {stage === "expired" && <p role="alert">The verification window expired. Close this dialog and start again.</p>}
         {stage === "unavailable" && <p role="alert">Secure verification is unavailable. No deletion authorization was submitted. Try again after the current intent expires or contact support.</p>}
-        {terminal ? <><a className="settings-secondary" href="/app">Return to Acadyra</a><a href="/contact">Contact support</a></> : <button type="button" className="settings-secondary" disabled={stage === "submitting"} onClick={close}>Cancel</button>}
+        {terminal ? <><Link className="settings-secondary" href="/app" prefetch={false}>Return to Acadyra</Link><Link href="/contact" prefetch={false}>Contact support</Link><button type="button" className="settings-secondary" onClick={close}>Close</button></> : <button type="button" className="settings-secondary" disabled={stage === "submitting"} onClick={close}>Cancel</button>}
       </div>
     </dialog>
   </>;
