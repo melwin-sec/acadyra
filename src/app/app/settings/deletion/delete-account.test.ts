@@ -18,6 +18,12 @@ describe("gated deletion UI", () => {
     expect(html).not.toContain("Permanently delete my account");
     expect(html).not.toContain("synthetic-owner");
   });
+  it("never claims completion on acceptance or an uncertain response", () => {
+    const source = readFileSync(new URL("./delete-account.tsx", import.meta.url), "utf8");
+    expect(source).toContain("Deletion request accepted for processing. Completion has not yet been verified.");
+    expect(source).toContain("We could not confirm whether the deletion request was accepted. Do not submit again.");
+    expect(source).not.toContain("Your account has been deleted");
+  });
   it("keeps production disabled and rejects stale callbacks", () => {
     expect(DELETION_ENABLED).toBe(false);
     const source = readFileSync(new URL("./delete-account.tsx", import.meta.url), "utf8");
