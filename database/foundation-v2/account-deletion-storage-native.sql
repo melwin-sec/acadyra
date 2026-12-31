@@ -58,7 +58,17 @@ RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $bo
 BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(u::text,52705));
  IF EXISTS (SELECT 1 FROM auth.users WHERE id=u) OR EXISTS (SELECT 1 FROM auth.sessions WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM auth.identities WHERE user_id=u)
  THEN RAISE EXCEPTION 'Auth removal not verified'; END IF;
+ IF EXISTS (SELECT 1 FROM public.profiles WHERE id=u)
+ OR EXISTS (SELECT 1 FROM public.student_semesters WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM public.student_subjects WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM public.timetable WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM public.timetable_exceptions WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM public.attendance WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM public.attendance_baselines WHERE user_id=u)
+ OR EXISTS (SELECT 1 FROM public.attendance_changes WHERE user_id=u OR actor_user_id=u)
+ THEN RAISE EXCEPTION 'Personal record removal not verified'; END IF;
  PERFORM foundation_private.assert_deletion_storage_empty(u);
  PERFORM foundation_private.deletion_checkpoint(u,'auth-removed','complete');
 END;
