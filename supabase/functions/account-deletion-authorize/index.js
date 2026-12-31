@@ -1,9 +1,31 @@
 import postgres from "npm:postgres@3.4.7";
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
+import { googleNonce, googleProof, uuid } from "./google-proof.js";
 
 // Independent, hard-coded gate. No environment variable activates deletion.
 const ENABLED = false;
-import { googleNonce, googleProof, uuid } from "./google-proof.js";
+
+async function readBody(request) {
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") throw new Error("Invalid request");
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("Invalid request");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0, text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 20000) { await reader.cancel(); throw new Error("Invalid request"); }
+      text += decoder.decode(value, { stream: true });
+    }
+    const body = JSON.parse(text + decoder.decode());
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid request");
+    return body;
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 Deno.serve(async request => {
   if (!ENABLED) return new Response("Unavailable", { status: 503 });
@@ -26,23 +48,22 @@ Deno.serve(async request => {
     const user = identity?.user, claims = verified?.claims;
     if (identityError || claimsError || !user?.email_confirmed_at || user.is_anonymous || claims?.sub !== user.id ||
         typeof claims.session_id !== "string" || !uuid.test(claims.session_id)) throw new Error("Invalid session");
-    const bodyText = await request.text();
-    if (bodyText.length > 20000) throw new Error("Invalid request");
-    const body = JSON.parse(bodyText);
-    if (body.action === "start") {
+    const body = await readBody(request);
+    if (body.action === "start" && Object.keys(body).length === 1) {
       const [result] = await sql`select foundation_private.start_google_deletion(${user.id}::uuid,${claims.session_id}::uuid) as nonce`;
       return Response.json({ nonce: result.nonce, googleNonce: await googleNonce(result.nonce), clientId: audience }, { headers });
     }
-    if (body.action !== "authorize" || body.confirmation !== "DELETE") throw new Error("Confirmation required");
+    if (body.action !== "authorize" || body.confirmation !== "DELETE" || Object.keys(body).length !== 4) throw new Error("Confirmation required");
     const proof = await googleProof(body.googleIdToken, audience, body.nonce);
     // The proof is bound to the original authenticated session and linked
     // Google identity before exchanging it. Never switch browser cookies.
     await sql`select foundation_private.verify_google_deletion_proof(${user.id}::uuid,${claims.session_id}::uuid,${proof.sub},${proof.nonce}::uuid,${proof.authenticatedAt}::timestamptz)`;
-    const { data: fresh, error: exchangeError } = await client.auth.signInWithIdToken({
+    const freshClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: fresh, error: exchangeError } = await freshClient.auth.signInWithIdToken({
       provider: "google", token: body.googleIdToken, nonce: proof.nonce,
     });
     if (exchangeError || !fresh?.session || fresh.user?.id !== user.id) throw new Error("Reauthentication failed");
-    const { data: freshVerified, error: freshError } = await client.auth.getClaims(fresh.session.access_token);
+    const { data: freshVerified, error: freshError } = await freshClient.auth.getClaims(fresh.session.access_token);
     const next = freshVerified?.claims;
     if (freshError || next?.sub !== user.id || typeof next.session_id !== "string" ||
         !uuid.test(next.session_id) || next.session_id === claims.session_id) throw new Error("Fresh session required");
