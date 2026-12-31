@@ -675,3 +675,64 @@
   }
   .entry-main-setup .entry-signout .ux-button:focus-visible { outline-color: Highlight; }
 }
+
+/* Setup refinement: a concise academic form, with a native expandable subject list. */
+.foundation-workspace .entry-main-setup.entry-main-academic {
+  width: min(100%, 44rem);
+}
+.entry-main-setup .entry-panel { display: grid; gap: 1rem; }
+.entry-main-setup .entry-panel > * { margin-block: 0; min-width: 0; }
+.entry-main-setup .entry-selection-form { gap: .875rem; }
+.entry-main-setup .entry-required-subjects {
+  min-width: 0;
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-control);
+  padding-inline: .75rem;
+}
+.entry-main-setup .entry-required-subjects summary {
+  min-height: 44px;
+  padding-block: .75rem;
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.entry-main-setup .entry-required-subjects summary span { color: var(--ux-muted); font-weight: 400; }
+.entry-main-setup .entry-required-subjects[open] .entry-subjects { padding-block-end: .5rem; }
+.entry-main-setup .entry-choice { padding: .625rem .75rem; }
+.entry-main-setup #semester-change-warning {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ux-muted);
+}
+.entry-main-setup .entry-setup-back-form { margin: 0; }
+.foundation-workspace .entry-main-setup .entry-setup-back {
+  position: absolute;
+  inset-block-start: calc(.375rem + env(safe-area-inset-top, 0px));
+  inset-inline-start: max(var(--ux-gutter), calc(.5rem + env(safe-area-inset-left, 0px)));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--ux-radius-control);
+  background: transparent;
+  color: var(--ux-text);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .foundation-workspace .entry-main-setup .entry-setup-back:hover { background: var(--ux-raised); }
+}
+.entry-main-setup .entry-setup-back:disabled { opacity: .6; }
+.entry-main-setup .entry-setup-back:focus-visible,
+.entry-main-setup .entry-required-subjects summary:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .entry-main-setup .entry-required-subjects { border-color: CanvasText; }
+  .foundation-workspace .entry-main-setup .entry-setup-back { color: LinkText; }
+  .entry-main-setup .entry-setup-back:focus-visible,
+  .entry-main-setup .entry-required-subjects summary:focus-visible { outline-color: Highlight; }
+}

@@ -32,5 +32,5 @@ export async function GET(request: NextRequest) {
     await client.auth.signOut({ scope: "local" });
     return target(parsed.intent === "google" ? "?error=google" : "?error=callback");
   }
-  return target(parsed.intent === "google" ? "?notice=google" : parsed.intent === "recovery" ? "?mode=password" : "?notice=confirmed");
+  return target(parsed.intent === "google" ? "?notice=google&setup=1" : parsed.intent === "recovery" ? "?mode=password" : "?notice=confirmed");
 }
