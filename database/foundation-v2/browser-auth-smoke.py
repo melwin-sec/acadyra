@@ -368,6 +368,52 @@ with tempfile.TemporaryFile() as log:
             assert pb.request.delete(avatar_url, headers={"Origin":ORIGIN}).status == 204
             assert pb.request.get(avatar_url).status == 404
             print("AVT-02 avatar endpoint: real sessions, owner CRUD, isolation, origin checks and private JPEG passed.", flush=True)
+            # AVT-03: real photo editor, no direct API mutation for UI steps.
+            pa.goto(ORIGIN+PATH+"/profile")
+            pb.reload()
+            editor_a = pa.locator(".profile-photo-editor")
+            editor_b = pb.locator(".profile-photo-editor")
+            add_a = editor_a.get_by_role("button", name="Add photo", exact=True)
+            add_b = editor_b.get_by_role("button", name="Add photo", exact=True)
+            expect(add_a).to_be_enabled()
+            expect(add_b).to_be_enabled()
+            expect(editor_a.get_by_test_id("profile-initial")).to_be_visible()
+            picker = editor_a.get_by_label("Choose profile photo")
+            picker.set_input_files({"name":"bad.svg","mimeType":"image/svg+xml","buffer":b"<svg/>"})
+            expect(editor_a.get_by_role("alert")).to_contain_text("Choose a JPEG, PNG or WebP image")
+            picker.set_input_files({"name":"synthetic.png","mimeType":"image/png","buffer":avatar_png((120,40,180))})
+            expect(editor_a.get_by_role("img",name="New photo preview")).to_be_visible()
+            assert pa.request.get(avatar_url).status == 404, "Preview must not upload"
+            check_reflow(pa, "Photo preview mobile overflow")
+            editor_a.get_by_role("button",name="Cancel preview",exact=True).click()
+            expect(editor_a.get_by_role("img",name="New photo preview")).to_have_count(0)
+            assert pa.request.get(avatar_url).status == 404
+            picker.set_input_files({"name":"synthetic.png","mimeType":"image/png","buffer":avatar_png((120,40,180))})
+            editor_a.get_by_role("button",name="Save photo",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo saved.")
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            assert editor_a.get_by_role("img",name="Profile photo",exact=True).get_attribute("src").startswith("data:image/jpeg;base64,")
+            stored = pa.request.get(avatar_url)
+            assert stored.status == 200
+            stored_bytes = stored.body()
+            assert pb.request.get(avatar_url).status == 404
+            expect(add_b).to_be_enabled()
+            pa.reload()
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            expect(editor_a.get_by_role("button",name="Change photo",exact=True)).to_be_enabled()
+            picker.set_input_files({"name":"replacement.png","mimeType":"image/png","buffer":avatar_png((20,160,80))})
+            editor_a.get_by_role("button",name="Save photo",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo saved.")
+            assert pa.request.get(avatar_url).body() != stored_bytes
+            editor_a.get_by_role("button",name="Remove photo",exact=True).click()
+            editor_a.get_by_role("button",name="Cancel removal",exact=True).click()
+            assert pa.request.get(avatar_url).status == 200
+            editor_a.get_by_role("button",name="Remove photo",exact=True).click()
+            editor_a.get_by_role("button",name="Confirm removal",exact=True).click()
+            expect(editor_a.get_by_role("status")).to_have_text("Photo removed.")
+            expect(editor_a.get_by_test_id("profile-initial")).to_be_visible()
+            assert pa.request.get(avatar_url).status == 404 and pb.request.get(avatar_url).status == 404
+            print("AVT-03 profile editor passed: preview/cancel, save, reload, replace, confirmed removal, reflow and isolation.", flush=True)
             pb.goto(ORIGIN+PATH+"/subjects")
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()
             expect(pb.get_by_role("heading",level=2).filter(has_text="GXCYT122")).to_have_count(1)

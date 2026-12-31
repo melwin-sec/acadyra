@@ -3,6 +3,10 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { WorkspaceNav } from "../workspace-nav";
+import { previewConfig } from "@/lib/foundation-preview/config";
+import { avatarFeatureEnabled } from "./avatar-contract";
+import { ProfileAvatarEditor } from "./profile-avatar-editor";
+import "./profile-avatar.css";
 import "../settings/settings.css";
 
 async function ProfileContent() {
@@ -17,12 +21,16 @@ async function ProfileContent() {
   if (profile.error) return <main id="foundation-main" tabIndex={-1} className="settings-workspace"><p role="alert">Unable to load your profile.</p><Link href="/app">Dashboard</Link></main>;
   if (!profile.data) redirect("/app");
   const p = profile.data;
+  const initial = Array.from(p.full_name.trim())[0]?.toUpperCase() || "S";
+  const avatarEnabled = avatarFeatureEnabled(previewConfig(process.env), process.env);
+  const identity = <div className="profile-identity"><p className="settings-eyebrow">STUDENT PROFILE</p><h1>{p.full_name}</h1><p className="settings-muted">{user.email}</p></div>;
   const semester = !semesters.error && semesters.count === semesters.data.length && semesters.data.length === 1 ? semesters.data[0] : null;
   return <main id="foundation-main" tabIndex={-1} className="settings-workspace">
     <WorkspaceNav current="profile" />
     <header className="settings-hero profile-hero">
-      <span className="profile-avatar" aria-hidden="true">{Array.from(p.full_name.trim())[0]?.toUpperCase() || "S"}</span>
-      <div className="profile-identity"><p className="settings-eyebrow">STUDENT PROFILE</p><h1>{p.full_name}</h1><p className="settings-muted">{user.email}</p></div>
+      {avatarEnabled
+        ? <ProfileAvatarEditor key={user.id} ownerId={user.id} initial={initial}>{identity}</ProfileAvatarEditor>
+        : <><span className="profile-avatar" aria-hidden="true">{initial}</span>{identity}</>}
       <Link href="/app/settings" className="settings-secondary">Edit profile</Link>
     </header>
     <section className="settings-panel" aria-labelledby="profile-academic">

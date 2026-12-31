@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { previewConfig } from "@/lib/foundation-preview/config";
+import { AVATAR_OWNER_HEADER, avatarFeatureEnabled } from "../avatar-contract";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, AvatarInputError, avatarContentType, normalizeAvatar, readAvatarBody } from "@/lib/foundation-preview/avatar-image";
 
@@ -24,12 +25,16 @@ function empty(): Response {
 async function context(request: Request, mutation: boolean) {
   const config = previewConfig(process.env);
   // Local CI can exercise the full feature; hosted rollout requires AVT-05.
-  if (!config || (config.mode !== "local" && process.env.ACADYRA_AVATARS_ENABLED !== "1")) return failure(404, "unavailable");
+  if (!config || !avatarFeatureEnabled(config, process.env)) return failure(404, "unavailable");
   if (request.headers.get("host") !== new URL(config.origin).host) return failure(404, "unavailable");
   if (mutation && request.headers.get("origin") !== config.origin) return failure(403, "origin");
   const client = await previewClient(true);
   const user = await verifiedPreviewUser(client);
   if (!user) return failure(401, "sign_in_required");
+  // Optional consistency precondition, never an authorization source or target.
+  // Prevent a retained editor from reading/writing another account after a cookie switch.
+  const expectedOwner = request.headers.get(AVATAR_OWNER_HEADER);
+  if (expectedOwner !== null && expectedOwner !== user.id) return failure(409, "session_changed");
   const profile = await client.from("profiles").select("id").eq("id", user.id).maybeSingle();
   if (profile.error) return failure(503, "unavailable");
   if (!profile.data || profile.data.id !== user.id) return failure(403, "profile_required");

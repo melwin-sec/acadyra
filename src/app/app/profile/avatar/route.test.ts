@@ -50,6 +50,17 @@ describe("private avatar endpoint", () => {
     expect((await POST(request("POST", await fixture()))).status).toBe(403);
     expect(mocks.bucket).not.toHaveBeenCalled();
   });
+  it("rejects a stale editor identity without selecting a profile or object", async () => {
+    for (const method of ["GET", "POST", "DELETE"] as const) {
+      const headers = { host: "localhost:3000", origin, "X-Acadyra-Avatar-Owner": "other", "content-type": "image/png" };
+      const req = new Request(origin + "/app/profile/avatar", { method, headers, body: method === "POST" ? await fixture() : undefined });
+      const response = await ({ GET, POST, DELETE })[method](req);
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ error: "session_changed" });
+    }
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.bucket).not.toHaveBeenCalled();
+  });
   it("rejects cross-origin mutations before access to storage", async () => {
     expect((await POST(request("POST", await fixture(), "https://foreign.invalid"))).status).toBe(403);
     expect((await DELETE(request("DELETE", undefined, "https://foreign.invalid"))).status).toBe(403);
