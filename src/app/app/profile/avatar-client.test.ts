@@ -66,6 +66,8 @@ describe("profile photo editor contract", () => {
     expect(editor).toContain("unoptimized");
     expect(editor).toContain("if (method === \"DELETE\" && !confirmRemove) return;");
     expect(editor).toContain("controller.abort()");
+    expect(editor).toContain("useLayoutEffect(() => () => {");
+    expect(editor).toContain('window.addEventListener("pagehide", hide)');
     expect(editor).not.toMatch(/localStorage|sessionStorage|getPublicUrl|createSignedUrl/);
     expect(css).toContain("min-height: 44px");
     expect(css).toContain("outline-color: Highlight");

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode, type ChangeEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type ChangeEvent } from "react";
 import { loadPhoto, photoDataUrl, preparePhoto, requestPhoto, type PhotoView } from "./avatar-client";
 import { PHOTO_TYPES } from "./avatar-contract";
 
@@ -24,6 +24,18 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
   const save = useRef<HTMLButtonElement>(null);
   const remove = useRef<HTMLButtonElement>(null);
 
+  // Activity retains hidden routes. Reset private photo and draft state
+  // before the retained route becomes visible again.
+  useLayoutEffect(() => () => {
+    scope.current?.abort();
+    setView({ kind: "loading" });
+    setDraft(null);
+    setConfirmRemove(false);
+    setFeedback(null);
+    setPending(null);
+    returnFocus.current = false;
+  }, [ownerId]);
+
   useEffect(() => {
     const controller = new AbortController();
     scope.current = controller;
@@ -36,17 +48,24 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
       setConfirmRemove(false);
       setPending(null);
     });
-    const restore = (event: PageTransitionEvent) => {
-      if (!event.persisted) return;
+    const hide = () => {
       controller.abort();
       setView({ kind: "loading" });
       setDraft(null);
+      setConfirmRemove(false);
       setFeedback(null);
+      setPending(null);
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      hide();
       setReload(value => value + 1);
     };
+    window.addEventListener("pagehide", hide);
     window.addEventListener("pageshow", restore);
     return () => {
       controller.abort();
+      window.removeEventListener("pagehide", hide);
       window.removeEventListener("pageshow", restore);
     };
   }, [ownerId, reload]);
@@ -124,7 +143,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
         return;
       }
       if (response.status !== 204) {
-        setFeedback({ kind: "error", text: saved ? "Could not save photo. Try again." : "Could not remove photo. Try again.", check: true });
+        setFeedback({ kind: "error", text: response.status === 429 ? "Photo service is busy. Try again shortly." : saved ? "Could not save photo. Try again." : "Could not remove photo. Try again.", check: true });
         return;
       }
       setDraft(null);

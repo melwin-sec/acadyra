@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { previewConfig } from "@/lib/foundation-preview/config";
 import { AVATAR_OWNER_HEADER, avatarFeatureEnabled } from "../avatar-contract";
+import { acquireAvatarRequest } from "@/lib/foundation-preview/avatar-admission";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, AvatarInputError, avatarContentType, normalizeAvatar, readAvatarBody } from "@/lib/foundation-preview/avatar-image";
 
@@ -17,6 +18,9 @@ const privateHeaders = {
 
 function failure(status: number, error: string): Response {
   return Response.json({ error }, { status, headers: privateHeaders });
+}
+function busy(): Response {
+  return Response.json({ error: "busy" }, { status: 429, headers: { ...privateHeaders, "Retry-After": "1" } });
 }
 function empty(): Response {
   return new Response(null, { status: 204, headers: privateHeaders });
@@ -45,9 +49,12 @@ async function context(request: Request, mutation: boolean) {
 
 export async function GET(request: Request): Promise<Response> {
   await connection();
+  let release: (() => void) | null = null;
   try {
     const ctx = await context(request, false);
     if (ctx instanceof Response) return ctx;
+    release = acquireAvatarRequest(ctx.uid);
+    if (!release) return busy();
     const { data, error } = await ctx.bucket.download(ctx.key, {}, { cache: "no-store" });
     if (error || !data) {
       // Confirm absence through the owner-scoped list; don't classify a
@@ -65,14 +72,19 @@ export async function GET(request: Request): Promise<Response> {
     });
   } catch (error) {
     return error instanceof AvatarInputError ? failure(422, "invalid_avatar") : failure(503, "unavailable");
+  } finally {
+    release?.();
   }
 }
 
 export async function POST(request: Request): Promise<Response> {
   await connection();
+  let release: (() => void) | null = null;
   try {
     const ctx = await context(request, true);
     if (ctx instanceof Response) return ctx;
+    release = acquireAvatarRequest(ctx.uid);
+    if (!release) return busy();
     const mime = avatarContentType(request.headers.get("content-type"));
     if (!mime) return failure(415, "unsupported_image");
     const image = await normalizeAvatar(await readAvatarBody(request), mime);
@@ -80,17 +92,24 @@ export async function POST(request: Request): Promise<Response> {
     return error ? failure(503, "unavailable") : empty();
   } catch (error) {
     return error instanceof AvatarInputError ? failure(error.status, "invalid_image") : failure(503, "unavailable");
+  } finally {
+    release?.();
   }
 }
 
 export async function DELETE(request: Request): Promise<Response> {
   await connection();
+  let release: (() => void) | null = null;
   try {
     const ctx = await context(request, true);
     if (ctx instanceof Response) return ctx;
+    release = acquireAvatarRequest(ctx.uid);
+    if (!release) return busy();
     const { error } = await ctx.bucket.remove([ctx.key]);
     return error ? failure(503, "unavailable") : empty();
   } catch {
     return failure(503, "unavailable");
+  } finally {
+    release?.();
   }
 }

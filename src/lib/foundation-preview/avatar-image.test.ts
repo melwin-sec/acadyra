@@ -1,6 +1,6 @@
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
-import { AVATAR_INPUT_MAX_BYTES, AVATAR_MAX_BYTES, AVATAR_SIDE, avatarContentType, normalizeAvatar, readAvatarBody } from "./avatar-image";
+import { describe, expect, it, vi } from "vitest";
+import { AVATAR_BODY_TIMEOUT_MS, AVATAR_INPUT_MAX_BYTES, AVATAR_MAX_BYTES, AVATAR_SIDE, avatarContentType, normalizeAvatar, readAvatarBody } from "./avatar-image";
 
 describe("avatar image pipeline", () => {
   it("decodes, crops and strips metadata from uploaded images", async () => {
@@ -28,6 +28,22 @@ describe("avatar image pipeline", () => {
     const input = await sharp({ create: { width: 4000, height: 3100, channels: 3, background: "#000000" } }).png().toBuffer();
     await expect(normalizeAvatar(input, "image/png")).rejects.toMatchObject({ status: 415 });
     await expect(normalizeAvatar(Buffer.alloc(AVATAR_INPUT_MAX_BYTES + 1), "image/jpeg")).rejects.toMatchObject({ status: 413 });
+  });
+  it("cancels a stalled upload at the absolute body deadline", async () => {
+    vi.useFakeTimers();
+    try {
+      const cancel = vi.fn();
+      const body = new ReadableStream<Uint8Array>({ start(controller) { controller.enqueue(new Uint8Array([1])); }, cancel });
+      const request = new Request("http://localhost:3000/app/profile/avatar", {
+        method: "POST", body, duplex: "half",
+      } as RequestInit & { duplex: "half" });
+      const result = expect(readAvatarBody(request)).rejects.toMatchObject({ status: 408 });
+      await vi.advanceTimersByTimeAsync(AVATAR_BODY_TIMEOUT_MS);
+      await result;
+      expect(cancel).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("bounds streaming reads regardless of the declared length", async () => {
     const url = "http://localhost:3000/app/profile/avatar";
