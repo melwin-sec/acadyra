@@ -739,7 +739,7 @@
 .foundation-workspace .foundation-theme { flex-wrap: wrap; }
 .foundation-workspace .foundation-nav-account { flex-wrap: wrap; }
 .foundation-workspace .foundation-nav-account button { max-width: 100%; overflow-wrap: anywhere; }
-.foundation-nav .foundation-current .foundation-nav-label { text-decoration: underline; text-underline-offset: .2em; }
+.foundation-nav .foundation-current .foundation-nav-label { text-decoration: none; }
 .foundation-workspace :is(main, summary):focus-visible {
   outline: 2px solid var(--ux-focus);
   outline-offset: 2px;
@@ -859,8 +859,17 @@
   color: var(--ux-selected);
 }
 .foundation-nav .foundation-current .foundation-nav-icon { stroke-width: 2.25; }
+.foundation-nav {
+  border: 0;
+  box-shadow: none;
+}
+.foundation-nav .foundation-current {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ux-selected);
+}
 .foundation-nav .foundation-current .foundation-nav-label {
-  text-decoration-thickness: .12em;
+  text-decoration: none;
 }
 .foundation-workspace .foundation-signout { border-color: var(--ux-control-edge); }
 .foundation-entry-links {
@@ -871,8 +880,7 @@
   .foundation-entry-links a:hover { color: var(--ux-accent); }
 }
 @media (min-width: 1024px) {
-  .foundation-nav-brand { border-bottom: 1px solid var(--ux-rule); }
-  .foundation-nav .foundation-current { border-color: var(--ux-selected); }
+  .foundation-nav-brand { border-bottom: 0; }
 }
 @media (forced-colors: active) {
   .foundation-header, .foundation-nav { background: Canvas; }
