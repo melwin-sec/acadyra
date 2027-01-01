@@ -19,16 +19,17 @@ function subscribe(notify:()=>void){
  window.addEventListener("storage",storageChanged);window.addEventListener("acadyra-preview-theme",sync);media.addEventListener("change",sync);
  return ()=>{window.removeEventListener("storage",storageChanged);window.removeEventListener("acadyra-preview-theme",sync);media.removeEventListener("change",sync);};
 }
+// External store writes happen only in the user's change event, never in render.
+function chooseTheme(next:Theme){
+ try{localStorage.setItem("acadyra-theme",next);temporaryTheme=null;}catch{temporaryTheme=next;}
+ applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));
+}
 export default function ThemeControl(){
  const theme=useSyncExternalStore(subscribe,readTheme,()=>"dark" as Theme);
- function choose(next:Theme){
-  try{localStorage.setItem("acadyra-theme",next);temporaryTheme=null;}catch{temporaryTheme=next;}
-  applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));
- }
  return <fieldset id="workspace-appearance" className="settings-theme-options">
   <legend className="sr-only">Appearance</legend>
   {(["light","dark","system"] as const).map(mode=><label key={mode} className="settings-theme-option">
-    <input type="radio" name="appearance" value={mode} checked={theme===mode} onChange={()=>choose(mode)}/>
+    <input type="radio" name="appearance" value={mode} checked={theme===mode} onChange={()=>chooseTheme(mode)}/>
     <span>{mode==="light"?"Light":mode==="dark"?"Dark":"System"}</span>
   </label>)}
  </fieldset>;
