@@ -34,7 +34,7 @@ describe("subject management presentation", () => {
   });
   it("retains read-only history, subject identity and established browser labels", () => {
     expect(page).toContain('aria-label={s.name}');
-    expect(page).toContain('My subjects — S{viewing.semester}');
+    expect(page).toContain('My subjects — S${viewing.semester}');
     expect(page).toContain('Archived semester — read only.');
     expect(page).toContain('Correct subject choice');
     expect(page).toContain('aria-label="Semester history"');
@@ -52,7 +52,7 @@ describe("subject management presentation", () => {
 });
 
 describe("UXV3-08 subject and semester refinement", () => {
-  const refinement = css.split("/* UXV3-08:")[1];
+  const refinement = css.split("/* UXV3-08:")[1].split("/* Compact subject index")[0];
 
   it("distinguishes active and archived semesters using the existing read-only state", () => {
     expect(page).toContain('data-semester-state={readonly?"archived":"active"}');
@@ -81,5 +81,32 @@ describe("UXV3-08 subject and semester refinement", () => {
     expect(refinement).toContain("outline-color: Highlight");
     expect(refinement).not.toContain(".subject-grid");
     expect(refinement).not.toMatch(/position\s*:\s*(fixed|sticky)|overflow\s*:\s*(hidden|clip)|touch-action|overscroll-behavior/);
+  });
+});
+
+describe("compact subject management", () => {
+  it("uses an owner-scoped selection and keeps preferences out of the list", () => {
+    expect(page).toContain('current.find(s=>s.id===query.subject)');
+    expect(page).toContain('if (!selected) return <article');
+    expect(page.indexOf('if (!selected) return <article')).toBeLessThan(page.indexOf('className="subject-saved"'));
+    expect(page).toContain('aria-label="Add personal subject"');
+    expect(page).toContain('const adding = !readonly');
+    expect(page).toContain('const managing = !readonly');
+    expect(page).toContain('listView && retired.length>0');
+    expect(page).toContain('history="+encodeURIComponent(viewing.id)');
+    expect(page).toContain('prefetch={false}');
+    expect(page).not.toContain('ACTIVE SUBJECT');
+    expect(page).not.toContain('ACADEMIC WORKSPACE');
+  });
+  it("keeps one semester management entry in Settings and retains the real form", () => {
+    const settings = readFileSync(new URL("../settings/page.tsx", import.meta.url), "utf8");
+    expect(settings).toContain('href="/app/subjects?manage=semester"');
+    expect(page).toContain('query.manage==="semester"');
+    expect(page).toContain('action={advanceSemester}');
+    expect(page).toContain('action={addSubject}');
+    expect(page).toContain('action={savePreferences}');
+    expect(page).toContain('action={replaceSubject}');
+    expect(css).toContain('.subject-workspace .subject-row-link');
+    expect(css).toContain('min-height: 48px');
   });
 });
