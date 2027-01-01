@@ -13,8 +13,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: .5rem;
-  padding: var(--ux-padding);
-  background: var(--ux-surface);
+  padding: clamp(.875rem, 2vw, 1.125rem);
+  background: var(--ux-raised);
   border: 1px solid var(--ux-rule);
   border-radius: var(--ux-radius-card);
   overflow-wrap: anywhere;
@@ -31,7 +31,10 @@
   min-height: 44px;
   max-width: 100%;
   margin-top: auto;
-  padding-block: .375rem;
+  padding: .375rem .625rem;
+  border: 1px solid var(--ux-control-edge);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
   color: var(--ux-accent);
   font-size: .875rem;
   font-weight: 600;
@@ -48,10 +51,10 @@
   .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (hover: hover) {
-  .topicLink:hover { color: var(--ux-accent-hover); }
+  .topicLink:hover { color: var(--ux-accent-hover); border-color: var(--ux-accent); }
 }
 @media (forced-colors: active) {
   .topic { border-color: CanvasText; }
-  .topicLink { color: LinkText; }
+  .topicLink { color: LinkText; background: Canvas; border-color: ButtonText; }
   .topicLink:focus-visible { outline-color: Highlight; }
 }
