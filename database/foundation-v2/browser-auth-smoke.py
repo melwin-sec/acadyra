@@ -199,6 +199,90 @@ with tempfile.TemporaryFile() as log:
                 widths = pa.evaluate("() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})")
                 assert widths["document"] <= widths["viewport"], f"Public route {path} exceeds mobile viewport: {widths}"
                 check_reflow(pa, f"Public route {path} exceeds mobile viewport")
+            # PUB-07: exercise the new native information navigation on real rendered pages.
+            # All requests remain within the existing disposable browser context.
+            counts = {"/privacy": 11, "/terms": 11, "/contact": 7, "/help": 14}
+            try:
+                pa.emulate_media(reduced_motion="reduce")
+                for theme in ("light", "dark"):
+                    pa.evaluate("(theme) => localStorage.setItem('acadyra-theme', theme)", theme)
+                    for path, count in counts.items():
+                        response = pa.goto(ORIGIN+path)
+                        assert response and response.status == 200
+                        expect(pa.locator("html")).to_have_attribute("data-theme", theme)
+                        main = pa.get_by_role("main")
+                        topics = main.get_by_role("navigation", name="On this page")
+                        content = main.locator("#public-content")
+                        expect(main.get_by_role("heading", level=1)).to_have_count(1)
+                        expect(topics.get_by_text(f"{count} sections", exact=True)).to_be_visible()
+                        links = topics.locator('ul a[href^="#"]')
+                        expect(links).to_have_count(count)
+                        ids = links.evaluate_all("(els) => els.map(el => el.getAttribute('href').slice(1))")
+                        assert len(set(ids)) == count
+                        for section_id in ids:
+                            expect(content.locator("h2#" + section_id)).to_have_count(1)
+                        check_reflow(pa, f"PUB-07 {theme} {path}")
+                        skip = topics.get_by_role("link", name="Skip to page content")
+                        skip.focus()
+                        skip.press("Enter")
+                        expect(pa).to_have_url(ORIGIN+path+"#public-content")
+                        expect(content).to_be_focused()
+                        back = main.get_by_role("link", name="Back to page topics")
+                        back.focus()
+                        back.press("Enter")
+                        expect(pa).to_have_url(ORIGIN+path+"#public-topics")
+                        expect(topics).to_be_focused()
+                        last = links.last
+                        last.focus()
+                        last.press("Enter")
+                        expect(pa).to_have_url(ORIGIN+path+"#"+ids[-1])
+                        expect(content.locator("h2#" + ids[-1])).to_be_focused()
+                        # Computed foreground/background contrast on navigation actions.
+                        result = main.evaluate("""main => {
+                          function lum(color) {
+                            const rgb = color.match(/[0-9.]+/g).slice(0,3).map(v => Number(v)/255);
+                            return rgb.map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+                              .reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+                          }
+                          function background(el) {
+                            for (let node=el; node; node=node.parentElement) {
+                              const bg = getComputedStyle(node).backgroundColor;
+                              if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+                            }
+                            throw Error('Expected opaque information-page background');
+                          }
+                          const actions = main.querySelectorAll('#public-topics a, a[href="#public-topics"], nav[aria-label="Related information"] a, a[href^="mailto:"]');
+                          return [...actions].map(el=>{
+                            const x=lum(getComputedStyle(el).color), y=lum(background(el));
+                            return {ratio:(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05),
+                                    height:el.getBoundingClientRect().height,
+                                    touchTarget:!el.closest('section') || el.getAttribute('href').startsWith('mailto:') && main.dataset.infoPage === 'contact'};
+                          });
+                        }""")
+                        assert result and all(x["ratio"] >= 4.5 for x in result), f"PUB-07 {theme} {path}: action contrast"
+                        assert all(x["height"] >= 44 for x in result if x["touchTarget"]), f"PUB-07 {theme} {path}: action target"
+                        expect(main.locator("form")).to_have_count(0)
+                        if path == "/contact":
+                            subjects = ["Sign-in issue", "Attendance discrepancy", "Technical or accessibility issue", "Privacy request", "Security concern", "Feedback"]
+                            expected = ["mailto:acadyra.support@gmail.com"] + ["mailto:acadyra.support@gmail.com?subject="+urllib.parse.quote(s) for s in subjects]
+                            assert main.locator('a[href^="mailto:"]').evaluate_all("(els) => els.map(el => el.getAttribute('href'))") == expected
+                            pa.set_viewport_size({"width": 1440, "height": 900})
+                            cards = content.locator('section[aria-labelledby="choose-the-right-support-request"] li')
+                            expect(cards).to_have_count(6)
+                            boxes = cards.evaluate_all("(els) => els.map(el => ({top:el.getBoundingClientRect().top,left:el.getBoundingClientRect().left}))")
+                            assert all(abs(boxes[i]["top"]-boxes[i+1]["top"]) < 1 and boxes[i]["left"] < boxes[i+1]["left"] for i in (0,2,4)), "PUB-07 contact topic rows misaligned"
+                            pa.set_viewport_size({"width": 390, "height": 844})
+                pa.emulate_media(forced_colors="active")
+                for path in counts:
+                    pa.goto(ORIGIN+path)
+                    assert pa.evaluate("matchMedia('(forced-colors: active)').matches")
+                    expect(pa.get_by_role("navigation", name="On this page").get_by_role("link", name="Skip to page content")).to_be_visible()
+                    check_reflow(pa, f"PUB-07 forced colors {path}")
+            finally:
+                pa.emulate_media(forced_colors="none", reduced_motion="no-preference")
+                pa.evaluate("localStorage.removeItem('acadyra-theme')")
+                pa.set_viewport_size({"width":390,"height":844})
+            print("PUB-07 public navigation: all four routes, light/dark and forced-color reflow, keyboard anchors, action contrast, mailto destinations and contact alignment passed.", flush=True)
             from landing_viewport import verify_landing_viewport, verify_installed_landing
             verify_landing_viewport(pa, ORIGIN)
             mobile_context = browser.new_context(viewport={"width":400,"height":645},

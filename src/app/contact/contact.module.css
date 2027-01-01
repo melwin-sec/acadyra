@@ -19,6 +19,8 @@
   border-radius: var(--ux-radius-card);
   overflow-wrap: anywhere;
 }
+/* The shared reading-list rhythm must not offset grid cards. */
+.topics > .topic + .topic { margin-block-start: 0; }
 .topic p {
   margin: 0;
   color: var(--ux-text);
