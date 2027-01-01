@@ -168,7 +168,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children, readOnly = fal
   const busy = pending !== null;
   const blocked = busy || draft !== null || confirmRemove;
   return (
-    <div className="profile-photo-editor" data-account-dirty={!readOnly && (draft !== null || confirmRemove || busy) ? "true" : undefined} role="group" aria-label="Profile photo">
+    <div className="profile-photo-editor" data-account-dirty={!readOnly && (draft !== null || confirmRemove || pending === "prepare") ? "true" : undefined} data-account-saving={!readOnly && (pending === "save" || pending === "remove") ? "true" : undefined} role="group" aria-label="Profile photo">
       <div className="profile-photo-row">
         <div className="profile-photo-face">
           {view.kind === "ready"
@@ -204,6 +204,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children, readOnly = fal
         </div>
       </section>}
       </>}
+      {readOnly && view.kind === "unavailable" && <button type="button" className="photo-action photo-readonly-retry" onClick={retry}>Retry photo</button>}
       <p role="status" className="photo-status">{pending === "prepare" ? "Preparing photo…" : pending === "save" ? "Saving photo…" : pending === "remove" ? "Removing photo…" : view.kind === "loading" ? "Checking photo…" : feedback?.kind === "success" ? feedback.text : ""}</p>
       {view.kind === "invalid" && <p role="alert" className="photo-error">Your photo is unreadable.</p>}
       {view.kind === "unavailable" && <p role="alert" className="photo-error">Photo unavailable. Try again.</p>}

@@ -61,7 +61,7 @@ describe("UXV3-10 account and profile refinement", () => {
     expect(page).toContain("DELETION_ENABLED && <DeleteAccount key={user.id} ownerId={user.id}/>");
     expect(page).not.toContain("deletion-unavailable");
     expect(page).toContain("packageInfo.version");
-    expect(page).toContain("readOnly>{null}");
+    expect(page).toContain("readOnly>{profileLink}");
     const refinement = css.split("/* UXV3-10:")[1];
     expect(refinement).toContain(".settings-danger button:disabled");
     expect(refinement).toContain("var(--ux-disabled)");

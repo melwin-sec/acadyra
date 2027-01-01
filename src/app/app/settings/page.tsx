@@ -35,13 +35,13 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  if(!result.data)redirect("/app");
  const p=result.data;
  const initial=Array.from(p.full_name.trim())[0]?.toUpperCase()||"S";
+ const profileLink=<Link href="/app/profile" prefetch={false} className="minimal-settings-profile" aria-label="View student profile"><span><strong>{p.full_name}</strong><span className="settings-muted">View profile</span></span><span aria-hidden="true">›</span></Link>;
  const passwordAvailable=emailAuthEnabled(previewConfig(process.env));
  return <main id="foundation-main" tabIndex={-1} className="settings-workspace minimal-settings">
  <WorkspaceNav current="settings"/>
  <h1 className="sr-only">Settings</h1>
  <section className="minimal-settings-account" aria-label="Student account">
- {avatarFeatureEnabled(previewConfig(process.env), process.env) ? <ProfileAvatarEditor key={user.id} ownerId={user.id} initial={initial} readOnly>{null}</ProfileAvatarEditor> : <span className="profile-avatar" aria-hidden="true">{initial}</span>}
- <Link href="/app/profile" prefetch={false} className="minimal-settings-profile" aria-label="View student profile"><span><strong>{p.full_name}</strong><span className="settings-muted">View profile</span></span><span aria-hidden="true">›</span></Link>
+ {avatarFeatureEnabled(previewConfig(process.env), process.env) ? <ProfileAvatarEditor key={user.id} ownerId={user.id} initial={initial} readOnly>{profileLink}</ProfileAvatarEditor> : <><span className="profile-avatar" aria-hidden="true">{initial}</span>{profileLink}</>}
  </section>
  {query.error&&<p className="settings-feedback settings-error" role="alert">{query.error==="invalid"?"Check your attendance target.":"Could not confirm saved settings. Reload before retrying."}</p>}
  {query.notice==="saved"&&<p className="settings-feedback" role="status">Attendance preference saved.</p>}

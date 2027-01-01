@@ -12,8 +12,8 @@ export function ProfileFacts(p: Props) {
     <h2 id="profile-academic">Academic overview</h2>
     {rows.length > 0 && <dl className="minimal-profile-facts">
       {rows.map(row => <div key={row.label} className="minimal-profile-fact">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={row.path}/></svg>
-        <div><dt>{row.label}</dt><dd>{row.value}</dd></div>
+        <dt><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={row.path}/></svg><span>{row.label}</span></dt>
+        <dd>{row.value}</dd>
       </div>)}
     </dl>}
     {p.unavailable ? <p className="settings-muted" role="status">Some academic information is unavailable.</p> : !p.semester && <p className="settings-muted">Academic setup not configured.</p>}

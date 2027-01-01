@@ -23,7 +23,10 @@ describe("dedicated personal editor", () => {
     expect(form).toContain("useActionState");
     expect(form).toContain('data-account-dirty');
     expect(form).toContain('window.addEventListener("beforeunload"');
-    expect(form).toContain('window.confirm("Discard unsaved changes?")');
+    expect(form).toContain("allowAccountNavigation()");
+    expect(form).toContain("useLayoutEffect(() => () =>");
+    expect(form).toContain("setCollege(p.college)");
+    expect(form).toContain("data-account-saving");
     expect(form).toContain('role="alert"');
   });
 });
