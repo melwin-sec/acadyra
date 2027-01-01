@@ -30,6 +30,7 @@ export default function Home() {
         <div className={styles.hero}>
           <div>
             <h1 className={styles.title}>Stay on track. <span>Study smarter.</span></h1>
+            <p className={styles.landingDisclosure} data-landing-disclosure>{"Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account."}</p>
             <div className={styles.actions}>
               <Link href="/app" prefetch={null} className={styles.action}>Get started <span aria-hidden="true">→</span></Link>
             </div>
