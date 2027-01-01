@@ -2,8 +2,8 @@
 .settings-workspace.edit-profile-workspace { max-width: 36rem; gap: 1.75rem; }
 .settings-workspace.edit-profile-workspace .edit-photo-section { display: grid; justify-items: center; min-width: 0; gap: .5rem; }
 .settings-workspace.edit-profile-workspace .profile-photo-editor { width: 100%; }
-.settings-workspace.edit-profile-workspace .profile-photo-row, .edit-profile-workspace .profile-photo-actions { justify-content: center; }
-.settings-workspace.edit-profile-workspace .profile-photo-face, .edit-profile-workspace .profile-avatar { width: 6rem; height: 6rem; border-radius: 50%; }
+.settings-workspace.edit-profile-workspace .profile-photo-row, .settings-workspace.edit-profile-workspace .profile-photo-actions { justify-content: center; }
+.settings-workspace.edit-profile-workspace .profile-photo-face, .settings-workspace.edit-profile-workspace .profile-avatar { width: 6rem; height: 6rem; border-radius: 50%; }
 .settings-workspace.edit-profile-workspace .photo-status { min-height: 1.4em; text-align: center; }
 .settings-workspace.edit-profile-workspace .edit-details-form { gap: 1rem; }
 .settings-workspace.edit-profile-workspace .edit-details-form h2 { font-size: 1rem; font-weight: 650; }

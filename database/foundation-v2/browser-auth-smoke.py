@@ -1,5 +1,6 @@
 """Real Next.js browser smoke against runner-local Supabase and Mailpit only."""
 import html
+import json
 import os
 import pathlib
 import re
@@ -278,7 +279,7 @@ with tempfile.TemporaryFile() as log:
             assert "no-store" in receipt_blocked.headers.get("cache-control","")
             assert receipt_blocked.json() == {"status":"unknown"}
             expect(pa.get_by_role("main").get_by_text("Synthetic Browser A",exact=True)).to_be_visible()
-            expect(pa.get_by_role("main").get_by_text("Version 0.1.0",exact=True)).to_be_visible()
+            expect(pa.get_by_role("main").get_by_text("Version "+json.loads((ROOT/"package.json").read_text())["version"],exact=True)).to_be_visible()
             check_reflow(pa, "Settings page mobile overflow")
             expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Terms of Service",exact=True)).to_have_attribute("href","/terms")
             expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Privacy Policy",exact=True)).to_have_attribute("href","/privacy")
@@ -307,6 +308,23 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
             expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
             expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_value("Synthetic College")
+            # A rejected save preserves the draft; a confirmed discard must
+            # restore persisted values even if React retains the old route.
+            pa.get_by_role("main").get_by_label("Full name",exact=True).fill("   ")
+            pa.get_by_role("main").get_by_role("button",name="Save changes",exact=True).click()
+            expect(pa.get_by_role("main").locator(".edit-details-form").get_by_role("alert")).to_contain_text("Check your personal details")
+            expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_value("Synthetic College")
+            pa.once("dialog", lambda dialog: dialog.accept())
+            pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(pa.get_by_role("main").get_by_label("Full name",exact=True)).to_have_value("Synthetic Browser A")
+            expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_value("")
+            expect(pa.get_by_role("main").locator(".edit-details-form").get_by_role("alert")).to_have_count(0)
+            expect(pa.get_by_role("main").get_by_role("button",name="Save changes",exact=True)).to_be_disabled()
+            pa.get_by_role("main").get_by_label("College (optional)").fill("Synthetic College")
+            print("PSE-05 retained editor: error preserves draft, cancelled navigation preserves draft, confirmed discard resets persisted values.", flush=True)
             def save_profile():
                 with pa.expect_request(lambda request: request.method=="POST" and
                                        urllib.parse.urlparse(request.url).path=="/app/profile/edit",
@@ -519,6 +537,49 @@ with tempfile.TemporaryFile() as log:
             editor_a.get_by_role("button",name="Retry photo",exact=True).click()
             expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
             retry_ms = round((time.perf_counter()-started)*1000)
+            # Read-only views must recover from a transient photo outage without
+            # exposing mutation controls, and keep their route-specific sizing.
+            def photo_face_size(page, rem):
+                face = page.get_by_role("main").locator(".profile-photo-face")
+                expect(face).to_be_visible()
+                assert face.evaluate("(el, rem) => Math.abs(el.getBoundingClientRect().width - rem * parseFloat(getComputedStyle(document.documentElement).fontSize)) < 1", rem)
+            photo_face_size(pa, 6)
+            pa.route(avatar_url, lambda route: route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}'))
+            try:
+                pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+                expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+                readonly = pa.get_by_role("main").get_by_role("group",name="Profile photo",exact=True)
+                expect(readonly.get_by_role("alert")).to_contain_text("Photo unavailable")
+                expect(readonly.get_by_role("button",name="Retry photo",exact=True)).to_be_visible()
+                expect(readonly.get_by_role("button",name="Change photo",exact=True)).to_have_count(0)
+                photo_face_size(pa, 7)
+                check_reflow(pa, "Read-only profile outage")
+            finally:
+                pa.unroute(avatar_url)
+            readonly.get_by_role("button",name="Retry photo",exact=True).click()
+            expect(readonly.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            pa.route(avatar_url, lambda route: route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}'))
+            try:
+                open_settings(pa)
+                expect(readonly.get_by_role("alert")).to_contain_text("Photo unavailable")
+                expect(readonly.get_by_role("button",name="Retry photo",exact=True)).to_be_visible()
+                expect(pa.get_by_role("main").get_by_role("link",name="View student profile")).to_be_visible()
+                photo_face_size(pa, 3.5)
+                check_reflow(pa, "Read-only settings outage")
+            finally:
+                pa.unroute(avatar_url)
+            readonly.get_by_role("button",name="Retry photo",exact=True).click()
+            expect(readonly.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            expect(readonly.get_by_role("button",name="Remove photo",exact=True)).to_have_count(0)
+            pa.get_by_role("main").get_by_role("link",name="View student profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            expect(readonly.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            photo_face_size(pa, 7)
+            pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            photo_face_size(pa, 6)
+            print("PSE-05 account photo: read-only recovery, persisted photo across all three routes and stable mobile sizing.", flush=True)
             wrong_owner = {"X-Acadyra-Avatar-Owner":"00000000-0000-4000-8000-000000000000","Origin":ORIGIN}
             assert pa.request.get(avatar_url,headers=wrong_owner).status == 409
             assert pa.request.delete(avatar_url,headers=wrong_owner).status == 409
