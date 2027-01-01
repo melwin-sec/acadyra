@@ -21,13 +21,13 @@ export default function PrivacyPage() {
         <li><strong>Technical information:</strong> session and sign-in verification cookies, browser appearance preferences, request and authentication logs, and diagnostic information such as IP addresses, request times or browser details that hosting and authentication providers may process.</li>
         <li><strong>Support correspondence:</strong> your email address, message and any details or attachments you voluntarily send to us.</li>
       </ul>
-      <p>Do not enter medical records, passwords, verification codes, another person's private information or unnecessary sensitive details in attendance notes or support messages.</p>
+      <p>Do not enter medical records, passwords, verification codes, another person&apos;s private information or unnecessary sensitive details in attendance notes or support messages.</p>
     </InfoSection>
     <InfoSection title="Google Sign-In and Google user data">
       <p>The hosted student workspace uses Google Sign-In through Supabase Auth. Google authenticates you and makes basic identity information available to create or recognize your ACADYRA account. We do not ask for your Google password.</p>
       <p>Google identity information is used to identify your account, establish and maintain your session, protect access to your workspace and associate your saved records with the correct account. Your account email and linked identity are managed by Supabase Auth; the student profile and academic records are stored separately in the application database.</p>
       <p>ACADYRA does not request access to your Gmail messages, Google Drive files, Calendar or contacts. We do not use Google account information for advertising or sell your personal information. Google identity information is shared with service providers only as needed to operate, protect or support the service, or as required by law. See Service providers and sharing, Security, and Retention and your choices below for how this information is handled.</p>
-      <p>You can review or remove ACADYRA's Google authorization in your <a className="ux-link" href="https://myaccount.google.com/connections">Google Account connections</a>. Removing authorization may prevent further Google sign-in, but does not automatically erase your ACADYRA records or necessarily end an existing ACADYRA session. Sign out separately and contact us if you want to close your account or request erasure.</p>
+      <p>You can review or remove ACADYRA&apos;s Google authorization in your <a className="ux-link" href="https://myaccount.google.com/connections">Google Account connections</a>. Removing authorization may prevent further Google sign-in, but does not automatically erase your ACADYRA records or necessarily end an existing ACADYRA session. Sign out separately and contact us if you want to close your account or request erasure.</p>
     </InfoSection>
     <InfoSection title="How we use information">
       <ul className="list-disc space-y-2 pl-5">
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
       <p>We may need to explain information that must be retained for applicable security or legal obligations, or why a request cannot be fulfilled in full. You may ask for clarification or follow up on an unresolved request using the same support address. Withdrawing consent or requesting closure may affect your ability to use account-dependent features. Your applicable statutory rights and complaint remedies are not limited by this notice.</p>
     </InfoSection>
     <InfoSection title="Students and changes to this notice">
-      <p>ACADYRA is intended for students who are permitted to use the service under applicable law. Students under 18 may be subject to additional protections, including parent or lawful guardian consent requirements. Obtain any required permission before using the service. The application does not currently provide an automated age or guardian-consent verification process. Parents or guardians may contact <SupportEmail /> about a student's information or eligibility.</p>
+      <p>ACADYRA is intended for students who are permitted to use the service under applicable law. Students under 18 may be subject to additional protections, including parent or lawful guardian consent requirements. Obtain any required permission before using the service. The application does not currently provide an automated age or guardian-consent verification process. Parents or guardians may contact <SupportEmail /> about a student&apos;s information or eligibility.</p>
       <p>We will update this notice when data practices change. If we propose to use Google user data for a new purpose, we must disclose the change and obtain the required consent before that new use. Review the last updated date for changes. Questions, privacy requests and grievances may be sent to <SupportEmail />.</p>
     </InfoSection>
   </PublicInfo>;
