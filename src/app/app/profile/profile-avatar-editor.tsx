@@ -9,7 +9,7 @@ type Draft = { blob: Blob; src: string };
 type Pending = "prepare" | "save" | "remove" | null;
 type Feedback = { kind: "error" | "success"; text: string; check?: boolean };
 
-export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: string; initial: string; children: ReactNode }) {
+export function ProfileAvatarEditor({ ownerId, initial, children, readOnly = false }: { ownerId: string; initial: string; children: ReactNode; readOnly?: boolean }) {
   const [view, setView] = useState<PhotoView>({ kind: "loading" });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [pending, setPending] = useState<Pending>(null);
@@ -168,7 +168,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
   const busy = pending !== null;
   const blocked = busy || draft !== null || confirmRemove;
   return (
-    <div className="profile-photo-editor" role="group" aria-label="Profile photo">
+    <div className="profile-photo-editor" data-account-dirty={!readOnly && (draft !== null || confirmRemove || pending === "prepare") ? "true" : undefined} data-account-saving={!readOnly && (pending === "save" || pending === "remove") ? "true" : undefined} role="group" aria-label="Profile photo">
       <div className="profile-photo-row">
         <div className="profile-photo-face">
           {view.kind === "ready"
@@ -177,6 +177,7 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
         </div>
         {children}
       </div>
+      {!readOnly && <>
       <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} aria-label="Choose profile photo" hidden disabled={!canEdit || blocked} onChange={selectFile} />
       <div className="profile-photo-actions">
         {canEdit && <button ref={choose} type="button" className="photo-action" disabled={blocked} onClick={() => input.current?.click()}>
@@ -202,8 +203,10 @@ export function ProfileAvatarEditor({ ownerId, initial, children }: { ownerId: s
           <button type="button" className="photo-action" disabled={busy} onClick={cancelRemoval}>Cancel removal</button>
         </div>
       </section>}
+      </>}
+      {readOnly && view.kind === "unavailable" && <button type="button" className="photo-action photo-readonly-retry" onClick={retry}>Retry photo</button>}
       <p role="status" className="photo-status">{pending === "prepare" ? "Preparing photo…" : pending === "save" ? "Saving photo…" : pending === "remove" ? "Removing photo…" : view.kind === "loading" ? "Checking photo…" : feedback?.kind === "success" ? feedback.text : ""}</p>
-      {view.kind === "invalid" && <p role="alert" className="photo-error">Your photo is unreadable. Change or remove it.</p>}
+      {view.kind === "invalid" && <p role="alert" className="photo-error">Your photo is unreadable.</p>}
       {view.kind === "unavailable" && <p role="alert" className="photo-error">Photo unavailable. Try again.</p>}
       {view.kind === "session" && <p role="alert" className="photo-error">Your session changed. Reopen Profile to continue.</p>}
       {feedback?.kind === "error" && <p role="alert" className="photo-error">{feedback.text}</p>}

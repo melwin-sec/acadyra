@@ -1,0 +1,21 @@
+/* PSE-04D: identity-only presentation, scoped away from Edit Profile and Settings. */
+.settings-workspace.minimal-profile { max-width: 34rem; gap: 2rem; padding-block: 1.5rem 2rem; }
+.settings-workspace.minimal-profile .minimal-profile-identity { display: grid; justify-items: center; gap: 1.25rem; min-width: 0; text-align: center; }
+.settings-workspace.minimal-profile .profile-photo-editor { width: 100%; gap: .25rem; }
+.settings-workspace.minimal-profile .profile-photo-row { flex-direction: column; align-items: center; gap: 1rem; }
+.settings-workspace.minimal-profile .profile-photo-face, .settings-workspace.minimal-profile .profile-avatar { width: 7rem; height: 7rem; border-radius: 50%; }
+.settings-workspace.minimal-profile .profile-identity { flex: none; max-width: 100%; min-width: 0; display: grid; gap: .35rem; }
+.settings-workspace.minimal-profile .profile-identity h1 { font-size: clamp(1.4rem, 5vw, 1.85rem); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.settings-workspace.minimal-profile .profile-identity p { overflow-wrap: anywhere; }
+.settings-workspace.minimal-profile .photo-status { min-height: 1.4em; }
+.settings-workspace.minimal-profile .minimal-profile-edit { width: 100%; max-width: 22rem; }
+.settings-workspace.minimal-profile .minimal-profile-academic { min-width: 0; display: grid; gap: .75rem; }
+.settings-workspace.minimal-profile .minimal-profile-academic h2 { font-size: 1rem; font-weight: 650; }
+.settings-workspace.minimal-profile .minimal-profile-facts { display: grid; gap: .75rem; }
+.settings-workspace.minimal-profile .minimal-profile-fact { display: grid; grid-template-columns: minmax(0, 1fr); gap: .125rem; min-height: 44px; padding-block: .25rem; }
+.settings-workspace.minimal-profile .minimal-profile-fact svg { color: var(--ux-accent); flex: 0 0 auto; }
+.settings-workspace.minimal-profile .minimal-profile-fact dt { display: flex; align-items: center; gap: .875rem; font-size: .8125rem; color: var(--ux-muted); }
+.settings-workspace.minimal-profile .minimal-profile-fact dd { padding-inline-start: calc(24px + .875rem); font-size: .9375rem; font-weight: 600; overflow-wrap: anywhere; }
+@media (forced-colors: active) { .settings-workspace.minimal-profile .minimal-profile-fact svg { color: CanvasText; } }
+
+.settings-workspace.minimal-profile .photo-readonly-retry { justify-self: center; }

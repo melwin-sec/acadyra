@@ -9,8 +9,7 @@ import { attendanceLevel, countsFor } from "@/lib/foundation-preview/attendance"
 import { attendanceRiskOverview } from "@/lib/foundation-preview/risk-overview";
 import "../attendance/attendance.css";
 import "./insights.css";
-import RiskOverview from "../attendance/risk-overview";
-import AttendanceInsights from "../attendance/attendance-insights";
+import AttendanceHealth from "./attendance-health";
 import { InsightsTarget } from "../attendance/insights-target";
 import HistoricalTrends, { type HistoricalSubject } from "./historical-trends";
 import { attendanceTrends } from "@/lib/foundation-preview/attendance-trends";
@@ -110,12 +109,11 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
     <main id="foundation-main" tabIndex={-1} className="attendance-workspace insights-workspace mx-auto max-w-6xl space-y-5 px-4 py-6">
       <WorkspaceNav current="insights" history={readonly ? viewing.id : undefined} />
       <header className="attendance-page-header">
-        <p className="attendance-eyebrow">Academic intelligence</p>
-        <h1 className="attendance-heading">My insights — S{viewing.semester}</h1>
+        <h1 className="attendance-heading" aria-label={`My insights — S${viewing.semester}`}>Insights</h1>
         <p className="attendance-page-description">
           {readonly
             ? "Archived semester — read only."
-            : "Review recorded attendance priorities and explore read-only future scenarios one subject at a time."}
+            : `Semester ${viewing.semester} · Check your attendance and plan ahead.`}
         </p>
       </header>
 
@@ -158,29 +156,16 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
         </dl>
       )}
 
-      <InsightsTarget>
-        {eligible.length === 0 ? (
-          <p className="ux-message ux-message-empty">No active subjects are available for attendance insights.</p>
-        ) : (
-          <>
-            <RiskOverview subjects={riskInputs} />
-            <AttendanceInsights
-              subjects={eligible.map((s) => ({
-                id: s.id,
-                name: s.name,
-                counts: countsFor(
-                  groupedRows.get(s.id) ?? [],
-                  baselinesBySubject.get(s.id) ?? null,
-                ),
-                target: s.attendance_target,
-                countingMode: s.counting_mode === "per_session" ? ("per_session" as const) : ("per_period" as const),
-              }))}
-            />
-          </>
-        )}
-      </InsightsTarget>
+      {!readonly && eligible.length > 0 && <nav className="insights-quick-tools" aria-label="Planning shortcuts">
+        <a href="#leave-by-date"><strong>Plan leave by date</strong><span>Check the impact of taking a day off</span></a>
+        <a href="#subject-planner"><strong>Plan by subject</strong><span>Missed classes, recovery and goals</span></a>
+        <a href="#attendance-trends"><strong>Attendance trends</strong><span>See how your recorded attendance changes</span></a>
+      </nav>}
 
-      <HistoricalTrends key={viewing.id} subjects={historicalSubjects} />
+      <InsightsTarget>
+        <AttendanceHealth subjects={plannerSubjects} readonly={readonly}
+          attendanceHref={previewPath + "/attendance" + (readonly ? "?history=" + viewing.id : "")} />
+      </InsightsTarget>
 
       {readonly ? (
         <p className="insights-archive-note">
@@ -188,13 +173,15 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
         </p>
       ) : (
         <>
-          {eligible.length > 0 && (leaveData ? <DateLeavePlanner key={viewing.id} today={today} semesterStart={viewing.start_date} semesterEnd={viewing.end_date}
+          {eligible.length > 0 && <div id="leave-by-date" className="insights-section-anchor">{leaveData ? <DateLeavePlanner key={viewing.id} today={today} semesterStart={viewing.start_date} semesterEnd={viewing.end_date}
             offerKtuCalendar={ktuS2Available(viewing.semester,today,viewing.start_date,viewing.end_date)}
             entries={leaveData.entries} exceptions={leaveData.exceptions} subjects={plannerSubjects} timetableHref={previewPath + "/timetable"} />
-            : <p role="alert">Unable to load complete timetable data for date-based leave planning. Manual planners remain available.</p>)}
-          <SmartPlanner subjects={plannerSubjects} />
+            : <p role="alert">Unable to load complete timetable data for date-based leave planning. Manual planners remain available.</p>}</div>}
+          {eligible.length > 0 && <div id="subject-planner" className="insights-section-anchor"><SmartPlanner key={viewing.id} subjects={plannerSubjects} /></div>}
         </>
       )}
+
+      <div id="attendance-trends" className="insights-section-anchor"><HistoricalTrends key={viewing.id} subjects={historicalSubjects} /></div>
 
       <Link className="ux-link" href={previewPath + "/attendance" + (readonly ? "?history=" + viewing.id : "")}>
         Back to attendance records

@@ -448,3 +448,56 @@
   .insights-workspace .attendance-scenario > summary:focus-visible,
   .insights-workspace .insights-data-summary:focus-visible { outline-color: Highlight; }
 }
+
+
+/* Compact attendance intelligence: one evidence list and one selected tool. */
+.insights-workspace .attendance-page-header { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.insights-workspace .attendance-heading { font-size: clamp(1.6rem, 4vw, 2rem); }
+.insights-workspace .insights-stats { gap: .5rem; }
+.insights-workspace .insights-stat-tile { border-inline-start-width: 1px; box-shadow: none; padding: .65rem .75rem; }
+.insights-workspace .insights-stat-tile[data-tone="danger"] dd { color: var(--ux-danger); }
+.insights-workspace .insights-stat-tile[data-tone="warning"] dd { color: var(--ux-warning); }
+.insights-workspace .insights-stat-tile[data-tone="success"] dd { color: var(--ux-success); }
+.insights-workspace .insights-quick-tools { display: grid; grid-template-columns: minmax(0,1fr); gap: .5rem; min-width: 0; }
+.insights-workspace .insights-quick-tools a { display: grid; gap: .2rem; min-height: 48px; padding: .75rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); background: var(--ux-surface); color: var(--ux-text); text-decoration: none; overflow-wrap: anywhere; }
+.insights-workspace .insights-quick-tools a span, .insights-workspace .insights-tool-choice span { color: var(--ux-muted); font-size: .8rem; line-height: 1.4; }
+.insights-workspace .attendance-insights-target { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.insights-workspace .insights-health { display: grid; gap: .65rem; box-shadow: none; }
+.insights-workspace .insights-health-empty { display: grid; gap: .6rem; }
+.insights-workspace .insights-health-empty h3 { font-weight: 700; font-size: 1.05rem; }
+.insights-workspace .insights-health-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; justify-self: start; padding: .55rem .85rem; border-radius: var(--ux-radius-control); background: var(--ux-action); color: var(--ux-on-action); font-weight: 650; }
+.insights-workspace .insights-health-list { display: grid; gap: 0; padding: 0; list-style: none; min-width: 0; }
+.insights-workspace .insights-health-row { display: grid; gap: .35rem; padding-block: .75rem; min-width: 0; overflow-wrap: anywhere; }
+.insights-workspace .insights-health-row + .insights-health-row { border-block-start: 1px solid var(--ux-rule); }
+.insights-workspace .insights-health-row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.insights-workspace .insights-health-name { flex: 1 1 12rem; min-width: 0; font-weight: 650; }
+.insights-workspace .insights-health-evidence { font-size: .85rem; color: var(--ux-muted); }
+.insights-workspace .insights-health-evidence strong { color: var(--ux-text); font-variant-numeric: tabular-nums; }
+.insights-workspace .insights-health-action { font-size: .875rem; line-height: 1.5; }
+.insights-workspace .insights-unassessed { border-block-start: 1px solid var(--ux-rule); overflow-wrap: anywhere; }
+.insights-workspace .insights-unassessed summary { min-height: 44px; padding-block: .65rem; color: var(--ux-accent); cursor: pointer; font-weight: 650; }
+.insights-workspace .insights-unassessed ul { padding-inline-start: 1.25rem; list-style: disc; margin-block-start: .5rem; }
+.insights-workspace .insights-section-anchor { min-width: 0; scroll-margin-block-start: 6rem; }
+.insights-workspace :is(.insights-selector-card,.insights-trends,.insights-leave-projection,.insights-recorded-card,.attendance-scenario) { border-block-start-width: 1px; border-inline-start-width: 1px; box-shadow: none; border-color: var(--ux-rule); }
+.insights-workspace .insights-projection-divider { border: 0; border-block-start: 1px solid var(--ux-rule); border-radius: 0; padding: .65rem 0 0; background: transparent; }
+.insights-workspace .insights-projection-badge { padding: 0; border: 0; }
+.insights-workspace .insights-tool-picker { display: grid; gap: .5rem; min-width: 0; border: 0; padding: 0; }
+.insights-workspace .insights-tool-picker legend { font-weight: 650; margin-block-end: .5rem; }
+.insights-workspace .insights-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+.insights-workspace button.insights-tool-choice { display: grid; align-content: start; text-align: start; gap: .25rem; min-width: 0; min-height: 48px; padding: .65rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); color: var(--ux-text); background: var(--ux-surface); overflow-wrap: anywhere; }
+.insights-workspace button.insights-tool-choice[aria-pressed="true"] { border: 2px solid var(--ux-selected); padding: calc(.65rem - 1px); color: var(--ux-selected); background: var(--ux-raised); }
+.insights-workspace :is(.insights-tool-choice,.insights-health-link,.insights-quick-tools a,.insights-unassessed summary):focus-visible { outline: 2px solid var(--ux-focus); outline-offset: 2px; }
+@media (min-width: 600px) {
+  .insights-workspace .insights-quick-tools { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 360px) {
+  .insights-workspace .insights-tool-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (hover: hover) {
+  .insights-workspace .insights-quick-tools a:hover { background: var(--ux-raised); }
+}
+@media (forced-colors: active) {
+  .insights-workspace :is(.insights-health,.insights-quick-tools a,.insights-health-link,button.insights-tool-choice) { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .insights-workspace button.insights-tool-choice[aria-pressed="true"] { border: 2px solid Highlight; color: Highlight; background: Canvas; }
+  .insights-workspace :is(.insights-tool-choice,.insights-health-link,.insights-quick-tools a,.insights-unassessed summary):focus-visible { outline-color: Highlight; }
+}

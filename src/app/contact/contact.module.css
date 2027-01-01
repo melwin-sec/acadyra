@@ -1,0 +1,62 @@
+/* PUB-04: local contact topic cards; shared public layouts stay unchanged. */
+.topics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  list-style: none;
+  margin: .875rem 0 0;
+  padding: 0;
+}
+.topic {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: clamp(.875rem, 2vw, 1.125rem);
+  background: var(--ux-raised);
+  border: 1px solid var(--ux-rule);
+  border-radius: var(--ux-radius-card);
+  overflow-wrap: anywhere;
+}
+/* The shared reading-list rhythm must not offset grid cards. */
+.topics > .topic + .topic { margin-block-start: 0; }
+.topic p {
+  margin: 0;
+  color: var(--ux-text);
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+.topicLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: auto;
+  padding: .375rem .625rem;
+  border: 1px solid var(--ux-control-edge);
+  border-radius: var(--ux-radius-control);
+  background: var(--ux-surface);
+  color: var(--ux-accent);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+.topicLink:focus-visible {
+  outline: 2px solid var(--ux-focus);
+  outline-offset: 3px;
+}
+@media (min-width: 48rem) {
+  .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (hover: hover) {
+  .topicLink:hover { color: var(--ux-accent-hover); border-color: var(--ux-accent); }
+}
+@media (forced-colors: active) {
+  .topic { border-color: CanvasText; }
+  .topicLink { color: LinkText; background: Canvas; border-color: ButtonText; }
+  .topicLink:focus-visible { outline-color: Highlight; }
+}

@@ -1,5 +1,6 @@
 """Real Next.js browser smoke against runner-local Supabase and Mailpit only."""
 import html
+import json
 import os
 import pathlib
 import re
@@ -105,7 +106,11 @@ def login(page,email,password,success=True):
 
 def open_settings(page):
     banner = page.get_by_role("banner")
-    if urllib.parse.urlparse(page.url).path != PATH+"/profile":
+    current = urllib.parse.urlparse(page.url).path
+    if current == PATH+"/settings":
+        banner.get_by_role("button",name="Back",exact=True).click()
+        expect(page).to_have_url(ORIGIN+PATH+"/profile")
+    elif current != PATH+"/profile":
         expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
         banner.get_by_role("link",name="Profile",exact=True).click()
         expect(page).to_have_url(ORIGIN+PATH+"/profile")
@@ -114,10 +119,23 @@ def open_settings(page):
     expect(page).to_have_url(ORIGIN+PATH+"/settings")
     expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
     expect(banner.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
-    expect(banner.get_by_role("link",name="Profile",exact=True)).to_be_visible()
+    expect(banner.get_by_role("button",name="Back",exact=True)).to_be_visible()
+    expect(page.get_by_role("link",name="View student profile",exact=True)).to_be_visible()
+
+def leave_account_for_home(page):
+    if urllib.parse.urlparse(page.url).path == PATH+"/settings":
+        page.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+        expect(page).to_have_url(ORIGIN+PATH+"/profile")
+    page.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+    expect(page).to_have_url(ORIGIN+PATH)
+    expect(page.get_by_role("navigation",name="Student workspace")).to_be_visible()
 
 def signout(page):
     open_settings(page)
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.get_by_role("button",name="Sign out",exact=True).click()
+    expect(page.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button",name="Sign out",exact=True).click()
     expect(page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
 
@@ -181,6 +199,90 @@ with tempfile.TemporaryFile() as log:
                 widths = pa.evaluate("() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})")
                 assert widths["document"] <= widths["viewport"], f"Public route {path} exceeds mobile viewport: {widths}"
                 check_reflow(pa, f"Public route {path} exceeds mobile viewport")
+            # PUB-07: exercise the new native information navigation on real rendered pages.
+            # All requests remain within the existing disposable browser context.
+            counts = {"/privacy": 11, "/terms": 11, "/contact": 7, "/help": 14}
+            try:
+                pa.emulate_media(reduced_motion="reduce")
+                for theme in ("light", "dark"):
+                    pa.evaluate("(theme) => localStorage.setItem('acadyra-theme', theme)", theme)
+                    for path, count in counts.items():
+                        response = pa.goto(ORIGIN+path)
+                        assert response and response.status == 200
+                        expect(pa.locator("html")).to_have_attribute("data-theme", theme)
+                        main = pa.get_by_role("main")
+                        topics = main.get_by_role("navigation", name="On this page")
+                        content = main.locator("#public-content")
+                        expect(main.get_by_role("heading", level=1)).to_have_count(1)
+                        expect(topics.get_by_text(f"{count} sections", exact=True)).to_be_visible()
+                        links = topics.locator('ul a[href^="#"]')
+                        expect(links).to_have_count(count)
+                        ids = links.evaluate_all("(els) => els.map(el => el.getAttribute('href').slice(1))")
+                        assert len(set(ids)) == count
+                        for section_id in ids:
+                            expect(content.locator("h2#" + section_id)).to_have_count(1)
+                        check_reflow(pa, f"PUB-07 {theme} {path}")
+                        skip = topics.get_by_role("link", name="Skip to page content")
+                        skip.focus()
+                        skip.press("Enter")
+                        expect(pa).to_have_url(ORIGIN+path+"#public-content")
+                        expect(content).to_be_focused()
+                        back = main.get_by_role("link", name="Back to page topics")
+                        back.focus()
+                        back.press("Enter")
+                        expect(pa).to_have_url(ORIGIN+path+"#public-topics")
+                        expect(topics).to_be_focused()
+                        last = links.last
+                        last.focus()
+                        last.press("Enter")
+                        expect(pa).to_have_url(ORIGIN+path+"#"+ids[-1])
+                        expect(content.locator("h2#" + ids[-1])).to_be_focused()
+                        # Computed foreground/background contrast on navigation actions.
+                        result = main.evaluate("""main => {
+                          function lum(color) {
+                            const rgb = color.match(/[0-9.]+/g).slice(0,3).map(v => Number(v)/255);
+                            return rgb.map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+                              .reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+                          }
+                          function background(el) {
+                            for (let node=el; node; node=node.parentElement) {
+                              const bg = getComputedStyle(node).backgroundColor;
+                              if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+                            }
+                            throw Error('Expected opaque information-page background');
+                          }
+                          const actions = main.querySelectorAll('#public-topics a, a[href="#public-topics"], nav[aria-label="Related information"] a, a[href^="mailto:"]');
+                          return [...actions].map(el=>{
+                            const x=lum(getComputedStyle(el).color), y=lum(background(el));
+                            return {ratio:(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05),
+                                    height:el.getBoundingClientRect().height,
+                                    touchTarget:!el.closest('section') || el.getAttribute('href').startsWith('mailto:') && main.dataset.infoPage === 'contact'};
+                          });
+                        }""")
+                        assert result and all(x["ratio"] >= 4.5 for x in result), f"PUB-07 {theme} {path}: action contrast"
+                        assert all(x["height"] >= 44 for x in result if x["touchTarget"]), f"PUB-07 {theme} {path}: action target"
+                        expect(main.locator("form")).to_have_count(0)
+                        if path == "/contact":
+                            subjects = ["Sign-in issue", "Attendance discrepancy", "Technical or accessibility issue", "Privacy request", "Security concern", "Feedback"]
+                            expected = ["mailto:acadyra.support@gmail.com"] + ["mailto:acadyra.support@gmail.com?subject="+urllib.parse.quote(s) for s in subjects]
+                            assert main.locator('a[href^="mailto:"]').evaluate_all("(els) => els.map(el => el.getAttribute('href'))") == expected
+                            pa.set_viewport_size({"width": 1440, "height": 900})
+                            cards = content.locator('section[aria-labelledby="choose-the-right-support-request"] li')
+                            expect(cards).to_have_count(6)
+                            boxes = cards.evaluate_all("(els) => els.map(el => ({top:el.getBoundingClientRect().top,left:el.getBoundingClientRect().left}))")
+                            assert all(abs(boxes[i]["top"]-boxes[i+1]["top"]) < 1 and boxes[i]["left"] < boxes[i+1]["left"] for i in (0,2,4)), "PUB-07 contact topic rows misaligned"
+                            pa.set_viewport_size({"width": 390, "height": 844})
+                pa.emulate_media(forced_colors="active")
+                for path in counts:
+                    pa.goto(ORIGIN+path)
+                    assert pa.evaluate("matchMedia('(forced-colors: active)').matches")
+                    expect(pa.get_by_role("navigation", name="On this page").get_by_role("link", name="Skip to page content")).to_be_visible()
+                    check_reflow(pa, f"PUB-07 forced colors {path}")
+            finally:
+                pa.emulate_media(forced_colors="none", reduced_motion="no-preference")
+                pa.evaluate("localStorage.removeItem('acadyra-theme')")
+                pa.set_viewport_size({"width":390,"height":844})
+            print("PUB-07 public navigation: all four routes, light/dark and forced-color reflow, keyboard anchors, action contrast, mailto destinations and contact alignment passed.", flush=True)
             from landing_viewport import verify_landing_viewport, verify_installed_landing
             verify_landing_viewport(pa, ORIGIN)
             mobile_context = browser.new_context(viewport={"width":400,"height":645},
@@ -192,6 +294,15 @@ with tempfile.TemporaryFile() as log:
                 verify_installed_landing(mobile_page, ORIGIN)
             finally:
                 mobile_context.close()
+            # Verify served install metadata and icon responses, not only files on disk.
+            manifest_response = pa.request.get(ORIGIN+"/manifest.webmanifest")
+            assert manifest_response.status == 200
+            manifest = manifest_response.json()
+            assert (manifest["name"],manifest["short_name"],manifest["display"],manifest["start_url"],manifest["scope"]) == ("Acadyra","Acadyra","standalone","/","/")
+            for icon in manifest["icons"]:
+                response = pa.request.get(ORIGIN+icon["src"])
+                assert response.status == 200 and response.body().startswith(b"\x89PNG\r\n\x1a\n")
+            print("PSE-05 install manifest and icon HTTP responses passed.", flush=True)
             benchmark_public(pa, ORIGIN)
             response = pa.goto(ORIGIN+"/uxv2-regression-page-not-found")
             assert response and response.status == 404, "Missing public route must return 404"
@@ -231,38 +342,102 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
+            profile_main = pa.get_by_role("main")
+            for value in ("B.Tech", "Computer Science and Engineering", "Semester 1", email_a):
+                expect(profile_main.get_by_text(value,exact=True)).to_be_visible()
+            for absent in ("College", "Admission year", "Not provided", "Default attendance target", "Account preferences"):
+                expect(profile_main.get_by_text(absent,exact=True)).to_have_count(0)
+            expect(profile_main.get_by_role("link",name="Edit profile",exact=True)).to_be_visible()
+            expect(profile_main.get_by_role("link",name="Manage subjects and semester",exact=True)).to_have_count(0)
+            expect(profile_main.get_by_role("button",name="Add photo",exact=True)).to_have_count(0)
             check_reflow(pa, "Profile page mobile overflow")
-            for name in ("Profile", "Settings"):
-                shortcut = pa.get_by_role("banner").get_by_role("link",name=name,exact=True)
+            expect(pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("navigation",name="Student workspace")).not_to_be_visible()
+            expect(pa.locator(".account-page-header")).to_have_css("border-bottom-width","0px")
+            for role, name in (("button","Back"), ("link","Settings")):
+                shortcut = pa.get_by_role("banner").get_by_role(role,name=name,exact=True)
                 expect(shortcut).to_be_visible()
                 expect(shortcut).to_have_css("border-top-width","0px")
                 expect(shortcut).to_have_css("background-color","rgba(0, 0, 0, 0)")
                 assert shortcut.evaluate("(el) => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44")
             open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
-            expect(pa.get_by_role("button",name="Delete account",exact=True)).to_be_disabled()
-            expect(pa.get_by_text("Account deletion is currently unavailable.",exact=False)).to_be_visible()
+            expect(pa.get_by_role("main").get_by_role("button",name="Delete account",exact=True)).to_have_count(0)
+            # The candidate must remain unavailable even when called directly.
+            blocked = pa.request.post(ORIGIN+PATH+"/settings/deletion/authorize", data={"action":"start"}, headers={"Origin":ORIGIN,"Content-Type":"application/json"})
+            assert blocked.status == 503, f"Disabled deletion endpoint returned {blocked.status}"
+            assert blocked.headers.get("cache-control","").find("no-store") >= 0
+            receipt_blocked = pa.request.post(ORIGIN+"/account-deletion-status/check", data="a"*64, headers={"Origin":ORIGIN,"Content-Type":"text/plain"})
+            assert receipt_blocked.status == 503, f"Disabled receipt endpoint returned {receipt_blocked.status}"
+            assert "no-store" in receipt_blocked.headers.get("cache-control","")
+            assert receipt_blocked.json() == {"status":"unknown"}
+            expect(pa.get_by_role("main").get_by_text("Synthetic Browser A",exact=True)).to_be_visible()
+            expect(pa.get_by_role("main").get_by_text("Version "+json.loads((ROOT/"package.json").read_text())["version"],exact=True)).to_be_visible()
             check_reflow(pa, "Settings page mobile overflow")
             expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Terms of Service",exact=True)).to_have_attribute("href","/terms")
             expect(pa.get_by_role("navigation",name="Account information").get_by_role("link",name="Privacy Policy",exact=True)).to_have_attribute("href","/privacy")
-            pa.get_by_label("College (optional)").fill("Synthetic College")
-            # Regression: mobile navigation must remain stable when a focused
-            # field hands focus to its form submission button.
+            expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_count(0)
+            target = pa.get_by_label("Default attendance target (%)")
+            target.fill("85.25")
+            pa.get_by_role("button",name="Save attendance preference").click()
+            expect(pa.get_by_role("main").get_by_role("status").filter(has_text="Attendance preference saved")).to_be_visible()
+            expect(target).to_have_value("85.25")
+            pa.get_by_role("main").get_by_role("link",name="View student profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(pa.get_by_role("heading",name="Edit profile",exact=True)).to_be_attached()
+            expect(pa.get_by_role("main").get_by_text("Computer Science and Engineering",exact=True)).to_be_visible()
+            expect(pa.get_by_role("main").get_by_text("B.Tech",exact=True)).to_be_visible()
+            expect(pa.get_by_role("main").get_by_text(email_a,exact=True)).to_be_visible()
+            expect(pa.get_by_role("navigation",name="Student workspace")).not_to_be_visible()
+            pa.set_viewport_size({"width":1280,"height":900})
             expect(pa.get_by_role("navigation",name="Student workspace")).to_be_visible()
+            check_reflow(pa, "Edit Profile desktop overflow")
+            pa.set_viewport_size({"width":390,"height":844})
+            check_reflow(pa, "Edit Profile mobile overflow")
+            pa.get_by_role("main").get_by_label("College (optional)").fill("Synthetic College")
+            pa.once("dialog", lambda dialog: dialog.dismiss())
+            pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_value("Synthetic College")
+            # A rejected save preserves the draft; a confirmed discard must
+            # restore persisted values even if React retains the old route.
+            pa.get_by_role("main").get_by_label("Full name",exact=True).fill("   ")
+            pa.get_by_role("main").get_by_role("button",name="Save changes",exact=True).click()
+            expect(pa.get_by_role("main").locator(".edit-details-form").get_by_role("alert")).to_contain_text("Check your personal details")
+            expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_value("Synthetic College")
+            pa.once("dialog", lambda dialog: dialog.accept())
+            pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(pa.get_by_role("main").get_by_label("Full name",exact=True)).to_have_value("Synthetic Browser A")
+            expect(pa.get_by_role("main").get_by_label("College (optional)")).to_have_value("")
+            expect(pa.get_by_role("main").locator(".edit-details-form").get_by_role("alert")).to_have_count(0)
+            expect(pa.get_by_role("main").get_by_role("button",name="Save changes",exact=True)).to_be_disabled()
+            pa.get_by_role("main").get_by_label("College (optional)").fill("Synthetic College")
+            print("PSE-05 retained editor: error preserves draft, cancelled navigation preserves draft, confirmed discard resets persisted values.", flush=True)
             def save_profile():
                 with pa.expect_request(lambda request: request.method=="POST" and
-                                       urllib.parse.urlparse(request.url).path=="/app/settings",
+                                       urllib.parse.urlparse(request.url).path=="/app/profile/edit",
                                        timeout=20000):
-                    pa.get_by_role("button",name="Save profile settings").click()
-                expect(pa.get_by_role("main").get_by_role("status").filter(has_text="Profile settings saved")).to_contain_text("Profile settings saved")
+                    pa.get_by_role("button",name="Save changes",exact=True).click()
+                expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+                expect(pa.get_by_role("main").get_by_text("Synthetic College",exact=True)).to_be_visible()
 
             def reload_profile():
                 pa.reload()
-                expect(pa.get_by_label("College (optional)")).to_have_value("Synthetic College")
+                expect(pa.get_by_role("main").get_by_text("Synthetic College",exact=True)).to_be_visible()
 
             measure_operation("mobile-profile-save", save_profile)
             measure_operation("mobile-profile-reload", reload_profile)
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            open_settings(pa)
+            expect(pa.get_by_label("Default attendance target (%)")).to_have_value("85.25")
+            pa.get_by_label("Default attendance target (%)").fill("75")
+            pa.get_by_role("button",name="Save attendance preference").click()
+            expect(pa.get_by_role("main").get_by_role("status").filter(has_text="Attendance preference saved")).to_be_visible()
+            leave_account_for_home(pa)
             overview = pa.get_by_role("region",name="Attendance dashboard")
             expect(overview).not_to_contain_text("Overall attendance")
             expect(pa.get_by_role("region",name="Active academic subjects")).to_contain_text("Not started")
@@ -270,19 +445,25 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_text("Home")
             # Cached routes can retain hidden DOM; assert the accessible current-page UI.
             expect(pa.get_by_role("banner").get_by_label("Appearance",exact=True)).to_have_count(0)
-            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("group",name="Appearance",exact=True)).to_have_count(0)
             open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
-            appearance = pa.get_by_role("combobox",name="Appearance",exact=True)
+            appearance = pa.get_by_role("group",name="Appearance",exact=True)
             expect(appearance).to_be_visible()
-            appearance.select_option("dark")
+            pa.emulate_media(color_scheme="light")
+            appearance.get_by_text("System",exact=True).click()
+            expect(appearance.get_by_role("radio",name="System",exact=True)).to_be_checked()
+            expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            pa.emulate_media(color_scheme="dark")
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
+            appearance.get_by_text("Dark",exact=True).click()
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             pa.reload()
-            expect(appearance).to_have_value("dark")
+            expect(appearance.get_by_role("radio",name="Dark",exact=True)).to_be_checked()
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            leave_account_for_home(pa)
             expect(pa.get_by_role("region",name="Attendance dashboard")).to_be_visible()
-            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("group",name="Appearance",exact=True)).to_have_count(0)
             expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Dashboard mobile dark theme overflow"
             # UI-03: verify the real authenticated server-rendered dashboard
@@ -299,15 +480,77 @@ with tempfile.TemporaryFile() as log:
             open_settings(pa)
             expect(pa).to_have_url(ORIGIN+PATH+"/settings")
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
-            appearance.select_option("light")
-            expect(appearance).to_have_value("light")
+            # Verify clean browser history traversal, distinct from the app Back button.
+            pa.go_back()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            expect(pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True)).to_be_visible()
+            pa.go_forward()
+            expect(pa).to_have_url(ORIGIN+PATH+"/settings")
+            expect(appearance).to_be_visible()
+            # A real keyboard radio interaction must update selection and theme.
+            appearance.get_by_role("radio",name="Dark",exact=True).focus()
+            appearance.get_by_role("radio",name="Dark",exact=True).press("ArrowLeft")
+            expect(appearance.get_by_role("radio",name="Light",exact=True)).to_be_checked()
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
+            def check_appearance_contrast():
+                # Native computed colors: test normal text, selected border and
+                # unselected control boundary in both approved color schemes.
+                result = appearance.evaluate("""group => {
+                    function luminance(color) {
+                        const rgb = color.match(/[\\d.]+/g).slice(0,3).map(v => Number(v)/255);
+                        return rgb.map(v => v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+                            .reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+                    }
+                    function contrast(a,b) {
+                        const x=luminance(a), y=luminance(b);
+                        return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+                    }
+                    return [...group.querySelectorAll('label span')].map(span=>{
+                        const css=getComputedStyle(span);
+                        return {text:contrast(css.color,css.backgroundColor),edge:contrast(css.borderTopColor,css.backgroundColor),
+                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline')};
+                    });
+                }""")
+                assert len(result)==3 and sum(x["selected"] for x in result)==1
+                assert all(x["text"]>=4.5 and x["edge"]>=3 for x in result), result
+                assert all(x["underline"] for x in result if x["selected"]), result
+            check_appearance_contrast()
+            check_reflow(pa, "Settings light theme")
+            appearance.get_by_text("Dark",exact=True).click()
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
+            check_appearance_contrast()
+            check_reflow(pa, "Settings dark theme")
+            # Simulate storage denied/quota failure without changing browser
+            # security configuration or storing any sensitive state.
+            pa.evaluate("""() => {
+                const original=Storage.prototype.setItem;
+                window.__restoreThemeStorage=()=>{Storage.prototype.setItem=original;delete window.__restoreThemeStorage;};
+                Storage.prototype.setItem=function(key,value){
+                    if(key==='acadyra-theme')throw new DOMException('Synthetic blocked storage','QuotaExceededError');
+                    return original.call(this,key,value);
+                };
+            }""")
+            try:
+                appearance.get_by_text("Light",exact=True).click()
+                expect(appearance.get_by_role("radio",name="Light",exact=True)).to_be_checked()
+                expect(pa.locator("html")).to_have_attribute("data-theme","light")
+                pa.emulate_media(color_scheme="dark")
+                expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            finally:
+                pa.evaluate("window.__restoreThemeStorage()")
+            appearance.get_by_text("Dark",exact=True).click()
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
+            appearance.get_by_text("Light",exact=True).click()
+            expect(appearance.get_by_role("radio",name="Light",exact=True)).to_be_checked()
+            expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            assert pa.evaluate("localStorage.getItem('acadyra-theme')") == "light"
+            print("PSE-05 final account checks: browser Back/Forward, keyboard theme, light/dark contrast, reflow and blocked-storage fallback passed.", flush=True)
+            leave_account_for_home(pa)
             # The theme is already light before navigation completes. Wait for
             # the actual destination and visible content before reloading.
             expect(pa).to_have_url(ORIGIN+PATH)
             expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
-            expect(pa.get_by_role("combobox",name="Appearance",exact=True)).to_have_count(0)
+            expect(pa.get_by_role("group",name="Appearance",exact=True)).to_have_count(0)
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
 
             pa.reload()
@@ -370,9 +613,13 @@ with tempfile.TemporaryFile() as log:
             print("AVT-02 avatar endpoint: real sessions, owner CRUD, isolation, origin checks and private JPEG passed.", flush=True)
             # AVT-03: real photo editor, no direct API mutation for UI steps.
             pa.goto(ORIGIN+PATH+"/profile")
-            pb.reload()
-            editor_a = pa.locator(".profile-photo-editor")
-            editor_b = pb.locator(".profile-photo-editor")
+            expect(pa.get_by_role("button",name="Add photo",exact=True)).to_have_count(0)
+            pa.get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            pb.get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pb).to_have_url(ORIGIN+PATH+"/profile/edit")
+            editor_a = pa.get_by_role("main").get_by_role("group",name="Profile photo",exact=True)
+            editor_b = pb.get_by_role("main").get_by_role("group",name="Profile photo",exact=True)
             add_a = editor_a.get_by_role("button", name="Add photo", exact=True)
             add_b = editor_b.get_by_role("button", name="Add photo", exact=True)
             expect(add_a).to_be_enabled()
@@ -420,9 +667,11 @@ with tempfile.TemporaryFile() as log:
             expect(editor_a.get_by_role("img",name="New photo preview")).to_be_visible()
             expect(editor_a.get_by_role("button",name="Save photo",exact=True)).to_be_focused()
             preview_ms = round((time.perf_counter()-started)*1000)
-            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
-            expect(pa.get_by_role("heading",name="Welcome, Synthetic Browser A")).to_be_visible()
-            pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
+            pa.once("dialog", lambda dialog: dialog.accept())
+            pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            pa.get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
             expect(add_a).to_be_enabled()
             expect(editor_a.get_by_role("img",name="New photo preview")).not_to_be_visible()
             assert pa.request.get(avatar_url).status == 404
@@ -443,6 +692,49 @@ with tempfile.TemporaryFile() as log:
             editor_a.get_by_role("button",name="Retry photo",exact=True).click()
             expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
             retry_ms = round((time.perf_counter()-started)*1000)
+            # Read-only views must recover from a transient photo outage without
+            # exposing mutation controls, and keep their route-specific sizing.
+            def photo_face_size(page, rem):
+                face = page.get_by_role("main").locator(".profile-photo-face")
+                expect(face).to_be_visible()
+                assert face.evaluate("(el, rem) => Math.abs(el.getBoundingClientRect().width - rem * parseFloat(getComputedStyle(document.documentElement).fontSize)) < 1", rem)
+            photo_face_size(pa, 6)
+            pa.route(avatar_url, lambda route: route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}'))
+            try:
+                pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+                expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+                readonly = pa.get_by_role("main").get_by_role("group",name="Profile photo",exact=True)
+                expect(readonly.get_by_role("alert")).to_contain_text("Photo unavailable")
+                expect(readonly.get_by_role("button",name="Retry photo",exact=True)).to_be_visible()
+                expect(readonly.get_by_role("button",name="Change photo",exact=True)).to_have_count(0)
+                photo_face_size(pa, 7)
+                check_reflow(pa, "Read-only profile outage")
+            finally:
+                pa.unroute(avatar_url)
+            readonly.get_by_role("button",name="Retry photo",exact=True).click()
+            expect(readonly.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            pa.route(avatar_url, lambda route: route.fulfill(status=503,content_type="application/json",body='{"error":"unavailable"}'))
+            try:
+                open_settings(pa)
+                expect(readonly.get_by_role("alert")).to_contain_text("Photo unavailable")
+                expect(readonly.get_by_role("button",name="Retry photo",exact=True)).to_be_visible()
+                expect(pa.get_by_role("main").get_by_role("link",name="View student profile")).to_be_visible()
+                photo_face_size(pa, 3.5)
+                check_reflow(pa, "Read-only settings outage")
+            finally:
+                pa.unroute(avatar_url)
+            readonly.get_by_role("button",name="Retry photo",exact=True).click()
+            expect(readonly.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            expect(readonly.get_by_role("button",name="Remove photo",exact=True)).to_have_count(0)
+            pa.get_by_role("main").get_by_role("link",name="View student profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            expect(readonly.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            photo_face_size(pa, 7)
+            pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            photo_face_size(pa, 6)
+            print("PSE-05 account photo: read-only recovery, persisted photo across all three routes and stable mobile sizing.", flush=True)
             wrong_owner = {"X-Acadyra-Avatar-Owner":"00000000-0000-4000-8000-000000000000","Origin":ORIGIN}
             assert pa.request.get(avatar_url,headers=wrong_owner).status == 409
             assert pa.request.delete(avatar_url,headers=wrong_owner).status == 409
@@ -488,7 +780,7 @@ with tempfile.TemporaryFile() as log:
             assert pa.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Subject page mobile overflow"
             check_reflow(pa, "Subject page mobile overflow")
             expect(pa.get_by_label("Subject name",exact=True)).not_to_be_visible()
-            pa.get_by_text("Add personal subject",exact=True).click()
+            pa.get_by_role("link",name="Add personal subject",exact=True).click()
             pa.get_by_label("Subject name",exact=True).fill("Synthetic Personal Lab")
             pa.get_by_label("Optional subject code").fill("PRIVATE-LAB")
             pa.get_by_label("Subject type",exact=True).select_option("practical")
@@ -496,21 +788,25 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("main").get_by_role("status")).to_contain_text("Custom subject added")
             lab = pa.get_by_role("article",name="Synthetic Personal Lab",exact=True)
             expect(lab.get_by_label("Attendance target (%)")).not_to_be_visible()
-            lab.get_by_text("Attendance preferences",exact=True).click()
+            lab.get_by_role("link",name="Open details for Synthetic Personal Lab",exact=True).click()
+            lab.get_by_text("Edit preferences",exact=True).click()
             lab.get_by_label("Attendance target (%)").fill("85")
             lab.get_by_label("Counting method").select_option("per_session")
             lab.get_by_role("button",name="Save preferences").click()
             expect(pa.get_by_role("main").get_by_role("status")).to_contain_text("preferences saved")
             pa.reload()
-            lab.get_by_text("Attendance preferences",exact=True).click()
+            lab.get_by_role("link",name="Open details for Synthetic Personal Lab",exact=True).click()
+            lab.get_by_text("Edit preferences",exact=True).click()
             expect(lab.get_by_label("Attendance target (%)")).to_have_value("85")
             expect(lab.get_by_label("Counting method")).to_have_value("per_session")
-            pa.get_by_text("Add personal subject",exact=True).click()
+            pa.locator(".subject-back-link").click()
+            pa.get_by_role("link",name="Add personal subject",exact=True).click()
             pa.get_by_label("Subject name",exact=True).fill("synthetic personal lab")
             pa.get_by_role("button",name="Add custom subject").click()
             expect(pa.get_by_role("main").get_by_role("alert")).to_contain_text("save could not be confirmed")
             expect(lab).to_have_count(1)
             physics = pa.get_by_role("article",name=re.compile("Physics for Information Science",re.I))
+            physics.get_by_role("link",name=re.compile("Open details for Physics for Information Science",re.I)).click()
             physics.get_by_text("Correct subject choice",exact=True).click()
             replacement = physics.get_by_label("Replacement subject")
             replacement.select_option(value=replacement.locator("option").filter(has_text="GXCYT122").get_attribute("value"))
@@ -711,6 +1007,20 @@ with tempfile.TemporaryFile() as log:
             planner.get_by_role("button",name="Reset scenario").click()
             expect(planner.get_by_label(re.compile(r"^Future attended (periods|sessions)$"))).to_have_value("0")
             expect(planner.get_by_role("status")).to_contain_text("80.00%")
+            planner.get_by_role("button",name=re.compile("^Miss classes")).click()
+            expect(planner.get_by_role("region",name="Smart leave planner")).to_be_visible()
+            planner.get_by_label(re.compile(r"^Planned missed (periods|sessions)$")).fill("1")
+            expect(planner.get_by_role("status")).to_contain_text("66.66%")
+            planner.get_by_role("button",name=re.compile("^Recover")).click()
+            expect(planner.get_by_role("region",name="Attendance recovery planner")).to_be_visible()
+            planner.get_by_label(re.compile(r"^Remaining available (periods|sessions)$")).fill("2")
+            expect(planner.get_by_role("status")).to_contain_text("85.71%")
+            planner.get_by_role("button",name=re.compile("^Compare goals")).click()
+            expect(planner.get_by_role("region",name="Attendance goal simulator")).to_be_visible()
+            planner.get_by_role("button",name=re.compile(r"^What if\?")).click()
+            expect(planner.get_by_label(re.compile(r"^Future attended (periods|sessions)$"))).to_have_value("0")
+            expect(planner.get_by_role("status")).to_contain_text("80.00%")
+            check_reflow(pa, "Insights planner mobile overflow")
             pa.goto(attendance_url)
             labmark.get_by_text("Correct or void record",exact=True).click()
             labmark.get_by_label("Corrected outcome",exact=True).select_option("absent")
@@ -761,7 +1071,9 @@ with tempfile.TemporaryFile() as log:
             pb.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Home",exact=True).click()
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Subjects",exact=True).click()
             expect(pa.get_by_role("heading",name="My subjects — S1")).to_be_visible()
-            pa.get_by_text("Semester progression",exact=True).click()
+            pa.goto(ORIGIN+PATH+"/settings")
+            pa.get_by_role("link",name="Manage semester",exact=True).click()
+            expect(pa.get_by_role("heading",name="Manage semester",exact=True)).to_be_visible()
             for label,code in [("Science subject — S2","GAPHT121"),("Wellness subject — S2","UCHUT128")]:
                 select=pa.get_by_label(label,exact=True)
                 option=select.locator("option").filter(has_text=code)
@@ -772,6 +1084,7 @@ with tempfile.TemporaryFile() as log:
             expect(pa.get_by_role("heading",name="My subjects — S2")).to_be_visible()
             pa.get_by_role("link",name=re.compile("Archived S1")).click()
             expect(pa.get_by_text("Archived semester — read only.",exact=False)).to_be_visible()
+            pa.get_by_role("link",name="Open details for Synthetic Personal Lab",exact=True).click()
             expect(pa.get_by_role("article",name="Synthetic Personal Lab",exact=True)).to_contain_text("85%")
             expect(pa.get_by_role("button",name="Save preferences")).to_have_count(0)
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
@@ -811,7 +1124,7 @@ with tempfile.TemporaryFile() as log:
             print("Browser subjects: custom, duplicate denial, preferences, replacement, rollover, read-only history and isolation passed.")
             signout(pa)
             signout(pb)
-            for route in ("/subjects","/timetable","/attendance","/insights","/profile","/settings"):
+            for route in ("/subjects","/timetable","/attendance","/insights","/profile","/settings","/profile/edit"):
                 pa.goto(ORIGIN+PATH+route)
                 expect(pa.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
                 expect(pa.get_by_text("Synthetic Personal Lab",exact=False)).to_have_count(0)

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  attendanceLevelLabels,
   formatAttendancePercentage,
   type AttendanceLevel,
   type Counts,
@@ -27,6 +26,14 @@ export type PlannerSubject = {
   recovery: number | null;
 };
 
+const tools = [
+  { id: "prediction", label: "What if?", description: "Compare future attended and missed classes" },
+  { id: "leave", label: "Miss classes", description: "Check a planned absence" },
+  { id: "recovery", label: "Recover", description: "Find how many classes you need to attend" },
+  { id: "goal", label: "Compare goals", description: "Compare different attendance scenarios" },
+] as const;
+type Tool = (typeof tools)[number]["id"];
+
 const priorityLabels: Record<RiskPriority, string> = {
   unreachable: "Unattainable",
   needs_recovery: "Below target",
@@ -48,6 +55,7 @@ function pickInitialSubject(subjects: PlannerSubject[]): string {
 
 export default function SmartPlanner({ subjects }: { subjects: PlannerSubject[] }) {
   const [selectedId, setSelectedId] = useState<string>(() => pickInitialSubject(subjects));
+  const [tool, setTool] = useState<Tool>("prediction");
 
   if (subjects.length === 0) return null;
 
@@ -59,8 +67,8 @@ export default function SmartPlanner({ subjects }: { subjects: PlannerSubject[] 
       <div className="insights-selector-card">
         <div className="insights-selector-header">
           <div>
-            <p className="attendance-eyebrow">Interactive planning</p>
-            <h2 className="attendance-section-title">Smart planner</h2>
+            <h2 className="attendance-section-title">Plan by subject</h2>
+            <p className="attendance-compact-note">Choose a subject and a planning tool.</p>
           </div>
           <span className="attendance-count-pill">
             {subjects.length} {subjects.length === 1 ? "subject" : "subjects"}
@@ -78,27 +86,13 @@ export default function SmartPlanner({ subjects }: { subjects: PlannerSubject[] 
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
-                {s.code ? ` (${s.code})` : ""} — {formatAttendancePercentage(s.counts)} · {priorityLabels[s.priority]}
+                {s.code ? ` (${s.code})` : ""} — {formatAttendancePercentage(s.counts)}
               </option>
             ))}
           </select>
         </label>
 
-        {subjects.length > 1 && (
-          <div className="insights-subject-chips" role="group" aria-label="Quick subject switcher">
-            {subjects.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="insights-subject-chip"
-                aria-pressed={s.id === selected.id}
-                onClick={() => setSelectedId(s.id)}
-              >
-                {s.code || s.name}
-              </button>
-            ))}
-          </div>
-        )}
+
       </div>
 
       <article
@@ -135,9 +129,7 @@ export default function SmartPlanner({ subjects }: { subjects: PlannerSubject[] 
             <span>
               Counting: <strong>{selected.countingMode === "per_session" ? "Per session" : "Per period"}</strong>
             </span>
-            <span>
-              Status: <strong>{attendanceLevelLabels[selected.level]}</strong>
-            </span>
+
           </p>
 
           <p className="insights-recorded-action">
@@ -158,31 +150,44 @@ export default function SmartPlanner({ subjects }: { subjects: PlannerSubject[] 
           </p>
         </div>
 
+        <fieldset className="insights-tool-picker">
+          <legend>Choose planning tool</legend>
+          <div className="insights-tool-grid">
+            {tools.map(item => <button key={item.id} type="button" className="insights-tool-choice" aria-pressed={tool===item.id} onClick={()=>setTool(item.id)}>
+              <strong>{item.label}</strong><span>{item.description}</span>
+            </button>)}
+          </div>
+          <p className="attendance-compact-note">Switching tools or subjects resets the current scenario.</p>
+        </fieldset>
+
         <div className="attendance-planners">
-          <Prediction
+          {tool === "prediction" && <Prediction
             key={`prediction-${selected.id}`}
             counts={selected.counts}
             target={selected.target}
             countingMode={selected.countingMode}
-          />
-          <LeavePlanner
+          />}
+          {tool === "leave" && <LeavePlanner
             key={`leave-${selected.id}`}
+            embedded
             counts={selected.counts}
             target={selected.target}
             countingMode={selected.countingMode}
-          />
-          <RecoveryPlanner
+          />}
+          {tool === "recovery" && <RecoveryPlanner
             key={`recovery-${selected.id}`}
+            embedded
             counts={selected.counts}
             target={selected.target}
             countingMode={selected.countingMode}
-          />
-          <GoalSimulator
+          />}
+          {tool === "goal" && <GoalSimulator
             key={`goal-${selected.id}`}
+            embedded
             counts={selected.counts}
             target={selected.target}
             countingMode={selected.countingMode}
-          />
+          />}
         </div>
       </article>
     </section>

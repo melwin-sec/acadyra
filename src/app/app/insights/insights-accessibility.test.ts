@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import HistoricalTrends from "./historical-trends";
+import AttendanceHealth from "./attendance-health";
 
 describe("Insights accessibility contracts", () => {
   it("provides a named keyboard-scrollable table and text alternative to bars", () => {
@@ -69,11 +70,61 @@ describe("UXV3-09 Insights presentation", () => {
   });
 
   it("scopes theme refinements to Insights and preserves native layout and focus", () => {
-    const css = readFileSync(new URL("./insights.css", import.meta.url), "utf8").split("/* UXV3-09:")[1];
+    const css = readFileSync(new URL("./insights.css", import.meta.url), "utf8").split("/* UXV3-09:")[1].split("/* Compact attendance intelligence")[0];
     expect(css).toContain(".insights-workspace .insights-trend-fill { background: var(--ux-accent); }");
     expect(css).toContain("var(--ux-info)");
     expect(css).toContain("var(--ux-selected)");
     expect(css).toContain("outline-color: Highlight");
     expect(css).not.toMatch(/grid-template|table-layout|position\s*:\s*(fixed|sticky)|overflow\s*:\s*(hidden|clip)|touch-action|overscroll-behavior/);
+  });
+});
+
+describe("compact Insights attendance health", () => {
+  const empty = { id: "empty", name: "Unmeasured subject", counts: { attended: 0, total: 0 }, target: 75, countingMode: "per_period" as const };
+  const recover = { id: "recover", name: "Recovery subject", counts: { attended: 3, total: 5 }, target: 75, countingMode: "per_session" as const };
+  const stable = { id: "stable", name: "Stable subject", counts: { attended: 9, total: 10 }, target: 75, countingMode: "per_period" as const };
+  it("groups unmeasured subjects without inventing a percentage", () => {
+    const html = renderToStaticMarkup(createElement(AttendanceHealth, {
+      subjects: [empty, { ...empty, id: "empty2", name: "Second unmeasured subject" }],
+      readonly: false, attendanceHref: "/app/attendance",
+    }));
+    expect(html).toContain("No recorded attendance yet");
+    expect(html).toContain("2 subjects have no counted attendance");
+    expect(html).toContain("Go to Attendance");
+    expect(html).not.toContain("0.00%");
+    expect(html).not.toContain("Unmeasured subject");
+  });
+  it("shows measured subjects once, in actionable order, and retains units and targets", () => {
+    const html = renderToStaticMarkup(createElement(AttendanceHealth, {
+      subjects: [stable, empty, recover], readonly: false, attendanceHref: "/app/attendance",
+    }));
+    expect(html.indexOf("Recovery subject")).toBeLessThan(html.indexOf("Stable subject"));
+    expect(html.match(/Recovery subject/g)).toHaveLength(1);
+    expect(html).toContain("Attend at least 3 more counted sessions");
+    expect(html).toContain("60.00%");
+    expect(html).toContain("Target 75%");
+    expect(html).toContain("1 subject not started");
+    expect(html).toContain("Unmeasured subject");
+  });
+  it("keeps archived empty states read only and preserves the archive link", () => {
+    const html = renderToStaticMarkup(createElement(AttendanceHealth, {
+      subjects: [empty], readonly: true, attendanceHref: "/app/attendance?history=sample",
+    }));
+    expect(html).toContain("View attendance records");
+    expect(html).toContain("history=sample");
+    expect(html).not.toContain("Go to Attendance");
+    expect(html).not.toContain("Record attendance to");
+  });
+  it("uses one planner tool, preserves all calculators, and keeps archived planning disabled", () => {
+    const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    const planner = readFileSync(new URL("./smart-planner.tsx", import.meta.url), "utf8");
+    expect(page).toContain("<AttendanceHealth");
+    expect(page).not.toContain("<RiskOverview");
+    expect(page).not.toContain("<AttendanceInsights");
+    expect(page).toContain("!readonly && eligible.length > 0");
+    expect(page).toContain("Interactive future planning tools are available only for your active semester.");
+    for (const tool of ["prediction", "leave", "recovery", "goal"]) expect(planner).toContain('tool === "' + tool + '"');
+    expect(planner).toContain("aria-pressed={tool===item.id}");
+    expect(planner).not.toContain("Quick subject switcher");
   });
 });

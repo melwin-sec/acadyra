@@ -17,6 +17,7 @@ def verify_landing_viewport(page, origin):
             expect(page.get_by_role("banner").get_by_role("link")).to_have_count(1)
             expect(page.get_by_role("navigation", name="Footer navigation").get_by_role("link")).to_have_count(3)
             expect(page.get_by_role("main").get_by_role("listitem")).to_have_count(4)
+            expect(page.locator("[data-landing-disclosure]")).to_have_text("Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account.")
             expect(page.get_by_role("main")).not_to_contain_text("Academic intelligence for KTU CSE")
             expect(page.get_by_role("main")).not_to_contain_text("Your attendance, timetable and subjects in one place")
             colors = page.evaluate("""() => {
@@ -30,7 +31,8 @@ def verify_landing_viewport(page, origin):
                     text: color('h1', 'color'),
                     violet: color('h1 span', 'color'),
                     button: color('main a', 'backgroundColor'),
-                    buttonText: color('main a', 'color')
+                    buttonText: color('main a', 'color'),
+                    disclosure: color('[data-landing-disclosure]', 'color')
                 };
             }""")
             canvas = "rgb(255, 255, 255)" if theme == "light" else "rgb(0, 0, 0)"
@@ -42,6 +44,7 @@ def verify_landing_viewport(page, origin):
             assert colors["violet"] == accent
             assert colors["button"] == "rgb(124, 58, 237)"
             assert colors["buttonText"] == "rgb(255, 255, 255)"
+            assert colors["disclosure"] == ("rgb(82, 82, 82)" if theme == "light" else "rgb(163, 163, 163)")
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_function("""() => {
@@ -53,7 +56,7 @@ def verify_landing_viewport(page, origin):
                     const viewport = window.innerHeight;
                     const landing = document.querySelector('[data-landing]');
                     const footer = landing.querySelector('footer').getBoundingClientRect();
-                    const nodes = landing.querySelectorAll('header, main h1, main figure, main a, footer nav a, footer p');
+                    const nodes = landing.querySelectorAll('header, main h1, [data-landing-disclosure], main figure, main a, footer nav a, footer p');
                     return {
                         horizontal: root.scrollWidth <= window.innerWidth + 1,
                         vertical: root.scrollHeight <= viewport + 1,
@@ -68,6 +71,7 @@ def verify_landing_viewport(page, origin):
                 }""")
                 assert all(geometry.values()), f"Landing {theme} {width}x{height}: {geometry}"
                 expect(page.get_by_role("link", name="Get started", exact=True)).to_be_in_viewport()
+                expect(page.locator("[data-landing-disclosure]")).to_be_in_viewport(ratio=1)
                 for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
                     expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
                 if width < 768:
@@ -178,7 +182,7 @@ def verify_installed_landing(page, origin):
             const header = shell.querySelector('header');
             const footer = shell.querySelector('footer');
             const viewport = window.visualViewport;
-            const controls = shell.querySelectorAll('header a, main h1, main figure, main a, footer p, footer nav a');
+            const controls = shell.querySelectorAll('header a, main h1, [data-landing-disclosure], main figure, main a, footer p, footer nav a');
             return {
                 width: document.documentElement.scrollWidth <= innerWidth + 1,
                 height: document.documentElement.scrollHeight <= innerHeight + 1,
@@ -200,6 +204,7 @@ def verify_installed_landing(page, origin):
         assert geometry["touch"] == "pan-x pan-y", geometry
         assert geometry["nativeRefresh"], "Vertical overscroll must remain browser-controlled"
         assert preview_metrics() == web_preview, f"Preview spacing changed with safe areas at {width}x{height}"
+        expect(page.locator("[data-landing-disclosure]")).to_be_in_viewport(ratio=1)
         assert all(geometry[key] for key in ("width", "height", "scale", "footer", "controls")), f"Installed viewport {width}x{height}: {geometry}"
         for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
             expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
@@ -241,6 +246,8 @@ def verify_installed_landing(page, origin):
     expect(page).to_have_title("Acadyra")
     expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
     assert page.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
+    expect(page.locator("[data-landing-disclosure]")).to_have_text("Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account.")
+    expect(page.locator("[data-landing-disclosure]")).to_be_in_viewport(ratio=1)
     expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
     assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1")
     print("Landing installed simulation: four touch viewports, preview spacing parity, cached-route restoration and browser reload passed.", flush=True)

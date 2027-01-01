@@ -240,3 +240,47 @@
   }
   .subject-workspace :is(button,input,select,summary,a):focus-visible { outline-color: Highlight; box-shadow: none; }
 }
+
+
+/* Compact subject index and contextual detail views. */
+.subject-workspace .subject-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-width: 0;
+}
+.subject-heading > div { flex: 1 1 0; min-width: 0; }
+.subject-heading h1 { font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.subject-heading .subject-context { margin-block-start: .25rem; }
+.subject-workspace .subject-add-link { display: grid; place-items: center; width: 48px; min-height: 48px; flex: none; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); color: var(--ux-text); background: var(--ux-surface); }
+.subject-workspace .subject-back-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--ux-accent); flex: 0 0 100%; }
+.subject-workspace .subject-list { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-panel); background: var(--ux-surface); }
+.subject-list .subject-row { min-width: 0; }
+.subject-list .subject-row + .subject-row { border-block-start: 1px solid var(--ux-rule); }
+.subject-workspace .subject-row-link { display: grid; grid-template-columns: 2.5rem minmax(0,1fr) 1.25rem; align-items: center; gap: .75rem; min-height: 64px; padding: .75rem; color: var(--ux-text); text-decoration: none; border-radius: var(--ux-radius-control); }
+.subject-row-link > svg { color: var(--ux-muted); }
+.subject-row-text { min-width: 0; }
+.subject-row-text h2 { font-size: .98rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.subject-row-text h2 small { display: block; color: var(--ux-muted); font-size: .8rem; font-weight: 500; margin-block-start: .15rem; }
+.subject-row-type { color: var(--ux-muted); font-size: .8rem; line-height: 1.4; text-transform: capitalize; overflow-wrap: anywhere; }
+.subject-icon-tile { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; flex: none; border-radius: var(--ux-radius-control); background: var(--ux-raised); color: var(--ux-accent); }
+.subject-icon-tile[data-type="practical"] { color: var(--ux-success); }
+.subject-icon-tile[data-type="combined"] { color: var(--ux-info); }
+.subject-workspace .subject-detail, .subject-workspace .subject-management-view { width: 100%; max-width: 42rem; margin-inline: auto; border: 1px solid var(--ux-rule); box-shadow: none; }
+.subject-detail-identity { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.subject-detail-identity > div { min-width: 0; }
+.subject-detail-identity h2, .subject-detail-section { font-weight: 650; }
+.subject-workspace .subject-detail .subject-disclosure > summary { text-decoration: none; }
+.subject-related { display: grid; gap: .25rem; padding-block-start: .5rem; border-block-start: 1px solid var(--ux-rule); }
+.subject-related a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; color: var(--ux-accent); overflow-wrap: anywhere; }
+.subject-workspace .subject-archive { border-inline-start: 1px solid var(--ux-rule); box-shadow: none; }
+@media (min-width: 768px) {
+  .subject-workspace .subject-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; border: 0; background: transparent; }
+  .subject-list .subject-row, .subject-list .subject-row + .subject-row { border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-card); background: var(--ux-surface); }
+  .subject-workspace .subject-row-link { height: 100%; }
+}
+@media (hover: hover) {
+  .subject-workspace :is(.subject-row-link,.subject-add-link):hover { background: var(--ux-raised); }
+}
+@media (forced-colors: active) {
+  .subject-workspace :is(.subject-list,.subject-row,.subject-add-link,.subject-detail,.subject-management-view,.subject-icon-tile) { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .subject-workspace :is(.subject-row-link,.subject-back-link,.subject-related a) { color: LinkText; }
+  .subject-workspace .subject-icon-tile { color: CanvasText; }
+}
