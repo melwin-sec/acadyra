@@ -32,10 +32,7 @@ function NavIcon({ section }: { section: IconSection }) {
     >
       {section === "dashboard" && (
         <>
-          <rect x="3" y="3" width="7" height="7" rx="1.4" />
-          <rect x="14" y="3" width="7" height="7" rx="1.4" />
-          <rect x="3" y="14" width="7" height="7" rx="1.4" />
-          <rect x="14" y="14" width="7" height="7" rx="1.4" />
+          <path d="M3 10 12 2.8 21 10v10a1 1 0 0 1-1 1h-5.5v-7h-5v7H4a1 1 0 0 1-1-1Z" />
         </>
       )}
       {section === "attendance" && (
@@ -58,8 +55,8 @@ function NavIcon({ section }: { section: IconSection }) {
       )}
       {section === "insights" && (
         <>
-          <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
-          <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+          <path d="M9 17v-1c0-1.2-3-2.5-3-6a6 6 0 0 1 12 0c0 3.5-3 4.8-3 6v1M9 19h6m-5 2.5h4M9.5 10l1.8 1.8 3.4-3.6" />
+          <path d="M12 1v1M4.2 3.5l1.2 1.2M1 10h2m18 0h2m-4.4-5.3 1.2-1.2M3 16l1.5-1M19.5 15l1.5 1" />
         </>
       )}
     </svg>
