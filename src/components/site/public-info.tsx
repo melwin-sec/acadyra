@@ -27,22 +27,29 @@ export function PublicInfo({ title, intro, children, kind = "general" }: { title
     isValidElement<{ title?: string }>(child) && child.type === InfoSection && typeof child.props.title === "string"
       ? [child.props.title] : []
   );
+  const category = kind === "legal" ? "Legal information" : kind === "help" ? "Student guide" : kind === "contact" ? "Support" : "Information";
   return <div className={shellStyles.shell}>
     <SiteHeader />
     <main id="public-main" tabIndex={-1} className={styles.reading} data-info-page={kind}>
       <article className={styles.article}>
         <header className={styles.heading}>
-          <p className={styles.eyebrow}>ACADYRA · Information</p>
+          <p className={styles.eyebrow}>ACADYRA · {category}</p>
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.intro}>{intro}</p>
         </header>
-        {sections.length > 0 && <nav className={styles.contents} aria-label="On this page">
-          <p className={styles.contentsTitle}>On this page</p>
+        {sections.length > 0 && <nav id="public-topics" tabIndex={-1} className={styles.contents} aria-label="On this page">
+          <div className={styles.contentsHeader}>
+            <p className={styles.contentsTitle}>On this page</p>
+            <span className={styles.sectionCount}>{sections.length} sections</span>
+          </div>
+          <a className={styles.skipTopics} href="#public-content">Skip to page content <span aria-hidden="true">↓</span></a>
           <ul>{sections.map(section => <li key={section}><a href={"#" + sectionId(section)}>{section}</a></li>)}</ul>
         </nav>}
-        <div className={styles.body}>
+        <div id="public-content" tabIndex={-1} className={styles.body}>
         {children}
+        {sections.length > 0 && <div className={styles.returnRow}><a href="#public-topics" className={styles.returnLink}>Back to page topics <span aria-hidden="true">↑</span></a></div>}
         <nav className={styles.infoLinks} aria-label="Related information">
+          <p className={styles.relatedTitle}>Related information</p>
           {title !== "Help Center" && <Link href="/help">Help Center</Link>}
           {title !== "Contact and Support" && <Link href="/contact">Contact and Support</Link>}
           {title !== "Privacy Policy" && <Link href="/privacy">Privacy Policy</Link>}
