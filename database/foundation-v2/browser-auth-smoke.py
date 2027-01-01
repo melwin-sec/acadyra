@@ -210,6 +210,15 @@ with tempfile.TemporaryFile() as log:
                 verify_installed_landing(mobile_page, ORIGIN)
             finally:
                 mobile_context.close()
+            # Verify served install metadata and icon responses, not only files on disk.
+            manifest_response = pa.request.get(ORIGIN+"/manifest.webmanifest")
+            assert manifest_response.status == 200
+            manifest = manifest_response.json()
+            assert (manifest["name"],manifest["short_name"],manifest["display"],manifest["start_url"],manifest["scope"]) == ("Acadyra","Acadyra","standalone","/","/")
+            for icon in manifest["icons"]:
+                response = pa.request.get(ORIGIN+icon["src"])
+                assert response.status == 200 and response.body().startswith(b"\x89PNG\r\n\x1a\n")
+            print("PSE-05 install manifest and icon HTTP responses passed.", flush=True)
             benchmark_public(pa, ORIGIN)
             response = pa.goto(ORIGIN+"/uxv2-regression-page-not-found")
             assert response and response.status == 404, "Missing public route must return 404"
@@ -387,9 +396,71 @@ with tempfile.TemporaryFile() as log:
             open_settings(pa)
             expect(pa).to_have_url(ORIGIN+PATH+"/settings")
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
+            # Verify clean browser history traversal, distinct from the app Back button.
+            pa.go_back()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            expect(pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True)).to_be_visible()
+            pa.go_forward()
+            expect(pa).to_have_url(ORIGIN+PATH+"/settings")
+            expect(appearance).to_be_visible()
+            # A real keyboard radio interaction must update selection and theme.
+            appearance.get_by_role("radio",name="Dark",exact=True).focus()
+            appearance.get_by_role("radio",name="Dark",exact=True).press("ArrowLeft")
+            expect(appearance.get_by_role("radio",name="Light",exact=True)).to_be_checked()
+            expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            def check_appearance_contrast():
+                # Native computed colors: test normal text, selected border and
+                # unselected control boundary in both approved color schemes.
+                result = appearance.evaluate("""group => {
+                    function luminance(color) {
+                        const rgb = color.match(/[\\d.]+/g).slice(0,3).map(v => Number(v)/255);
+                        return rgb.map(v => v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+                            .reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+                    }
+                    function contrast(a,b) {
+                        const x=luminance(a), y=luminance(b);
+                        return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+                    }
+                    return [...group.querySelectorAll('label span')].map(span=>{
+                        const css=getComputedStyle(span);
+                        return {text:contrast(css.color,css.backgroundColor),edge:contrast(css.borderTopColor,css.backgroundColor),
+                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline')};
+                    });
+                }""")
+                assert len(result)==3 and sum(x["selected"] for x in result)==1
+                assert all(x["text"]>=4.5 and x["edge"]>=3 for x in result), result
+                assert all(x["underline"] for x in result if x["selected"]), result
+            check_appearance_contrast()
+            check_reflow(pa, "Settings light theme")
+            appearance.get_by_text("Dark",exact=True).click()
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
+            check_appearance_contrast()
+            check_reflow(pa, "Settings dark theme")
+            # Simulate storage denied/quota failure without changing browser
+            # security configuration or storing any sensitive state.
+            pa.evaluate("""() => {
+                const original=Storage.prototype.setItem;
+                window.__restoreThemeStorage=()=>{Storage.prototype.setItem=original;delete window.__restoreThemeStorage;};
+                Storage.prototype.setItem=function(key,value){
+                    if(key==='acadyra-theme')throw new DOMException('Synthetic blocked storage','QuotaExceededError');
+                    return original.call(this,key,value);
+                };
+            }""")
+            try:
+                appearance.get_by_text("Light",exact=True).click()
+                expect(appearance.get_by_role("radio",name="Light",exact=True)).to_be_checked()
+                expect(pa.locator("html")).to_have_attribute("data-theme","light")
+                pa.emulate_media(color_scheme="dark")
+                expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            finally:
+                pa.evaluate("window.__restoreThemeStorage()")
+            appearance.get_by_text("Dark",exact=True).click()
+            expect(pa.locator("html")).to_have_attribute("data-theme","dark")
             appearance.get_by_text("Light",exact=True).click()
             expect(appearance.get_by_role("radio",name="Light",exact=True)).to_be_checked()
             expect(pa.locator("html")).to_have_attribute("data-theme","light")
+            assert pa.evaluate("localStorage.getItem('acadyra-theme')") == "light"
+            print("PSE-05 final account checks: browser Back/Forward, keyboard theme, light/dark contrast, reflow and blocked-storage fallback passed.", flush=True)
             leave_account_for_home(pa)
             # The theme is already light before navigation completes. Wait for
             # the actual destination and visible content before reloading.

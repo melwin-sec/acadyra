@@ -1,7 +1,11 @@
 "use client";
 import {useEffect,useSyncExternalStore} from "react";
 type Theme="light"|"dark"|"system";
+// A blocked storage write must not immediately undo the selected appearance.
+// This fallback is document-local; it never persists private or account data.
+let temporaryTheme:Theme|null=null;
 function readTheme():Theme{
+ if(temporaryTheme!==null)return temporaryTheme;
  try{const value=localStorage.getItem("acadyra-theme");return value==="dark"||value==="light"||value==="system"?value:"dark";}catch{return "dark";}
 }
 function applyTheme(theme:Theme){
@@ -11,13 +15,14 @@ function applyTheme(theme:Theme){
 function subscribe(notify:()=>void){
  const media=matchMedia("(prefers-color-scheme: dark)");
  function sync(){applyTheme(readTheme());notify();}
- window.addEventListener("storage",sync);window.addEventListener("acadyra-preview-theme",sync);media.addEventListener("change",sync);
- return ()=>{window.removeEventListener("storage",sync);window.removeEventListener("acadyra-preview-theme",sync);media.removeEventListener("change",sync);};
+ function storageChanged(event:StorageEvent){if(event.key==="acadyra-theme"||event.key===null){temporaryTheme=null;sync();}}
+ window.addEventListener("storage",storageChanged);window.addEventListener("acadyra-preview-theme",sync);media.addEventListener("change",sync);
+ return ()=>{window.removeEventListener("storage",storageChanged);window.removeEventListener("acadyra-preview-theme",sync);media.removeEventListener("change",sync);};
 }
 export default function ThemeControl(){
  const theme=useSyncExternalStore(subscribe,readTheme,()=>"dark" as Theme);
  function choose(next:Theme){
-  try{localStorage.setItem("acadyra-theme",next);}catch{/* Local preference only. */}
+  try{localStorage.setItem("acadyra-theme",next);temporaryTheme=null;}catch{temporaryTheme=next;}
   applyTheme(next);window.dispatchEvent(new Event("acadyra-preview-theme"));
  }
  return <fieldset id="workspace-appearance" className="settings-theme-options">
