@@ -12,8 +12,8 @@
 .settings-workspace.minimal-settings .settings-theme-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .375rem; padding: 0; border: 0; min-width: 0; margin: 0; }
 .settings-workspace.minimal-settings .settings-theme-option { display: grid; min-width: 0; position: relative; }
 .settings-workspace.minimal-settings .settings-theme-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.settings-workspace.minimal-settings .settings-theme-option span { display: grid; place-items: center; min-height: 48px; padding: .5rem .125rem; border: 1px solid var(--ux-rule); border-radius: var(--ux-radius-control); background: var(--ux-raised); color: var(--ux-text); overflow-wrap: anywhere; text-align: center; }
-.settings-workspace.minimal-settings .settings-theme-option input:checked + span { border-color: var(--ux-accent); color: var(--ux-accent); font-weight: 650; }
+.settings-workspace.minimal-settings .settings-theme-option span { display: grid; place-items: center; min-height: 48px; padding: .5rem .125rem; border: 1px solid var(--ux-control-edge); border-radius: var(--ux-radius-control); background: var(--ux-raised); color: var(--ux-text); overflow-wrap: anywhere; text-align: center; }
+.settings-workspace.minimal-settings .settings-theme-option input:checked + span { border-color: var(--ux-accent); color: var(--ux-accent); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .settings-workspace.minimal-settings .settings-theme-option input:focus-visible + span { outline: 2px solid var(--ux-focus); outline-offset: 2px; }
 .settings-workspace.minimal-settings .minimal-settings-target { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: .625rem; }
 .settings-workspace.minimal-settings .minimal-settings-target .settings-primary { width: auto; justify-self: stretch; }

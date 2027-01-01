@@ -45,7 +45,7 @@ async function SettingsContent({searchParams}:{searchParams:Params}){
  </section>
  {query.error&&<p className="settings-feedback settings-error" role="alert">{query.error==="invalid"?"Check your attendance target.":"Could not confirm saved settings. Reload before retrying."}</p>}
  {query.notice==="saved"&&<p className="settings-feedback" role="status">Attendance preference saved.</p>}
- <section className="minimal-settings-section" aria-labelledby="settings-appearance"><h2 id="settings-appearance">Appearance</h2><ThemeControl/><p className="settings-muted">This preference is stored in your browser.</p></section>
+ <section className="minimal-settings-section" aria-labelledby="settings-appearance"><h2 id="settings-appearance">Appearance</h2><ThemeControl/><p className="settings-muted">This preference is stored in your browser when storage is available.</p></section>
  <form action={saveSettings} className="minimal-settings-section settings-form"><input type="hidden" name="expected_owner" value={user.id}/>
  <h2>Academic preferences</h2><div className="minimal-settings-target"><label>Default attendance target (%)<input name="target" type="number" min={75} max={100} step="0.01" defaultValue={p.default_attendance_target} required className="settings-field"/></label><SettingsSubmitButton/></div>
  <p className="settings-muted">The default applies to new subjects. Existing subject targets and recorded attendance remain unchanged.</p></form>
