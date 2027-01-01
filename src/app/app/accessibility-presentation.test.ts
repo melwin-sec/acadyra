@@ -18,7 +18,13 @@ describe("application-wide accessibility presentation contracts", () => {
     expect(nav).toContain('"aria-label": section.label');
     expect(nav).not.toContain('fullLabel: "Dashboard"');
     expect(workspace).toContain(".foundation-current .foundation-nav-label");
-    expect(workspace).toContain("text-decoration: underline");
+    expect(workspace).toContain(".foundation-current .foundation-nav-label { text-decoration: none; }");
+    const chrome = workspace.split("/* UXV3-02:")[1].split("/* Static, theme-aware")[0];
+    expect(chrome).toContain(".foundation-nav {\n  border: 0;\n  box-shadow: none;\n}");
+    expect(chrome).toContain("--shell-chrome: var(--ux-canvas)");
+    expect(chrome).toContain(".foundation-nav .foundation-current .foundation-nav-icon { stroke-width: 2.25; }");
+    expect(nav).toContain("M3 10 12 2.8 21 10");
+    expect(nav).toContain("M9 17v-1");
   });
   it("reserves focus clearance without hiding navigation on input focus", () => {
     const refinement = workspace.split("/* UXP-12:")[1].split("/* UXV2-02:")[0];
