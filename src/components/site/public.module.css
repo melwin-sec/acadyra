@@ -305,6 +305,16 @@
   .landingShell .previewRow { padding-block: .25rem; }
   .landingFooter { padding-block: .25rem; }
 }
+/* REL-02: reserve room for the visible data-use disclosure on very short
+   phones, including installed windows with top/bottom safe-area insets.
+   Compact surrounding whitespace only: keep preview geometry, text sizes,
+   safe areas, footer links and native scroll/refresh behavior unchanged. */
+@media (max-width: 47.99rem) and (max-height: 36rem) {
+  .landingShell .headerInner { padding-block: .125rem; }
+  .landingShell .hero { padding-block: .125rem; gap: .375rem; }
+  .landingShell .landingDisclosure { margin-top: .25rem; }
+  .landingShell .actions { margin-top: .25rem; }
+}
 @media (forced-colors: active) {
   .landingShell .productPreview, .landingShell .previewRow, .landingFooter { border-color: CanvasText; }
   .landingShell .previewIcon, .landingFooterNav a svg { color: CanvasText; }
