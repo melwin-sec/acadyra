@@ -158,3 +158,15 @@ describe("single-screen landing scope", () => {
     expect(landing).not.toMatch(/position\s*:\s*fixed/);
   });
 });
+
+describe("REL-02 homepage data-use disclosure", () => {
+  it("renders the public application purpose and Google identity explanation before the single CTA", () => {
+    const html = renderToStaticMarkup(createElement(Home));
+    const disclosure = html.match(/<p[^>]*data-landing-disclosure[^>]*>([^<]+)<\/p>/);
+    expect(disclosure?.[1]).toBe("Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account.");
+    expect(html.indexOf("data-landing-disclosure")).toBeLessThan(html.indexOf('href="/app"'));
+    expect(html.match(/href="\/app"/g)).toHaveLength(1);
+    expect(html).toContain('href="/privacy"');
+    expect(html).not.toContain('aria-label="Reload page"');
+  });
+});

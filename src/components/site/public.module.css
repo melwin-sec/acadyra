@@ -180,7 +180,21 @@
 .landingShell .hero { gap: clamp(1.5rem, 5vw, 5rem); padding-block: clamp(1rem, 4dvh, 3rem); }
 .landingShell .title { margin: 0; max-width: 14ch; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.08; }
 .landingShell .title span { display: block; color: var(--ux-accent); }
+.landingShell .landingDisclosure {
+  max-width: 46ch;
+  margin: .875rem 0 0;
+  color: var(--ux-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
 .landingShell .actions { margin-top: 1.75rem; }
+@media (max-width: 47.99rem) {
+  .landingShell .landingDisclosure { margin-top: .5rem; font-size: .875rem; line-height: 1.4; }
+}
+@media (max-height: 38rem) {
+  .landingShell .landingDisclosure { margin-top: .375rem; font-size: .8125rem; line-height: 1.4; }
+}
 .landingShell .action { min-height: 48px; padding-inline: 1.5rem; }
 .landingShell .productPreview {
   padding: clamp(1rem, 3vw, 1.75rem);
