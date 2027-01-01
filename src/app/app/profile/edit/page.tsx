@@ -37,7 +37,7 @@ export default async function EditProfilePage() {
         ? <ProfileAvatarEditor key={user.id} ownerId={user.id} initial={initial}>{null}</ProfileAvatarEditor>
         : <><span className="profile-avatar" aria-hidden="true">{initial}</span><p className="settings-muted">Photo editing is currently unavailable.</p></>}
     </section>
-    <PersonalDetailsForm key={user.id} ownerId={user.id} name={p.full_name} college={p.college_name ?? ""} admissionYear={p.admission_year?.toString() ?? ""} maxYear={new Date().getUTCFullYear()+1}
+    <PersonalDetailsForm key={JSON.stringify([user.id, p.full_name, p.college_name, p.admission_year])} ownerId={user.id} name={p.full_name} college={p.college_name ?? ""} admissionYear={p.admission_year?.toString() ?? ""} maxYear={new Date().getUTCFullYear()+1}
       degree={programme ?? "Unavailable"} branch={academic?.name ?? "Unavailable"} semester={semester ? "Semester " + semester.semester : "Unavailable"} email={user.email ?? "Unavailable"} />
   </main>;
 }

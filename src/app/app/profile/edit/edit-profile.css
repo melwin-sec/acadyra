@@ -1,17 +1,17 @@
 /* PSE-04C: scoped, naturally scrolling personal editor. */
-.edit-profile-workspace { max-width: 36rem; gap: 1.75rem; }
-.edit-profile-workspace .edit-photo-section { display: grid; justify-items: center; min-width: 0; gap: .5rem; }
-.edit-profile-workspace .profile-photo-editor { width: 100%; }
-.edit-profile-workspace .profile-photo-row, .edit-profile-workspace .profile-photo-actions { justify-content: center; }
-.edit-profile-workspace .profile-photo-face, .edit-profile-workspace .profile-avatar { width: 6rem; height: 6rem; border-radius: 50%; }
-.edit-profile-workspace .photo-status { min-height: 1.4em; text-align: center; }
-.edit-profile-workspace .edit-details-form { gap: 1rem; }
-.edit-profile-workspace .edit-details-form h2 { font-size: 1rem; font-weight: 650; }
-.edit-profile-workspace .edit-readonly { display: grid; gap: .75rem; min-width: 0; }
-.edit-profile-workspace .edit-readonly > div { display: grid; gap: .25rem; }
-.edit-profile-workspace .edit-readonly dt { font-size: .875rem; color: var(--ux-muted); }
-.edit-profile-workspace .edit-readonly dd { padding: .75rem; background: var(--ux-raised); border-radius: var(--ux-radius-control); overflow-wrap: anywhere; }
-.edit-profile-workspace .edit-details-form button.settings-primary { width: 100%; justify-self: stretch; }
+.settings-workspace.edit-profile-workspace { max-width: 36rem; gap: 1.75rem; }
+.settings-workspace.edit-profile-workspace .edit-photo-section { display: grid; justify-items: center; min-width: 0; gap: .5rem; }
+.settings-workspace.edit-profile-workspace .profile-photo-editor { width: 100%; }
+.settings-workspace.edit-profile-workspace .profile-photo-row, .edit-profile-workspace .profile-photo-actions { justify-content: center; }
+.settings-workspace.edit-profile-workspace .profile-photo-face, .edit-profile-workspace .profile-avatar { width: 6rem; height: 6rem; border-radius: 50%; }
+.settings-workspace.edit-profile-workspace .photo-status { min-height: 1.4em; text-align: center; }
+.settings-workspace.edit-profile-workspace .edit-details-form { gap: 1rem; }
+.settings-workspace.edit-profile-workspace .edit-details-form h2 { font-size: 1rem; font-weight: 650; }
+.settings-workspace.edit-profile-workspace .edit-readonly { display: grid; gap: .75rem; min-width: 0; }
+.settings-workspace.edit-profile-workspace .edit-readonly > div { display: grid; gap: .25rem; }
+.settings-workspace.edit-profile-workspace .edit-readonly dt { font-size: .875rem; color: var(--ux-muted); }
+.settings-workspace.edit-profile-workspace .edit-readonly dd { padding: .75rem; background: var(--ux-raised); border-radius: var(--ux-radius-control); overflow-wrap: anywhere; }
+.settings-workspace.edit-profile-workspace .edit-details-form button.settings-primary { width: 100%; justify-self: stretch; }
 @media (forced-colors: active) {
-  .edit-profile-workspace .edit-readonly dd { border: 1px solid CanvasText; }
+  .settings-workspace.edit-profile-workspace .edit-readonly dd { border: 1px solid CanvasText; }
 }
