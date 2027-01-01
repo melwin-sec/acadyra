@@ -2,64 +2,111 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoSection, PublicInfo } from "@/components/site/public-info";
 
-export const metadata: Metadata = { description: "Getting started with ACADYRA, timetables and attendance." };
+export const metadata: Metadata = { description: "Student guide to ACADYRA: sign-in, attendance, timetable, subjects, insights, semester management, profile, settings, installation and troubleshooting." };
 
 export default function HelpPage() {
-  return <PublicInfo kind="help" title="Help Center" intro="Your student guide to ACADYRA: set up your workspace, record classes and plan ahead with confidence.">
+  return <PublicInfo kind="help" title="Help Center" intro="Learn how to set up your workspace, manage your academic records and use ACADYRA for everyday student planning.">
     <InfoSection title="Sign in and set up your account">
-      <p>Open the <Link className="text-brand-blue underline" href="/app" prefetch={false}>student workspace</Link> and continue with your authorized Google account. New registration may be restricted. Use the same Google account each time to keep your academic records together.</p>
-      <p>Enter your name, select an available semester and choose the subjects assigned by your college. Only approved catalogue semesters appear. You can update profile details under Settings.</p>
+      <ol className="list-decimal space-y-2 pl-5">
+        <li>Open the <Link className="ux-link" href="/app" prefetch={false}>student workspace</Link> and select Continue with Google. Use your own authorized Google account and the same account each time.</li>
+        <li>Enter your full name to create your student profile.</li>
+        <li>Select an available semester and choose Load subjects. The current setup uses the approved KTU 2024 CSE catalogue; not every branch or semester is necessarily available.</li>
+        <li>Review compulsory subjects and select the elective or other required choices actually assigned by your college. Choose Confirm subjects and start semester when the choices are correct.</li>
+        <li>Open your timetable when ready. Timetable setup is optional after confirmation.</li>
+      </ol>
+      <p>If setup expires, sign in with Google again to continue. Registration and catalogue availability may be limited. Do not create a second account just to recover existing records. See the <Link className="ux-link" href="/terms">Terms of Service</Link> for eligibility and account responsibilities.</p>
     </InfoSection>
     <InfoSection title="Find your way around">
-      <p>The <Link className="ux-link" href="/app" prefetch={false}>Home</Link> workspace summarizes attendance, today&apos;s timetable and subjects. Use the five main navigation destinations for daily work.</p>
+      <p>The <Link className="ux-link" href="/app" prefetch={false}>Home</Link> workspace gives you an overview of your academic day, attendance and subjects. Use the five main navigation destinations for daily work.</p>
       <ul className="list-disc space-y-2 pl-5">
-        <li><Link className="ux-link" href="/app/attendance" prefetch={false}>Attendance</Link>: choose a date, mark classes and review saved records.</li>
-        <li><Link className="ux-link" href="/app/timetable" prefetch={false}>Timetable</Link>: see daily and weekly schedules, then open the editor or timings when needed.</li>
-        <li><Link className="ux-link" href="/app/subjects" prefetch={false}>Subjects</Link>: review your courses and open Attendance preferences to adjust individual targets and counting modes.</li>
-        <li><Link className="ux-link" href="/app/insights" prefetch={false}>Insights</Link>: review risks, trends and planning tools for your subjects.</li>
+        <li><Link className="ux-link" href="/app/attendance" prefetch={false}>Attendance</Link>: record actual classes, review subject totals and correct saved outcomes.</li>
+        <li><Link className="ux-link" href="/app/timetable" prefetch={false}>Timetable</Link>: view daily and weekly schedules, edit classes and manage exceptions.</li>
+        <li><Link className="ux-link" href="/app/subjects" prefetch={false}>Subjects</Link>: review courses, personal subjects and attendance preferences.</li>
+        <li><Link className="ux-link" href="/app/insights" prefetch={false}>Insights</Link>: review attendance health, trends and planning estimates.</li>
       </ul>
-      <p>Open the profile icon to review your identity or the settings icon for <Link className="ux-link" href="/app/settings" prefetch={false}>Settings</Link>, appearance, account assistance and sign out. You can skip timetable setup and return later.</p>
+      <p>Open the profile icon to view your identity and academic details. From Profile, choose Edit profile to change personal details, or open the settings icon for <Link className="ux-link" href="/app/settings" prefetch={false}>Settings</Link>. On mobile, the account pages use their own navigation header. On larger screens, the workspace navigation remains available.</p>
     </InfoSection>
     <InfoSection title="Configure your timetable">
-      <p>In Timetable, enter your weekly classes and optional period timings. Check the subject counting mode against your college practice: per period or per session. For consecutive theory classes you need to mark independently, configure separate periods. A laboratory session may span multiple periods but count once if configured that way.</p>
-      <p>Use the daily schedule to record holidays, cancellations and extra classes. For replacements, cancel the original scheduled class and add the actual replacement before recording attendance. Avoid overlapping periods. If attendance is already saved, review and correct or void the original entry first.</p>
+      <ol className="list-decimal space-y-2 pl-5">
+        <li>Open Timetable and the weekly editor. Choose a day, subject and start and end periods. Add or edit the class, then select Save weekly timetable to persist the changes.</li>
+        <li>Leave unused periods free. Set optional period start and end times in Optional period timings, then choose Save period timings.</li>
+        <li>Review the Daily schedule for the relevant date. Use Mark date as holiday, Cancel scheduled class or Save extra class as appropriate.</li>
+      </ol>
+      <p>Check counting modes against your college practice. Configure separate periods for consecutive theory classes that you need to mark independently. A laboratory session can span multiple periods but count once if the subject uses the session counting method.</p>
+      <p>For a replacement, cancel the original scheduled class and add the actual replacement before recording attendance. Avoid overlapping periods. If attendance is already saved, review and correct or void the original entry first. Changing the weekly timetable may change earlier displayed schedules but does not rewrite saved attendance.</p>
     </InfoSection>
     <InfoSection title="Record attendance">
       <ol className="list-decimal space-y-2 pl-5">
-        <li>Open Attendance and select the correct date. Scheduled classes load automatically.</li>
-        <li>Choose Present if you attended a conducted class, Absent if you missed it, or Cancelled if it was not conducted. Leave unknown outcomes unmarked.</li>
-        <li>Use the bulk marking controls or add an additional class where needed. Confirm and select Save attendance. Unmarked scheduled classes can be completed later.</li>
-        <li>Review recorded attendance after saving. Use the correction or void controls for mistakes, entering the requested reason and confirmation. Voided records retain an audit history.</li>
+        <li>Open Attendance and select the correct date. Scheduled classes load automatically where available.</li>
+        <li>Choose Present for a conducted class you attended, Absent for a conducted class you missed, or Cancelled for a class that was not conducted. Leave uncertain outcomes unmarked.</li>
+        <li>Use bulk marking when appropriate, or Add additional class for a valid unscheduled class. Check the selected outcomes and periods, then choose Save attendance.</li>
+        <li>Review Recorded attendance for the selected date. Use Correct or void record to fix mistakes, supply the requested reason and confirm the action. Voided records retain an audit history.</li>
       </ol>
-      <p>Future actual attendance cannot be recorded. Changing the weekly timetable may change the schedule shown for earlier dates; recorded attendance is retained separately.</p>
+      <p>Selected outcomes are drafts until saving succeeds. Unmarked scheduled classes can be completed later. Future actual attendance cannot be recorded. Do not duplicate existing records or classes already included in a baseline.</p>
     </InfoSection>
     <InfoSection title="Understand subject statistics">
-      <p>Each subject has its own attended and conducted totals. Cancelled and voided records do not contribute counted units. Percentage is attended units divided by conducted units, multiplied by 100. A subject with no counted units displays Not started.</p>
-      <p>Reference targets of 75% and 85% and the configured subject target show allowable absences and recovery units. Simulations are temporary calculations. These figures are not a guarantee of examination eligibility; check official attendance with your college.</p>
+      <p>Each subject has its own attended and conducted totals. Cancelled and voided records do not contribute counted units. Attendance percentage is attended units divided by conducted units, multiplied by 100. A subject with no counted units displays Not started.</p>
+      <p>For example, 18 attended units out of 24 conducted units gives 75% attendance. Units can represent individual periods or whole sessions depending on the saved counting method; they are not always the number of timetable entries.</p>
+      <p>Reference targets of 75% and 85%, together with your configured subject target, help show allowable absences and recovery units. These are informational calculations, not a guarantee of examination eligibility. Verify official attendance and rules with your college.</p>
+    </InfoSection>
+    <InfoSection title="Manage your subjects">
+      <p>Open Subjects and select a course to view its details. Under Attendance preferences, choose Edit preferences, set the subject target between 75% and 100% and choose Each period or Entire session once as appropriate. Select Save preferences. Existing saved attendance must not be treated as automatically recalculated using new counting settings.</p>
+      <p>Use Add personal subject when you need to track a course that is not in your selected list. Enter its name, optional code and correct subject type. A personal subject does not change your official university curriculum.</p>
+      <p>Where Correct subject choice is available, select the actual assigned replacement. Confirm only after reviewing the consequences: the old subject is archived, its attendance and baseline are retained, and its timetable entries and exceptions are removed. Nothing is transferred automatically to the replacement.</p>
     </InfoSection>
     <InfoSection title="Plan ahead with Insights">
-      <p>Choose a subject in the smart planner to explore allowable absences, recovery and goal simulations. The 75% and 85% references are informational; your saved subject target controls personal planning.</p>
-      <p>For date-based leave planning, choose a future date range within the active semester and the supported 90-day horizon. The estimate uses your saved timetable, counting preferences and known schedule exceptions. Check the assumptions before relying on it. The planner never records an absence.</p>
+      <p>Review attendance health to identify subjects that may need attention. Use Plan by subject to explore missed classes, recovery and goal simulations. The 75% and 85% references are informational; your saved subject target controls personal planning.</p>
+      <p>In Plan leave by date, choose a future date range within the active semester and the supported 90-day horizon. The estimate uses your saved timetable, counting preferences and known schedule exceptions. Where a supported academic calendar option is available, review its coverage and assumptions. If timetable data is missing, set it up or use the subject planner.</p>
       <p>Historical trends show counted, dated records by day, week or month. Baseline totals contribute to current attendance but are not assigned to invented historical dates. Subjects without recorded counted units may have no trend.</p>
+      <p>Planning tools are estimates, not official decisions. Simulating leave never records an absence. Interactive future planning is available only for your active semester.</p>
     </InfoSection>
     <InfoSection title="Starting partway through a semester">
-      <p>If you already have attendance, use the existing attendance baseline controls for the subject. Enter accurate attended and conducted totals and their coverage date. Do not record the same classes again within that coverage period. Review the totals before saving.</p>
+      <p>In Attendance, find the relevant Subject attendance summary and open Enter previous attendance baseline. Enter accurate attended and conducted totals and the date through which they apply, inclusive. Review the values and save.</p>
+      <p>Record subsequent classes normally, but do not count the same classes again within the baseline coverage period. To fix a baseline, use Revise existing baseline where available and provide the requested reason. Review any overlap warning before relying on the totals.</p>
     </InfoSection>
     <InfoSection title="Move to another semester">
-      <p>In Subjects, open Semester progression and review available curriculum choices. Starting a new semester archives the prior semester; check your selections before confirming. Archived subjects and saved records are available for review through the semester links and are read only.</p>
+      <ol className="list-decimal space-y-2 pl-5">
+        <li>Open Profile, then Settings, then Manage semester.</li>
+        <li>Review Semester progression, available curriculum choices and any suggested choices. Select the actual assigned subjects for the next available semester.</li>
+        <li>Review and confirm the rollover. Starting the next semester archives the previous one; existing subjects and attendance stay in that previous semester.</li>
+      </ol>
+      <p>Use the archived semester links in Subjects, Attendance, Timetable or Insights to review historical information. Archived semesters and replacement subjects are read only. Do not start a new semester merely to correct an attendance record.</p>
+    </InfoSection>
+    <InfoSection title="Profile and Edit profile">
+      <p>Profile shows your name, sign-in email and available academic details. Choose Edit profile to update your full name, optional college or optional admission year, then select Save changes. Degree, branch, current semester and sign-in email are read-only here and managed separately.</p>
+      <h3>Manage your profile photo</h3>
+      <p>When photo editing is available, choose a supported JPEG, PNG or WebP image in Edit profile, review the square preview and select Save photo. Choose Cancel preview if you do not want to keep the selected picture. To replace an existing photo, select a new one and save it. To remove it, choose Remove photo and Confirm removal; your initial will be shown instead.</p>
+      <p>Photo changes and personal details are saved separately. Complete both save actions if you changed both. Review any unsaved-change warning before leaving the editor. If a photo request fails, use Retry photo when offered and check the saved photo before retrying a change.</p>
+    </InfoSection>
+    <InfoSection title="Settings and account">
+      <ul className="list-disc space-y-2 pl-5">
+        <li>Appearance: choose Light, Dark or System. Your preference is stored in your browser when storage is available; otherwise it may be temporary.</li>
+        <li>Academic preferences: set the default attendance target from 75% to 100% and save. It applies to new subjects; existing subject targets and recorded attendance remain unchanged.</li>
+        <li>Academic management: open Manage semester to review available semester progression.</li>
+        <li>Help and information: open Help Center, Contact and Support, Privacy Policy or Terms of Service.</li>
+        <li>Account: use Sign out and confirm when finished, particularly on shared devices.</li>
+      </ul>
+      <p>Self-service deletion is currently unavailable. The deletion control is not shown. For account closure or personal data requests, contact support; sending an email does not automatically delete or export your information. See the <Link className="ux-link" href="/privacy">Privacy Policy</Link> for details.</p>
+    </InfoSection>
+    <InfoSection title="Install and reload ACADYRA">
+      <p>ACADYRA can be opened directly in a supported browser. Where your browser offers an Install app or Add to Home Screen option, use it to create an installed shortcut. On iPhone or iPad, check the browser share menu for the available home-screen option. Exact labels and availability depend on your device and browser.</p>
+      <p>Open the installed icon and sign in with the same Google account. An internet connection is needed for sign-in and server-backed academic operations. Offline saving is not promised.</p>
+      <p>Use the browser or installed shortcut native refresh action when available. If the standalone window offers no refresh action, close and reopen the shortcut or open ACADYRA in the browser. Save or review unsaved changes first. Removing a shortcut does not delete your account.</p>
     </InfoSection>
     <InfoSection title="Frequently asked questions">
       <div className="space-y-4">
-        <div><h3 className="font-semibold">Why is Google sign-in denied?</h3><p>New accounts may require approval. Confirm that you selected the intended Google account and contact support if you cannot proceed.</p></div>
-        <div><h3 className="font-semibold">Does ACADYRA automatically mark attendance?</h3><p>No. You choose the outcomes and explicitly save them.</p></div>
-        <div><h3 className="font-semibold">What if my attendance differs from college records?</h3><p>Check the dates, baseline totals, counting modes and recorded outcomes. Do not enter duplicate records to make the percentages match.</p></div>
-        <div><h3 className="font-semibold">What if a save fails or I lose connection?</h3><p>Keep your draft if possible, reconnect and check the saved records before retrying. Do not mark the same classes twice.</p></div>
-        <div><h3 className="font-semibold">Can I delete my account?</h3><p>Self-service deletion is currently unavailable. Settings shows a disabled account deletion control. Contact support for a manually reviewed privacy request.</p></div>
-        <div><h3 className="font-semibold">Can I change my appearance preference?</h3><p>Use the Appearance control in the student workspace. The preference is stored in your browser.</p></div>
+        <div><h3 className="font-semibold">Why is Google sign-in denied?</h3><p>Check your internet connection and choose the intended Google account. If setup expired, restart sign-in. Access or catalogue availability can be limited; contact support if the problem continues. Do not send passwords or verification codes.</p></div>
+        <div><h3 className="font-semibold">Does ACADYRA automatically mark attendance?</h3><p>No. You choose the outcomes and explicitly save them. Timetable entries and planning simulations are not actual attendance.</p></div>
+        <div><h3 className="font-semibold">Why does my attendance differ from college records?</h3><p>Check dates, baseline totals, counting modes, saved outcomes and void history. Verify official records with your college. Do not add duplicate classes to force a match.</p></div>
+        <div><h3 className="font-semibold">What if a save fails or I lose connection?</h3><p>Keep your draft if possible, reconnect and check the saved records before retrying. If the result is uncertain, reload after preserving important unsaved details. Do not mark the same classes twice.</p></div>
+        <div><h3 className="font-semibold">Why is a subject or semester unavailable?</h3><p>Only supported catalogue choices are offered. Archived semesters are read only. Contact support with the course or semester name if you think an available choice is missing.</p></div>
+        <div><h3 className="font-semibold">Why is my photo missing?</h3><p>Check whether photo editing is available and whether the photo was saved. If retrieval fails, use Retry photo when offered. Do not repeatedly upload if the previous save result is uncertain.</p></div>
+        <div><h3 className="font-semibold">Can I delete my account or export my records?</h3><p>Self-service deletion is currently unavailable. Automatic export is also unavailable. Contact support for a manually reviewed privacy request. Signing out or revoking Google access does not itself erase saved records.</p></div>
+        <div><h3 className="font-semibold">Can I change my appearance preference?</h3><p>Yes. Open Profile, then Settings, and select Appearance. Browser storage availability determines whether the preference persists.</p></div>
       </div>
     </InfoSection>
     <InfoSection title="Need more help?">
-      <p>Visit <Link className="text-brand-blue underline" href="/contact">Contact and Support</Link> for account access, bug reports, privacy requests or feedback.</p>
+      <p>Visit <Link className="ux-link" href="/contact">Contact and Support</Link> for account access, academic issues, bug reports, accessibility concerns, security or privacy requests and feedback. Choose the appropriate email subject and describe the affected page and steps. Do not send credentials or unredacted private records.</p>
     </InfoSection>
   </PublicInfo>;
 }
