@@ -16,7 +16,7 @@ export default function StudentDashboard({client,userId,semesterId,semester,full
  // Keep private data request-scoped; the shared boundary reveals the complete destination.
  return <section className="acadyra-dashboard" aria-label="Student dashboard">
   <DashboardWelcome fullName={fullName} semester={semester} date={date}/>
-  <WorkspaceNav current="dashboard"/>
+  <WorkspaceNav current="dashboard" profileOwnerId={userId}/>
   <StudentDashboardOverview client={client} userId={userId} semesterId={semesterId} semester={semester} date={date}/>
  </section>;
 }

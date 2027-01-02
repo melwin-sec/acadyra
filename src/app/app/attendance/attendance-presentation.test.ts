@@ -19,7 +19,7 @@ describe("UXV3-06 attendance presentation", () => {
     expect(refinement).toContain('button[data-outcome="absent"] { --outcome-ink: var(--ux-danger); }');
     expect(refinement).toContain('button[data-outcome="cancelled"] { --outcome-ink: var(--ux-neutral); }');
     expect(refinement).toContain('button[aria-pressed="true"]');
-    expect(refinement).toContain("text-decoration: underline");
+    expect(refinement).toMatch(/button\[aria-pressed="true"\]\s*\{[^}]*text-decoration:\s*none/);
     expect(refinement).toContain("outline: 2px solid var(--ux-focus)");
     expect(refinement).toContain("opacity: 1");
     expect(refinement).toContain("var(--ux-on-action)");

@@ -5,7 +5,7 @@ import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-
 export const metadata: Metadata = { description: "How ACADYRA collects, uses, stores, protects and shares personal information, including Google sign-in data, and how to make privacy requests." };
 
 export default function PrivacyPage() {
-  return <PublicInfo kind="legal" title="Privacy Policy" intro="How ACADYRA handles your personal information, why it is needed and how you can exercise your privacy choices. Last updated: 1 January 2027.">
+  return <PublicInfo kind="legal" title="Privacy Policy" intro="How ACADYRA handles your personal information, why it is needed and how you can exercise your privacy choices. Last updated: 01-01-2027.">
     <InfoSection title="Who operates ACADYRA">
       <p>ACADYRA is an independent BitGL product for students following the KTU B.Tech scheme. It is not operated by, affiliated with or endorsed by KTU or your college. This notice covers the ACADYRA website, student workspace, installed website shortcuts and communications with our support team.</p>
       <p>For questions about our handling of personal information or to make a privacy request, contact the ACADYRA team at <SupportEmail />. This notice does not replace the privacy policies of Google or other service providers.</p>

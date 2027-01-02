@@ -19,7 +19,7 @@ describe("UXV3-07 timetable presentation", () => {
   it("styles existing selected and saved states without creating new schedule states", () => {
     expect(refinement).toContain('.tt-view-option[aria-pressed="true"]');
     expect(refinement).toContain('a[data-selected-day="true"]');
-    expect(refinement).toContain("text-decoration: underline");
+    expect(refinement).toMatch(/\.tt-view-option\[aria-pressed="true"\]\s*\{[^}]*text-decoration:\s*none/);
     expect(refinement).toContain("var(--ux-selected)");
     expect(refinement).toContain('data-save-state="draft"');
     expect(refinement).toContain('data-save-state="saved"');

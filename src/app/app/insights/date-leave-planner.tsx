@@ -1,4 +1,6 @@
 "use client";
+import { formatDisplayDate } from "@/components/app/display-date";
+
 
 import { useState } from "react";
 import Link from "next/link";
@@ -34,11 +36,11 @@ export default function DateLeavePlanner({ today, semesterStart, semesterEnd, en
     <h2 className="attendance-section-title">Plan leave by date</h2>
     <p>Estimate missed classes across all active subjects using your saved weekly timetable and known exceptions. Dates are inclusive, in India time.</p>
     {offerKtuCalendar && <label className="flex items-start gap-2"><input type="checkbox" checked={calendar} onChange={e=>changeCalendar(e.target.checked)}/> <span>Use revised KTU S2 2026–27 instructional days in this estimate (Jan–Jun 2027). Only select if this calendar applies to you.</span></label>}
-    {calendar && <p className="attendance-compact-note">Regular sessions on unnumbered days are excluded; saved extra classes and personal holidays are respected. Published holidays may change. Select dates within {KTU_S2_2027.coverageStart}–{KTU_S2_2027.coverageEnd} and the existing semester and 90-day limits.</p>}
+    {calendar && <p className="attendance-compact-note">Regular sessions on unnumbered days are excluded; saved extra classes and personal holidays are respected. Published holidays may change. Select dates within {formatDisplayDate(KTU_S2_2027.coverageStart)}–{formatDisplayDate(KTU_S2_2027.coverageEnd)} and the existing semester and 90-day limits.</p>}
     {!entries.length ? <p>No weekly timetable saved. <Link className="ux-link" href={timetableHref}>Set up timetable</Link> or use the manual planner below.</p> : min > max ? <p>No future dates within this semester, the selected calendar (if enabled), and the 90-day planning horizon.</p> : <>
       <div className="insights-filter-grid grid gap-3 sm:grid-cols-2">
-        <label>First leave date<input className="attendance-field w-full" type="date" min={min} max={max} value={start} onChange={e => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }}/></label>
-        <label>Last leave date<input className="attendance-field w-full" type="date" min={start || min} max={max} value={end} onChange={e => setEnd(e.target.value)}/></label>
+        <label>First leave date <span className="text-xs font-normal">({formatDisplayDate(start)})</span><input className="attendance-field w-full" type="date" lang="en-GB" min={min} max={max} value={start} onChange={e => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }}/></label>
+        <label>Last leave date <span className="text-xs font-normal">({formatDisplayDate(end)})</span><input className="attendance-field w-full" type="date" lang="en-GB" min={start || min} max={max} value={end} onChange={e => setEnd(e.target.value)}/></label>
       </div>
       <div aria-live="polite" className="space-y-3">
         {result.kind === "ready" ? <>

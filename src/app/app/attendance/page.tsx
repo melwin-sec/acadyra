@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "@/components/app/display-date";
 import { AcademicCalendarDay } from "@/components/app/academic-calendar";
 import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import "./attendance.css";
@@ -51,7 +52,7 @@ function auditValues(value: Json) {
     return value.voided_at ? "Voided" : value.status + " · " + String(value.units) + " units";
   }
   if (typeof value.attended_classes === "number" && typeof value.total_classes === "number") {
-    return value.attended_classes + "/" + value.total_classes + " through " + String(value.cutoff_date);
+    return value.attended_classes + "/" + value.total_classes + " through " + formatDisplayDate(String(value.cutoff_date));
   }
   return "Recorded change";
 }
@@ -213,7 +214,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
 
   return (
     <main id="foundation-main" tabIndex={-1} className="attendance-workspace mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <WorkspaceNav current="attendance" history={readonly ? viewing.id : undefined} />
+      <WorkspaceNav current="attendance" history={readonly ? viewing.id : undefined} profileOwnerId={user.id} />
       <header className="attendance-page-header">
         <p className="attendance-eyebrow">Daily attendance and records</p>
         <h1 className="attendance-heading">My attendance — S{viewing.semester}</h1>
@@ -247,7 +248,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
               className="attendance-history-link"
               aria-current={readonly && s.id === viewing.id ? "page" : undefined}
             >
-              Archived S{s.semester} ({s.created_at.slice(0, 10)})
+              Archived S{s.semester} ({formatDisplayDate(s.created_at.slice(0, 10))})
             </Link>
           ))}
         </nav>
@@ -308,7 +309,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
             )}
           </div>
           <p className="attendance-compact-note">
-            Session counts for {date}. Attendance totals and targets below use counted units per subject.
+            Session counts for {formatDisplayDate(date)}. Attendance totals and targets below use counted units per subject.
           </p>
         </section>
 
@@ -347,7 +348,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
             <div className="attendance-section-heading">
               <div>
                 <p className="attendance-eyebrow">Saved on server</p>
-                <h2 className="attendance-section-title">Recorded attendance for {date}</h2>
+                <h2 className="attendance-section-title">Recorded attendance for {formatDisplayDate(date)}</h2>
               </div>
               <span className="attendance-count-pill">
                 {occupied.length} active
@@ -527,7 +528,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                 </p>
                 <p className="attendance-baseline-line">
                   {baseline
-                    ? `Baseline ${baseline.attended_classes}/${baseline.total_classes} through ${baseline.cutoff_date} (inclusive).`
+                    ? `Baseline ${baseline.attended_classes}/${baseline.total_classes} through ${formatDisplayDate(baseline.cutoff_date)} (inclusive).`
                     : "No baseline recorded."}
                 </p>
                 {baseline && own.some((e) => !e.voided_at && e.attendance_date <= baseline.cutoff_date) && (
@@ -550,7 +551,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                       <label className="block">
                         Baseline cutoff date
                         <input
-                          type="date"
+                          type="date" lang="en-GB"
                           name="cutoff_date"
                           className={field}
                           defaultValue={baseline?.cutoff_date ?? date}
@@ -633,7 +634,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                         ? "Invalidation"
                         : "Correction"}
                   </strong>
-                  <small>{a.created_at.slice(0, 10)}</small>
+                  <small>{formatDisplayDate(a.created_at.slice(0, 10))}</small>
                 </div>
                 <p className="attendance-audit-subject">
                   {name(

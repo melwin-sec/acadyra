@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "@/components/app/display-date";
 import {WorkspaceNav} from "../workspace-nav";
 import "./subjects.css";
 import Link from "next/link";
@@ -64,7 +65,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   const listView = !selected && !adding && !managing;
   const suggestions = managing && next!==null ? await client.rpc("foundation_rotation_suggestions",{p_branch:active.branch_id,p_semester:next}) : null;
   return <main id="foundation-main" tabIndex={-1} className="subject-workspace space-y-6" data-semester-state={readonly?"archived":"active"}>
-    <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined}/>
+    <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined} profileOwnerId={user.id}/>
     {listView ? <header className="subject-heading">
       <div><h1 aria-label={`My subjects — S${viewing.semester}`}>Subjects</h1>
       <p className="subject-context">Semester {viewing.semester} · {current.length} {readonly?"subjects":current.length===1?"active subject":"active subjects"}</p>
@@ -81,7 +82,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
     {error && <p className="subject-notice subject-error" role="alert">{error}</p>}
     {listView && archives.length>0 && <nav aria-label="Semester history" className="subject-history">
       <Link href={path} aria-current={!readonly?"page":undefined} className="underline">Active semester</Link>
-      {archives.map(s=><Link key={s.id} href={path+"?history="+s.id} aria-current={readonly&&s.id===viewing.id?"page":undefined} className="underline">Archived S{s.semester} ({s.created_at.slice(0,10)})</Link>)}
+      {archives.map(s=><Link key={s.id} href={path+"?history="+s.id} aria-current={readonly&&s.id===viewing.id?"page":undefined} className="underline">Archived S{s.semester} ({formatDisplayDate(s.created_at.slice(0,10))})</Link>)}
     </nav>}
     {!adding && !managing && <section aria-label="Semester subjects" className={selected?"subject-detail-view":"subject-list"}>
       {current.length===0 && <p className="subject-empty">No subjects available.</p>}

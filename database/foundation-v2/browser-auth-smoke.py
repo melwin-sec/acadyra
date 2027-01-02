@@ -338,8 +338,15 @@ with tempfile.TemporaryFile() as log:
             assert pa.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
             print("Acadyra title and native signed-in reload passed.", flush=True)
             expect(pa.get_by_role("navigation",name="Footer navigation")).to_have_count(0)
-            expect(pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True)).to_have_count(0)
-            pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
+            dock = pa.get_by_role("navigation",name="Student workspace")
+            expect(dock.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+            expect(dock.get_by_role("link",name="Profile",exact=True)).to_have_count(0)
+            profile_shortcut = pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)
+            expect(profile_shortcut).to_be_visible()
+            expect(profile_shortcut).to_have_text("")
+            expect(profile_shortcut.locator("svg")).to_have_count(1)
+            expect(profile_shortcut).to_have_css("text-decoration-line","none")
+            profile_shortcut.click()
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
             profile_main = pa.get_by_role("main")
@@ -359,6 +366,9 @@ with tempfile.TemporaryFile() as log:
                 expect(shortcut).to_be_visible()
                 expect(shortcut).to_have_css("border-top-width","0px")
                 expect(shortcut).to_have_css("background-color","rgba(0, 0, 0, 0)")
+                expect(shortcut).to_have_text("")
+                expect(shortcut.locator("svg")).to_have_count(1)
+                expect(shortcut).to_have_css("text-decoration-line","none")
                 assert shortcut.evaluate("(el) => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44")
             open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
@@ -508,12 +518,12 @@ with tempfile.TemporaryFile() as log:
                     return [...group.querySelectorAll('label span')].map(span=>{
                         const css=getComputedStyle(span);
                         return {text:contrast(css.color,css.backgroundColor),edge:contrast(css.borderTopColor,css.backgroundColor),
-                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline')};
+                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline'),accent:css.color===css.borderTopColor};
                     });
                 }""")
                 assert len(result)==3 and sum(x["selected"] for x in result)==1
                 assert all(x["text"]>=4.5 and x["edge"]>=3 for x in result), result
-                assert all(x["underline"] for x in result if x["selected"]), result
+                assert all(not x["underline"] and x["accent"] for x in result if x["selected"]), result
             check_appearance_contrast()
             check_reflow(pa, "Settings light theme")
             appearance.get_by_text("Dark",exact=True).click()
@@ -735,6 +745,62 @@ with tempfile.TemporaryFile() as log:
             expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
             photo_face_size(pa, 6)
             print("PSE-05 account photo: read-only recovery, persisted photo across all three routes and stable mobile sizing.", flush=True)
+            # The same confirmed private photo must appear in the existing top-right shortcut.
+            saved_photo_src = editor_a.get_by_role("img",name="Profile photo",exact=True).get_attribute("src")
+            pa.goto(ORIGIN+PATH)
+            shortcut = pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)
+            ring = shortcut.locator("[data-profile-shortcut-photo]")
+            expect(ring).to_be_visible()
+            expect(ring.locator("img")).to_have_attribute("src", saved_photo_src)
+            expect(shortcut).to_have_text("")
+            expect(shortcut).to_have_css("text-decoration-line","none")
+            expect(ring).to_have_css("border-top-left-radius","50%")
+            # The neutral and selected face use the same fixed geometry.
+            def shortcut_size(link):
+                frame = link.locator("[data-profile-shortcut-frame]")
+                expect(frame).to_be_visible()
+                expect(frame).to_have_css("width","34px")
+                expect(frame).to_have_css("height","34px")
+                expect(frame.locator("img, svg")).to_have_css("width","28px")
+                expect(frame.locator("img, svg")).to_have_css("height","28px")
+                box = link.bounding_box()
+                assert box and box["width"] >= 44 and box["height"] >= 44
+            shortcut_size(shortcut)
+            shortcut.focus()
+            shortcut.press("Tab")
+            pa.keyboard.press("Shift+Tab")
+            expect(shortcut).to_be_focused()
+            shortcut_size(shortcut)
+            # The two browser contexts intentionally use different themes.
+            # Verify the approved violet independently in each, not A's ink in B.
+            def shortcut_selected_color(page, link, theme):
+                expect(page.locator("html")).to_have_attribute("data-theme", theme)
+                ink = {"light": "rgb(109, 40, 217)", "dark": "rgb(167, 139, 250)"}[theme]
+                expect(page.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_css("color", ink)
+                expect(link.locator("[data-profile-shortcut-frame]")).to_have_css("border-top-color", ink)
+            shortcut_selected_color(pa, shortcut, "light")
+            pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/timetable")
+            expect(ring.locator("img")).to_have_attribute("src", saved_photo_src)
+            # Separate student has no photo, so only the original glyph may appear.
+            pb.goto(ORIGIN+PATH)
+            other_shortcut = pb.get_by_role("banner").get_by_role("link",name="Profile",exact=True)
+            expect(other_shortcut.locator("[data-profile-shortcut-default]")).to_be_visible()
+            expect(other_shortcut.locator("img")).to_have_count(0)
+            shortcut_size(other_shortcut)
+            other_shortcut.focus()
+            other_shortcut.press("Tab")
+            pb.keyboard.press("Shift+Tab")
+            expect(other_shortcut).to_be_focused()
+            shortcut_selected_color(pb, other_shortcut, "dark")
+            shortcut_size(other_shortcut)
+            shortcut.click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            expect(pa.get_by_role("banner").get_by_role("link",name="Settings",exact=True).locator("svg")).to_be_visible()
+            pa.get_by_role("main").get_by_role("link",name="Edit profile",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile/edit")
+            expect(editor_a.get_by_role("img",name="Profile photo",exact=True)).to_be_visible()
+            print("Profile shortcut: circular owner photo, violet focus ring, navigation persistence and other-student fallback passed.", flush=True)
             wrong_owner = {"X-Acadyra-Avatar-Owner":"00000000-0000-4000-8000-000000000000","Origin":ORIGIN}
             assert pa.request.get(avatar_url,headers=wrong_owner).status == 409
             assert pa.request.delete(avatar_url,headers=wrong_owner).status == 409
@@ -746,6 +812,13 @@ with tempfile.TemporaryFile() as log:
             expect(editor_a.get_by_role("status")).to_have_text("Photo removed.")
             remove_ms = round((time.perf_counter()-started)*1000)
             expect(add_a).to_be_focused()
+            pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/profile")
+            pa.get_by_role("banner").get_by_role("button",name="Back",exact=True).click()
+            expect(pa).to_have_url(ORIGIN+PATH+"/timetable")
+            expect(shortcut.locator("[data-profile-shortcut-default]")).to_be_visible()
+            expect(shortcut.locator("img")).to_have_count(0)
+            shortcut_size(shortcut)
             print(f"AVT-04 editor audit passed: preview={preview_ms}ms save={save_ms}ms retry={retry_ms}ms remove={remove_ms}ms; route reset, keyboard focus, stale-owner rejection and outage recovery.", flush=True)
             pb.goto(ORIGIN+PATH+"/subjects")
             expect(pb.get_by_role("heading",name="My subjects — S1")).to_be_visible()

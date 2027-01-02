@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { formatDisplayDate } from "@/components/app/display-date";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -18,7 +19,6 @@ import type {
   AttendanceSummary,
 } from "@/lib/attendance/api-contract";
 import {
-  formatAttendanceDate,
   localToday,
 } from "@/lib/attendance/attendance-date";
 import { attendanceIntelligence, simulateAttendance } from "@/lib/attendance/intelligence";
@@ -249,7 +249,7 @@ function AttendanceFilterBar({
             </label>
             <input
               id="attendance-filter-from"
-              type="date"
+              type="date" lang="en-GB"
               value={filters.from}
               onChange={(event) =>
                 onChange({ ...filters, from: event.target.value })
@@ -266,7 +266,7 @@ function AttendanceFilterBar({
             </label>
             <input
               id="attendance-filter-to"
-              type="date"
+              type="date" lang="en-GB"
               value={filters.to}
               onChange={(event) => onChange({ ...filters, to: event.target.value })}
               className="min-h-11 rounded-[var(--radius-button)] border border-border bg-surface px-3 text-sm text-foreground"
@@ -459,7 +459,7 @@ function AttendanceEntryForm({
                 </label>
                 <input
                   id="attendance-session-date"
-                  type="date"
+                  type="date" lang="en-GB"
                   required
                   max={localToday()}
                   value={sessionDate}
@@ -676,7 +676,7 @@ function SubjectTools({ subject, target, onRefresh }: { subject: AttendanceSumma
       <form onSubmit={save} className="mt-3 space-y-2">
         <label className="block">Attended units <input className="w-full border p-2" type="number" min="0" max="1000000" required value={attended} onChange={(e) => setAttended(e.target.value)} /></label>
         <label className="block">Conducted units <input className="w-full border p-2" type="number" min="0" max="1000000" required value={conducted} onChange={(e) => setConducted(e.target.value)} /></label>
-        <label className="block">Totals include dates through <input className="w-full border p-2" type="date" max={localToday()} required value={cutoff} onChange={(e) => setCutoff(e.target.value)} /></label>
+        <label className="block">Totals include dates through <input className="w-full border p-2" type="date" lang="en-GB" max={localToday()} required value={cutoff} onChange={(e) => setCutoff(e.target.value)} /></label>
         <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save baseline"}</Button>
         {message ? <p role="status">{message}</p> : null}
       </form>
@@ -709,7 +709,7 @@ function BulkAttendanceForm({ subjects, onRefresh }: { subjects: AttendanceSubje
     <h2 className="font-semibold">Mark selected periods for a day</h2>
     <p className="text-sm text-muted">Enter each period explicitly; no timetable is assumed. One period is one attendance unit.</p>
     <form onSubmit={save} className="space-y-3">
-      <label className="block text-sm">Date <input className="w-full border p-2" required type="date" max={localToday()} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+      <label className="block text-sm">Date <input className="w-full border p-2" required type="date" lang="en-GB" max={localToday()} value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label className="block text-sm">Mark as <select className="w-full border p-2" value={status} onChange={(e) => setStatus(e.target.value === "absent" ? "absent" : "present")}><option value="present">Present</option><option value="absent">Absent</option></select></label>
       {periods.map((period, index) => <fieldset key={index} className="grid gap-2 rounded border p-3 sm:grid-cols-3"><legend>Period {index + 1}</legend>
         <label className="text-sm">Subject <select className="w-full border p-2" required value={period.subjectEnrollmentId} onChange={(e) => setPeriods((current) => current.map((item, i) => i === index ? { ...item, subjectEnrollmentId: e.target.value } : item))}><option value="">Select subject</option>{subjects.filter((subject) => subject.active).map((subject) => <option key={subject.subjectEnrollmentId} value={subject.subjectEnrollmentId}>{subject.subjectCode} · {subject.subjectName}</option>)}</select></label>
@@ -774,7 +774,7 @@ function AttendanceHistory({
                       {record.subjectCode} · {record.subjectName}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {record.academicTermName} · {formatAttendanceDate(record.sessionDate)} ·{" "}
+                      {record.academicTermName} · {formatDisplayDate(record.sessionDate)} ·{" "}
                       {record.startTime}–{record.endTime}
                     </p>
                   </div>
@@ -789,7 +789,7 @@ function AttendanceHistory({
                     {editable ? (
                       <>
                         <select
-                          aria-label={`Correct attendance status for ${record.subjectCode} on ${record.sessionDate}`}
+                          aria-label={`Correct attendance status for ${record.subjectCode} on ${formatDisplayDate(record.sessionDate)}`}
                           value={draft}
                           onChange={(event) =>
                             setDraftStatuses((current) => {

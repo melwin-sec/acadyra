@@ -54,7 +54,7 @@ describe("attendance date helpers", () => {
   });
 
   it("formats day headings consistently in UTC calendar context", () => {
-    expect(formatDayHeading("2026-12-23")).toContain("2026");
+    expect(formatDayHeading("2026-12-23")).toBe("Wed, 23-12-2026");
     expect(formatDayHeading("not-a-date")).toBe("not-a-date");
   });
 });
@@ -91,7 +91,7 @@ describe("attendance date controls SSR", () => {
     expect(html).toContain('min="2026-07-01"');
     expect(html).toContain('max="2026-12-23"');
     expect(html).toContain(">View attendance date<");
-    expect(html).toContain("Previous day (2026-12-22)");
+    expect(html).toContain("Previous day (22-12-2026)");
     expect(html).toContain("Next day unavailable");
     expect(html).toContain("India today");
     expect(html).toContain('data-date-state="today"');
@@ -105,7 +105,7 @@ describe("attendance date controls SSR", () => {
     });
 
     expect(html).toContain(">Today<");
-    expect(html).toContain("Next day (2026-12-21)");
+    expect(html).toContain("Next day (21-12-2026)");
     expect(html).toContain('data-date-state="historical"');
   });
 

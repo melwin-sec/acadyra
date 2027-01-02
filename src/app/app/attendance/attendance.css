@@ -1007,8 +1007,7 @@
   border-color: var(--outcome-ink);
   outline-color: var(--outcome-ink);
   background: color-mix(in srgb, var(--outcome-ink) 8%, var(--ux-surface));
-  text-decoration: underline;
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 .attendance-workspace:not(.insights-workspace) .attendance-outcomes button:focus-visible {
   outline: 2px solid var(--ux-focus);
