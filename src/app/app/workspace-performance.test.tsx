@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { WorkspaceSubmitButton } from "./workspace-submit-button";
@@ -35,7 +34,7 @@ describe("workspace responsiveness", () => {
     expect(read("./timetable/timetable-shell.tsx")).toContain('behavior: "instant"');
   });
   it("keeps submit labels truthful and disables a button only while its form is pending", () => {
-    const html = renderToStaticMarkup(createElement(WorkspaceSubmitButton, { pendingLabel: "Saving baseline…", className: "attendance-button" }, "Save baseline"));
+    const html = renderToStaticMarkup(<WorkspaceSubmitButton pendingLabel="Saving baseline…" className="attendance-button">Save baseline</WorkspaceSubmitButton>);
     expect(html).toContain("Save baseline");
     expect(html).not.toContain("Saving baseline");
     expect(html).not.toContain("disabled");
