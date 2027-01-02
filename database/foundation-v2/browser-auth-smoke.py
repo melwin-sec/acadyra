@@ -299,7 +299,7 @@ with tempfile.TemporaryFile() as log:
             manifest_response = pa.request.get(ORIGIN+"/manifest.webmanifest")
             assert manifest_response.status == 200
             manifest = manifest_response.json()
-            assert (manifest["name"],manifest["short_name"],manifest["display"],manifest["start_url"],manifest["scope"]) == ("Acadyra","Acadyra","standalone","/","/")
+            assert (manifest["name"],manifest["short_name"],manifest["display"],manifest["start_url"],manifest["scope"]) == ("Acadyra","Acadyra","standalone","/app","/")
             for icon in manifest["icons"]:
                 response = pa.request.get(ORIGIN+icon["src"])
                 assert response.status == 200 and response.body().startswith(b"\x89PNG\r\n\x1a\n")
@@ -327,6 +327,52 @@ with tempfile.TemporaryFile() as log:
             old,new,other = [secrets.token_urlsafe(24) for _ in range(3)]
             register(pa,email_a,old)
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
+            # Reopen a closed app page, then simulate browser restart using only
+            # persistent cookies. Never print or write session state to disk.
+            def assert_resumed(page):
+                expect(page).to_have_url(ORIGIN+PATH)
+                expect(page.get_by_role("heading",name="Welcome, Synthetic Browser A",exact=True)).to_be_visible()
+                expect(page.get_by_role("region",name="Attendance dashboard")).to_be_visible()
+                expect(page.get_by_role("heading",name="Sign in",exact=True)).to_have_count(0)
+            pa.close()
+            pa = a.new_page()
+            pa.set_default_timeout(20000)
+            pa.goto(ORIGIN+manifest["start_url"])
+            assert_resumed(pa)
+            state = a.storage_state()
+            persistent = [cookie for cookie in state["cookies"] if cookie["expires"] > time.time()]
+            auth_cookies = [cookie for cookie in state["cookies"] if cookie["name"] == "acadyra-foundation-preview" or re.fullmatch(r"acadyra-foundation-preview\.\d+",cookie["name"])]
+            assert auth_cookies and all(cookie["httpOnly"] and cookie["path"] == PATH and cookie["expires"] > time.time() for cookie in auth_cookies), "Auth cookies must be persistent and scoped"
+            a.close()
+            a = browser.new_context(viewport={"width":390,"height":844},storage_state={"cookies":persistent,"origins":[]})
+            del state, persistent, auth_cookies
+            a.route("**/*",local_route)
+            pa = a.new_page()
+            pa.set_default_timeout(20000)
+            pa.goto(ORIGIN+manifest["start_url"])
+            assert_resumed(pa)
+            # Older standalone installations can still launch the former root.
+            legacy = a.new_page()
+            try:
+                legacy.add_init_script("""Object.defineProperty(navigator, 'standalone', {value: true});""")
+                legacy.goto(ORIGIN+"/",wait_until="commit")
+                assert_resumed(legacy)
+                # Replacement must not leave the old landing as a back entry.
+                # Do not assume browser-specific initial about:blank history size.
+                history_session = a.new_cdp_session(legacy)
+                try:
+                    history = history_session.send("Page.getNavigationHistory")
+                    assert all(entry["url"] != ORIGIN+"/" for entry in history["entries"][:history["currentIndex"]])
+                finally:
+                    history_session.detach()
+            finally:
+                legacy.close()
+            # Ordinary browser visitors, even signed in, retain the public site.
+            pa.goto(ORIGIN+"/")
+            expect(pa.get_by_role("heading",name="Stay on track. Study smarter.",exact=True)).to_be_visible()
+            pa.goto(ORIGIN+manifest["start_url"])
+            assert_resumed(pa)
+            print("Installed entry: closed-page reopen, persistent-cookie restart, legacy standalone launch and public homepage passed.",flush=True)
             benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
             benchmark_constrained_navigation(pa, ORIGIN)
@@ -1227,6 +1273,12 @@ with tempfile.TemporaryFile() as log:
             print("Browser subjects: custom, duplicate denial, preferences, replacement, rollover, read-only history and isolation passed.")
             signout(pa)
             signout(pb)
+            pa.close()
+            pa = a.new_page()
+            pa.set_default_timeout(20000)
+            pa.goto(ORIGIN+manifest["start_url"])
+            expect(pa.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
+            expect(pa.get_by_role("navigation",name="Student workspace")).to_have_count(0)
             for route in ("/subjects","/timetable","/attendance","/insights","/profile","/settings","/profile/edit"):
                 pa.goto(ORIGIN+PATH+route)
                 expect(pa.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
