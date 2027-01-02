@@ -1,4 +1,6 @@
 "use client";
+import { formatDisplayDate } from "@/components/app/display-date";
+
 
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -37,13 +39,8 @@ export function buildAttendanceHref(path: string, date: string, historyId?: stri
 export function formatDayHeading(value: string): string {
   if (!isValidIsoDate(value)) return value;
   const parsed = new Date(`${value}T00:00:00Z`);
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
+  const weekday = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" }).format(parsed);
+  return weekday + ", " + formatDisplayDate(value);
 }
 
 type DateControlsProps = {
@@ -168,7 +165,7 @@ export function AttendanceDateControls({
   }
 
   const activeStatus = isPending && pendingTarget
-    ? `Loading attendance for ${pendingTarget}…`
+    ? `Loading attendance for ${formatDisplayDate(pendingTarget)}…`
     : null;
 
   return (
@@ -193,7 +190,7 @@ export function AttendanceDateControls({
           className="attendance-day-step"
           disabled={!canGoPrevious}
           onClick={() => previousDate && performNavigation(previousDate)}
-          aria-label={canGoPrevious ? `Previous day (${previousDate})` : "Previous day unavailable"}
+          aria-label={canGoPrevious ? `Previous day (${formatDisplayDate(previousDate ?? "")})` : "Previous day unavailable"}
         >
           <span aria-hidden="true">←</span> Prev
         </button>
@@ -207,7 +204,7 @@ export function AttendanceDateControls({
           </button>
         ) : (
           <span className="attendance-day-current" aria-live="polite">
-            {date === today ? "India today" : date}
+            {date === today ? "India today" : formatDisplayDate(date)}
           </span>
         )}
         <button
@@ -215,7 +212,7 @@ export function AttendanceDateControls({
           className="attendance-day-step"
           disabled={!canGoNext}
           onClick={() => nextDate && performNavigation(nextDate)}
-          aria-label={canGoNext ? `Next day (${nextDate})` : "Next day unavailable"}
+          aria-label={canGoNext ? `Next day (${formatDisplayDate(nextDate ?? "")})` : "Next day unavailable"}
         >
           Next <span aria-hidden="true">→</span>
         </button>
@@ -229,7 +226,7 @@ export function AttendanceDateControls({
             className="attendance-field"
             aria-label="Attendance date"
             name="date"
-            type="date"
+            type="date" lang="en-GB"
             value={draftDate}
             min={minDate ?? undefined}
             max={maxDate}
@@ -243,7 +240,7 @@ export function AttendanceDateControls({
       </form>
 
       <p className="attendance-date-context">
-        <span>{date}</span>
+        <span>{formatDisplayDate(date)}</span>
         {contextNote ? ` — ${contextNote}` : " — Saved records load automatically when you pick a date."}
       </p>
 
@@ -270,7 +267,7 @@ export function AttendanceDateControls({
             Unsaved attendance draft ({dirtyCount} {dirtyCount === 1 ? "class" : "classes"})
           </p>
           <p id={confirmDescId} className="attendance-draft-confirm-copy">
-            Switching to {confirmTarget} will discard your unsaved draft selections for {date}.
+            Switching to {formatDisplayDate(confirmTarget)} will discard your unsaved draft selections for {formatDisplayDate(date)}.
           </p>
           <div className="attendance-draft-confirm-actions">
             <button

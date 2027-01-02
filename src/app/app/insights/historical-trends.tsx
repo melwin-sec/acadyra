@@ -1,4 +1,6 @@
 "use client";
+import { formatDisplayDate } from "@/components/app/display-date";
+
 
 import { useState } from "react";
 import { newestPage } from "./presentation-data";
@@ -41,7 +43,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
           </select>
         </label>
       </div>
-      {selected.baseline && <p className="attendance-compact-note">Baseline through {selected.baseline.cutoff_date}: {selected.baseline.attended_classes}/{selected.baseline.total_classes} counted units. This cumulative snapshot is excluded from dated bars because its individual class dates are unknown. Records through the cutoff are superseded.</p>}
+      {selected.baseline && <p className="attendance-compact-note">Baseline through {formatDisplayDate(selected.baseline.cutoff_date)}: {selected.baseline.attended_classes}/{selected.baseline.total_classes} counted units. This cumulative snapshot is excluded from dated bars because its individual class dates are unknown. Records through the cutoff are superseded.</p>}
       <div aria-live="polite" className="space-y-3">
         {!points.length ? <p>No counted dated attendance records available{selected.baseline ? " after the baseline cutoff" : ""}.</p> : <>
           <p>Current target: <strong>{selected.target}%</strong>. {comparison === null ? "At least two recorded periods are needed for comparison." : "Latest recorded period compared with the preceding recorded period: " + (comparison > 0 ? "higher attendance." : comparison < 0 ? "lower attendance." : "unchanged attendance.")}</p>
@@ -49,7 +51,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
           <p className="insights-chart-legend">Recorded attendance bar · Vertical marker: saved subject target.</p>
           <div role="group" className="space-y-3" aria-label="Attendance percentage chart">
             {visible.map(point => <div key={point.date} className="insights-trend-row space-y-1">
-              <div className="flex flex-wrap justify-between gap-2 text-sm"><span>{point.date}</span><strong>{formatAttendancePercentage(point)}</strong></div>
+              <div className="flex flex-wrap justify-between gap-2 text-sm"><span>{formatDisplayDate(point.date)}</span><strong>{formatAttendancePercentage(point)}</strong></div>
               <div className="insights-trend-track relative h-3 overflow-hidden rounded border" aria-hidden="true">
                 <div className="insights-trend-fill h-full" style={{ width: (point.attended / point.total * 100) + "%" }} />
                 <div className="insights-trend-target absolute inset-y-0 border-l-2" style={{ left: "calc(" + selected.target + "% - 1px)" }} />
@@ -66,7 +68,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
             <div className="insights-table-scroll overflow-x-auto" role="region" aria-label="Recorded attendance table" tabIndex={0}><table className="w-full text-left text-sm">
               <caption className="text-left">Displayed recorded periods for {selected.name}</caption>
               <thead><tr><th scope="col">{labels[period]}</th><th scope="col">Attended</th><th scope="col">Total</th><th scope="col">Attendance</th></tr></thead>
-              <tbody>{visible.map(p => <tr key={p.date}><th scope="row">{p.date}</th><td>{p.attended}</td><td>{p.total}</td><td>{formatAttendancePercentage(p)}</td></tr>)}</tbody>
+              <tbody>{visible.map(p => <tr key={p.date}><th scope="row">{formatDisplayDate(p.date)}</th><td>{p.attended}</td><td>{p.total}</td><td>{formatAttendancePercentage(p)}</td></tr>)}</tbody>
             </table></div>
           </details>
         </>}

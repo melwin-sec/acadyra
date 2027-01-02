@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "@/components/app/display-date";
 import Link from "next/link";
 import { previewPath } from "@/lib/foundation-preview/config";
 
@@ -92,7 +93,7 @@ function TodaySchedule({ view, date, emptyWeek }: { view: DashboardView; date: s
   return (
     <section className="dashboard-panel" aria-label="Today's schedule" data-home-overview="timetable">
       <SectionHeading title="Timetable" action={{href: previewPath + "/timetable",label:emptyWeek ? "Set up your timetable" : "Open Timetable"}} />
-      <p className="dashboard-panel-caption"><time dateTime={date}>{date}</time></p>
+      <p className="dashboard-panel-caption"><time dateTime={date}>{formatDisplayDate(date)}</time></p>
       {view.holiday ? (
         <div className="dashboard-empty"><p>Timetable holiday.</p><span>Any manually recorded attendance remains available in Attendance.</span></div>
       ) : view.planned.length === 0 ? (
@@ -135,7 +136,7 @@ function AcademicHistory({ semesters }: { semesters: HistorySemester[] }) {
         {semesters.map(s => (
           <li key={s.id}>
             <Link className="dashboard-history-link" href={previewPath + "/attendance?history=" + s.id}>
-              <span>View archived S{s.semester} attendance ({s.created_at.slice(0,10)})</span>
+              <span>View archived S{s.semester} attendance ({formatDisplayDate(s.created_at.slice(0,10))})</span>
               <DirectionIcon />
             </Link>
           </li>
@@ -158,5 +159,5 @@ return <div className="dashboard-overview">
 </div>;
 }
 export function DashboardWelcome({fullName,semester,date}:{fullName:string;semester:number;date?:string}) {
-return <header className="dashboard-welcome"><h1>Welcome, <span className="dashboard-welcome-name">{fullName}</span></h1><p>Semester {semester} is active.{date && <> · <time dateTime={date}>{date}</time> (India)</>}</p></header>;
+return <header className="dashboard-welcome"><h1>Welcome, <span className="dashboard-welcome-name">{fullName}</span></h1><p>Semester {semester} is active.{date && <> · <time dateTime={date}>{formatDisplayDate(date)}</time> (India)</>}</p></header>;
 }

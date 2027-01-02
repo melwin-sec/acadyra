@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "@/components/app/display-date";
 import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -129,7 +130,7 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
               href={path + "?history=" + s.id}
               aria-current={readonly && s.id === viewing.id ? "page" : undefined}
             >
-              Archived S{s.semester} ({s.created_at.slice(0, 10)})
+              Archived S{s.semester} ({formatDisplayDate(s.created_at.slice(0, 10))})
             </Link>
           ))}
         </nav>
