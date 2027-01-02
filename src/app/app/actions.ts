@@ -1,8 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
-import { previewConfig, previewPath } from "@/lib/foundation-preview/config";
+import { previewConfig, previewPath, resumeCookieName, resumeCookieOptions } from "@/lib/foundation-preview/config";
 import { readProfile, readSemester } from "@/lib/foundation-preview/input";
 import { currentSetupDeadline } from "./setup-session";
 import { callbackUrl, emailAuthEnabled, googleAuthEnabled, googleAuthorizeUrl, readEmail, readNewPassword } from "@/lib/foundation-preview/lifecycle";
@@ -71,6 +72,8 @@ export async function previewSignOut() {
   const client = await previewClient(true);
   const { error } = await client.auth.signOut({ scope: "local" });
   if (error) fail("retry");
+  const config = previewConfig(process.env);
+  if (config) (await cookies()).set(resumeCookieName(config), "", {...resumeCookieOptions(config), maxAge:0});
   redirect(previewPath);
 }
 export async function previewSaveProfile(form: FormData) {

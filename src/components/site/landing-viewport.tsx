@@ -11,8 +11,32 @@ export function LandingViewport() {
 
   useEffect(() => {
     if (pathname !== "/") return;
+    // Previously installed standalone shortcuts may retain the old root URL.
+    // Only redirect a document launched at root, not a deliberate in-app Link
+    // to the public homepage. No cookie or client-side identity is trusted.
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const installed = window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (installed && navigation && new URL(navigation.name).pathname === "/" &&
+        !window.location.search && !window.location.hash) {
+      window.location.replace("/app");
+      return;
+    }
+    // One compatibility probe for old sessions without the root navigation
+    // hint. No token, identity or academic data is exposed to the page.
+    const controller = new AbortController();
+    function resume() {
+      void fetch("/app/session-status", {credentials:"same-origin", cache:"no-store", signal:controller.signal, redirect:"error"})
+        .then(response => {
+          if (!controller.signal.aborted && response.status === 204 && window.location.pathname === "/")
+            window.location.replace("/app");
+        }).catch(() => { /* A failed probe must leave the public page usable. */ });
+    }
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) resume(); };
+    resume();
+    window.addEventListener("pageshow", restore);
     const shell = marker.current?.closest<HTMLElement>('[data-landing="single-screen"]');
-    if (!shell) return;
+    if (!shell) return () => { controller.abort(); window.removeEventListener("pageshow", restore); };
     const root = document.documentElement;
     // Cache Components may retain hidden route DOM. Only the mounted, active
     // landing effect owns document-wide viewport and gesture styling.
@@ -37,6 +61,8 @@ export function LandingViewport() {
     window.addEventListener("pageshow", schedule);
     visual?.addEventListener("resize", schedule);
     return () => {
+      controller.abort();
+      window.removeEventListener("pageshow", restore);
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("pageshow", schedule);

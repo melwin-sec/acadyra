@@ -3,7 +3,7 @@
   "name": "Acadyra",
   "short_name": "Acadyra",
   "description": "Personal academic attendance tracking for CSE students under the KTU 2024 scheme.",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",

@@ -64,3 +64,11 @@ export function hasPreviewSessionCookie(names:string[],config?:NativeConfig){
  const base=config?.cookieName??"acadyra-foundation-preview";
  return names.some(name=>name===base||(name.startsWith(base+".")&&/^\d+$/.test(name.slice(base.length+1))));
 }
+
+// A non-secret navigation preference, never a session or authorization token.
+export function resumeCookieName(config:NativeConfig){
+ return "acadyra-resume-"+config.cookieName;
+}
+export function resumeCookieOptions(config:NativeConfig){
+ return {path:"/",httpOnly:true,sameSite:"lax" as const,secure:config.mode==="hosted",maxAge:60*60*24*400};
+}
