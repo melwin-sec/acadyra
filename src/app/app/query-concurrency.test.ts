@@ -19,7 +19,7 @@ describe("workspace query concurrency", () => {
   });
   it("reveals the verified dashboard and its independent overview together without an intermediate skeleton", () => {
     const source = readFileSync(new URL("./student-dashboard.tsx", import.meta.url), "utf8");
-    const navigation = source.indexOf('<WorkspaceNav current="dashboard"/>');
+    const navigation = source.indexOf('<WorkspaceNav current="dashboard" profileOwnerId={userId}/>');
     const overview = source.indexOf("<StudentDashboardOverview client={client}");
     expect(navigation).toBeGreaterThanOrEqual(0);
     expect(overview).toBeGreaterThan(navigation);
@@ -27,7 +27,7 @@ describe("workspace query concurrency", () => {
     expect(source).not.toMatch(/<Suspense|dashboard-overview-placeholder|workspace-placeholder/);
 
     const layout = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
-    expect(layout).toMatch(/<Suspense fallback=\{<WorkspaceLoading[^\n]*\}>\s*<div className="foundation-workspace">[\s\S]*\{children\}[\s\S]*<\/div>\s*<\/Suspense>/);
+    expect(layout).toMatch(/<Suspense fallback=\{<WorkspaceLoading[^\n]*\}>\s*<WorkspaceProfileProvider>\s*<div className="foundation-workspace">[\s\S]*\{children\}[\s\S]*<\/div>\s*<\/WorkspaceProfileProvider>\s*<\/Suspense>/);
     const loading = readFileSync(new URL("./workspace-loading.tsx", import.meta.url), "utf8");
     expect(loading).toContain('<p role="status" className="sr-only">{message}</p>');
     expect(loading).not.toMatch(/<main|workspace-placeholder|ux-state-shell|<progress/);

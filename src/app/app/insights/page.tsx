@@ -108,7 +108,7 @@ async function InsightsContent({ searchParams }: { searchParams: Promise<{ histo
 
   return (
     <main id="foundation-main" tabIndex={-1} className="attendance-workspace insights-workspace mx-auto max-w-6xl space-y-5 px-4 py-6">
-      <WorkspaceNav current="insights" history={readonly ? viewing.id : undefined} />
+      <WorkspaceNav current="insights" history={readonly ? viewing.id : undefined} profileOwnerId={data.user.id} />
       <header className="attendance-page-header">
         <h1 className="attendance-heading" aria-label={`My insights — S${viewing.semester}`}>Insights</h1>
         <p className="attendance-page-description">

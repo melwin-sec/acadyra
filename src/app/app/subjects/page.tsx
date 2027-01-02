@@ -65,7 +65,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   const listView = !selected && !adding && !managing;
   const suggestions = managing && next!==null ? await client.rpc("foundation_rotation_suggestions",{p_branch:active.branch_id,p_semester:next}) : null;
   return <main id="foundation-main" tabIndex={-1} className="subject-workspace space-y-6" data-semester-state={readonly?"archived":"active"}>
-    <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined}/>
+    <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined} profileOwnerId={user.id}/>
     {listView ? <header className="subject-heading">
       <div><h1 aria-label={`My subjects — S${viewing.semester}`}>Subjects</h1>
       <p className="subject-context">Semester {viewing.semester} · {current.length} {readonly?"subjects":current.length===1?"active subject":"active subjects"}</p>

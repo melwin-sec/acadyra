@@ -214,7 +214,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
 
   return (
     <main id="foundation-main" tabIndex={-1} className="attendance-workspace mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <WorkspaceNav current="attendance" history={readonly ? viewing.id : undefined} />
+      <WorkspaceNav current="attendance" history={readonly ? viewing.id : undefined} profileOwnerId={user.id} />
       <header className="attendance-page-header">
         <p className="attendance-eyebrow">Daily attendance and records</p>
         <h1 className="attendance-heading">My attendance — S{viewing.semester}</h1>
