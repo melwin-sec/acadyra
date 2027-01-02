@@ -771,8 +771,14 @@ with tempfile.TemporaryFile() as log:
             pa.keyboard.press("Shift+Tab")
             expect(shortcut).to_be_focused()
             shortcut_size(shortcut)
-            active_ink = pa.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]').evaluate("(el) => getComputedStyle(el).color")
-            expect(ring).to_have_css("border-top-color", active_ink)
+            # The two browser contexts intentionally use different themes.
+            # Verify the approved violet independently in each, not A's ink in B.
+            def shortcut_selected_color(page, link, theme):
+                expect(page.locator("html")).to_have_attribute("data-theme", theme)
+                ink = {"light": "rgb(109, 40, 217)", "dark": "rgb(167, 139, 250)"}[theme]
+                expect(page.get_by_role("navigation",name="Student workspace").locator('[aria-current="page"]')).to_have_css("color", ink)
+                expect(link.locator("[data-profile-shortcut-frame]")).to_have_css("border-top-color", ink)
+            shortcut_selected_color(pa, shortcut, "light")
             pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Timetable",exact=True).click()
             expect(pa).to_have_url(ORIGIN+PATH+"/timetable")
             expect(ring.locator("img")).to_have_attribute("src", saved_photo_src)
@@ -786,7 +792,7 @@ with tempfile.TemporaryFile() as log:
             other_shortcut.press("Tab")
             pb.keyboard.press("Shift+Tab")
             expect(other_shortcut).to_be_focused()
-            expect(other_shortcut.locator("[data-profile-shortcut-frame]")).to_have_css("border-top-color", active_ink)
+            shortcut_selected_color(pb, other_shortcut, "dark")
             shortcut_size(other_shortcut)
             shortcut.click()
             expect(pa).to_have_url(ORIGIN+PATH+"/profile")
