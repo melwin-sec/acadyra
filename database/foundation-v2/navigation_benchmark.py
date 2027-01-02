@@ -13,6 +13,7 @@ from playwright.sync_api import expect
 # Coarse local CI regression ceiling, not a hosted performance SLA.
 MAX_MS = 10000
 TARGET_MS = 2000
+LANDING_HEADING = "Know your attendance. Plan your next leave."
 ROUTES = (
     ("Attendance", "/app/attendance", "My attendance — S1", False),
     ("Timetable", "/app/timetable", "My timetable — S1", False),
@@ -134,7 +135,7 @@ def benchmark_public(page, origin, authenticated=False):
         ("Terms of Service", "/terms", "Terms of Service"),
         ("Contact and Support", "/contact", "Contact and Support"),
         ("Help Center", "/help", "Help Center"),
-        ("Home", "/", "Stay on track. Study smarter."),
+        ("Home", "/", LANDING_HEADING),
     )
     def visit(link, path, heading):
         link.click()
@@ -155,7 +156,7 @@ def benchmark_public(page, origin, authenticated=False):
                 measure_operation(f"{device}-root-to-dashboard", resume_workspace)
             else:
                 page.goto(origin + "/")
-                expect(page.get_by_role("heading", level=1)).to_contain_text("Stay on track.")
+                expect(page.get_by_role("heading", level=1, name=LANDING_HEADING, exact=True)).to_be_visible()
                 for label, path, heading in routes:
                     link = page.get_by_role("navigation", name="Footer navigation").get_by_role("link", name=label, exact=True)
                     measure_operation(f"{device}-public-{label}", lambda: visit(link, path, heading))
