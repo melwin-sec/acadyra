@@ -68,9 +68,9 @@ describe("protected workspace navigation", () => {
 });
 
 describe("route pending feedback", () => {
-  it("prefetches only the normal static shell, never forces full private or archive prefetch", () => {
+  it("keeps primary navigation demand-driven to avoid competing background requests", () => {
     const source = readFileSync(new URL("./workspace-nav.tsx", import.meta.url), "utf8");
-    expect(source).toContain('<Link key={section.id} {...props} prefetch={history ? false : "auto"}>');
+    expect(source).toContain('<Link key={section.id} {...props} prefetch={false}>');
     expect(source).not.toContain("prefetch={true}");
   });
   it("starts idle on each navigable item and does not mark the current route pending", () => {

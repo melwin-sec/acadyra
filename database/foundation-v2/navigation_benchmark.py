@@ -4,6 +4,7 @@ Only fixed labels, elapsed times and request counts are emitted. No request URLs
 headers, cookies, response bodies or student data are recorded.
 """
 import json
+import statistics
 import time
 from urllib.parse import urlparse
 
@@ -110,6 +111,13 @@ def benchmark_navigation(page, origin):
     emit({"summary": "navigation", "sample_count": len(samples),
           "max_ms": max(s["elapsed_ms"] for s in samples),
           "target_met_count": sum(s["target_met"] for s in samples)})
+    for device in ("mobile", "desktop"):
+        for phase in ("router-reset", "repeat"):
+            group = [s for s in samples if s["device"] == device and s["phase"] == phase]
+            emit({"summary": "navigation-request-cost", "device": device, "phase": phase,
+                  "median_ms": statistics.median(s["elapsed_ms"] for s in group),
+                  "workspace_requests": sum(s["workspace_requests"] for s in group),
+                  "document_requests": sum(s["document_requests"] for s in group)})
 
 
 def benchmark_public(page, origin, authenticated=False):

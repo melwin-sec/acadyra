@@ -46,5 +46,10 @@ describe("workspace query concurrency", () => {
     expect(source).toContain("const [subjects, rows] = await Promise.all([");
     expect(source).toContain("if (rows === null || subjects.error");
     expect(source).toContain("page.count > 20000");
+    expect(source).toContain("baselines:attendance_baselines!attendance_baselines_student_subject_id_user_id_fkey(id,student_subject_id,cutoff_date,total_classes,attended_classes)");
+    expect(source).toContain('.eq("baselines.user_id", user.id)');
+    expect(source).toContain("collectAttendanceBaselines(subjects.data)");
+    expect(source).toContain('if (baselines === null) return { kind: "unavailable" }');
+    expect(source).not.toContain('from("attendance_baselines")');
   });
 });

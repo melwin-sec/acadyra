@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
 import { previewPath } from "@/lib/foundation-preview/config";
 import type { Database } from "@/lib/foundation-preview/database.types";
+import { collectAttendanceBaselines } from "./attendance-baseline-read";
 type Row = Database["public"]["Tables"]["attendance"]["Row"];
 export async function readAttendanceSemester(client: Awaited<ReturnType<typeof previewClient>>, history?: string) {
   const user = await verifiedPreviewUser(client);
@@ -48,30 +49,23 @@ export async function readAttendanceSemester(client: Awaited<ReturnType<typeof p
   const [subjects, rows] = await Promise.all([
     client
       .from("student_subjects")
-      .select("id,name,code,status,attendance_target,counting_mode", { count: "exact" })
+      .select("id,name,code,status,attendance_target,counting_mode,baselines:attendance_baselines!attendance_baselines_student_subject_id_user_id_fkey(id,student_subject_id,cutoff_date,total_classes,attended_classes)", { count: "exact" })
       .eq("user_id", user.id)
       .eq("student_semester_id", viewing.id)
+      .eq("baselines.user_id", user.id)
       .order("name"),
     readRows(),
   ]);
   if (rows === null || subjects.error || subjects.count !== subjects.data.length) {
     return { kind: "unavailable" } as const;
   }
-  const ids = subjects.data.map((s) => s.id);
-  const baselines: Pick<
-    Database["public"]["Tables"]["attendance_baselines"]["Row"],
-    "id" | "student_subject_id" | "cutoff_date" | "total_classes" | "attended_classes"
-  >[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const result = await client
-      .from("attendance_baselines")
-      .select("id,student_subject_id,cutoff_date,total_classes,attended_classes", { count: "exact" })
-      .eq("user_id", user.id)
-      .in("student_subject_id", ids.slice(i, i + 100));
-    if (result.error || result.count !== result.data.length) return { kind: "unavailable" } as const;
-    baselines.push(...result.data);
-  }
+  // The owner-scoped left relationship retains subjects without a baseline.
+  // Reject malformed or duplicate embedded baselines instead of assuming zero.
+  const baselines = collectAttendanceBaselines(subjects.data);
+  if (baselines === null) return { kind: "unavailable" } as const;
+  const subjectRows = subjects.data.map(({ id, name, code, status, attendance_target, counting_mode }) =>
+    ({ id, name, code, status, attendance_target, counting_mode }));
   const baselinesBySubject = new Map(baselines.map((b) => [b.student_subject_id, b]));
 
-  return { kind: "ready", user, archives, viewing, readonly, subjects: subjects.data, rows, baselines, baselinesBySubject } as const;
+  return { kind: "ready", user, archives, viewing, readonly, subjects: subjectRows, rows, baselines, baselinesBySubject } as const;
 }
