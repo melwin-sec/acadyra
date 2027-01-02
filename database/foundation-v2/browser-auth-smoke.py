@@ -355,10 +355,16 @@ with tempfile.TemporaryFile() as log:
             legacy = a.new_page()
             try:
                 legacy.add_init_script("""Object.defineProperty(navigator, 'standalone', {value: true});""")
-                legacy.goto(ORIGIN+"/")
+                legacy.goto(ORIGIN+"/",wait_until="commit")
                 assert_resumed(legacy)
                 # Replacement must not leave the old landing as a back entry.
-                assert legacy.evaluate("history.length") == 1
+                # Do not assume browser-specific initial about:blank history size.
+                history_session = a.new_cdp_session(legacy)
+                try:
+                    history = history_session.send("Page.getNavigationHistory")
+                    assert all(entry["url"] != ORIGIN+"/" for entry in history["entries"][:history["currentIndex"]])
+                finally:
+                    history_session.detach()
             finally:
                 legacy.close()
             # Ordinary browser visitors, even signed in, retain the public site.
