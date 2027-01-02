@@ -95,6 +95,30 @@ describe("private avatar endpoint", () => {
     mocks.download.mockResolvedValueOnce({ data: new Blob(["bad"]), error: null });
     expect((await GET(request("GET"))).status).toBe(422);
   });
+  it("serves the fixed private thumbnail without relaxing owner checks or changing the stored image", async () => {
+    const query = "?size=shortcut&user_id=other";
+    mocks.user.mockResolvedValueOnce(null);
+    expect((await GET(request("GET", undefined, origin, query))).status).toBe(401);
+    const stale = new Request(origin + "/app/profile/avatar" + query, { headers: { host: "localhost:3000", "X-Acadyra-Avatar-Owner": "other" } });
+    expect((await GET(stale)).status).toBe(409);
+    expect(mocks.download).not.toHaveBeenCalled();
+    const raw = await sharp({ create: { width: 512, height: 512, channels: 3, background: "#8955cc" } }).jpeg().withMetadata().toBuffer();
+    mocks.download.mockResolvedValue({ data: new Blob([new Uint8Array(raw)], { type: "image/jpeg" }), error: null });
+    const small = await GET(request("GET", undefined, origin, query));
+    expect(small.status).toBe(200);
+    expect(small.headers.get("cache-control")).toContain("no-store");
+    expect(small.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    const bytes = Buffer.from(await small.arrayBuffer());
+    expect(await sharp(bytes).metadata()).toMatchObject({ width: 112, height: 112, format: "jpeg" });
+    expect((await sharp(bytes).metadata()).exif).toBeUndefined();
+    const full = await GET(request("GET"));
+    const fullBytes = Buffer.from(await full.arrayBuffer());
+    expect(await sharp(fullBytes).metadata()).toMatchObject({ width: 512, height: 512 });
+    expect(bytes.length).toBeLessThan(fullBytes.length);
+    expect(mocks.download).toHaveBeenLastCalledWith(key, {}, { cache: "no-store" });
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
   it("rejects overlapping owner requests and releases the lease on error", async () => {
     let settle!: (result: { data: null; error: object }) => void;
     mocks.download.mockImplementationOnce(() => new Promise(resolve => { settle = resolve; }));

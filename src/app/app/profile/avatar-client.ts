@@ -1,4 +1,4 @@
-import { AVATAR_ENDPOINT, AVATAR_OWNER_HEADER, PHOTO_BYTES, PHOTO_SIDE, PHOTO_SOURCE_BYTES, PHOTO_SOURCE_PIXELS, PHOTO_TYPES } from "./avatar-contract";
+import { AVATAR_ENDPOINT, AVATAR_SHORTCUT_ENDPOINT, AVATAR_OWNER_HEADER, PHOTO_BYTES, PHOTO_SIDE, PHOTO_SOURCE_BYTES, PHOTO_SOURCE_PIXELS, PHOTO_TYPES } from "./avatar-contract";
 
 export type PhotoView =
   | { kind: "loading" | "missing" | "invalid" | "unavailable" | "session" }
@@ -62,15 +62,16 @@ export async function preparePhoto(file: File): Promise<Blob> {
   }
 }
 
-export function requestPhoto(ownerId: string, method: "GET" | "POST" | "DELETE", signal: AbortSignal, body?: Blob) {
+export function requestPhoto(ownerId: string, method: "GET" | "POST" | "DELETE", signal: AbortSignal, body?: Blob, variant: "full" | "shortcut" = "full") {
   const headers = new Headers({ [AVATAR_OWNER_HEADER]: ownerId });
   if (body) headers.set("Content-Type", "image/jpeg");
-  return fetch(AVATAR_ENDPOINT, { method, headers, body, signal, cache: "no-store", credentials: "same-origin", redirect: "error" });
+  const endpoint = method === "GET" && variant === "shortcut" ? AVATAR_SHORTCUT_ENDPOINT : AVATAR_ENDPOINT;
+  return fetch(endpoint, { method, headers, body, signal, cache: "no-store", credentials: "same-origin", redirect: "error" });
 }
 
-export async function loadPhoto(ownerId: string, signal: AbortSignal): Promise<PhotoView> {
+export async function loadPhoto(ownerId: string, signal: AbortSignal, variant: "full" | "shortcut" = "full"): Promise<PhotoView> {
   try {
-    const response = await requestPhoto(ownerId, "GET", signal);
+    const response = await requestPhoto(ownerId, "GET", signal, undefined, variant);
     if (response.status === 401 || response.status === 409) return { kind: "session" };
     if (response.status === 422) return { kind: "invalid" };
     if (response.status === 404) {
