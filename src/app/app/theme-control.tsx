@@ -40,3 +40,19 @@ export function ThemeSync(){
  useEffect(()=>{applyTheme(readTheme());return subscribe(()=>{});},[]);
  return null;
 }
+
+// Landing uses the same storage, fallback, system preference and notifications
+// as Settings. No independent theme state or browser reload.
+function readEffectiveTheme(): "light"|"dark" {
+ const preference=readTheme();
+ return preference==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):preference;
+}
+export function LandingAppearanceToggle({className}:{className:string}){
+ const current=useSyncExternalStore(subscribe,readEffectiveTheme,()=>"dark" as const);
+ const next=current==="dark"?"light":"dark";
+ return <button type="button" className={className} aria-label={`Switch to ${next} appearance`} title="Switch appearance" onClick={()=>chooseTheme(next)}>
+   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {current==="dark"?<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></>:<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>}
+   </svg>
+ </button>;
+}

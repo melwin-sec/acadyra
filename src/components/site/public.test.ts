@@ -12,27 +12,27 @@ import { PublicInfo } from "./public-info";
 import { SiteFooter } from "./site-footer";
 
 describe("public navigation contracts", () => {
-  it("retains a single entry CTA, minimal feature labels and a focusable skip destination", () => {
+  it("renders approved product copy, one entry CTA, authentic brand and focusable skip destination", () => {
     const html = renderToStaticMarkup(createElement(Home));
     expect(html).toContain('href="#public-main"');
     expect(html).toMatch(/id="public-main" tabindex="-1"/);
     expect(html.match(/href="\/app"/g)).toHaveLength(1);
     expect(html.match(/>Get started /g)).toHaveLength(1);
-    for (const text of ["Stay on track.", "Study smarter.", "Your academic day", "Attendance", "Timetable", "Subjects", "Insights"]) {
-      expect(html).toContain(text);
-    }
-    for (const text of ["Academic intelligence for KTU CSE", "Your attendance, timetable and subjects in one place", "Only recorded classes count toward attendance.", "Workspace preview", "Mark classes and review your records.", "Beyond the Classroom.", "Help Center"]) expect(html).not.toContain(text);
-    expect(html).not.toContain('aria-label="Public navigation"');
+    for (const text of ["Know your attendance.", "Plan your next leave.", "Your academic workspace", "Attendance intelligence", "Leave planning", "Academic management", "Already mid-semester?"]) expect(html).toContain(text);
+    for (const text of ["Stay on track.", "Study smarter.", "Made with AI", "Beyond the Classroom.", "Open ACADYRA"]) expect(html).not.toContain(text);
+    expect(html).not.toContain("—");
+    expect(html).toContain('aria-label="Public navigation"');
+    expect(html).toContain('href="/help"');
     expect(html).toContain('/brand/symbol-inverse.svg');
     expect(html).toContain('/brand/symbol-primary.svg');
     expect(html).toContain('brand-symbol-auto');
-    expect(html).toContain('>CADYRA</span>');
+    expect(html).toContain('>Acadyra</span>');
     expect(html).not.toContain('/brand/logo-inverse.svg');
     expect(html).toContain('aria-label="ACADYRA home"');
-    expect(html).not.toContain("Your academic workspace");
-    expect(html).not.toContain("Open ACADYRA");
     expect(html).not.toContain('aria-label="Reload page"');
-    expect(html).not.toContain("<button");
+    expect(html.match(/<button\b/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Switch to light appearance"');
+    expect(html).toContain('aria-describedby="landing-sign-in-disclosure"');
   });
   it("keeps the visible tagline outside the named home link", () => {
     const html = renderToStaticMarkup(createElement(PublicInfo, {title:"Help",intro:"Introduction"}, "Body"));
@@ -46,11 +46,12 @@ describe("public navigation contracts", () => {
   it("renders only the three essential landing footer destinations and copyright", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter, {landing:true}));
     expect([...html.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(["/privacy", "/terms", "/contact"]);
-    expect(html).toContain("© 2026 ACADYRA");
+    expect(html).toContain("© 2027 Acadyra");
+    expect(html).toContain("Independent of KTU.");
     expect(html).toContain("Privacy Policy");
     expect(html).toContain("Terms of Service");
     expect(html).toContain("Contact and Support");
-    expect(html.match(/<svg/g)).toHaveLength(3);
+    expect(html).not.toContain("<svg");
     for (const label of ["Privacy Policy", "Terms of Service", "Contact and Support"]) {
       expect(html).toContain('aria-label="' + label + '"');
       expect(html).toContain('title="' + label + '"');
@@ -152,7 +153,9 @@ describe("single-screen landing scope", () => {
     expect(landing).not.toMatch(/--ux-(?:canvas|surface|raised|text|muted|rule|accent|focus)[\w-]*\s*:/);
     expect(landing).not.toContain("color-scheme: dark");
     expect(landing).toContain("env(safe-area-inset-bottom");
-    expect(landing).toContain(".landingFooterLabel { display: none; }");
+    expect(landing).toContain("border-radius: 9px");
+    expect(landing).not.toMatch(/(?:linear|radial|conic)-gradient\(/);
+    expect(landing).not.toContain(".landingFooterLabel { display: none; }");
     expect(landing).toContain("grid-template-columns: minmax(0, 1fr)");
     expect(landing).not.toMatch(/overflow\s*:\s*(hidden|clip)/);
     expect(landing).not.toMatch(/position\s*:\s*fixed/);
@@ -163,7 +166,7 @@ describe("REL-02 homepage data-use disclosure", () => {
   it("renders the public application purpose and Google identity explanation before the single CTA", () => {
     const html = renderToStaticMarkup(createElement(Home));
     const disclosure = html.match(/<p[^>]*data-landing-disclosure[^>]*>([^<]+)<\/p>/);
-    expect(disclosure?.[1]).toBe("Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account.");
+    expect(disclosure?.[1]).toBe("Continue with Google. Sign-in uses your email and basic profile to identify your account.");
     expect(html.indexOf("data-landing-disclosure")).toBeLessThan(html.indexOf('href="/app"'));
     expect(html.match(/href="\/app"/g)).toHaveLength(1);
     expect(html).toContain('href="/privacy"');

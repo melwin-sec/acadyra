@@ -4,22 +4,14 @@ import styles from "./public.module.css";
 
 const links = [["/", "Home"], ["/app", "Student workspace"], ["/help", "Help Center"], ["/contact", "Contact and Support"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"]] as const;
 
-const landingLinks = [["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/contact", "Contact and Support"]] as const;
-
-function FooterIcon({ href }: { href: (typeof landingLinks)[number][0] }) {
-  return <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    {href === "/privacy" && <><path d="M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/><path d="m9 12 2 2 4-4"/></>}
-    {href === "/terms" && <><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></>}
-    {href === "/contact" && <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>}
-  </svg>;
-}
+const landingLinks = [["/privacy", "Privacy Policy", "Privacy Policy"], ["/terms", "Terms", "Terms of Service"], ["/contact", "Contact", "Contact and Support"]] as const;
 
 export function SiteFooter({ landing = false }: { landing?: boolean }) {
   if (landing) return <footer className={styles.footer}>
     <div className={`${styles.container} ${styles.landingFooter}`}>
-      <p className={styles.landingCopyright}>© 2026 ACADYRA</p>
+      <p className={styles.landingCopyright}>© 2027 Acadyra<span>Independent of KTU.</span></p>
       <nav aria-label="Footer navigation" className={styles.landingFooterNav}>
-        {landingLinks.map(([href, label]) => <Link key={href} href={href} aria-label={label} title={label}><FooterIcon href={href}/><span className={styles.landingFooterLabel}>{label}</span></Link>)}
+        {landingLinks.map(([href, text, label]) => <Link key={href} href={href} aria-label={label} title={label}>{text}</Link>)}
       </nav>
     </div>
   </footer>;
