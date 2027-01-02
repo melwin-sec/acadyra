@@ -1049,3 +1049,12 @@ body:has(.foundation-workspace > .entry-main-setup) {
   .foundation-account-shortcuts .foundation-profile-link:is(:active, :focus-visible, [aria-current="page"]) .workspace-profile-photo-ring,
   .foundation-account-shortcuts .foundation-profile-link:has(> .foundation-link-status[data-pending="true"]) .workspace-profile-photo-ring { border-color: Highlight; }
 }
+
+/* Immediate interaction feedback on existing controls; no motion delay or geometry change. */
+.foundation-workspace :is(.foundation-nav-item, .foundation-profile-link, .account-header-action, .attendance-button, .tt-button, .subject-button, .settings-primary, .settings-secondary, .ux-button) {
+  transition: none;
+}
+.foundation-workspace :is(.attendance-button, .tt-button, .settings-primary, .settings-secondary, .ux-button):enabled:active {
+  outline: 1px solid var(--ux-selected);
+  outline-offset: -1px;
+}

@@ -59,7 +59,8 @@ describe("profile-only account shortcuts", () => {
     expect(link).toBeGreaterThan(gate);
     expect(shortcut).toContain("usePathname()");
     expect(shortcut).toContain('aria-label="Settings"');
-    expect(shortcut).toContain("prefetch={false}");
+    expect(shortcut).toContain('prefetch="auto"');
+    expect(shortcut).not.toContain("prefetch={true}");
     expect(shortcut).toContain("<WorkspaceLinkStatus />");
     expect(layout).toContain('href="/app/profile"');
     expect(layout).toContain('aria-label="Profile"');
