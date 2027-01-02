@@ -31,6 +31,12 @@ def verify_landing_viewport(page, origin):
             expect(page.locator("[data-landing-disclosure]")).to_have_text("Continue with Google. Sign-in uses your email and basic profile to identify your account.")
             expect(page.get_by_role("main")).not_to_contain_text("Academic intelligence for KTU CSE")
             expect(page.get_by_role("main")).not_to_contain_text("Your attendance, timetable and subjects in one place")
+            # Keep exact palette assertions, with Playwright's computed-style
+            # polling and a separate no-transition requirement for landing controls.
+            cta = page.get_by_role("link", name="Get started", exact=True)
+            expected_button = "rgb(109, 40, 217)" if theme == "light" else "rgb(124, 58, 237)"
+            expect(cta).to_have_css("transition-property", "none")
+            expect(cta).to_have_css("background-color", expected_button)
             colors = page.evaluate("""() => {
                 const landing = document.querySelector('[data-landing]');
                 const color = (selector, property) => getComputedStyle(landing.querySelector(selector))[property];
@@ -54,7 +60,7 @@ def verify_landing_viewport(page, origin):
             assert colors["preview"] == ("rgb(250, 250, 250)" if theme == "light" else "rgb(17, 17, 17)")
             assert colors["text"] == ink
             assert colors["violet"] == accent
-            assert colors["button"] == ("rgb(109, 40, 217)" if theme == "light" else "rgb(124, 58, 237)")
+            assert colors["button"] == expected_button, f"Landing {theme} exact palette: {colors}"
             assert colors["buttonText"] == "rgb(255, 255, 255)"
             assert colors["disclosure"] == ("rgb(82, 82, 91)" if theme == "light" else "rgb(181, 181, 191)")
             for width, height in standard:

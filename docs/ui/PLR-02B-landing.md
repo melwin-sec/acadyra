@@ -9,3 +9,7 @@ Full six-job CI and manual real-device acceptance remain required; do not merge 
 ## Static build correction
 
 The initial CI build rejected a render-time new Date() in the landing footer under Next.js Cache Components. Use the explicitly reviewed 2027 release year instead. This keeps the landing static, avoids a new client island and leaves cache/configuration unchanged. The year must be updated on the next annual release; automatic year rollover is deferred. No other changes to the approved layout.
+
+## Theme colour regression correction
+
+Native CI run 53318223362 (job 165120611884) passed database type parity and public navigation, then failed at the landing CTA exact colour assertion immediately after the appearance toggle. The shared global stylesheet applies a 150 ms background-color transition to hover-capable links. A local Chromium reproduction using the approved HTML and the same transition observed intermediate RGB values immediately after switching and the correct palette after settling. Remove this transition on landing controls only; preserve exact approved theme colours and focus/hover feedback. Add a computed transition-property assertion, an exact computed background-colour assertion and failure diagnostics; retain all original palette and geometry checks. The local prototype reproduces the mechanism, not the complete Next.js application. Full native CI remains the acceptance gate.

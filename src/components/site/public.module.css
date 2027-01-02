@@ -195,7 +195,11 @@
 .landingShell .landingDisclosure { font-size: 12px; color: var(--landing-muted); line-height: 1.55; max-width: 46ch; margin: 12px 0 0; overflow-wrap: anywhere; }
 .landingShell .actions { margin-top: 20px; }
 .landingShell .action { gap: 28px; min-height: 52px; padding: 13px 22px; border: 1px solid transparent; border-radius: 9px; background: var(--landing-action); color: #FFFFFF; font-size: 16px; font-weight: 650; }
-.landingShell .action:hover { filter: brightness(1.08); }
+.landingShell .action:hover { background: var(--landing-action); filter: brightness(1.08); }
+/* Theme changes must apply the approved palette immediately, not interpolate
+   through intermediate colours from the shared link/button transition. */
+.landingShell .action, .landingShell .landingHeaderNav a,
+.landingShell .landingTheme, .landingShell .landingFooterNav a { transition: none; }
 .landingShell .action svg { width: 18px; height: 18px; flex: none; }
 .landingShell .productPreview { margin: 0; border: 1px solid var(--landing-line); border-radius: 16px; background: var(--ux-surface); box-shadow: none; padding: 26px 28px; }
 .landingPreviewTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid var(--landing-line); }
