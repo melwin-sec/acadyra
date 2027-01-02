@@ -7,9 +7,9 @@ const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"))
 };
 
 describe("official digital identity", () => {
-  it("uses a same-origin public entry and standalone display", () => {
+  it("launches the authenticated entry without changing installed identity or scope", () => {
     expect(manifest.id).toBe("/");
-    expect(manifest.start_url).toBe("/");
+    expect(manifest.start_url).toBe("/app");
     expect(manifest.scope).toBe("/");
     expect(manifest.display).toBe("standalone");
   });

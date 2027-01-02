@@ -11,6 +11,17 @@ export function LandingViewport() {
 
   useEffect(() => {
     if (pathname !== "/") return;
+    // Previously installed standalone shortcuts may retain the old root URL.
+    // Only redirect a document launched at root, not a deliberate in-app Link
+    // to the public homepage. No cookie or client-side identity is trusted.
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const installed = window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (installed && navigation && new URL(navigation.name).pathname === "/" &&
+        !window.location.search && !window.location.hash) {
+      window.location.replace("/app");
+      return;
+    }
     const shell = marker.current?.closest<HTMLElement>('[data-landing="single-screen"]');
     if (!shell) return;
     const root = document.documentElement;
