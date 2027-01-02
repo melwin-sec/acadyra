@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDisplayDate } from "@/components/app/display-date";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { predictLeave, type LeaveDayResult, type PlannedPeriod, type ScheduleDay, type ScheduleException } from "@/lib/attendance/leave-prediction";
 import type { AttendanceDataResponse, AttendanceSummary } from "@/lib/attendance/api-contract";
@@ -111,9 +113,9 @@ export function TimetablePlanner({ today, target }: { today: string; target: num
       </form>
     </section>
     <section className="space-y-3"><h2 className="text-lg font-semibold">Schedule exceptions</h2><p className="text-sm text-muted">Cancel a day or subject, or add an extra period. These do not record attendance.</p>
-      {exceptions.length ? <ul className="divide-y divide-border">{exceptions.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{item.date} · {item.type.toLowerCase()} · {subjectName(item.subjectId)} {item.startTime ? `· ${item.startTime}–${item.endTime}` : ""}</span><button type="button" disabled={busy} onClick={() => change("DELETE", { kind: "exception", id: item.id })} className="min-h-11 text-brand-indigo underline">Remove</button></li>)}</ul> : <p className="text-sm text-muted">No exceptions added.</p>}
+      {exceptions.length ? <ul className="divide-y divide-border">{exceptions.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{formatDisplayDate(item.date)} · {item.type.toLowerCase()} · {subjectName(item.subjectId)} {item.startTime ? `· ${item.startTime}–${item.endTime}` : ""}</span><button type="button" disabled={busy} onClick={() => change("DELETE", { kind: "exception", id: item.id })} className="min-h-11 text-brand-indigo underline">Remove</button></li>)}</ul> : <p className="text-sm text-muted">No exceptions added.</p>}
       <form onSubmit={addException} className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm">Date <input required type="date" min={today} className={control} value={exceptionDate} onChange={(event) => setExceptionDate(event.target.value)} /></label>
+        <label className="text-sm">Date <input required type="date" lang="en-GB" min={today} className={control} value={exceptionDate} onChange={(event) => setExceptionDate(event.target.value)} /></label>
         <label className="text-sm">Change <select className={control} value={exceptionType} onChange={(event) => setExceptionType(event.target.value as "CANCELLED" | "EXTRA")}><option value="CANCELLED">Cancel</option><option value="EXTRA">Extra period</option></select></label>
         <label className="text-sm">Subject <select className={control} value={exceptionSubject} onChange={(event) => setExceptionSubject(event.target.value)}><option value="">All subjects (cancel only)</option>{data.subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label>
         <p className="text-xs text-muted">For a whole day or subject, leave both times empty. Extra periods need a subject and both times.</p>
@@ -125,12 +127,12 @@ export function TimetablePlanner({ today, target }: { today: string; target: num
     <section className="space-y-3"><h2 className="text-lg font-semibold">Predict leave</h2><p className="text-sm text-muted">Uses your {target}% target. Predictions are personal estimates and do not record attendance.</p>
       <label className="block text-sm">Forecast method <select className={control} value={mode} onChange={(event) => { setMode(event.target.value as "conservative" | "planned"); setForecast(null); }}><option value="conservative">Conservative</option><option value="planned">Planned attendance</option></select></label>
       <p className="text-sm text-muted">{mode === "conservative" ? "Only selected absences are added; future attendance is not assumed." : "Assumes you attend every other scheduled period until the selected dates. This is not recorded attendance."}</p>
-      <label className="block text-sm">Future date <input type="date" min={today} value={date} className={control} onChange={(event) => setDate(event.target.value)} /></label>
+      <label className="block text-sm">Future date <input type="date" lang="en-GB" min={today} value={date} className={control} onChange={(event) => setDate(event.target.value)} /></label>
       <button type="button" className={button} onClick={() => { if (date) setDates((current) => [...new Set([...current, date])].sort()); setForecast(null); }}>Add date</button>
-      {dates.length ? <ul>{dates.map((item) => <li key={item} className="flex items-center justify-between text-sm">{item}<button type="button" className="min-h-11 text-brand-indigo underline" onClick={() => { setDates((current) => current.filter((value) => value !== item)); setForecast(null); }}>Remove</button></li>)}</ul> : <p className="text-sm text-muted">No dates selected.</p>}
+      {dates.length ? <ul>{dates.map((item) => <li key={item} className="flex items-center justify-between text-sm">{formatDisplayDate(item)}<button type="button" className="min-h-11 text-brand-indigo underline" onClick={() => { setDates((current) => current.filter((value) => value !== item)); setForecast(null); }}>Remove</button></li>)}</ul> : <p className="text-sm text-muted">No dates selected.</p>}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={complete} onChange={(event) => { setComplete(event.target.checked); setForecast(null); }} />My timetable includes all of my weekly class periods.</label>
       <button type="button" className={button} disabled={busy || dates.length === 0} onClick={forecastLeave}>Calculate</button>
-      {forecast ? <ul aria-live="polite" className="space-y-2">{forecast.map((day) => <li key={day.date} className="rounded border border-border p-3 text-sm"><strong>{day.date}: {day.outcome === "safe" ? "Within target" : day.outcome === "shortage" ? "Below target at some point" : day.outcome === "no-classes" ? "No classes scheduled" : "Not enough information"}</strong>{day.subjects.map((subject) => <p key={subject.id}>{subject.name}: {subject.missed} missed · {subject.percentage === null ? "attendance unknown" : `${subject.percentage.toFixed(1)}%`}</p>)}</li>)}</ul> : null}
+      {forecast ? <ul aria-live="polite" className="space-y-2">{forecast.map((day) => <li key={day.date} className="rounded border border-border p-3 text-sm"><strong>{formatDisplayDate(day.date)}: {day.outcome === "safe" ? "Within target" : day.outcome === "shortage" ? "Below target at some point" : day.outcome === "no-classes" ? "No classes scheduled" : "Not enough information"}</strong>{day.subjects.map((subject) => <p key={subject.id}>{subject.name}: {subject.missed} missed · {subject.percentage === null ? "attendance unknown" : `${subject.percentage.toFixed(1)}%`}</p>)}</li>)}</ul> : null}
     </section>
   </div>;
 }

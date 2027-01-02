@@ -59,3 +59,10 @@
 @media (forced-colors: active) {
   .foundation-workspace .account-page-header :is(button, a):focus-visible { outline-color: Highlight; }
 }
+
+/* Account shortcuts use accent ink only, including their pending route. */
+.foundation-workspace .account-page-header .foundation-profile-link:has(> .foundation-link-status[data-pending="true"]),
+.foundation-workspace .account-page-header :is(.account-header-action, .foundation-profile-link):active { color: var(--ux-selected); text-decoration: none; }
+@media (forced-colors: active) {
+  .foundation-workspace .account-page-header .foundation-profile-link:has(> .foundation-link-status[data-pending="true"]) { color: Highlight; }
+}

@@ -508,12 +508,12 @@ with tempfile.TemporaryFile() as log:
                     return [...group.querySelectorAll('label span')].map(span=>{
                         const css=getComputedStyle(span);
                         return {text:contrast(css.color,css.backgroundColor),edge:contrast(css.borderTopColor,css.backgroundColor),
-                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline')};
+                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline'),accent:css.color===css.borderTopColor};
                     });
                 }""")
                 assert len(result)==3 and sum(x["selected"] for x in result)==1
                 assert all(x["text"]>=4.5 and x["edge"]>=3 for x in result), result
-                assert all(x["underline"] for x in result if x["selected"]), result
+                assert all(not x["underline"] and x["accent"] for x in result if x["selected"]), result
             check_appearance_contrast()
             check_reflow(pa, "Settings light theme")
             appearance.get_by_text("Dark",exact=True).click()

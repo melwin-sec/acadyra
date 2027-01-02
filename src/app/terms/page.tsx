@@ -5,7 +5,7 @@ import { InfoSection, PublicInfo, SupportEmail } from "@/components/site/public-
 export const metadata: Metadata = { description: "Terms for using ACADYRA, including account responsibilities, academic calculations, acceptable use, privacy and support." };
 
 export default function TermsPage() {
-  return <PublicInfo kind="legal" title="Terms of Service" intro="These terms describe the conditions of using ACADYRA and the responsibilities of students and the service team. Last updated: 1 January 2027.">
+  return <PublicInfo kind="legal" title="Terms of Service" intro="These terms describe the conditions of using ACADYRA and the responsibilities of students and the service team. Last updated: 01-01-2027.">
     <InfoSection title="About the service">
       <p>ACADYRA is an independent BitGL product that helps students organize personal academic timetables, subjects, attendance records and planning insights. These terms apply to the website, student workspace and installed website shortcuts.</p>
       <p>ACADYRA is not an official university or college service and is not affiliated with or endorsed by KTU. It does not issue official attendance records, grant academic approval or determine examination eligibility.</p>
