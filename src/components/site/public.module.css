@@ -228,33 +228,41 @@
   .landingShell .title { font-size: 56px; }
   .landingShell .container { padding-left: max(clamp(24px, 6vw, 48px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(24px, 6vw, 48px), env(safe-area-inset-right, 0px)); }
 }
+/* Short desktop and landscape tablet windows need less surrounding
+   whitespace, not reduced text or clipped content. */
+@media (min-width: 600px) and (max-height: 800px) {
+  .landingShell .hero { padding-block: 24px; gap: clamp(24px, 4vw, 56px); }
+}
+@media (min-width: 600px) and (max-width: 1023px) and (max-height: 800px) {
+  .landingShell .hero { gap: 24px; }
+}
 @media (max-width: 599px) {
-  .landingShell .headerInner { min-height: 65px; }
+  .landingShell .headerInner { min-height: 60px; }
   .landingShell .container { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
   .landingWordmark { font-size: 22px; }
   .landingWordmark > :global(.brand-symbol) { width: 28px; }
   .landingHeaderNav { gap: 12px; font-size: 13px; }
-  .landingShell .hero { gap: 24px; padding-block: 20px 24px; }
-  .landingShell .eyebrow { font-size: 10px; letter-spacing: .08em; margin-bottom: 11px; }
+  .landingShell .hero { gap: 16px; padding-block: 12px 16px; }
+  .landingShell .eyebrow { font-size: 10px; letter-spacing: .08em; margin-bottom: 9px; }
   .landingShell .title { font-size: clamp(31px, 8.5vw, 42px); line-height: 1.1; letter-spacing: -.05em; text-align: left; }
-  .landingShell .description { font-size: 15px; line-height: 1.55; margin-top: 14px; }
-  .landingShell .actions { margin-top: 12px; }
-  .landingShell .action { width: 100%; min-height: 48px; font-size: 15px; justify-content: space-between; }
-  .landingShell .landingDisclosure { font-size: 12px; margin-top: 9px; line-height: 1.45; }
-  .landingShell .productPreview { border-radius: 12px; padding: 15px 16px; }
-  .landingPreviewTop { padding-bottom: 11px; }
+  .landingShell .description { font-size: 15px; line-height: 1.55; margin-top: 12px; }
+  .landingShell .actions { margin-top: 10px; }
+  .landingShell .action { width: 100%; min-height: 48px; padding-block: 10px; font-size: 15px; justify-content: space-between; }
+  .landingShell .landingDisclosure { font-size: 12px; margin-top: 8px; line-height: 1.45; }
+  .landingShell .productPreview { border-radius: 12px; padding: 12px 16px; }
+  .landingPreviewTop { padding-bottom: 9px; }
   .landingShell .previewHeading { font-size: 16px; }
   .landingPreviewTop p { margin-top: 3px; }
   .landingPreviewTop > svg { width: 20px; height: 20px; }
-  .landingShell .previewRow { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 10px 0; }
+  .landingShell .previewRow { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 7px 0; }
   .landingShell .previewIcon { width: 26px; height: 26px; }
   .landingShell .previewIcon svg { width: 19px; height: 19px; }
   .landingShell .previewLabel { font-size: 14px; }
   .landingShell .previewRow p { font-size: 12px; margin-top: 2px; }
-  .landingShell .previewRow:last-child { padding-bottom: 4px; }
-  .landingJoin { margin-top: 9px; padding-top: 10px; gap: 11px; }
+  .landingShell .previewRow:last-child { padding-bottom: 5px; }
+  .landingJoin { margin-top: 7px; padding-top: 8px; gap: 11px; }
   .landingJoin svg { width: 16px; height: 16px; }
-  .landingFooter { min-height: 0; padding-block: 9px 8px; flex-direction: column; gap: 0; align-items: flex-start; }
+  .landingFooter { min-height: 0; padding-block: 6px 4px; flex-direction: column; gap: 0; align-items: flex-start; }
   .landingCopyright span { display: inline; margin-left: 4px; }
   .landingFooterNav { gap: 17px; }
   .landingFooterNav a { font-size: 12px; }

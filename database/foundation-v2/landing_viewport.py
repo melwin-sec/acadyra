@@ -80,6 +80,16 @@ def verify_landing_viewport(page, origin):
                         horizontal: root.scrollWidth <= window.innerWidth + 1,
                         vertical: root.scrollHeight <= viewport + 1,
                         footer: Math.abs(footer.bottom - viewport) <= 1,
+                        dimensions: {
+                            viewport, scrollHeight: root.scrollHeight,
+                            scrollWidth: root.scrollWidth, scrollY: window.scrollY,
+                            visualHeight: window.visualViewport.height,
+                            shellHeight: landing.getBoundingClientRect().height,
+                            headerHeight: landing.querySelector('header').getBoundingClientRect().height,
+                            mainHeight: landing.querySelector('main').getBoundingClientRect().height,
+                            previewHeight: landing.querySelector('figure').getBoundingClientRect().height,
+                            footerHeight: footer.height, footerBottom: footer.bottom
+                        },
                         visible: Array.from(nodes).every(node => {
                             const box = node.getBoundingClientRect();
                             return box.width > 0 && box.height > 0 && box.top >= -1 &&
@@ -89,7 +99,7 @@ def verify_landing_viewport(page, origin):
                     };
                 }""")
                 assert geometry["horizontal"] and geometry["visible"], f"Landing {theme} {width}x{height}: {geometry}"
-                if (width, height) in ((390, 844), (430, 932), (820, 1180), (1024, 768), (1440, 900)):
+                if (width, height) in ((390, 844), (430, 932), (768, 1024), (820, 1180), (1024, 768), (1366, 768), (1440, 900)):
                     assert geometry["vertical"] and geometry["footer"], f"Standard viewport {width}x{height}: {geometry}"
                 for control in (page.get_by_role("link", name="Get started", exact=True), page.locator("[data-landing-disclosure]")):
                     control.scroll_into_view_if_needed()
