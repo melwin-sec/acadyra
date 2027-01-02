@@ -25,6 +25,7 @@ import MarkEditor from "./mark-editor";
 import AttendanceProvenance from "./attendance-provenance";
 import { InsightsTarget } from "./insights-target";
 import { saveBaseline, correctMark, voidMark } from "./actions";
+import { BaselineEntryFields } from "./baseline-entry-fields";
 
 const path = previewPath + "/attendance";
 const field = "attendance-field";
@@ -448,7 +449,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
 
       <InsightsTarget><Link className="ux-link" href={previewPath+"/insights"+(readonly?"?history="+viewing.id:"")}>Open dedicated Insights</Link></InsightsTarget>
 
-      <section className="space-y-3" aria-label="Subject attendance summaries">
+      <section id="mid-semester-entry" className="space-y-3" aria-label="Subject attendance summaries">
         <div className="attendance-section-heading">
           <div>
             <p className="attendance-eyebrow">Per-subject totals</p>
@@ -458,6 +459,11 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
             {subjects.data.length} {subjects.data.length === 1 ? "subject" : "subjects"}
           </span>
         </div>
+        {!readonly && eligible.length > 0 && <div className={panel}>
+          <h3 className="font-semibold">Joining mid-semester?</h3>
+          <p className="attendance-compact-note">Start from your existing Ezygo attendance instead of recording past classes one by one. For each active subject, open Enter previous attendance baseline below, enter the official percentage and conducted count (or both verified counts), and select the last date fully covered by the report. Then record only later classes. Existing baselines can be revised with a reason.</p>
+          <p className="attendance-compact-note">Use the same counting units as your subject (periods or sessions). Acadyra does not connect to Ezygo or ask for its login. Subjects without confirmed totals remain unassessed; leave predictions use only saved counts.</p>
+        </div>}
         <div className="attendance-subject-grid">
           {subjects.data.map((s) => {
             const baseline = baselinesBySubject.get(s.id) ?? null;
@@ -552,7 +558,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                       {context}
                       <input type="hidden" name="subject_id" value={s.id} />
                       <p className="text-sm">
-                        Use verified historical totals in counted units. The cutoff includes the entire date. Recorded non-voided rows on or before it must be reconciled first; no records are silently deleted.
+                        Use verified historical totals from Ezygo or your college. The cutoff includes the entire date, so choose the last fully covered day, not an unfinished day. Recorded non-voided rows on or before it must be reconciled first; no records are silently deleted.
                       </p>
                       <label className="block">
                         Baseline cutoff date
@@ -565,41 +571,19 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                           required
                         />
                       </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <label>
-                          Total counted units
-                          <input
-                            className={field}
-                            name="total"
-                            type="number"
-                            min="0"
-                            max="1000000"
-                            step="1"
-                            required
-                            defaultValue={baseline?.total_classes ?? ""}
-                          />
-                        </label>
-                        <label>
-                          Attended units
-                          <input
-                            className={field}
-                            name="attended"
-                            type="number"
-                            min="0"
-                            max="1000000"
-                            step="1"
-                            required
-                            defaultValue={baseline?.attended_classes ?? ""}
-                          />
-                        </label>
-                      </div>
+                      <BaselineEntryFields
+                        key={baseline ? baseline.id + ":" + baseline.cutoff_date + ":" + baseline.total_classes + ":" + baseline.attended_classes : s.id}
+                        initialTotal={baseline?.total_classes}
+                        initialAttended={baseline?.attended_classes}
+                        unit={s.counting_mode === "per_session" ? "sessions" : "periods"}
+                      />
                       <label className="block">
                         Baseline reason{baseline ? " (required)" : " (optional)"}
                         <input className={field} name="reason" required={!!baseline} maxLength={300} />
                       </label>
                       <label className="attendance-confirmation flex gap-2">
                         <input name="confirm_baseline" type="checkbox" value="yes" required />
-                        Confirm totals and inclusive cutoff.
+                        Confirm the actual attended and conducted counts, counting units and inclusive cutoff.
                       </label>
                       <WorkspaceSubmitButton className={button} pendingLabel="Saving baseline…">Save baseline</WorkspaceSubmitButton>
                     </form>
