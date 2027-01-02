@@ -46,7 +46,7 @@ describe("public navigation contracts", () => {
   it("renders only the three essential landing footer destinations and copyright", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter, {landing:true}));
     expect([...html.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(["/privacy", "/terms", "/contact"]);
-    expect(html).toContain("© " + new Date().getUTCFullYear() + " Acadyra");
+    expect(html).toContain("© 2027 Acadyra");
     expect(html).toContain("Independent of KTU.");
     expect(html).toContain("Privacy Policy");
     expect(html).toContain("Terms of Service");

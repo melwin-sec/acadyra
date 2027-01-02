@@ -5,3 +5,7 @@ Owner approved PLR-02A responsive design. This candidate changes only landing pr
 The standard desktop/tablet/phone sizes retain a single screen; shorter or inset-constrained devices can scroll naturally. Tests retain native overscroll, safe-area preview parity, legal navigation, cached-route restoration, browser reload, no horizontal overflow, real reachable content and exact CTA destination. Old presentation assertions about four feature rows, icon-only footer and no scrolling at all heights are superseded by the approved design. Account/session/security checks in browser-auth-smoke.py are untouched. Existing appearance preference, temporary fallback and cross-tab event are reused. No custom domain or production deployment in this phase.
 
 Full six-job CI and manual real-device acceptance remain required; do not merge or deploy without owner review.
+
+## Static build correction
+
+The initial CI build rejected a render-time new Date() in the landing footer under Next.js Cache Components. Use the explicitly reviewed 2027 release year instead. This keeps the landing static, avoids a new client island and leaves cache/configuration unchanged. The year must be updated on the next annual release; automatic year rollover is deferred. No other changes to the approved layout.

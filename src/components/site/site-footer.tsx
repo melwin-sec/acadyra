@@ -9,7 +9,7 @@ const landingLinks = [["/privacy", "Privacy Policy", "Privacy Policy"], ["/terms
 export function SiteFooter({ landing = false }: { landing?: boolean }) {
   if (landing) return <footer className={styles.footer}>
     <div className={`${styles.container} ${styles.landingFooter}`}>
-      <p className={styles.landingCopyright}>© {new Date().getUTCFullYear()} Acadyra<span>Independent of KTU.</span></p>
+      <p className={styles.landingCopyright}>© 2027 Acadyra<span>Independent of KTU.</span></p>
       <nav aria-label="Footer navigation" className={styles.landingFooterNav}>
         {landingLinks.map(([href, text, label]) => <Link key={href} href={href} aria-label={label} title={label}>{text}</Link>)}
       </nav>
