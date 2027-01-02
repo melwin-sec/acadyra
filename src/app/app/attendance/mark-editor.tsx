@@ -1,4 +1,6 @@
 "use client";
+import { formatDisplayDate } from "@/components/app/display-date";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { PERIODS } from "@/lib/foundation-preview/timetable";
@@ -190,7 +192,7 @@ export default function MarkEditor({
         <input type="hidden" name="entries" value={JSON.stringify(selected)} />
 
         <div className="attendance-mark-toolbar">
-          <h3 className="attendance-sub-title">Classes for {date}</h3>
+          <h3 className="attendance-sub-title">Classes for {formatDisplayDate(date)}</h3>
           {(selected.length > 0 || manualDraftCount > 0) && (
             <button type="button" className="attendance-text-button" onClick={clearDraft}>
               Clear draft

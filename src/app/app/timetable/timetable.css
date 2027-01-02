@@ -884,8 +884,7 @@
   border-color: var(--ux-selected);
   background: color-mix(in srgb, var(--ux-selected) 10%, var(--ux-surface));
   color: var(--ux-selected);
-  text-decoration: underline;
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 .timetable-workspace .tt-timings-trigger[aria-expanded="true"] {
   border-color: var(--ux-selected);
@@ -893,8 +892,7 @@
 }
 .timetable-workspace .tt-timings-trigger[aria-expanded="true"],
 .timetable-workspace .tt-edit-trigger[aria-expanded="true"] {
-  text-decoration: underline;
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 .timetable-workspace .tt-history a { border-color: var(--ux-control-edge); }
 .timetable-workspace .tt-history a[aria-current="page"],
@@ -907,8 +905,7 @@
 }
 .timetable-workspace .tt-day-links a[data-selected-day="true"],
 .timetable-workspace .tt-history a[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 .timetable-workspace .tt-day[data-selected-day="true"]:not([data-today="true"]),
 .timetable-workspace .tt-day[data-today="true"] { border-color: var(--ux-selected); }

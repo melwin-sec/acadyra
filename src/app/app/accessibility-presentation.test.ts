@@ -43,6 +43,13 @@ describe("application-wide accessibility presentation contracts", () => {
       ".foundation-account-shortcuts",
     ]);
   });
+  it("uses colour, not a line, for pending navigation and account shortcuts", () => {
+    expect(workspace).toContain('.foundation-link-status { position: absolute; inset: 0; pointer-events: none; }');
+    expect(workspace).toContain(':has(> .foundation-link-status[data-pending="true"])');
+    expect(workspace).not.toMatch(/\.foundation-link-status\s*\{[^}]*background:/);
+    expect(workspace).toContain("color: var(--ux-selected);");
+    expect(workspace).toContain(".foundation-workspace .foundation-nav :is(a, button):focus-visible");
+  });
   it("keeps account shortcuts gated and leaves refresh to the browser", () => {
     expect(layout).toContain('className="foundation-account-shortcuts"');
     expect(layout).not.toContain("ReloadButton");

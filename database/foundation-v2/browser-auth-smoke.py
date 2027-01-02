@@ -338,8 +338,15 @@ with tempfile.TemporaryFile() as log:
             assert pa.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
             print("Acadyra title and native signed-in reload passed.", flush=True)
             expect(pa.get_by_role("navigation",name="Footer navigation")).to_have_count(0)
-            expect(pa.get_by_role("navigation",name="Student workspace").get_by_role("link",name="Settings",exact=True)).to_have_count(0)
-            pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True).click()
+            dock = pa.get_by_role("navigation",name="Student workspace")
+            expect(dock.get_by_role("link",name="Settings",exact=True)).to_have_count(0)
+            expect(dock.get_by_role("link",name="Profile",exact=True)).to_have_count(0)
+            profile_shortcut = pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)
+            expect(profile_shortcut).to_be_visible()
+            expect(profile_shortcut).to_have_text("")
+            expect(profile_shortcut.locator("svg")).to_have_count(1)
+            expect(profile_shortcut).to_have_css("text-decoration-line","none")
+            profile_shortcut.click()
             expect(pa.get_by_role("heading",name="Synthetic Browser A",exact=True)).to_be_visible()
             expect(pa.get_by_role("heading",name="Academic overview",exact=True)).to_be_visible()
             profile_main = pa.get_by_role("main")
@@ -359,6 +366,9 @@ with tempfile.TemporaryFile() as log:
                 expect(shortcut).to_be_visible()
                 expect(shortcut).to_have_css("border-top-width","0px")
                 expect(shortcut).to_have_css("background-color","rgba(0, 0, 0, 0)")
+                expect(shortcut).to_have_text("")
+                expect(shortcut.locator("svg")).to_have_count(1)
+                expect(shortcut).to_have_css("text-decoration-line","none")
                 assert shortcut.evaluate("(el) => el.getBoundingClientRect().width >= 44 && el.getBoundingClientRect().height >= 44")
             open_settings(pa)
             expect(pa.get_by_role("heading",name="Settings",exact=True)).to_be_visible()
@@ -508,12 +518,12 @@ with tempfile.TemporaryFile() as log:
                     return [...group.querySelectorAll('label span')].map(span=>{
                         const css=getComputedStyle(span);
                         return {text:contrast(css.color,css.backgroundColor),edge:contrast(css.borderTopColor,css.backgroundColor),
-                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline')};
+                                selected:span.previousElementSibling.checked,underline:css.textDecorationLine.includes('underline'),accent:css.color===css.borderTopColor};
                     });
                 }""")
                 assert len(result)==3 and sum(x["selected"] for x in result)==1
                 assert all(x["text"]>=4.5 and x["edge"]>=3 for x in result), result
-                assert all(x["underline"] for x in result if x["selected"]), result
+                assert all(not x["underline"] and x["accent"] for x in result if x["selected"]), result
             check_appearance_contrast()
             check_reflow(pa, "Settings light theme")
             appearance.get_by_text("Dark",exact=True).click()

@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "@/components/app/display-date";
 import { AcademicCalendar } from "@/components/app/academic-calendar";
 import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import "./timetable.css";
@@ -241,7 +242,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
               className="underline"
               aria-current={readonly && s.id === viewing.id ? "page" : undefined}
             >
-              Archived S{s.semester} ({s.created_at.slice(0, 10)})
+              Archived S{s.semester} ({formatDisplayDate(s.created_at.slice(0, 10))})
             </Link>
           ))}
         </nav>
@@ -303,7 +304,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
               <label className="block">
                 Schedule date
                 <input
-                  type="date"
+                  type="date" lang="en-GB"
                   name="date"
                   aria-label="Schedule date"
                   defaultValue={date}
@@ -315,7 +316,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
             </form>
 
             <h3 className="tt-selected-date">
-              {DAYS[selectedDay - 1]} · {date}
+              {DAYS[selectedDay - 1]} · {formatDisplayDate(date)}
             </h3>
             <p className="tt-muted-copy">
               Based on the saved weekly schedule and date-specific exceptions, not the editor draft or a historical attendance record.

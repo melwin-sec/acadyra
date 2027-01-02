@@ -98,8 +98,7 @@
   border-color: var(--ux-selected);
   background: color-mix(in srgb, var(--ux-selected) 8%, var(--ux-surface));
   color: var(--ux-selected);
-  text-decoration: underline;
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 .subject-workspace .subject-section-heading {
   padding-block-end: .5rem;

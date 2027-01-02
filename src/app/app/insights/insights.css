@@ -347,8 +347,7 @@
 .insights-workspace .insights-filter-grid label { font-weight: 600; }
 .insights-workspace .insights-filter-grid .attendance-field { margin-block-start: .35rem; }
 .insights-workspace .insights-subject-chip[aria-pressed="true"] {
-  text-decoration: underline;
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 .insights-workspace .insights-recorded-card {
   border-inline-start: 3px solid var(--ux-accent);
