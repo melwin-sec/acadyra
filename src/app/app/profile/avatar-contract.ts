@@ -1,6 +1,7 @@
 import type { NativeConfig } from "@/lib/foundation-preview/config";
 
 export const AVATAR_ENDPOINT = "/app/profile/avatar";
+export const AVATAR_SHORTCUT_ENDPOINT = AVATAR_ENDPOINT + "?size=shortcut";
 export const AVATAR_OWNER_HEADER = "X-Acadyra-Avatar-Owner";
 export const PHOTO_SIDE = 512;
 export const PHOTO_BYTES = 256 * 1024;

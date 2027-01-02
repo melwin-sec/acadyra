@@ -54,6 +54,18 @@ describe("profile photo editor contract", () => {
     expect(headers.get("X-Acadyra-Avatar-Owner")).toBe("owner");
     expect(headers.get("Content-Type")).toBe("image/jpeg");
   });
+  it("requests only the fixed shortcut rendition for an explicit GET", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetcher);
+    const signal = new AbortController().signal;
+    await requestPhoto("owner", "GET", signal, undefined, "shortcut");
+    expect(fetcher).toHaveBeenLastCalledWith("/app/profile/avatar?size=shortcut", expect.objectContaining({ method: "GET", cache: "no-store", credentials: "same-origin", signal }));
+    expect((fetcher.mock.calls[0][1].headers as Headers).get("X-Acadyra-Avatar-Owner")).toBe("owner");
+    await requestPhoto("owner", "GET", signal);
+    expect(fetcher).toHaveBeenLastCalledWith("/app/profile/avatar", expect.objectContaining({ method: "GET" }));
+    await requestPhoto("owner", "DELETE", signal, undefined, "shortcut");
+    expect(fetcher).toHaveBeenLastCalledWith("/app/profile/avatar", expect.objectContaining({ method: "DELETE" }));
+  });
   it("keeps the editor optional, owner-keyed and outside the persistent header", () => {
     const page = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     const editor = readFileSync(new URL("./profile-avatar-editor.tsx", import.meta.url), "utf8");

@@ -24,7 +24,7 @@ describe("profile shortcut photo", () => {
   it("retains owner-scoped loading and the existing 44px shortcut", () => {
     const source = readFileSync(new URL("./workspace-profile-photo.tsx", import.meta.url), "utf8");
     const css = readFileSync(new URL("./workspace.css", import.meta.url), "utf8");
-    expect(source).toContain("loadPhoto(ownerId, request.signal)");
+    expect(source).toContain('loadPhoto(ownerId, request.signal, "shortcut")');
     expect(source).toContain("key={ownerId}");
     expect(source).toContain("controller?.abort()");
     expect(source).toContain('document.addEventListener("visibilitychange", visibility)');
