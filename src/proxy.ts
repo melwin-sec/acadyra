@@ -7,4 +7,4 @@ export async function proxy(request:NextRequest){
  }
  return refreshPreview(request);
 }
-export const config={matcher:["/app/:path*","/foundation-preview/:path*"]};
+export const config={matcher:["/","/app/:path*","/foundation-preview/:path*"]};

@@ -337,7 +337,7 @@ with tempfile.TemporaryFile() as log:
             pa.close()
             pa = a.new_page()
             pa.set_default_timeout(20000)
-            pa.goto(ORIGIN+manifest["start_url"])
+            pa.goto(ORIGIN+"/")
             assert_resumed(pa)
             state = a.storage_state()
             persistent = [cookie for cookie in state["cookies"] if cookie["expires"] > time.time()]
@@ -367,12 +367,37 @@ with tempfile.TemporaryFile() as log:
                     history_session.detach()
             finally:
                 legacy.close()
-            # Ordinary browser visitors, even signed in, retain the public site.
+            # Signed-in ordinary browser root must redirect before rendering landing.
+            hint_name = "acadyra-resume-acadyra-foundation-preview"
+            response = pa.request.get(ORIGIN+"/",max_redirects=0)
+            assert response.status == 307 and response.headers.get("location") == ORIGIN+PATH
+            assert "no-store" in response.headers.get("cache-control","")
             pa.goto(ORIGIN+"/")
-            expect(pa.get_by_role("heading",name="Stay on track. Study smarter.",exact=True)).to_be_visible()
-            pa.goto(ORIGIN+manifest["start_url"])
             assert_resumed(pa)
-            print("Installed entry: closed-page reopen, persistent-cookie restart, legacy standalone launch and public homepage passed.",flush=True)
+            # An old account with only its original scoped session cookies
+            # discovers the existing session on its first root visit.
+            a.clear_cookies(name=hint_name)
+            assert not any(c["name"] == hint_name for c in a.cookies())
+            pa.goto(ORIGIN+"/",wait_until="commit")
+            assert_resumed(pa)
+            assert any(c["name"] == hint_name and c["path"] == "/" and c["httpOnly"] and c["value"] == "1" for c in a.cookies())
+            # A hint alone is not authentication; a fresh visitor has no session.
+            guest_resume = browser.new_context(viewport={"width":390,"height":844})
+            try:
+                guest_resume.route("**/*",local_route)
+                guest_page = guest_resume.new_page()
+                guest_page.goto(ORIGIN+"/")
+                expect(guest_page.get_by_role("link",name="Get started",exact=True)).to_be_visible()
+                status = guest_page.request.get(ORIGIN+PATH+"/session-status")
+                assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
+                guest_resume.add_cookies([{"name":hint_name,"value":"1","domain":"localhost","path":"/","httpOnly":True,"sameSite":"Lax"}])
+                guest_page.goto(ORIGIN+"/")
+                expect(guest_page).to_have_url(ORIGIN+PATH)
+                expect(guest_page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
+                expect(guest_page.get_by_role("navigation",name="Student workspace")).to_have_count(0)
+            finally:
+                guest_resume.close()
+            print("Session resume: ordinary root redirect, legacy session migration, installed reopen and hint-only denial passed.",flush=True)
             benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
             benchmark_constrained_navigation(pa, ORIGIN)
@@ -1279,6 +1304,10 @@ with tempfile.TemporaryFile() as log:
             pa.goto(ORIGIN+manifest["start_url"])
             expect(pa.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
             expect(pa.get_by_role("navigation",name="Student workspace")).to_have_count(0)
+            assert not any(c["name"] == hint_name for c in a.cookies())
+            pa.goto(ORIGIN+"/")
+            expect(pa.get_by_role("link",name="Get started",exact=True)).to_be_visible()
+            assert pa.request.get(ORIGIN+PATH+"/session-status").status == 401
             for route in ("/subjects","/timetable","/attendance","/insights","/profile","/settings","/profile/edit"):
                 pa.goto(ORIGIN+PATH+route)
                 expect(pa.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
