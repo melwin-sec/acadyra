@@ -396,13 +396,74 @@ with tempfile.TemporaryFile() as log:
                 expect(guest_page.get_by_role("link",name="Get started",exact=True)).to_be_visible()
                 status = guest_page.request.get(ORIGIN+PATH+"/session-status")
                 assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
-                guest_resume.add_cookies([{"name":hint_name,"value":"1","domain":"localhost","path":"/","httpOnly":True,"sameSite":"Lax"}])
-                guest_page.goto(ORIGIN+"/")
-                expect(guest_page).to_have_url(ORIGIN+PATH)
-                expect(guest_page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
-                expect(guest_page.get_by_role("navigation",name="Student workspace")).to_have_count(0)
             finally:
                 guest_resume.close()
+            # Copy only the server-issued non-secret navigation hint, never an
+            # auth cookie. Keep HTTP and browser cases isolated: an API request
+            # shares its context's cookie jar and must not affect the browser case.
+            hint_fixture = [c for c in a.cookies() if c["name"] == hint_name]
+            assert len(hint_fixture) == 1 and hint_fixture[0]["value"] == "1"
+            assert hint_fixture[0]["path"] == "/" and hint_fixture[0]["httpOnly"]
+
+            def seed_hint(context):
+                context.add_cookies(hint_fixture)
+                assert len(context.cookies()) == 1 and context.cookies()[0]["name"] == hint_name, "Hint-only fixture must contain no auth cookies"
+
+            def expires_hint(response):
+                return any(
+                    header["name"].lower() == "set-cookie"
+                    and header["value"].split(";", 1)[0] == hint_name + "="
+                    and any(part.strip().lower() == "max-age=0" for part in header["value"].split(";")[1:])
+                    for header in response.headers_array
+                )
+
+            hint_http = browser.new_context(viewport={"width":390,"height":844})
+            try:
+                seed_hint(hint_http)
+                response = hint_http.request.get(ORIGIN+"/",max_redirects=0)
+                assert response.status == 307, f"Hint-only root expected HTTP 307, got {response.status}"
+                assert urllib.parse.urljoin(ORIGIN+"/",response.headers.get("location","")) == ORIGIN+PATH
+                assert "no-store" in response.headers.get("cache-control","")
+                # Exercise the document response separately from browser
+                # navigation. Keep a real HTTP expiry assertion on /app.
+                entry = hint_http.request.get(ORIGIN+PATH,max_redirects=0)
+                assert entry.status == 200 and "no-store" in entry.headers.get("cache-control","")
+                assert expires_hint(entry), "Hint-only app document did not return a cookie expiry"
+                assert not any(c["name"] == hint_name for c in hint_http.cookies()), "App document expiry was not applied"
+                # The probe must itself receive a hint, not merely test a jar
+                # from which the previous request already removed it.
+                seed_hint(hint_http)
+                status = hint_http.request.get(ORIGIN+PATH+"/session-status",max_redirects=0)
+                assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
+                assert not status.body(), "Unauthenticated session probe must not expose data"
+                assert expires_hint(status), "Hint-only session probe did not return a cookie expiry"
+                assert not any(c["name"] == hint_name for c in hint_http.cookies()), "Session probe expiry was not applied"
+            finally:
+                hint_http.close()
+
+            forged_resume = browser.new_context(viewport={"width":390,"height":844})
+            try:
+                forged_resume.route("**/*",local_route)
+                seed_hint(forged_resume)
+                forged_page = forged_resume.new_page()
+                response = forged_page.goto(ORIGIN+"/")
+                expect(forged_page).to_have_url(ORIGIN+PATH)
+                expect(forged_page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
+                expect(forged_page.get_by_role("navigation",name="Student workspace")).to_have_count(0)
+                assert response and response.status == 200
+                # Give the browser a bounded interval to settle response
+                # cookies. Never clear them manually or use the probe to make
+                # the document-navigation assertion pass.
+                deadline = time.monotonic() + 5
+                while any(c["name"] == hint_name for c in forged_resume.cookies()) and time.monotonic() < deadline:
+                    forged_page.wait_for_timeout(50)
+                assert not any(c["name"] == hint_name for c in forged_resume.cookies()), "Unauthenticated navigation hint was not cleared by browser navigation (independent HTTP expiry checks passed)"
+                status = forged_page.request.get(ORIGIN+PATH+"/session-status")
+                assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
+                forged_page.goto(ORIGIN+"/")
+                expect(forged_page.get_by_role("link",name="Get started",exact=True)).to_be_visible()
+            finally:
+                forged_resume.close()
             print("Session resume: ordinary root redirect, legacy session migration, installed reopen and hint-only denial passed.",flush=True)
             benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
@@ -1141,8 +1202,13 @@ with tempfile.TemporaryFile() as log:
                 expect(pa.get_by_role("main").get_by_role("status").filter(has_text=message)).to_be_visible()
             summary.get_by_text("Enter previous attendance baseline",exact=True).click()
             summary.get_by_label("Baseline cutoff date").fill(cutoff)
+            expect(pa.get_by_role("heading",name="Joining mid-semester?")).to_be_visible()
+            summary.get_by_label("Ezygo attendance percentage (optional)",exact=True).fill("75.00")
             summary.get_by_label("Total counted units").fill("4")
-            summary.get_by_label("Attended units",exact=True).fill("3")
+            expect(summary.get_by_text("Suggested attended count:",exact=False)).to_be_visible()
+            summary.get_by_role("button",name="Use suggested count",exact=True).click()
+            expect(summary.get_by_label("Attended units",exact=True)).to_have_value("3")
+            expect(summary.get_by_text("Acadyra starting attendance:",exact=False)).to_contain_text("75.00%")
             summary.get_by_role("checkbox").check()
             summary.get_by_role("button",name="Save baseline").click()
             attendance_notice("Attendance baseline saved.")

@@ -1,4 +1,5 @@
 import {validDate,todayIndia,overlaps,type Entry} from "./timetable";
+import {matchesBaselinePercentage} from "./baseline-percentage";
 
 export type MarkStatus="present"|"absent"|"cancelled";
 export type MarkEntry={subject_id:string;start_period:number;end_period:number;status:MarkStatus;source:"manual"|"timetable";request_key:string;notes?:string};
@@ -33,6 +34,11 @@ export function readBaseline(f:FormData,today=todayIndia()){
  if(!semester_id||!subject_id||!validDate(cutoff_date)||cutoff_date>today||t===null||a===null||!/^\d{1,7}$/.test(t)||!/^\d{1,7}$/.test(a)||reason===null||reason.length>300)return null;
  const total=Number(t),attended=Number(a);
  if(total>1000000||attended>total||single(f,"confirm_baseline")!=="yes")return null;
+ // Optional percentage is a consistency check, not a stored or fabricated total.
+ if(f.has("official_percentage")){
+  const percentage=single(f,"official_percentage");
+  if(percentage===null||(percentage.trim()!==""&&!matchesBaselinePercentage(percentage,total,attended)))return null;
+ }
  return {semester_id,subject_id,cutoff_date,total,attended,reason:reason.trim()};
 }
 export function readCorrection(f:FormData,voiding:boolean){

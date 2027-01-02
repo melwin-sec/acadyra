@@ -37,6 +37,8 @@ describe("UXV2-06 dashboard presentation", () => {
     expect(html).toContain("3 without counted attendance");
     expect(html).toContain("Not started — no attendance recorded");
     expect(html).toContain("No counted attendance yet");
+    expect(html).toContain('href="/app/attendance#mid-semester-entry"');
+    expect(html).toContain("Join mid-semester");
     expect(html).not.toContain("Overall attendance");
     expect(html).not.toContain("NaN");
     expect(html).toContain('href="/app/attendance?date=' + date + '"');
