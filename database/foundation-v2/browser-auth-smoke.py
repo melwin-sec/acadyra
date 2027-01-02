@@ -398,26 +398,70 @@ with tempfile.TemporaryFile() as log:
                 assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
             finally:
                 guest_resume.close()
-            # Use a separate context for the forged hint. The earlier guest
-            # landing mounts a compatibility probe which may otherwise race
-            # with cookie injection and clear the synthetic hint before launch.
-            forged_resume = browser.new_context(viewport={"width":390,"height":844})
+            # Copy only the server-issued non-secret navigation hint, never an
+            # auth cookie. Keep HTTP and browser cases isolated: an API request
+            # shares its context's cookie jar and must not affect the browser case.
+            hint_fixture = [c for c in a.cookies() if c["name"] == hint_name]
+            assert len(hint_fixture) == 1 and hint_fixture[0]["value"] == "1"
+            assert hint_fixture[0]["path"] == "/" and hint_fixture[0]["httpOnly"]
+
+            def seed_hint(context):
+                context.add_cookies(hint_fixture)
+                assert len(context.cookies()) == 1 and context.cookies()[0]["name"] == hint_name, "Hint-only fixture must contain no auth cookies"
+
+            def expires_hint(response):
+                return any(
+                    header["name"].lower() == "set-cookie"
+                    and header["value"].split(";", 1)[0] == hint_name + "="
+                    and any(part.strip().lower() == "max-age=0" for part in header["value"].split(";")[1:])
+                    for header in response.headers_array
+                )
+
+            hint_http = browser.new_context(viewport={"width":390,"height":844})
             try:
-                forged_resume.route("**/*",local_route)
-                forged_resume.add_cookies([{"name":hint_name,"value":"1","domain":"localhost","path":"/","httpOnly":True,"sameSite":"Lax"}])
-                assert any(c["name"] == hint_name and c["value"] == "1" for c in forged_resume.cookies()), "Forged navigation fixture missing"
-                response = forged_resume.request.get(ORIGIN+"/",max_redirects=0)
+                seed_hint(hint_http)
+                response = hint_http.request.get(ORIGIN+"/",max_redirects=0)
                 assert response.status == 307, f"Hint-only root expected HTTP 307, got {response.status}"
                 assert urllib.parse.urljoin(ORIGIN+"/",response.headers.get("location","")) == ORIGIN+PATH
                 assert "no-store" in response.headers.get("cache-control","")
+                # Exercise the document response separately from browser
+                # navigation. Keep a real HTTP expiry assertion on /app.
+                entry = hint_http.request.get(ORIGIN+PATH,max_redirects=0)
+                assert entry.status == 200 and "no-store" in entry.headers.get("cache-control","")
+                assert expires_hint(entry), "Hint-only app document did not return a cookie expiry"
+                assert not any(c["name"] == hint_name for c in hint_http.cookies()), "App document expiry was not applied"
+                # The probe must itself receive a hint, not merely test a jar
+                # from which the previous request already removed it.
+                seed_hint(hint_http)
+                status = hint_http.request.get(ORIGIN+PATH+"/session-status",max_redirects=0)
+                assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
+                assert not status.body(), "Unauthenticated session probe must not expose data"
+                assert expires_hint(status), "Hint-only session probe did not return a cookie expiry"
+                assert not any(c["name"] == hint_name for c in hint_http.cookies()), "Session probe expiry was not applied"
+            finally:
+                hint_http.close()
+
+            forged_resume = browser.new_context(viewport={"width":390,"height":844})
+            try:
+                forged_resume.route("**/*",local_route)
+                seed_hint(forged_resume)
                 forged_page = forged_resume.new_page()
-                forged_page.goto(ORIGIN+"/")
+                response = forged_page.goto(ORIGIN+"/")
                 expect(forged_page).to_have_url(ORIGIN+PATH)
                 expect(forged_page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
                 expect(forged_page.get_by_role("navigation",name="Student workspace")).to_have_count(0)
-                assert not any(c["name"] == hint_name for c in forged_resume.cookies()), "Unauthenticated navigation hint was not cleared"
+                assert response and response.status == 200
+                # Give the browser a bounded interval to settle response
+                # cookies. Never clear them manually or use the probe to make
+                # the document-navigation assertion pass.
+                deadline = time.monotonic() + 5
+                while any(c["name"] == hint_name for c in forged_resume.cookies()) and time.monotonic() < deadline:
+                    forged_page.wait_for_timeout(50)
+                assert not any(c["name"] == hint_name for c in forged_resume.cookies()), "Unauthenticated navigation hint was not cleared by browser navigation (independent HTTP expiry checks passed)"
                 status = forged_page.request.get(ORIGIN+PATH+"/session-status")
                 assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
+                forged_page.goto(ORIGIN+"/")
+                expect(forged_page.get_by_role("link",name="Get started",exact=True)).to_be_visible()
             finally:
                 forged_resume.close()
             print("Session resume: ordinary root redirect, legacy session migration, installed reopen and hint-only denial passed.",flush=True)
