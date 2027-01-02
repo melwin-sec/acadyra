@@ -33,11 +33,13 @@ export function WorkspaceProfileOwner({ ownerId }: { ownerId: string }) {
 }
 
 export function ProfileShortcutFace({ src, onError }: { src?: string; onError?: () => void }) {
-  return src
-    ? <span className="workspace-profile-photo-ring" data-profile-shortcut-photo aria-hidden="true">
-        <Image src={src} alt="" width={28} height={28} unoptimized onError={onError} />
-      </span>
-    : <svg data-profile-shortcut-default width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5"/></svg>;
+  return (
+    <span className="workspace-profile-photo-ring" data-profile-shortcut-frame data-profile-shortcut-photo={src ? "" : undefined} aria-hidden="true">
+      {src
+        ? <Image src={src} alt="" width={28} height={28} unoptimized onError={onError} />
+        : <svg data-profile-shortcut-default width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.2"/><path d="M5.5 19c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5"/></svg>}
+    </span>
+  );
 }
 
 function OwnerPhoto({ ownerId }: { ownerId: string }) {

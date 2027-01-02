@@ -1029,13 +1029,14 @@ body:has(.foundation-workspace > .entry-main-setup) {
   border-radius: 50%;
   padding: 1px;
 }
-.workspace-profile-photo-ring img {
+.workspace-profile-photo-ring :is(img, svg) {
   display: block;
   width: 28px;
   height: 28px;
+  flex: 0 0 28px;
   border-radius: 50%;
-  object-fit: cover;
 }
+.workspace-profile-photo-ring img { object-fit: cover; }
 .foundation-account-shortcuts .foundation-profile-link:is(:active, :focus-visible, [aria-current="page"]) .workspace-profile-photo-ring,
 .foundation-account-shortcuts .foundation-profile-link:has(> .foundation-link-status[data-pending="true"]) .workspace-profile-photo-ring {
   border-color: var(--ux-selected);
