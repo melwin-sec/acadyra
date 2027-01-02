@@ -206,7 +206,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
 
   return (
     <main id="foundation-main" tabIndex={-1} className="timetable-workspace mx-auto max-w-6xl space-y-5 px-4 py-6">
-      <WorkspaceNav current="timetable" history={readonly ? viewing.id : undefined} />
+      <WorkspaceNav current="timetable" history={readonly ? viewing.id : undefined} profileOwnerId={user.id} />
       <header className="tt-page-header">
         <p className="tt-eyebrow">Weekly planning and daily schedule</p>
         <h1 className="tt-heading">My timetable — S{viewing.semester}</h1>

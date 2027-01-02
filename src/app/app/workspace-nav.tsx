@@ -1,7 +1,9 @@
 import { BrandLogo } from "@/components/brand/brand-logo";
 import Link from "next/link";
 import { WorkspaceLinkStatus } from "./workspace-link-status";
-import { previewPath } from "@/lib/foundation-preview/config";
+import { previewPath, previewConfig } from "@/lib/foundation-preview/config";
+import { avatarFeatureEnabled } from "./profile/avatar-contract";
+import { WorkspaceProfileOwner } from "./workspace-profile-photo";
 
 const sections = [
   { id: "dashboard", label: "Home", suffix: "" },
@@ -77,12 +79,15 @@ function sectionHref(
 export function WorkspaceNav({
   current,
   history,
+  profileOwnerId,
 }: {
   current: CurrentSection;
   history?: string;
+  profileOwnerId?: string;
 }) {
   return (
     <div className="foundation-navigation">
+      {profileOwnerId && avatarFeatureEnabled(previewConfig(process.env), process.env) && <WorkspaceProfileOwner ownerId={profileOwnerId} />}
       <nav aria-label="Student workspace" className="foundation-nav">
         <div className="foundation-nav-brand" aria-hidden="true">
           <BrandLogo alt="" width={165} height={34} />

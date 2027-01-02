@@ -1014,3 +1014,37 @@ body:has(.foundation-workspace > .entry-main-setup) {
 /* Keep dock and account icons free of text-decoration in every interaction state. */
 .foundation-workspace :is(.foundation-nav-item, .foundation-profile-link, .account-header-action) { text-decoration: none; }
 .foundation-workspace :is(.foundation-nav-item, .foundation-profile-link, .account-header-action):active { color: var(--ux-selected); text-decoration: none; }
+
+/* Profile shortcut: the photo replaces only the symbol, not the hit area.
+   The ring uses existing neutral and selected tokens without an underline. */
+.workspace-profile-photo-ring {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 2px solid var(--ux-control-edge);
+  border-radius: 50%;
+  padding: 1px;
+}
+.workspace-profile-photo-ring img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.foundation-account-shortcuts .foundation-profile-link:is(:active, :focus-visible, [aria-current="page"]) .workspace-profile-photo-ring,
+.foundation-account-shortcuts .foundation-profile-link:has(> .foundation-link-status[data-pending="true"]) .workspace-profile-photo-ring {
+  border-color: var(--ux-selected);
+}
+@media (hover: hover) {
+  .foundation-account-shortcuts .foundation-profile-link:hover .workspace-profile-photo-ring { border-color: var(--ux-selected); }
+}
+@media (forced-colors: active) {
+  .workspace-profile-photo-ring { border-color: ButtonText; }
+  .foundation-account-shortcuts .foundation-profile-link:is(:active, :focus-visible, [aria-current="page"]) .workspace-profile-photo-ring,
+  .foundation-account-shortcuts .foundation-profile-link:has(> .foundation-link-status[data-pending="true"]) .workspace-profile-photo-ring { border-color: Highlight; }
+}

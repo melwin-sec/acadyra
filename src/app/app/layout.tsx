@@ -3,6 +3,7 @@ import { WorkspaceLoading } from "./workspace-loading";
 import { EntryFooterIcon } from "./entry-icons";
 import Link from "next/link";
 import { WorkspaceLinkStatus } from "./workspace-link-status";
+import { WorkspaceProfilePhoto, WorkspaceProfileProvider } from "./workspace-profile-photo";
 import { AccountRouteHeader } from "./account-route-header";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { ThemeSync } from "./theme-control";
@@ -11,10 +12,12 @@ import "./dashboard.css";
 import "./account-shell.css";
 
 // The existing verified pages own authentication and navigation. The account
-// shortcut carries no private data and is exposed only when they render navigation.
+// shortcut is exposed only when they render navigation; its photo is loaded
+// by the existing owner-checked endpoint after an active route registers.
 export default function FoundationLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense fallback={<WorkspaceLoading message="Opening Acadyra…" />}>
+    <WorkspaceProfileProvider>
     <div className="foundation-workspace">
       <ThemeSync />
       <a className="foundation-skip" href="#foundation-main">Skip to content</a>
@@ -27,7 +30,7 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
           <span className="foundation-header-context">Student workspace</span>
           <div className="foundation-account-shortcuts">
           <Link href="/app/profile" prefetch={false} className="foundation-profile-link" aria-label="Profile">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5"/></svg>
+            <WorkspaceProfilePhoto />
             <WorkspaceLinkStatus />
           </Link>
           </div>
@@ -43,6 +46,7 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
         <Link href="/contact" aria-label="Contact and Support" title="Contact and Support"><EntryFooterIcon href="/contact" /></Link>
       </nav>
     </div>
+    </WorkspaceProfileProvider>
     </Suspense>
   );
 }
