@@ -396,13 +396,30 @@ with tempfile.TemporaryFile() as log:
                 expect(guest_page.get_by_role("link",name="Get started",exact=True)).to_be_visible()
                 status = guest_page.request.get(ORIGIN+PATH+"/session-status")
                 assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
-                guest_resume.add_cookies([{"name":hint_name,"value":"1","domain":"localhost","path":"/","httpOnly":True,"sameSite":"Lax"}])
-                guest_page.goto(ORIGIN+"/")
-                expect(guest_page).to_have_url(ORIGIN+PATH)
-                expect(guest_page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
-                expect(guest_page.get_by_role("navigation",name="Student workspace")).to_have_count(0)
             finally:
                 guest_resume.close()
+            # Use a separate context for the forged hint. The earlier guest
+            # landing mounts a compatibility probe which may otherwise race
+            # with cookie injection and clear the synthetic hint before launch.
+            forged_resume = browser.new_context(viewport={"width":390,"height":844})
+            try:
+                forged_resume.route("**/*",local_route)
+                forged_resume.add_cookies([{"name":hint_name,"value":"1","domain":"localhost","path":"/","httpOnly":True,"sameSite":"Lax"}])
+                assert any(c["name"] == hint_name and c["value"] == "1" for c in forged_resume.cookies()), "Forged navigation fixture missing"
+                response = forged_resume.request.get(ORIGIN+"/",max_redirects=0)
+                assert response.status == 307, f"Hint-only root expected HTTP 307, got {response.status}"
+                assert urllib.parse.urljoin(ORIGIN+"/",response.headers.get("location","")) == ORIGIN+PATH
+                assert "no-store" in response.headers.get("cache-control","")
+                forged_page = forged_resume.new_page()
+                forged_page.goto(ORIGIN+"/")
+                expect(forged_page).to_have_url(ORIGIN+PATH)
+                expect(forged_page.get_by_role("heading",name="Sign in",exact=True)).to_be_visible()
+                expect(forged_page.get_by_role("navigation",name="Student workspace")).to_have_count(0)
+                assert not any(c["name"] == hint_name for c in forged_resume.cookies()), "Unauthenticated navigation hint was not cleared"
+                status = forged_page.request.get(ORIGIN+PATH+"/session-status")
+                assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
+            finally:
+                forged_resume.close()
             print("Session resume: ordinary root redirect, legacy session migration, installed reopen and hint-only denial passed.",flush=True)
             benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
