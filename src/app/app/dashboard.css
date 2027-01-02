@@ -46,7 +46,7 @@
   border-radius: var(--ux-radius-hero);
   border: 1px solid color-mix(in srgb, var(--ux-accent) 24%, var(--ux-rule));
   background-color: var(--ux-surface);
-  background-image: radial-gradient(ellipse at top right, color-mix(in srgb, var(--ux-accent) 8%, transparent), transparent 68%);
+  background-image: none;
   box-shadow: var(--ux-shadow);
 }
 .dashboard-hero-content {

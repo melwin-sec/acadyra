@@ -67,9 +67,9 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
   return <main id="foundation-main" tabIndex={-1} className="subject-workspace space-y-6" data-semester-state={readonly?"archived":"active"}>
     <WorkspaceNav current="subjects" history={readonly?viewing.id:undefined} profileOwnerId={user.id}/>
     {listView ? <header className="subject-heading">
-      <div><h1 aria-label={`My subjects — S${viewing.semester}`}>Subjects</h1>
+      <div><h1 aria-label={`My subjects: S${viewing.semester}`}>Subjects</h1>
       <p className="subject-context">Semester {viewing.semester} · {current.length} {readonly?"subjects":current.length===1?"active subject":"active subjects"}</p>
-      {readonly && <p className="subject-context">Archived semester — read only.</p>}</div>
+      {readonly && <p className="subject-context">Archived semester (read only).</p>}</div>
       {!readonly && <Link href={path+"?manage=add"} prefetch={false} className="subject-add-link" aria-label="Add personal subject" title="Add personal subject">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
       </Link>}
@@ -130,7 +130,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
         </article>;
       })}
     </section>}
-    {listView && retired.length>0 && <section className={panel+" subject-archive"}><h2 className="font-semibold">Archived subjects</h2><ul>{retired.map(s=><li key={s.id}>{s.name} {s.code && <small>({s.code})</small>} — target {s.attendance_target}% · read only</li>)}</ul></section>}
+    {listView && retired.length>0 && <section className={panel+" subject-archive"}><h2 className="font-semibold">Archived subjects</h2><ul>{retired.map(s=><li key={s.id}>{s.name} {s.code && <small>({s.code})</small>} · target {s.attendance_target}% · read only</li>)}</ul></section>}
     {adding && <section className={panel+" subject-management subject-management-view"}>
         <p className="subject-context">Add a subject that belongs to your personal academic workspace.</p>
         <form action={addSubject} className="subject-form space-y-3">
@@ -148,7 +148,7 @@ async function SubjectsContent({searchParams}:{searchParams:Params}) {
           <input type="hidden" name="branch" value={active.branch_id}/><input type="hidden" name="semester" value={next}/><input type="hidden" name="archive_semester_id" value={active.id}/>
           <ul className="subject-compulsory list-disc pl-5">{plan.fixed.map(c=><li key={c.id}>{c.subjects?.name}</li>)}</ul>
           {suggestions?.error && <p>Rotation suggestions unavailable; confirm choices manually.</p>}
-          {plan.groups.map(g=><label key={g.slot} className="block">{labels[g.slot]??g.slot} — S{next}<select name="choice" aria-label={(labels[g.slot]??g.slot)+" — S"+next} defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{g.courses.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code}){suggestions?.data?.some(s=>s.curriculum_id===c.id&&s.suggested)?" — Suggested from previous semester":""}</option>)}</select></label>)}
+          {plan.groups.map(g=><label key={g.slot} className="block">{labels[g.slot]??g.slot}: S{next}<select name="choice" aria-label={(labels[g.slot]??g.slot)+": S"+next} defaultValue="" required className={field}><option value="" disabled>Choose actual assigned subject</option>{g.courses.map(c=><option key={c.id} value={c.id}>{c.subjects?.name} ({c.subjects?.code}){suggestions?.data?.some(s=>s.curriculum_id===c.id&&s.suggested)?" — Suggested from previous semester":""}</option>)}</select></label>)}
           <label className="subject-confirmation flex items-start gap-2"><input type="checkbox" name="confirm_rollover" value="yes" required className="mt-1"/>Archive S{active.semester} and start S{next}. Existing subjects and attendance stay in the previous semester.</label>
           <SubjectSubmitButton className={button+" subject-consequence"} pendingLabel="Starting next semester…">Start next semester</SubjectSubmitButton>
         </form>}

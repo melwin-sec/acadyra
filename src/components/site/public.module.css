@@ -20,7 +20,7 @@
 .description { margin-top:1.5rem; max-width:42ch; font-size:1.125rem; line-height:1.75; color:var(--ux-muted); }
 .actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2rem; }
 .disclaimer { margin-top:1.5rem; max-width:55ch; font-size:.8125rem; line-height:1.6; color:var(--ux-muted); }
-.visual { padding:clamp(1.25rem,4vw,2.5rem); border:1px solid var(--ux-accent); border-radius:var(--ux-radius-hero); background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--ux-accent) 12%,transparent),transparent 70%),var(--ux-surface); box-shadow:var(--ux-shadow); }
+.visual { padding:clamp(1.25rem,4vw,2.5rem); border:1px solid var(--ux-accent); border-radius:var(--ux-radius-hero); background:var(--ux-surface); box-shadow:var(--ux-shadow); }
 .visualTitle { margin-block:1.5rem; font-size:1.5rem; font-weight:700; letter-spacing:-.025em; }
 .steps { display:grid; gap:.75rem; }
 .step { display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid var(--ux-rule); border-radius:var(--ux-radius-control); background:var(--ux-surface); }

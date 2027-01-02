@@ -13,7 +13,7 @@ export function SiteHeader({ landing = false }: { landing?: boolean }) {
           <Link href="/" aria-label="ACADYRA home">
             {landing ? <span className={styles.landingWordmark} aria-hidden="true"><BrandSymbol variant="auto" alt="" width={34} height={31}/><span>Acadyra</span></span> : <BrandLogo />}
           </Link>
-          {!landing && <span className={styles.tagline}>Beyond the Classroom.</span>}
+          {!landing && <span className={styles.tagline}>Attendance and leave planning.</span>}
         </div>
         {landing && <nav className={styles.landingHeaderNav} aria-label="Public navigation">
           <Link href="/help">Help</Link>

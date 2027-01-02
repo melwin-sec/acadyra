@@ -44,7 +44,7 @@ const errors: Record<string, string> = {
     "The change conflicts with a baseline, existing record, effective schedule or semester dates. Review your records before retrying.",
   stale: "The record changed. Reload and review before editing.",
   save:
-    "The save could not be confirmed. Reload and verify recorded attendance before retrying — your draft outcomes are kept below so nothing is lost.",
+    "The save could not be confirmed. Reload and verify recorded attendance before retrying. Your draft outcomes are kept below so nothing is lost.",
 };
 type Params = Promise<{ date?: string; history?: string; notice?: string; error?: string }>;
 type Audit = Database["public"]["Tables"]["attendance_changes"]["Row"];
@@ -224,10 +224,10 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       <WorkspaceNav current="attendance" history={readonly ? viewing.id : undefined} profileOwnerId={user.id} />
       <header className="attendance-page-header">
         <p className="attendance-eyebrow">Daily attendance and records</p>
-        <h1 className="attendance-heading">My attendance — S{viewing.semester}</h1>
+        <h1 className="attendance-heading">My attendance: S{viewing.semester}</h1>
         <p className="attendance-page-description">
           {readonly
-            ? "Archived semester — read only."
+            ? "Archived semester (read only)."
             : "Recorded outcomes only. Planned classes are not attendance."}
         </p>
       </header>
@@ -479,7 +479,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                       {s.name} {s.code && <small className="attendance-subject-code">({s.code})</small>}
                     </h3>
                     {s.status === "archived" && (
-                      <p className="attendance-compact-note">Archived replacement subject — read only</p>
+                      <p className="attendance-compact-note">Archived replacement subject (read only)</p>
                     )}
                     <p className="attendance-subject-meta">
                       {c.attended} attended / {c.total} counted units · {info.missed} missed
@@ -514,7 +514,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                           : ""}
                       </p>
                       {t.meets === null ? (
-                        <p className="text-sm">Not assessed — no counted attendance.</p>
+                        <p className="text-sm">Not assessed: no counted attendance.</p>
                       ) : (
                         <p className="text-sm">{t.meets ? "Target met" : "Below target"}</p>
                       )}

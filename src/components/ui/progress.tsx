@@ -27,7 +27,7 @@ export function Progress({
     value > max ||
     max > Number.MAX_SAFE_INTEGER
   ) {
-    return <p className="ux-description">{label} — {unavailableText.trim() || "Unavailable"}</p>;
+    return <p className="ux-description">{label}: {unavailableText.trim() || "Unavailable"}</p>;
   }
 
   const fraction = `${value} / ${max}`;

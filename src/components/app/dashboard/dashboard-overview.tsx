@@ -120,7 +120,7 @@ return (
   <section className="dashboard-panel" aria-label="Active academic subjects" data-home-overview="subjects">
     <SectionHeading title="Subjects" action={{href: previewPath + "/subjects", label: "Open Subjects"}} />
     <p className="dashboard-subject-summary">{view.summaries.length} active subjects · Semester {semester}</p>
-    {!view.summaries.length ? <p className="dashboard-advisory">No active subjects configured.</p> : view.unmeasured===view.summaries.length && <p className="dashboard-advisory">Not started — no attendance recorded</p>}
+    {!view.summaries.length ? <p className="dashboard-advisory">No active subjects configured.</p> : view.unmeasured===view.summaries.length && <p className="dashboard-advisory">Not started: no attendance recorded</p>}
     <AcademicHistory semesters={archives}/>
   </section>
 );
@@ -151,7 +151,7 @@ return <div className="dashboard-overview">
 <section className="dashboard-panel" aria-label="Attendance dashboard" data-home-overview="attendance">
 <h2>Attendance</h2><MarkingHero view={view} date={date}/>
 {view.below>0 && <p className="dashboard-advisory dashboard-advisory-warning">{view.below} subjects below their configured targets. <Link href={previewPath+"/attendance#insights"}>Review attendance insights</Link></p>}
-{view.unmeasured>0 && <p className="dashboard-advisory">{view.unmeasured} without counted attendance. No counted attendance yet for these subjects. <Link href={previewPath+"/attendance#mid-semester-entry"}>Join mid-semester</Link> — enter your existing attendance.</p>}
+{view.unmeasured>0 && <p className="dashboard-advisory">{view.unmeasured} without counted attendance. No counted attendance yet for these subjects. <Link href={previewPath+"/attendance#mid-semester-entry"}>Join mid-semester</Link> to enter your existing attendance.</p>}
 {view.overlap && <p className="dashboard-advisory dashboard-advisory-error" role="alert">Some historical records overlap a baseline. Review attendance before relying on totals.</p>}
 </section>
 <TodaySchedule view={view} date={date} emptyWeek={emptyWeek}/>

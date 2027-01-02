@@ -28,7 +28,7 @@ describe("UXV3-06 attendance presentation", () => {
 
   it("uses the existing target assessment rather than deriving a new rounded status", () => {
     expect(page).toContain('data-target-state={t.meets === null ? "unassessed" : t.meets ? "met" : "below"}');
-    expect(page).toContain("Not assessed — no counted attendance.");
+    expect(page).toContain("Not assessed: no counted attendance.");
     expect(page).toContain('t.meets ? "Target met" : "Below target"');
     expect(page).toContain("formatAttendancePercentage(c)");
     expect(refinement).toContain('data-target-state="unassessed"');

@@ -108,7 +108,7 @@ describe("supplied values", () => {
     [NaN, 4], [1, Infinity], [Infinity, Infinity],
   ])("withholds progress for %s of %s", (value, max) => {
     const markup = render(createElement(Progress, { label: "Entries", value, max, variant: "ring" }));
-    expect(markup).toContain("Entries — Unavailable");
+    expect(markup).toContain("Entries: Unavailable");
     expect(markup).not.toMatch(/<progress|<svg|NaN|Infinity/);
   });
 
