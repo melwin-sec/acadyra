@@ -78,7 +78,7 @@ describe("returning student root routing", () => {
       expect(header).toContain("Path=/");
       expect(header).toContain("Max-Age=0");
       expect(header).toContain("Expires=Thu, 01 Jan 1970 00:00:00 GMT");
-      expect(header).not.toContain(fixture.cookieName+"=");
+      expect(header.split(";",1)[0]).toBe(hint+"=");
       if(path.endsWith("/session-status"))expect(await response.text()).toBe("");
     }
     expect(createServerClient).not.toHaveBeenCalled();
