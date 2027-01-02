@@ -1,4 +1,5 @@
 """Real Next.js browser smoke against runner-local Supabase and Mailpit only."""
+import base64
 import html
 import json
 import os
@@ -13,7 +14,7 @@ import time
 import urllib.parse
 import urllib.request
 from playwright.sync_api import sync_playwright, expect
-from navigation_benchmark import benchmark_navigation, benchmark_public, measure_operation
+from navigation_benchmark import benchmark_navigation, benchmark_public, benchmark_constrained_navigation, measure_operation
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORIGIN = "http://localhost:3000"
@@ -328,6 +329,7 @@ with tempfile.TemporaryFile() as log:
             onboard(pa,"Synthetic Browser A","GAPHT121","UCHWT127")
             benchmark_public(pa, ORIGIN, authenticated=True)
             benchmark_navigation(pa, ORIGIN)
+            benchmark_constrained_navigation(pa, ORIGIN)
             # A browser-native full reload must preserve the signed-in route and session.
             expect(pa.get_by_role("banner").get_by_role("button", name="Reload page", exact=True)).to_have_count(0)
             pa.reload(wait_until="domcontentloaded")
@@ -746,12 +748,22 @@ with tempfile.TemporaryFile() as log:
             photo_face_size(pa, 6)
             print("PSE-05 account photo: read-only recovery, persisted photo across all three routes and stable mobile sizing.", flush=True)
             # The same confirmed private photo must appear in the existing top-right shortcut.
-            saved_photo_src = editor_a.get_by_role("img",name="Profile photo",exact=True).get_attribute("src")
+            full_photo_src = editor_a.get_by_role("img",name="Profile photo",exact=True).get_attribute("src")
+            thumbnail = pa.request.get(avatar_url+"?size=shortcut")
+            assert thumbnail.status == 200
+            assert "no-store" in thumbnail.headers["cache-control"]
+            full_bytes = base64.b64decode(full_photo_src.split(",",1)[1])
+            thumbnail_bytes = thumbnail.body()
+            assert len(thumbnail_bytes) < len(full_bytes), "Shortcut rendition must reduce this fixture's payload"
+            saved_photo_src = "data:image/jpeg;base64," + base64.b64encode(thumbnail_bytes).decode("ascii")
+            print("NAV_BENCHMARK " + json.dumps({"operation":"profile-shortcut-payload","full_bytes":len(full_bytes),"shortcut_bytes":len(thumbnail_bytes)}), flush=True)
             pa.goto(ORIGIN+PATH)
             shortcut = pa.get_by_role("banner").get_by_role("link",name="Profile",exact=True)
             ring = shortcut.locator("[data-profile-shortcut-photo]")
             expect(ring).to_be_visible()
             expect(ring.locator("img")).to_have_attribute("src", saved_photo_src)
+            expect(ring.locator("img")).to_have_js_property("naturalWidth",112)
+            expect(ring.locator("img")).to_have_js_property("naturalHeight",112)
             expect(shortcut).to_have_text("")
             expect(shortcut).to_have_css("text-decoration-line","none")
             expect(ring).to_have_css("border-top-left-radius","50%")
@@ -803,6 +815,8 @@ with tempfile.TemporaryFile() as log:
             print("Profile shortcut: circular owner photo, violet focus ring, navigation persistence and other-student fallback passed.", flush=True)
             wrong_owner = {"X-Acadyra-Avatar-Owner":"00000000-0000-4000-8000-000000000000","Origin":ORIGIN}
             assert pa.request.get(avatar_url,headers=wrong_owner).status == 409
+            assert pa.request.get(avatar_url+"?size=shortcut",headers=wrong_owner).status == 409
+            assert pb.request.get(avatar_url+"?size=shortcut").status == 404
             assert pa.request.delete(avatar_url,headers=wrong_owner).status == 409
             assert pb.request.get(avatar_url).status == 404
             started = time.perf_counter()
@@ -967,22 +981,38 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_label("Period 2 end",exact=True).fill("10:00")
             pa.get_by_label("Period 4 start",exact=True).fill("11:00")
             pa.get_by_label("Period 4 end",exact=True).fill("12:00")
-            pa.get_by_role("button",name="Save period timings").click()
-            timetable_notice("Period timings saved.")
+            def save_period_timings():
+                pa.get_by_role("button",name="Save period timings").click()
+                timetable_notice("Period timings saved.")
+            measure_operation("mobile-save-period-timings", save_period_timings)
             pa.get_by_role("button",name="Overview",exact=True).click()
             pa.get_by_label("Schedule date",exact=True).fill(sunday)
-            pa.get_by_role("button",name="View date").click()
             daily = pa.get_by_role("list",name="Effective daily classes")
-            expect(daily).to_contain_text("Synthetic Personal Lab")
-            expect(daily).to_contain_text("09:00–12:00")
+            date_documents = []
+            def record_date_document(request):
+                if request.resource_type == "document":
+                    date_documents.append(True)
+            def switch_timetable_date():
+                pa.get_by_role("button",name="View date").click()
+                expect(pa).to_have_url(ORIGIN+PATH+"/timetable?date="+sunday)
+                expect(daily).to_contain_text("Synthetic Personal Lab")
+                expect(daily).to_contain_text("09:00–12:00")
+            pa.on("request", record_date_document)
+            try:
+                measure_operation("mobile-timetable-date-switch", switch_timetable_date)
+            finally:
+                pa.remove_listener("request", record_date_document)
+            assert not date_documents, "Timetable date navigation performed a full document reload"
             pa.get_by_role("button",name="Cancel scheduled class",exact=True).click()
             timetable_notice("Schedule exception saved.")
             expect(pa.get_by_role("list",name="Cancelled classes")).to_contain_text("Synthetic Personal Lab")
             choose_subject("Extra subject","GXCYT122")
             pa.get_by_label("Extra start period",exact=True).select_option("2")
             pa.get_by_label("Extra end period",exact=True).select_option("3")
-            pa.get_by_role("button",name="Save extra class").click()
-            timetable_notice("Schedule exception saved.")
+            def save_extra_class():
+                pa.get_by_role("button",name="Save extra class").click()
+                timetable_notice("Schedule exception saved.")
+            measure_operation("mobile-save-extra-class", save_extra_class)
             expect(daily).to_contain_text("Extra class")
             def remove_exception(button):
                 row=pa.get_by_role("listitem").filter(has=pa.get_by_role("button",name=button,exact=True))

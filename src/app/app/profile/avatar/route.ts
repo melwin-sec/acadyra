@@ -66,7 +66,8 @@ export async function GET(request: Request): Promise<Response> {
     if (!data.size || data.size > AVATAR_MAX_BYTES) return failure(422, "invalid_avatar");
     // Ordinary Storage clients can upload declared JPEG MIME directly. Decode
     // and sanitize on retrieval too, so those bytes are never served verbatim.
-    const output = await normalizeAvatar(Buffer.from(await data.arrayBuffer()), "image/jpeg");
+    const variant = new URL(request.url).searchParams.get("size") === "shortcut" ? "shortcut" : "full";
+    const output = await normalizeAvatar(Buffer.from(await data.arrayBuffer()), "image/jpeg", variant);
     return new Response(new Uint8Array(output), {
       headers: { ...privateHeaders, "Content-Type": "image/jpeg" },
     });

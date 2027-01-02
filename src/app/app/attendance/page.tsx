@@ -3,7 +3,9 @@ import { AcademicCalendarDay } from "@/components/app/academic-calendar";
 import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import "./attendance.css";
 import { WorkspaceNav } from "../workspace-nav";
+import { WorkspaceSubmitButton } from "../workspace-submit-button";
 import { readAuditBatches } from "./audit-batches";
+import { rowsBySubject } from "../insights/presentation-data";
 import Link from "next/link";
 import { connection } from "next/server";
 import { previewClient } from "@/lib/foundation-preview/server";
@@ -101,7 +103,8 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
   const { user, viewing, archives, readonly, rows, baselines, baselinesBySubject } = data;
   const subjects = { data: data.subjects };
   const inBounds = (!viewing.start_date || date >= viewing.start_date) && (!viewing.end_date || date <= viewing.end_date);
-  const [week, exceptions] = await Promise.all([
+  // Once ownership and semester are verified, these three independent reads overlap.
+  const [week, exceptions, audit] = await Promise.all([
     client
       .from("timetable")
       .select("student_subject_id,day_of_week,start_period,end_period")
@@ -113,6 +116,17 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       .eq("user_id", user.id)
       .eq("student_semester_id", viewing.id)
       .eq("exception_date", date),
+    readAuditBatches<Audit>(rows.map((e) => e.id), baselines.map((e) => e.id),
+      async (column, values, offset) => {
+        const result = await client
+          .from("attendance_changes")
+          .select("*", { count: "exact" })
+          .eq("user_id", user.id)
+          .in(column, values)
+          .order("id")
+          .range(offset, offset + 499);
+        return result.error ? null : { data: result.data, count: result.count };
+      }),
   ]);
   if (week.error || exceptions.error) {
     return unavailable;
@@ -133,20 +147,12 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
     exceptions.data,
     date,
   );
-  const name = (id: string) => subjects.data.find((s) => s.id === id)?.name ?? "Unavailable subject";
-  // Independent ID batches can overlap, but pages within a batch remain sequential.
-  // All reads remain scoped to the verified user and selected semester's IDs.
-  const audit = await readAuditBatches<Audit>(rows.map((e) => e.id), baselines.map((e) => e.id),
-    async (column, values, offset) => {
-      const result = await client
-        .from("attendance_changes")
-        .select("*", { count: "exact" })
-        .eq("user_id", user.id)
-        .in(column, values)
-        .order("id")
-        .range(offset, offset + 499);
-      return result.error ? null : { data: result.data, count: result.count };
-    });
+  // Index only the already-verified, request-local records.
+  const subjectNames = new Map(subjects.data.map(s => [s.id, s.name]));
+  const groupedRows = rowsBySubject(rows);
+  const rowSubjects = new Map(rows.map(e => [e.id, e.student_subject_id]));
+  const baselineSubjects = new Map(baselines.map(b => [b.id, b.student_subject_id]));
+  const name = (id: string) => subjectNames.get(id) ?? "Unavailable subject";
   if (audit === null) return unavailable;
   audit.sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
 
@@ -412,7 +418,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                                 <input name="confirm_correction" type="checkbox" value="yes" required />
                                 Confirm correction.
                               </label>
-                              <button className={button}>Save correction</button>
+                              <WorkspaceSubmitButton className={button} pendingLabel="Saving correction…">Save correction</WorkspaceSubmitButton>
                             </form>
                           )}
                           <form action={voidMark} className="attendance-inline-form space-y-2 py-2">
@@ -427,7 +433,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                               <input name="confirm_correction" type="checkbox" value="yes" required />
                               Confirm voiding; the audit record remains.
                             </label>
-                            <button className={button}>Void attendance record</button>
+                            <WorkspaceSubmitButton className={button} pendingLabel="Voiding record…">Void attendance record</WorkspaceSubmitButton>
                           </form>
                         </details>
                       )}
@@ -455,7 +461,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
         <div className="attendance-subject-grid">
           {subjects.data.map((s) => {
             const baseline = baselinesBySubject.get(s.id) ?? null;
-            const own = rows.filter((e) => e.student_subject_id === s.id);
+            const own = groupedRows.get(s.id) ?? [];
             const c = countsFor(own, baseline);
             const info = subjectIntelligence(c, s.attendance_target);
             const canEdit = !readonly && s.status === "active";
@@ -595,7 +601,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                         <input name="confirm_baseline" type="checkbox" value="yes" required />
                         Confirm totals and inclusive cutoff.
                       </label>
-                      <button className={button}>Save baseline</button>
+                      <WorkspaceSubmitButton className={button} pendingLabel="Saving baseline…">Save baseline</WorkspaceSubmitButton>
                     </form>
                   </details>
                 )}
@@ -638,8 +644,8 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                 </div>
                 <p className="attendance-audit-subject">
                   {name(
-                    rows.find((e) => e.id === a.attendance_id)?.student_subject_id ??
-                      baselines.find((b) => b.id === a.baseline_id)?.student_subject_id ??
+                    (a.attendance_id ? rowSubjects.get(a.attendance_id) : undefined) ??
+                      (a.baseline_id ? baselineSubjects.get(a.baseline_id) : undefined) ??
                       "",
                   )}
                 </p>

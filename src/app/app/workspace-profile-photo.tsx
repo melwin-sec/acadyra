@@ -54,7 +54,7 @@ function OwnerPhoto({ ownerId }: { ownerId: string }) {
       controller?.abort();
       const request = new AbortController();
       controller = request;
-      void loadPhoto(ownerId, request.signal).then(result => {
+      void loadPhoto(ownerId, request.signal, "shortcut").then(result => {
         if (!request.signal.aborted) setSrc(result.kind === "ready" ? result.src : undefined);
       });
     };
