@@ -56,7 +56,12 @@ describe("foundation attendance",()=>{
  });
  it("validates baseline totals and audited correction confirmations",()=>{
   const f=form({semester_id:sem,subject_id:subject,cutoff_date:"2026-12-08",total:"4",attended:"3",reason:"",confirm_baseline:"yes"});
-  expect(readBaseline(f,"2026-12-09")?.attended).toBe(3);f.set("attended","5");expect(readBaseline(f,"2026-12-09")).toBeNull();
+  expect(readBaseline(f,"2026-12-09")?.attended).toBe(3);
+  f.set("official_percentage","75.00");expect(readBaseline(f,"2026-12-09")?.attended).toBe(3);
+  f.set("official_percentage","80");expect(readBaseline(f,"2026-12-09")).toBeNull();
+  f.set("official_percentage","75");f.append("official_percentage","75");expect(readBaseline(f,"2026-12-09")).toBeNull();
+  f.set("official_percentage","");expect(readBaseline(f,"2026-12-09")?.attended).toBe(3);
+  f.set("attended","5");expect(readBaseline(f,"2026-12-09")).toBeNull();
   const q=form({semester_id:sem,subject_id:subject,attendance_id:key,status:"absent",reason:"  Wrong outcome  ",confirm_correction:"yes"});
   expect(readCorrection(q,false)?.reason).toBe("Wrong outcome");q.set("reason"," ");expect(readCorrection(q,true)).toBeNull();
  });

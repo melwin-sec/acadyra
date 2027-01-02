@@ -55,7 +55,10 @@ export async function refreshPreview(request: NextRequest) {
   if (request.method === "GET" && request.nextUrl.pathname !== previewPath + "/callback") {
     if (verified && !hasHint) response.cookies.set(hintName, "1", resumeCookieOptions(config));
     else if (hasHint && !hasPreviewSessionCookie(request.cookies.getAll().map(c => c.name), config))
-      response.cookies.set(hintName, "", {...resumeCookieOptions(config), maxAge:0});
+      // Keep both expiry representations. Some clients/intermediaries do not
+      // apply Max-Age=0 alone consistently. This clears only the navigation
+      // preference, never an authentication cookie.
+      response.cookies.set(hintName, "", {...resumeCookieOptions(config), maxAge:0, expires:new Date(0)});
   }
   // Legacy /app-scoped cookies cannot be seen on /. A same-origin GET can
   // discover a verified existing session without returning tokens or data.
