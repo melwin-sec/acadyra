@@ -410,12 +410,24 @@ with tempfile.TemporaryFile() as log:
                 assert len(context.cookies()) == 1 and context.cookies()[0]["name"] == hint_name, "Hint-only fixture must contain no auth cookies"
 
             def expires_hint(response):
-                return any(
-                    header["name"].lower() == "set-cookie"
-                    and header["value"].split(";", 1)[0] == hint_name + "="
-                    and any(part.strip().lower() == "max-age=0" for part in header["value"].split(";")[1:])
-                    for header in response.headers_array
-                )
+                for header in response.headers_array:
+                    if header["name"].lower() != "set-cookie":
+                        continue
+                    name, *attributes = header["value"].split(";")
+                    if name != hint_name + "=":
+                        continue
+                    attributes = {part.strip().lower() for part in attributes}
+                    if {"path=/", "httponly", "max-age=0", "expires=thu, 01 jan 1970 00:00:00 gmt"} <= attributes:
+                        return True
+                return False
+
+            def assert_hint_removed(context, message):
+                # Only report non-secret hint metadata, not any auth cookies.
+                remaining = [c for c in context.cookies() if c["name"] == hint_name]
+                assert not remaining, message + ": " + repr([
+                    {k:c[k] for k in ("domain","path","expires","httpOnly","secure")}
+                    for c in remaining
+                ])
 
             hint_http = browser.new_context(viewport={"width":390,"height":844})
             try:
@@ -429,7 +441,7 @@ with tempfile.TemporaryFile() as log:
                 entry = hint_http.request.get(ORIGIN+PATH,max_redirects=0)
                 assert entry.status == 200 and "no-store" in entry.headers.get("cache-control","")
                 assert expires_hint(entry), "Hint-only app document did not return a cookie expiry"
-                assert not any(c["name"] == hint_name for c in hint_http.cookies()), "App document expiry was not applied"
+                assert_hint_removed(hint_http, "App document expiry was not applied")
                 # The probe must itself receive a hint, not merely test a jar
                 # from which the previous request already removed it.
                 seed_hint(hint_http)
@@ -437,7 +449,7 @@ with tempfile.TemporaryFile() as log:
                 assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
                 assert not status.body(), "Unauthenticated session probe must not expose data"
                 assert expires_hint(status), "Hint-only session probe did not return a cookie expiry"
-                assert not any(c["name"] == hint_name for c in hint_http.cookies()), "Session probe expiry was not applied"
+                assert_hint_removed(hint_http, "Session probe expiry was not applied")
             finally:
                 hint_http.close()
 
@@ -457,7 +469,7 @@ with tempfile.TemporaryFile() as log:
                 deadline = time.monotonic() + 5
                 while any(c["name"] == hint_name for c in forged_resume.cookies()) and time.monotonic() < deadline:
                     forged_page.wait_for_timeout(50)
-                assert not any(c["name"] == hint_name for c in forged_resume.cookies()), "Unauthenticated navigation hint was not cleared by browser navigation (independent HTTP expiry checks passed)"
+                assert_hint_removed(forged_resume, "Unauthenticated navigation hint was not cleared by browser navigation (independent HTTP expiry checks passed)")
                 status = forged_page.request.get(ORIGIN+PATH+"/session-status")
                 assert status.status == 401 and "no-store" in status.headers.get("cache-control","")
                 forged_page.goto(ORIGIN+"/")

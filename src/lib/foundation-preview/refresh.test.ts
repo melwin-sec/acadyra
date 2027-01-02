@@ -54,7 +54,33 @@ describe("returning student root routing", () => {
     expect(response.status).toBe(401);
     expect(await response.text()).toBe("");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(response.cookies.get(hint)?.maxAge).toBe(0);
+    expect(response.cookies.get(hint)).toMatchObject({value:"",path:"/",httpOnly:true,secure:true,maxAge:0,expires:new Date(0)});
+    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(response.headers.get("set-cookie")).toContain("Expires=Thu, 01 Jan 1970 00:00:00 GMT");
+    expect(createServerClient).not.toHaveBeenCalled();
+  });
+
+  it.each(["hosted", "local"] as const)("expires only the hint on document and probe responses in %s mode", async (mode) => {
+    const fixture: NativeConfig = mode === "hosted" ? config : {...config,mode,origin:"http://localhost:3000"};
+    vi.mocked(previewConfig).mockReturnValue(fixture);
+    for (const path of ["/app","/app/session-status"]) {
+      const response = await proxy(new NextRequest(fixture.origin + path, {
+        headers:{host:new URL(fixture.origin).host,cookie:hint+"=1"},
+      }));
+      expect(response.status).toBe(path === "/app" ? 200 : 401);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.cookies.getAll()).toHaveLength(1);
+      expect(response.cookies.get(hint)).toMatchObject({
+        value:"",path:"/",httpOnly:true,sameSite:"lax",secure:mode==="hosted",maxAge:0,expires:new Date(0),
+      });
+      const header=response.headers.get("set-cookie") ?? "";
+      expect(header).toContain(hint+"=");
+      expect(header).toContain("Path=/");
+      expect(header).toContain("Max-Age=0");
+      expect(header).toContain("Expires=Thu, 01 Jan 1970 00:00:00 GMT");
+      expect(header).not.toContain(fixture.cookieName+"=");
+      if(path.endsWith("/session-status"))expect(await response.text()).toBe("");
+    }
     expect(createServerClient).not.toHaveBeenCalled();
   });
 
