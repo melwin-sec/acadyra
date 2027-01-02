@@ -314,7 +314,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                   className={field}
                 />
               </label>
-              <WorkspaceSubmitButton className={button + " tt-primary"} pendingLabel="Loading date…">View date</WorkspaceSubmitButton>
+              <button type="submit" className={button + " tt-primary"}>View date</button>
             </Form>
 
             <h3 className="tt-selected-date">

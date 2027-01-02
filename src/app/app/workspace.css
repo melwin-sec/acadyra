@@ -1054,7 +1054,7 @@ body:has(.foundation-workspace > .entry-main-setup) {
 .foundation-workspace :is(.foundation-nav-item, .foundation-profile-link, .account-header-action, .attendance-button, .tt-button, .subject-button, .settings-primary, .settings-secondary, .ux-button) {
   transition: none;
 }
-.foundation-workspace :is(.attendance-button, .tt-button, .settings-primary, .settings-secondary, .ux-button):enabled:active {
+.foundation-workspace :is(.attendance-button, .tt-button, .subject-button, .settings-primary, .settings-secondary, .ux-button):enabled:active:not(:focus-visible) {
   outline: 1px solid var(--ux-selected);
   outline-offset: -1px;
 }

@@ -53,10 +53,6 @@ export function useTimetableView() {
   return useContext(TimetableViewContext);
 }
 
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function scrollAndFocus(containerId: string, focusSelector?: string) {
   if (typeof document === "undefined") return;
   window.requestAnimationFrame(() => {
@@ -64,7 +60,7 @@ function scrollAndFocus(containerId: string, focusSelector?: string) {
     if (!container) return;
     container.scrollIntoView({
       block: "start",
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      behavior: "instant",
     });
     const target = focusSelector ? container.querySelector<HTMLElement>(focusSelector) : container;
     target?.focus({ preventScroll: true });

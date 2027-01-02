@@ -967,22 +967,38 @@ with tempfile.TemporaryFile() as log:
             pa.get_by_label("Period 2 end",exact=True).fill("10:00")
             pa.get_by_label("Period 4 start",exact=True).fill("11:00")
             pa.get_by_label("Period 4 end",exact=True).fill("12:00")
-            pa.get_by_role("button",name="Save period timings").click()
-            timetable_notice("Period timings saved.")
+            def save_period_timings():
+                pa.get_by_role("button",name="Save period timings").click()
+                timetable_notice("Period timings saved.")
+            measure_operation("mobile-save-period-timings", save_period_timings)
             pa.get_by_role("button",name="Overview",exact=True).click()
             pa.get_by_label("Schedule date",exact=True).fill(sunday)
-            pa.get_by_role("button",name="View date").click()
             daily = pa.get_by_role("list",name="Effective daily classes")
-            expect(daily).to_contain_text("Synthetic Personal Lab")
-            expect(daily).to_contain_text("09:00–12:00")
+            date_documents = []
+            def record_date_document(request):
+                if request.resource_type == "document":
+                    date_documents.append(True)
+            def switch_timetable_date():
+                pa.get_by_role("button",name="View date").click()
+                expect(pa).to_have_url(ORIGIN+PATH+"/timetable?date="+sunday)
+                expect(daily).to_contain_text("Synthetic Personal Lab")
+                expect(daily).to_contain_text("09:00–12:00")
+            pa.on("request", record_date_document)
+            try:
+                measure_operation("mobile-timetable-date-switch", switch_timetable_date)
+            finally:
+                pa.remove_listener("request", record_date_document)
+            assert not date_documents, "Timetable date navigation performed a full document reload"
             pa.get_by_role("button",name="Cancel scheduled class",exact=True).click()
             timetable_notice("Schedule exception saved.")
             expect(pa.get_by_role("list",name="Cancelled classes")).to_contain_text("Synthetic Personal Lab")
             choose_subject("Extra subject","GXCYT122")
             pa.get_by_label("Extra start period",exact=True).select_option("2")
             pa.get_by_label("Extra end period",exact=True).select_option("3")
-            pa.get_by_role("button",name="Save extra class").click()
-            timetable_notice("Schedule exception saved.")
+            def save_extra_class():
+                pa.get_by_role("button",name="Save extra class").click()
+                timetable_notice("Schedule exception saved.")
+            measure_operation("mobile-save-extra-class", save_extra_class)
             expect(daily).to_contain_text("Extra class")
             def remove_exception(button):
                 row=pa.get_by_role("listitem").filter(has=pa.get_by_role("button",name=button,exact=True))

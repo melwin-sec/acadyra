@@ -116,16 +116,16 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
       .eq("student_semester_id", viewing.id)
       .eq("exception_date", date),
     readAuditBatches<Audit>(rows.map((e) => e.id), baselines.map((e) => e.id),
-    async (column, values, offset) => {
-      const result = await client
-        .from("attendance_changes")
-        .select("*", { count: "exact" })
-        .eq("user_id", user.id)
-        .in(column, values)
-        .order("id")
-        .range(offset, offset + 499);
-      return result.error ? null : { data: result.data, count: result.count };
-    }) ,
+      async (column, values, offset) => {
+        const result = await client
+          .from("attendance_changes")
+          .select("*", { count: "exact" })
+          .eq("user_id", user.id)
+          .in(column, values)
+          .order("id")
+          .range(offset, offset + 499);
+        return result.error ? null : { data: result.data, count: result.count };
+      }),
   ]);
   if (week.error || exceptions.error) {
     return unavailable;
