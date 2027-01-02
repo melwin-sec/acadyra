@@ -1,7 +1,6 @@
 "use client";
 import { formatDisplayDate } from "@/components/app/display-date";
 
-
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAttendanceDraft } from "./draft-guard";
@@ -81,7 +80,7 @@ export function AttendanceDateControls({
 
   useEffect(() => {
     if (!isPending && lastRequestedRef.current !== null && lastRequestedRef.current !== date) {
-      const elapsed = Date.now() - lastRequestedAtRef.current;
+      const elapsed = performance.now() - lastRequestedAtRef.current;
       if (elapsed > 250) {
         lastRequestedRef.current = null;
         lastRequestedAtRef.current = 0;
@@ -96,7 +95,7 @@ export function AttendanceDateControls({
   const todayAllowed = isDateAllowed(today, minDate, maxDate);
   const showTodayButton = todayAllowed && date !== today;
 
-  function performNavigation(targetDate: string, bypassDraft = false) {
+  function performNavigation(targetDate: string, now: number, bypassDraft = false) {
     if (!isValidIsoDate(targetDate)) {
       setValidationError("Enter a valid calendar date.");
       return;
@@ -123,7 +122,7 @@ export function AttendanceDateControls({
     }
 
     // Ignore duplicate navigation requests to the same in-flight date (including rapid submit after change).
-    const now = Date.now();
+    // The caller supplies the native event timestamp; no clock reads during render.
     if (lastRequestedRef.current === targetDate && (isPending || now - lastRequestedAtRef.current < 250)) {
       return;
     }
@@ -145,17 +144,17 @@ export function AttendanceDateControls({
     });
   }
 
-  function handleDateChange(nextValue: string) {
+  function handleDateChange(nextValue: string, now: number) {
     setDraftDate(nextValue);
     if (!nextValue || !isValidIsoDate(nextValue)) {
       return;
     }
-    performNavigation(nextValue);
+    performNavigation(nextValue, now);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    performNavigation(draftDate);
+    performNavigation(draftDate, event.timeStamp);
   }
 
   function handleKeepEditing() {
@@ -189,7 +188,7 @@ export function AttendanceDateControls({
           type="button"
           className="attendance-day-step"
           disabled={!canGoPrevious}
-          onClick={() => previousDate && performNavigation(previousDate)}
+          onClick={(event) => previousDate && performNavigation(previousDate, event.timeStamp)}
           aria-label={canGoPrevious ? `Previous day (${formatDisplayDate(previousDate ?? "")})` : "Previous day unavailable"}
         >
           <span aria-hidden="true">←</span> Prev
@@ -198,7 +197,7 @@ export function AttendanceDateControls({
           <button
             type="button"
             className="attendance-day-step attendance-day-today"
-            onClick={() => performNavigation(today)}
+            onClick={(event) => performNavigation(today, event.timeStamp)}
           >
             Today
           </button>
@@ -211,7 +210,7 @@ export function AttendanceDateControls({
           type="button"
           className="attendance-day-step"
           disabled={!canGoNext}
-          onClick={() => nextDate && performNavigation(nextDate)}
+          onClick={(event) => nextDate && performNavigation(nextDate, event.timeStamp)}
           aria-label={canGoNext ? `Next day (${formatDisplayDate(nextDate ?? "")})` : "Next day unavailable"}
         >
           Next <span aria-hidden="true">→</span>
@@ -231,7 +230,7 @@ export function AttendanceDateControls({
             min={minDate ?? undefined}
             max={maxDate}
             required
-            onChange={(event) => handleDateChange(event.target.value)}
+            onChange={(event) => handleDateChange(event.target.value, event.timeStamp)}
           />
         </label>
         <button type="submit" className="attendance-button attendance-date-submit" aria-busy={isPending}>
@@ -280,7 +279,7 @@ export function AttendanceDateControls({
             <button
               type="button"
               className="attendance-button attendance-danger-outline"
-              onClick={() => performNavigation(confirmTarget, true)}
+              onClick={(event) => performNavigation(confirmTarget, event.timeStamp, true)}
             >
               Discard draft &amp; switch date
             </button>
