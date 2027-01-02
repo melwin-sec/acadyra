@@ -4,6 +4,8 @@ import { ktuS2Available } from "@/lib/foundation-preview/ktu-s2-calendar";
 import "./timetable.css";
 import { WorkspaceNav } from "../workspace-nav";
 import Link from "next/link";
+import Form from "next/form";
+import { WorkspaceSubmitButton } from "../workspace-submit-button";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { previewClient, verifiedPreviewUser } from "@/lib/foundation-preview/server";
@@ -299,7 +301,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
               </Link>
             </div>
 
-            <form action={path} method="get" className="tt-date">
+            <Form action={path} prefetch={false} className="tt-date">
               {readonly && <input type="hidden" name="history" value={viewing.id} />}
               <label className="block">
                 Schedule date
@@ -312,8 +314,8 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                   className={field}
                 />
               </label>
-              <button className={button + " tt-primary"}>View date</button>
-            </form>
+              <button type="submit" className={button + " tt-primary"}>View date</button>
+            </Form>
 
             <h3 className="tt-selected-date">
               {DAYS[selectedDay - 1]} · {formatDisplayDate(date)}
@@ -402,11 +404,11 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                             <input type="checkbox" name="confirm_delete" value="yes" required />
                             Confirm removal of this exception.
                           </label>
-                          <button className={button}>
+                          <WorkspaceSubmitButton className={button} pendingLabel="Updating schedule…">
                             {e.type === "cancelled"
                               ? "Restore scheduled class"
                               : "Remove " + (e.type === "holiday" ? "holiday" : "extra class")}
-                          </button>
+                          </WorkspaceSubmitButton>
                         </form>
                       )}
                     </li>
@@ -425,7 +427,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                       Holiday reason (optional)
                       <input name="reason" maxLength={300} className={field} />
                     </label>
-                    <button className={button}>Mark date as holiday</button>
+                    <WorkspaceSubmitButton className={button} pendingLabel="Saving holiday…">Mark date as holiday</WorkspaceSubmitButton>
                   </form>
                 )}
                 {schedule.planned
@@ -445,7 +447,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                         Cancellation reason (optional)
                         <input name="reason" maxLength={300} className={field} />
                       </label>
-                      <button className={button}>Cancel scheduled class</button>
+                      <WorkspaceSubmitButton className={button} pendingLabel="Saving cancellation…">Cancel scheduled class</WorkspaceSubmitButton>
                     </form>
                   ))}
                 <form action={addException} className="tt-card tt-extra-form space-y-2">
@@ -497,7 +499,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                     Extra class reason (optional)
                     <input name="reason" maxLength={300} className={field} />
                   </label>
-                  <button className={button}>Save extra class</button>
+                  <WorkspaceSubmitButton className={button} pendingLabel="Saving extra class…">Save extra class</WorkspaceSubmitButton>
                 </form>
               </div>
             )}
@@ -645,7 +647,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                     </fieldset>
                   ))}
                 </div>
-                <button className={button + " tt-primary"}>Save period timings</button>
+                <WorkspaceSubmitButton className={button + " tt-primary"} pendingLabel="Saving timings…">Save period timings</WorkspaceSubmitButton>
               </TimetableTimingsForm>
             )}
           </section>

@@ -29,7 +29,7 @@ export default function FoundationLayout({ children }: { children: ReactNode }) 
           </div>
           <span className="foundation-header-context">Student workspace</span>
           <div className="foundation-account-shortcuts">
-          <Link href="/app/profile" prefetch={false} className="foundation-profile-link" aria-label="Profile">
+          <Link href="/app/profile" prefetch="auto" className="foundation-profile-link" aria-label="Profile">
             <WorkspaceProfilePhoto />
             <WorkspaceLinkStatus />
           </Link>
