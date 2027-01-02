@@ -1,0 +1,7 @@
+# PLR-02B: approved landing implementation
+
+Owner approved PLR-02A responsive design. This candidate changes only landing presentation, adds an appearance button sharing the existing preference functions, and migrates the presentation tests. No new dependencies or changes to LandingViewport, session refresh, auth, attendance, database, RLS, manifest, metadata or deployment settings. Non-landing header/footer markup is unchanged. Preserve identity disclosure before CTA (a deliberate adjustment from the standalone concept to retain the existing data-use contract). The actual approved symbol is reused with the mixed-case Acadyra lockup.
+
+The standard desktop/tablet/phone sizes retain a single screen; shorter or inset-constrained devices can scroll naturally. Tests retain native overscroll, safe-area preview parity, legal navigation, cached-route restoration, browser reload, no horizontal overflow, real reachable content and exact CTA destination. Old presentation assertions about four feature rows, icon-only footer and no scrolling at all heights are superseded by the approved design. Account/session/security checks in browser-auth-smoke.py are untouched. Existing appearance preference, temporary fallback and cross-tab event are reused. No custom domain or production deployment in this phase.
+
+Full six-job CI and manual real-device acceptance remain required; do not merge or deploy without owner review.

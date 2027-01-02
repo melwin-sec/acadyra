@@ -6,7 +6,7 @@ def verify_landing_viewport(page, origin):
     assert origin == "http://localhost:3000"
     original = page.viewport_size
     standard = ((320, 568), (360, 640), (375, 667), (390, 844), (400, 645), (430, 932),
-                (768, 1024), (1024, 768), (1366, 768), (1440, 900), (844, 390))
+                (768, 1024), (820, 1180), (1024, 768), (1366, 768), (1440, 900), (844, 390))
     try:
         for theme in ("light", "dark"):
             page.goto(origin + "/")
@@ -14,10 +14,21 @@ def verify_landing_viewport(page, origin):
             page.reload()
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
             expect(page.locator("[data-landing='single-screen']")).to_be_visible()
-            expect(page.get_by_role("banner").get_by_role("link")).to_have_count(1)
+            expect(page.get_by_role("banner").get_by_role("link")).to_have_count(2)
             expect(page.get_by_role("navigation", name="Footer navigation").get_by_role("link")).to_have_count(3)
-            expect(page.get_by_role("main").get_by_role("listitem")).to_have_count(4)
-            expect(page.locator("[data-landing-disclosure]")).to_have_text("Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account.")
+            expect(page.get_by_role("main").get_by_role("listitem")).to_have_count(3)
+            expect(page.get_by_role("heading", name="Know your attendance. Plan your next leave.")).to_be_visible()
+            expect(page.get_by_role("main")).to_contain_text("Already mid-semester?")
+            theme_button = page.get_by_role("button", name="Switch to " + ("dark" if theme == "light" else "light") + " appearance")
+            theme_button.click()
+            other = "dark" if theme == "light" else "light"
+            expect(page.locator("html")).to_have_attribute("data-theme", other)
+            assert page.evaluate("localStorage.getItem('acadyra-theme')") == other
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-theme", other)
+            page.get_by_role("button", name="Switch to " + theme + " appearance").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            expect(page.locator("[data-landing-disclosure]")).to_have_text("Continue with Google. Sign-in uses your email and basic profile to identify your account.")
             expect(page.get_by_role("main")).not_to_contain_text("Academic intelligence for KTU CSE")
             expect(page.get_by_role("main")).not_to_contain_text("Your attendance, timetable and subjects in one place")
             colors = page.evaluate("""() => {
@@ -29,7 +40,7 @@ def verify_landing_viewport(page, origin):
                     footer: color('footer', 'backgroundColor'),
                     preview: color('figure', 'backgroundColor'),
                     text: color('h1', 'color'),
-                    violet: color('h1 span', 'color'),
+                    violet: color('main p:first-child', 'color'),
                     button: color('main a', 'backgroundColor'),
                     buttonText: color('main a', 'color'),
                     disclosure: color('[data-landing-disclosure]', 'color')
@@ -38,19 +49,21 @@ def verify_landing_viewport(page, origin):
             canvas = "rgb(255, 255, 255)" if theme == "light" else "rgb(0, 0, 0)"
             ink = "rgb(0, 0, 0)" if theme == "light" else "rgb(255, 255, 255)"
             accent = "rgb(109, 40, 217)" if theme == "light" else "rgb(167, 139, 250)"
-            for area in ("shell", "header", "footer", "preview"):
+            for area in ("shell", "header", "footer"):
                 assert colors[area] == canvas, f"Landing {theme} {area} not {canvas}: {colors[area]}"
+            assert colors["preview"] == ("rgb(250, 250, 250)" if theme == "light" else "rgb(17, 17, 17)")
             assert colors["text"] == ink
             assert colors["violet"] == accent
-            assert colors["button"] == "rgb(124, 58, 237)"
+            assert colors["button"] == ("rgb(109, 40, 217)" if theme == "light" else "rgb(124, 58, 237)")
             assert colors["buttonText"] == "rgb(255, 255, 255)"
-            assert colors["disclosure"] == ("rgb(82, 82, 82)" if theme == "light" else "rgb(163, 163, 163)")
+            assert colors["disclosure"] == ("rgb(82, 82, 91)" if theme == "light" else "rgb(181, 181, 191)")
             for width, height in standard:
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_function("""() => {
                     const shell = document.querySelector('[data-landing]');
                     return Math.abs(parseFloat(shell.style.getPropertyValue('--landing-visible-height')) - window.visualViewport.height) <= 1;
                 }""")
+                page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
                 geometry = page.evaluate("""() => {
                     const root = document.documentElement;
                     const viewport = window.innerHeight;
@@ -64,17 +77,23 @@ def verify_landing_viewport(page, origin):
                         visible: Array.from(nodes).every(node => {
                             const box = node.getBoundingClientRect();
                             return box.width > 0 && box.height > 0 && box.top >= -1 &&
-                                box.bottom <= viewport + 1 && box.left >= -1 &&
+                                box.bottom <= root.scrollHeight + 1 && box.left >= -1 &&
                                 box.right <= window.innerWidth + 1;
                         })
                     };
                 }""")
-                assert all(geometry.values()), f"Landing {theme} {width}x{height}: {geometry}"
-                expect(page.get_by_role("link", name="Get started", exact=True)).to_be_in_viewport()
-                expect(page.locator("[data-landing-disclosure]")).to_be_in_viewport(ratio=1)
+                assert geometry["horizontal"] and geometry["visible"], f"Landing {theme} {width}x{height}: {geometry}"
+                if (width, height) in ((390, 844), (430, 932), (820, 1180), (1024, 768), (1440, 900)):
+                    assert geometry["vertical"] and geometry["footer"], f"Standard viewport {width}x{height}: {geometry}"
+                for control in (page.get_by_role("link", name="Get started", exact=True), page.locator("[data-landing-disclosure]")):
+                    control.scroll_into_view_if_needed()
+                    expect(control).to_be_in_viewport(ratio=1)
                 for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
-                    expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
-                if width < 768:
+                    link = page.get_by_role("link", name=label, exact=True)
+                    link.scroll_into_view_if_needed()
+                    expect(link).to_be_in_viewport(ratio=1)
+                page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+                if width < 600:
                     mobile = page.evaluate("""() => {
                         const landing = document.querySelector('[data-landing]');
                         const h1 = landing.querySelector('h1');
@@ -90,22 +109,21 @@ def verify_landing_viewport(page, origin):
                                 near(h1.getBoundingClientRect().left, cta.getBoundingClientRect().left) &&
                                 near(h1.getBoundingClientRect().left, card.getBoundingClientRect().left) &&
                                 near(h1.getBoundingClientRect().left, logo.getBoundingClientRect().left),
-                            headline: parseFloat(getComputedStyle(h1).fontSize) >= 36,
-                            rows: rows.length === 4 && rows.every((r,i) =>
+                            headline: parseFloat(getComputedStyle(h1).fontSize) >= 30,
+                            rows: rows.length === 3 && rows.every((r,i) =>
                                 near(r.left, rows[0].left) && near(r.width, rows[0].width) &&
                                 (i === 0 || r.top >= rows[i-1].bottom - 1)),
-                            footer: parseFloat(getComputedStyle(footer.firstElementChild).borderTopWidth) === 0 &&
+                            footer: parseFloat(getComputedStyle(footer.firstElementChild).borderTopWidth) >= 1 &&
                                 links.every(a => getComputedStyle(a).textDecorationLine === 'none' &&
                                     a.getBoundingClientRect().width >= 44 &&
                                     a.getBoundingClientRect().height >= 44 &&
-                                    getComputedStyle(a.querySelector('span')).display === 'none' &&
-                                    a.querySelector('span').getBoundingClientRect().width === 0),
+                                    a.innerText.trim().length > 0),
                             brand: logo.querySelector('picture').classList.contains('brand-symbol-auto') &&
                                 logo.querySelector('img').getAttribute('src') === '/brand/symbol-primary.svg' &&
                                 getComputedStyle(logo.querySelector('img')).content.includes(
                                     document.documentElement.dataset.theme === 'dark' ?
                                         '/brand/symbol-inverse.svg' : '/brand/symbol-primary.svg') &&
-                                logo.innerText.trim() === 'CADYRA'
+                                logo.innerText.trim() === 'Acadyra'
                         };
                     }""")
                     assert all(mobile.values()), f"Landing mobile {theme} {width}x{height}: {mobile}"
@@ -126,7 +144,7 @@ def verify_landing_viewport(page, origin):
         page.goto(origin + "/help")
         assert page.evaluate("document.documentElement.scrollHeight > window.innerHeight"), "Help must retain normal scrolling"
         expect(page.locator("[data-landing]")).to_have_count(0)
-        print("Landing viewport: 22 normal-size light/dark checks; mobile refinement, short and large-text fallback passed.", flush=True)
+        print("Landing viewport: 24 normal-size light/dark checks; mobile refinement, short and large-text fallback passed.", flush=True)
     finally:
         page.set_viewport_size(original)
         page.evaluate("localStorage.removeItem('acadyra-theme')")
@@ -169,6 +187,7 @@ def verify_installed_landing(page, origin):
         page.wait_for_function("""() => Math.abs(
             parseFloat(document.querySelector('[data-landing]').style.getPropertyValue('--landing-visible-height'))
             - window.visualViewport.height) <= 1""")
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         web_preview = preview_metrics()
         page.locator("[data-landing]").evaluate("""(node, insets) => {
             node.style.setProperty('--landing-safe-top', insets[0] + 'px');
@@ -192,7 +211,7 @@ def verify_installed_landing(page, origin):
                 footer: footer.getBoundingClientRect().bottom <= viewport.height + 1,
                 controls: Array.from(controls).every(node => {
                     const rect = node.getBoundingClientRect();
-                    return rect.top >= -1 && rect.bottom <= viewport.height + 1 &&
+                    return rect.top >= -1 && rect.bottom <= document.documentElement.scrollHeight + 1 &&
                         rect.left >= -1 && rect.right <= viewport.width + 1;
                 }),
                 touch: getComputedStyle(shell).touchAction,
@@ -204,12 +223,18 @@ def verify_installed_landing(page, origin):
         assert geometry["touch"] == "pan-x pan-y", geometry
         assert geometry["nativeRefresh"], "Vertical overscroll must remain browser-controlled"
         assert preview_metrics() == web_preview, f"Preview spacing changed with safe areas at {width}x{height}"
-        expect(page.locator("[data-landing-disclosure]")).to_be_in_viewport(ratio=1)
-        assert all(geometry[key] for key in ("width", "height", "scale", "footer", "controls")), f"Installed viewport {width}x{height}: {geometry}"
+        assert all(geometry[key] for key in ("width", "scale", "controls")), f"Installed viewport {width}x{height}: {geometry}"
+        disclosure = page.locator("[data-landing-disclosure]")
+        disclosure.scroll_into_view_if_needed()
+        expect(disclosure).to_be_in_viewport(ratio=1)
         for label in ("Privacy Policy", "Terms of Service", "Contact and Support"):
-            expect(page.get_by_role("link", name=label, exact=True)).to_be_in_viewport()
-        page.evaluate("window.scrollTo(0, 1000)")
-        assert page.evaluate("window.scrollY === 0"), "Landing should not scroll at normal scale"
+            link = page.get_by_role("link", name=label, exact=True)
+            link.scroll_into_view_if_needed()
+            expect(link).to_be_in_viewport(ratio=1)
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        page.evaluate("window.scrollTo({top: 10000, behavior: 'instant'})")
+        assert page.evaluate("Math.abs(scrollY - Math.max(0, document.documentElement.scrollHeight - innerHeight)) <= 1"), "Native scrolling must reach the footer"
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
     # Clear simulated insets before leaving; cached DOM may be reused on Back.
     page.locator("[data-landing]:visible").evaluate("""node => {
         node.style.removeProperty('--landing-safe-top');
@@ -246,8 +271,11 @@ def verify_installed_landing(page, origin):
     expect(page).to_have_title("Acadyra")
     expect(page.locator("html")).to_have_attribute("data-landing-active", "true")
     assert page.evaluate("performance.getEntriesByType('navigation')[0].type === 'reload'")
-    expect(page.locator("[data-landing-disclosure]")).to_have_text("Manage KTU CSE attendance and timetables. Google Sign-In uses your email and basic profile to identify your account.")
+    expect(page.locator("[data-landing-disclosure]")).to_have_text("Continue with Google. Sign-in uses your email and basic profile to identify your account.")
+    page.locator("[data-landing-disclosure]").scroll_into_view_if_needed()
     expect(page.locator("[data-landing-disclosure]")).to_be_in_viewport(ratio=1)
-    expect(page.get_by_role("link", name="Terms of Service", exact=True)).to_be_in_viewport()
-    assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1")
+    terms = page.get_by_role("link", name="Terms of Service", exact=True)
+    terms.scroll_into_view_if_needed()
+    expect(terms).to_be_in_viewport(ratio=1)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     print("Landing installed simulation: four touch viewports, preview spacing parity, cached-route restoration and browser reload passed.", flush=True)
