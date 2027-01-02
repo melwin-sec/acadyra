@@ -5,6 +5,7 @@ import "./attendance.css";
 import { WorkspaceNav } from "../workspace-nav";
 import { WorkspaceSubmitButton } from "../workspace-submit-button";
 import { readAuditBatches } from "./audit-batches";
+import { rowsBySubject } from "../insights/presentation-data";
 import Link from "next/link";
 import { connection } from "next/server";
 import { previewClient } from "@/lib/foundation-preview/server";
@@ -146,7 +147,12 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
     exceptions.data,
     date,
   );
-  const name = (id: string) => subjects.data.find((s) => s.id === id)?.name ?? "Unavailable subject";
+  // Index only the already-verified, request-local records.
+  const subjectNames = new Map(subjects.data.map(s => [s.id, s.name]));
+  const groupedRows = rowsBySubject(rows);
+  const rowSubjects = new Map(rows.map(e => [e.id, e.student_subject_id]));
+  const baselineSubjects = new Map(baselines.map(b => [b.id, b.student_subject_id]));
+  const name = (id: string) => subjectNames.get(id) ?? "Unavailable subject";
   if (audit === null) return unavailable;
   audit.sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
 
@@ -455,7 +461,7 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
         <div className="attendance-subject-grid">
           {subjects.data.map((s) => {
             const baseline = baselinesBySubject.get(s.id) ?? null;
-            const own = rows.filter((e) => e.student_subject_id === s.id);
+            const own = groupedRows.get(s.id) ?? [];
             const c = countsFor(own, baseline);
             const info = subjectIntelligence(c, s.attendance_target);
             const canEdit = !readonly && s.status === "active";
@@ -638,8 +644,8 @@ async function AttendanceContent({ searchParams }: { searchParams: Params }) {
                 </div>
                 <p className="attendance-audit-subject">
                   {name(
-                    rows.find((e) => e.id === a.attendance_id)?.student_subject_id ??
-                      baselines.find((b) => b.id === a.baseline_id)?.student_subject_id ??
+                    (a.attendance_id ? rowSubjects.get(a.attendance_id) : undefined) ??
+                      (a.baseline_id ? baselineSubjects.get(a.baseline_id) : undefined) ??
                       "",
                   )}
                 </p>

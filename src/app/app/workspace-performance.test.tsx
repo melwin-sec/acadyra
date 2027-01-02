@@ -19,8 +19,8 @@ describe("workspace responsiveness", () => {
     expect(source.slice(parallel, end)).toContain('.eq("user_id", user.id)');
     expect(source).toContain("if (audit === null) return unavailable;");
   });
-  it("uses partial prefetch for primary navigation only and leaves archive prefetch disabled", () => {
-    expect(read("./workspace-nav.tsx")).toContain('prefetch={history ? false : "auto"}');
+  it("keeps dock navigation demand-driven and preserves account partial prefetch", () => {
+    expect(read("./workspace-nav.tsx")).toContain('prefetch={false}');
     expect(read("./layout.tsx")).toContain('href="/app/profile" prefetch="auto"');
     expect(read("./profile-settings-shortcut.tsx")).toContain('href="/app/settings" prefetch="auto"');
     expect(read("./workspace-nav.tsx")).not.toContain("prefetch={true}");
