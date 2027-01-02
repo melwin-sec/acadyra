@@ -25,7 +25,7 @@
   border: 1px solid var(--ux-rule);
   border-inline-start: .25rem solid var(--ux-accent);
   border-radius: var(--ux-radius-panel);
-  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--ux-accent) 8%, transparent), transparent 65%), var(--ux-surface);
+  background: var(--ux-surface);
   box-shadow: var(--ux-shadow);
 }
 .eyebrow {

@@ -15,10 +15,10 @@ MAX_MS = 10000
 TARGET_MS = 2000
 LANDING_HEADING = "Know your attendance. Plan your next leave."
 ROUTES = (
-    ("Attendance", "/app/attendance", "My attendance — S1", False),
-    ("Timetable", "/app/timetable", "My timetable — S1", False),
-    ("Subjects", "/app/subjects", "My subjects — S1", False),
-    ("Insights", "/app/insights", "My insights — S1", False),
+    ("Attendance", "/app/attendance", "My attendance: S1", False),
+    ("Timetable", "/app/timetable", "My timetable: S1", False),
+    ("Subjects", "/app/subjects", "My subjects: S1", False),
+    ("Insights", "/app/insights", "My insights: S1", False),
     ("Profile", "/app/profile", "Synthetic Browser A", True),
     ("Settings", "/app/settings", "Settings", True),
     ("Home", "/app", "Welcome, Synthetic Browser A", False),
@@ -233,8 +233,8 @@ def benchmark_constrained_navigation(page, origin):
         try:
             for phase in ("first","repeat"):
                 for label,path,heading in (
-                    ("Attendance","/app/attendance","My attendance — S1"),
-                    ("Timetable","/app/timetable","My timetable — S1"),
+                    ("Attendance","/app/attendance","My attendance: S1"),
+                    ("Timetable","/app/timetable","My timetable: S1"),
                     ("Home","/app","Welcome, Synthetic Browser A"),
                 ):
                     nav = page.get_by_role("navigation",name="Student workspace")

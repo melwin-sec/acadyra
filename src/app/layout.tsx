@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     siteName: "Acadyra",
     title: "Acadyra",
     description: "Personal academic attendance tracking for CSE students under the KTU 2024 scheme.",
-    images: [{ url: "/brand/social-preview.png", width: 1200, height: 630, alt: "ACADYRA — Beyond the Classroom." }],
+    images: [{ url: "/brand/social-preview.png", width: 1200, height: 630, alt: "Acadyra brand artwork." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Acadyra",
     description: "Personal academic attendance tracking for CSE students under the KTU 2024 scheme.",
-    images: [{ url: "/brand/social-preview.png", alt: "ACADYRA — Beyond the Classroom." }],
+    images: [{ url: "/brand/social-preview.png", alt: "Acadyra brand artwork." }],
   },
 };
 

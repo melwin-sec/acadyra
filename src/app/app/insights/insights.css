@@ -139,7 +139,7 @@
   max-width: 100%;
   padding: .35rem .7rem;
   border: 1px solid var(--ux-control-edge);
-  border-radius: 999px;
+  border-radius: var(--ux-radius-control);
   background: var(--ux-raised);
   color: var(--ux-text);
   font-size: .8rem;

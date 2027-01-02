@@ -19,7 +19,7 @@ describe("public navigation contracts", () => {
     expect(html.match(/href="\/app"/g)).toHaveLength(1);
     expect(html.match(/>Get started /g)).toHaveLength(1);
     for (const text of ["Know your attendance.", "Plan your next leave.", "Your academic workspace", "Attendance intelligence", "Leave planning", "Academic management", "Already mid-semester?"]) expect(html).toContain(text);
-    for (const text of ["Stay on track.", "Study smarter.", "Made with AI", "Beyond the Classroom.", "Open ACADYRA"]) expect(html).not.toContain(text);
+    for (const text of ["Stay on track.", "Study smarter.", "Made with AI", "Beyond the Classroom.", "Attendance and leave planning.", "Open ACADYRA"]) expect(html).not.toContain(text);
     expect(html).not.toContain("—");
     expect(html).toContain('aria-label="Public navigation"');
     expect(html).toContain('href="/help"');
@@ -38,7 +38,8 @@ describe("public navigation contracts", () => {
     const html = renderToStaticMarkup(createElement(PublicInfo, {title:"Help",intro:"Introduction"}, "Body"));
     const link = html.match(/<a[^>]*aria-label="ACADYRA home"[^>]*>(.*?)<\/a>/)?.[1];
     expect(link).toContain('alt="ACADYRA"');
-    expect(link).not.toContain("Beyond the Classroom.");
+    expect(link).not.toContain("Attendance and leave planning.");
+    expect(html).toContain("Attendance and leave planning.");
     expect(html).toContain('id="public-main" tabindex="-1"');
     expect(html).toContain("Introduction");
     expect(html).not.toContain('aria-label="Reload page"');
@@ -62,7 +63,7 @@ describe("public navigation contracts", () => {
   it("preserves all non-landing footer destinations and legal attribution", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter));
     for (const href of ["/","/app","/help","/contact","/privacy","/terms"]) expect(html).toContain(`href="${href}"`);
-    expect(html).toContain("© 2026 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.");
+    expect(html).toContain("© 2027 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.");
   });
 });
 

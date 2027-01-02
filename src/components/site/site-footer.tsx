@@ -24,7 +24,7 @@ export function SiteFooter({ landing = false }: { landing?: boolean }) {
           {links.map(([href, label]) => <Link key={href} href={href} prefetch={href === "/app" ? false : null}>{label}</Link>)}
         </nav>
       </div>
-      <p className={styles.legal}>© 2026 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.</p>
+      <p className={styles.legal}>© 2027 ACADYRA. An independent BitGL product. Not affiliated with or endorsed by KTU.</p>
     </div>
   </footer>;
 }

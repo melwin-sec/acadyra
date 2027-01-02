@@ -31,7 +31,7 @@ describe("UXV3-07 timetable presentation", () => {
 
   it("retains actual exception types, timing fields and explicit schedule wording", () => {
     expect(page).toContain("data-exception-type={e.type}");
-    expect(page).toContain("Holiday — no planned classes.");
+    expect(page).toContain("Holiday: no planned classes.");
     expect(page).toContain("Cancel scheduled class");
     expect(page).toContain("Save extra class");
     expect(page).toContain('name="expected_timings"');

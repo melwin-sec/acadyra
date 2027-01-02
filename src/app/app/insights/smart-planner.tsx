@@ -86,7 +86,7 @@ export default function SmartPlanner({ subjects }: { subjects: PlannerSubject[] 
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
-                {s.code ? ` (${s.code})` : ""} — {formatAttendancePercentage(s.counts)}
+                {s.code ? ` (${s.code})` : ""} · {formatAttendancePercentage(s.counts)}
               </option>
             ))}
           </select>

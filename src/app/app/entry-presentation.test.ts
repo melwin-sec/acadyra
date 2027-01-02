@@ -38,10 +38,10 @@ describe("entry presentation", () => {
 
   it("separates authentication and onboarding copy", () => {
     const auth = renderToStaticMarkup(
-      createElement(EntryIntro, { authenticated: false, environmentSummary: "Local test environment — synthetic accounts only." }),
+      createElement(EntryIntro, { authenticated: false, environmentSummary: "Local test environment: synthetic accounts only." }),
     );
     const setup = renderToStaticMarkup(
-      createElement(EntryIntro, { authenticated: true, environmentSummary: "Local test environment — synthetic accounts only." }),
+      createElement(EntryIntro, { authenticated: true, environmentSummary: "Local test environment: synthetic accounts only." }),
     );
 
     expect(auth).toContain("Continue to ACADYRA");

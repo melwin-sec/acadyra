@@ -34,7 +34,7 @@ export default function HistoricalTrends({ subjects }: { subjects: HistoricalSub
       <div className="insights-filter-grid grid gap-3 sm:grid-cols-2">
         <label className="block">Historical subject
           <select className="attendance-field w-full" value={selected.id} onChange={e => { setSelectedId(e.target.value); setPage(0); }}>
-            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}{s.code ? " (" + s.code + ")" : ""}{s.status !== "active" ? " — " + s.status : ""}</option>)}
+            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}{s.code ? " (" + s.code + ")" : ""}{s.status !== "active" ? " · " + s.status : ""}</option>)}
           </select>
         </label>
         <label className="block">Trend interval

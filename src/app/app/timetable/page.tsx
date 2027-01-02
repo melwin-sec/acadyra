@@ -211,10 +211,10 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
       <WorkspaceNav current="timetable" history={readonly ? viewing.id : undefined} profileOwnerId={user.id} />
       <header className="tt-page-header">
         <p className="tt-eyebrow">Weekly planning and daily schedule</p>
-        <h1 className="tt-heading">My timetable — S{viewing.semester}</h1>
+        <h1 className="tt-heading">My timetable: S{viewing.semester}</h1>
         <p className="tt-page-description">
           {readonly
-            ? "Archived semester — read only."
+            ? "Archived semester (read only)."
             : "Review your saved schedule for today or any date, and update your recurring week when needed."}{" "}
           Planned classes never create attendance records.
         </p>
@@ -327,7 +327,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
             {!inBounds ? (
               <p className="tt-empty-state">Selected date is outside the semester dates.</p>
             ) : schedule.holiday ? (
-              <p className="tt-day-state tt-day-state-holiday">Holiday — no planned classes.</p>
+              <p className="tt-day-state tt-day-state-holiday">Holiday: no planned classes.</p>
             ) : schedule.planned.length === 0 ? (
               <p className="tt-empty-state">No planned classes for this date.</p>
             ) : (
@@ -394,7 +394,7 @@ async function TimetableContent({ searchParams }: { searchParams: Params }) {
                             · {range(e.start_period, e.end_period)} · {timeLabel(e.start_period, e.end_period)}
                           </>
                         )}
-                        {e.reason && <span className="tt-exception-reason"> — {e.reason}</span>}
+                        {e.reason && <span className="tt-exception-reason">: {e.reason}</span>}
                       </p>
                       {!readonly && (
                         <form action={removeException} className="space-y-2">

@@ -130,7 +130,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
           content = <section aria-labelledby="entry-academic-title" className={`${panel} space-y-5`}>
             <OnboardingProgress stage="academic" />
             <h2 id="entry-academic-title" className="entry-panel-title">Academic setup</h2>
-            <p className="entry-description">{branch.data.name} — KTU 2024 catalogue.</p>
+            <p className="entry-description">{branch.data.name} (KTU 2024 catalogue).</p>
             <form action={previewPath} method="get" className="entry-semester-form" aria-describedby="semester-change-warning">
               {!emailEnabled && <input type="hidden" name="setup" value="1"/>}
               <label className="entry-field-label">Semester<select name="semester" defaultValue={semester} className={field}>{available.map(n => <option key={n} value={n}>S{n}</option>)}</select></label>
@@ -145,7 +145,7 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
                 <ul className="entry-subjects">{plan.fixed.map(row => <li key={row.id}>{row.subjects?.name} ({row.subjects?.code})</li>)}</ul>
               </details>
               {plan.groups.map(group => <fieldset key={group.slot} className="entry-choice space-y-2">
-                <legend className="font-semibold">{labels[group.slot] ?? group.slot} — select one</legend>
+                <legend className="font-semibold">{labels[group.slot] ?? group.slot}: select one</legend>
                 <select className={field} name="choice" aria-label={labels[group.slot] ?? group.slot} defaultValue="" required>
                   <option value="" disabled>Select your assigned subject</option>
                   {group.courses.map(row => <option key={row.id} value={row.id}>{row.subjects?.name} ({row.subjects?.code})</option>)}
@@ -170,9 +170,9 @@ async function PreviewContent({ searchParams }: { searchParams: Params }) {
   };
   const notice = typeof query.notice === "string" && Object.hasOwn(notices,query.notice) && (emailEnabled || (query.notice === "google" && !googleOnlyEntry && Boolean(user))) ? notices[query.notice] : null;
   const environmentSummary = config?.mode === "hosted-dev"
-    ? "Hosted development — authorized test accounts only. Changes are saved to the hosted database."
+    ? "Hosted development: authorized test accounts only. Changes are saved to the hosted database."
     : config?.mode === "local"
-      ? "Local test environment — synthetic accounts only."
+      ? "Local test environment: synthetic accounts only."
       : "Manage your subjects, timetable and attendance.";
   return <main id="foundation-main" tabIndex={-1} className={studentDashboardActive ? "mx-auto max-w-3xl space-y-6 px-4 py-10" : googleOnlyEntry ? "entry-main entry-main-google" : studentSetup ? `entry-main entry-main-setup${academicSetup ? " entry-main-academic" : ""}` : "entry-main"}>
     {googleOnlyEntry && <Link href="/" className="entry-back-link" aria-label="Back to landing page" title="Back to landing page">

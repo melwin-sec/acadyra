@@ -34,8 +34,8 @@ describe("subject management presentation", () => {
   });
   it("retains read-only history, subject identity and established browser labels", () => {
     expect(page).toContain('aria-label={s.name}');
-    expect(page).toContain('My subjects — S${viewing.semester}');
-    expect(page).toContain('Archived semester — read only.');
+    expect(page).toContain('My subjects: S${viewing.semester}');
+    expect(page).toContain('Archived semester (read only).');
     expect(page).toContain('Correct subject choice');
     expect(page).toContain('aria-label="Semester history"');
     expect(page).toContain('Saved attendance target');

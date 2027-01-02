@@ -240,7 +240,7 @@ export function AttendanceDateControls({
 
       <p className="attendance-date-context">
         <span>{formatDisplayDate(date)}</span>
-        {contextNote ? ` — ${contextNote}` : " — Saved records load automatically when you pick a date."}
+        {contextNote ? `. ${contextNote}` : ". Saved records load automatically when you pick a date."}
       </p>
 
       {validationError && (
