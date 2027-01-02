@@ -59,7 +59,7 @@ describe("UXV3-08 subject and semester refinement", () => {
     expect(refinement).toContain('[data-semester-state="archived"]');
     expect(refinement).toContain("var(--ux-neutral)");
     expect(refinement).toContain('.subject-history a[aria-current="page"]');
-    expect(refinement).toContain("text-decoration: underline");
+    expect(refinement).toMatch(/\.subject-history a\[aria-current="page"\]\s*\{[^}]*text-decoration:\s*none/);
     expect(page).toContain('const readonly = viewing.status==="archived"');
   });
 

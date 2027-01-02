@@ -96,7 +96,8 @@ describe("UXV2-06 dashboard presentation", () => {
     expect(html).toContain("Some historical records overlap a baseline");
     expect(html).toContain("Archived semesters are read only.");
     expect(html).toContain('href="/app/attendance?history=archived-semester"');
-    expect(html).toContain("View archived S1 attendance");
+    expect(html).toContain("View archived S1 attendance (01-11-2026)");
+    expect(html).toContain('dateTime="2026-12-07">07-12-2026</time>');
   });
   it("preserves an accessible personalized heading", () => {
     const html = renderToStaticMarkup(createElement(DashboardWelcome, {fullName:"Synthetic Student",semester:2}));

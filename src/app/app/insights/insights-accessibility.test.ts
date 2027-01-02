@@ -19,6 +19,7 @@ describe("Insights accessibility contracts", () => {
     expect(html).toContain('scope="col"');
     expect(html).toContain('scope="row"');
     expect(html).toContain("3/4 counted units");
+    expect(html).toContain("21-12-2026");
     expect(html).toContain("View chart data");
     expect(html).toContain("Target met");
   });
