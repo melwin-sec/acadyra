@@ -369,9 +369,15 @@ with tempfile.TemporaryFile() as log:
                 legacy.close()
             # Signed-in ordinary browser root must redirect before rendering landing.
             hint_name = "acadyra-resume-acadyra-foundation-preview"
+            # A framework may serialize a same-origin Location as /app rather
+            # than an absolute URL. Require the same temporary HTTP redirect,
+            # with no client-side fallback allowed for this assertion.
+            assert any(c["name"] == hint_name and c["path"] == "/" and c["httpOnly"] and c["value"] == "1" for c in a.cookies()), "Persistent root resume hint missing"
             response = pa.request.get(ORIGIN+"/",max_redirects=0)
-            assert response.status == 307 and response.headers.get("location") == ORIGIN+PATH
-            assert "no-store" in response.headers.get("cache-control","")
+            location = response.headers.get("location","")
+            assert response.status == 307, f"Returning root expected HTTP 307, got {response.status}"
+            assert location and urllib.parse.urljoin(ORIGIN+"/",location) == ORIGIN+PATH, "Returning root redirect did not target the configured same-origin app entry"
+            assert "no-store" in response.headers.get("cache-control",""), "Returning root redirect must not be cached"
             pa.goto(ORIGIN+"/")
             assert_resumed(pa)
             # An old account with only its original scoped session cookies
